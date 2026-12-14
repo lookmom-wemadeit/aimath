@@ -789,7 +789,7 @@ a:hover{color:var(--active)}
 
         <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
         <p id="suiteNotesLine">The thirteen plates play in a 165-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.</p>
-        <p>Sound: three registers unified on a pure just-intonation lattice rooted at <em>A = 110 Hz</em> (exact small-integer frequency ratios so every plate stays cleanly in key across the suite): a sculpted low-end mathematical drone bed plus A = 110 Hz tonic pedal, a plate-specific three-voice midrange chord pad advancing across Acts I–III, and an upfront four-voice high-register particle melody with subtle stereo glass-hall diffusion (2.1 s, never fed by bass) into a soft-knee mastering limiter. Each plate has its own mathematical sound design (harmonic Fourier series, decaying FM index, overtone ratio, midrange timbre, melodic walk, and rhythm derived from that paper’s structure: dyadic F₂ tines, ternary F₃ marimba, zonal S¹⁰ crystal bell, 3-braid silk string, Jacobian octave fold, Gaussian flute, 5-torsion bar, nilpotent εʲ chain, antipodal gluing bell, Dirichlet chime, prime-fifth bell, 1/k! Taylor celesta, and tensor rank mallet). Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live in stereo with the particle’s horizontal side and motion. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
+        <p>Sound: each plate is its own short piece in pure just intonation (exact small-integer ratios from that plate’s key root, A = 440 Hz concert pitch, so chords and melody never beat) built from thirteen distinct synthesiser architectures at individual tempos (1.45–2.80 s per bar). The album moves through Yamaha DX7 4-op FM (A major), Mutable Instruments Rings modal resonator (D minor), Glass Harmonica beating modals + shimmer (E Lydian), Karplus–Strong plucked harp (B Dorian), Buchla 259 wavefolder + 292 vactrol lowpass gate (F♯ minor), Roland Juno-106 dual BBD chorus (G major 9), Make Noise DPO + Optomix + Mimeophon (C major), Reel-to-Reel tape wow/flutter ambient (C♯ aeolian), Chowning FM bell (D Lydian), Bowed Cello &amp; Alto formant choir (A minor), East Coast Moog 24 dB resonant ladder (E minor 9), Sequential Prophet-5 brass + Dimension-D chorus (B major 9), and a Hybrid East/West modular finale (A Dorian). A moving bass voice articulated per school anchors every four-bar progression, a dual-oscillator pad holds the harmony, and an upfront particle melody plays that plate’s own one-bar motif with rests, phrasing and an answering shift on alternate bars. A faint mathematical drone bed adds glass texture beneath, feeding six stereo FX buses (2.1 s glass-hall reverb never fed by bass, Mimeophon ping-pong, Juno BBD, Dimension-D, shimmer, and tape wow/flutter) into a soft-knee mastering limiter. Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live with the particle’s horizontal side; rests flash nothing. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
         <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
         <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
 
@@ -818,9 +818,9 @@ a:hover{color:var(--active)}
   const TAU = Math.PI * 2;
   const F0 = 110.0;
   // MASTER_CEIL drives the 0..1s linear analytic verification bus; LIVE_MASTER drives
-  // live playback into the soft-knee limiter (~-15.5 to -16.5 LUFS, upfront melody).
+  // live playback into the soft-knee limiter (~-15.5 LUFS, upfront melody).
   const MASTER_CEIL = 0.42;
-  const LIVE_MASTER = 0.96;
+  const LIVE_MASTER = 1.34;
 
   const MANIFEST = [
     'alphatensor', 'funsearch', 'alphaevolve', 'cycles', 'jacobian',
@@ -1736,7 +1736,8 @@ a:hover{color:var(--active)}
   const arpScaleW = new Float32Array(ARP_SCALE_CAP);
   const midChordHz = new Float32Array(MID_SLOTS);
   const midChordW = new Float32Array(MID_SLOTS);
-  let arpScaleN = 0, midChordN = 0, arpSlot = 0, arpSeq = 0, arpTimer = 0.06, arpClock = 0, lastArpOutSec = 0;
+  let arpScaleN = 0, midChordN = 0, midBassHz = 110, arpSlot = 0, arpSeq = 0, arpClock = 0, lastArpOutSec = 0;
+  const motifPump = { bar: -1, step: 0, last: 0 };
   let arpPlucks = 0, arpLastHz = 0, arpLastPan = 0, arpLastCall = -1, arpLastVert = -1;
 
   // Single shared piecewise envelope for BOTH Web Audio GainNode scheduling and GPU particle brightness:
@@ -1751,227 +1752,319 @@ a:hover{color:var(--active)}
     return atHold * Math.exp(-(age - h) / d);
   }
 
-  // Pure just-intonation pitch lattice rooted on A = 110 Hz (exact small-integer ratios so every plate is
-  // 100% in key and crossfades seamlessly across the shared A = 55/110 Hz suite pedal).
-  const JI = {
-    A3: 220,    B3: 247.5,  C4: 264,    Cs4: 275,   D4: 293.3333, E4: 330,   F4: 352,   Fs4: 366.6667, G4: 396,   Gs4: 412.5,
-    A4: 440,    B4: 495,    C5: 528,    Cs5: 550,   D5: 586.6667, E5: 660,   F5: 704,   Fs5: 733.3333, G5: 792,   Gs5: 825,
-    A5: 880,    B5: 990,    C6: 1056,   Cs6: 1100,  D6: 1173.3333,E6: 1320,  F6: 1408,  Fs6: 1466.6667,G6: 1584,  Gs6: 1650,
-    A6: 1760,
+  // Pure just intonation anchored on each plate's own concert-pitch key root (A4 = 440 Hz tuning).
+  // Every chord, bass and melody note is root * 2^octave * ratio from this exact table, so every
+  // interval inside a plate is a small-integer ratio and nothing beats.
+  const ROOT = { A: 110, B: 123.4708, C: 130.8128, Cs: 138.5913, D: 146.8324, E: 164.8138, Fs: 92.4986, G: 97.9989 };
+  const J12 = [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 9 / 5, 15 / 8];
+  const keyNote = (root, st) => { const o = Math.floor(st / 12); return root * 2 ** o * J12[st - 12 * o]; };
+  const foldInto = (hz, lo) => { while (hz < lo) hz *= 2; while (hz >= 2 * lo) hz /= 2; return hz; };
+  const isPureOf = (root, hz) => {
+    if (!Number.isFinite(hz) || hz <= 0) return false;
+    const r = foldInto(hz / root, 1);
+    return J12.some(j => Math.abs(r / j - 1) < 1e-9);
   };
+  const MOTIF_LOOK = 0.035, MOTIF_LATE = 0.06;
+  const note = (d, t, v) => ({ d, t, v });
+  const rest = (t) => ({ d: -1, t, v: 0 });
 
-  // Thirteen in-key just-intonation 3-register sound designs (one congruent profile per plate).
-  // Every plate defines its pure just-intonation 3-act midrange chord progression (chords), singing particle
-  // melody scale (scale), drone bed balance (droneGain), physical-math arp timbre/walk/rhythm, and hall space.
+  // Thirteen composed musical miniatures — each plate is voiced by a distinct iconic synthesizer
+  // architecture (East Coast, West Coast Buchla, Make Noise Eurorack, Mutable Instruments Rings,
+  // Yamaha DX7 FM, Karplus-Strong, Juno-106 BBD, Prophet-5, Bowed Formant, Glass Harmonica, Tape)
+  // with its own key, 4-bar voice-led progression, bass articulation, motif, tempo, and stereo FX bus.
   const ARP_PROFILES = {
-    // 01 AlphaTensor (F2 rank-47): A Major Pentatonic, dyadic FM tine (2:1), Gray-code binary walk
+    // 01 AlphaTensor (F2 rank-47): A Major, Yamaha DX7 4-op Chowning FM (1:1 body + 1:14 glassy tine)
     alphatensor: {
-      name: 'F2 dyadic FM tine', mode: 'A Major Pentatonic',
-      droneGain: 0.09, tonicGain: 0.12,
-      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.A3, JI.Cs4, JI.Fs4], [JI.A3, JI.E4, JI.B4]],
-      scale: [JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Fs6, JI.A6],
-      midWave: [0, 1, 0.34, 0, 0.14, 0], midFilt: 1320, midSpread: 0.48, midGain: 0.24, space: 0.38,
-      wave: [0, 1, 0.34, 0, 0.14, 0, 0, 0, 0.05],
-      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.028,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.105,
-      filtMul: 5.8, filtEnd: 3.0, filtQ: 0.9,
-      atk: 0.0025, hold: 0.014, tau: 0.235, gain: 0.35,
-      step: (s, N) => (s ^ (s >> 1)) % N,
-      rhythm: (s) => [1.0, 0.78, 1.0, 1.24][s & 3],
+      synth: 'dx7', school: 'Yamaha DX7 4-Op FM',
+      name: 'DX7 F2 dyadic FM tine', mode: 'A Major', key: 'A', barSec: 1.55,
+      droneGain: 0.06, bassGain: 0.20, bassStyle: 'dx7',
+      prog: [[0, [4, 7, 11]], [9, [0, 4, 7]], [5, [9, 0, 4]], [7, [11, 2, 4]]],
+      sc: [4, 7, 9, 11, 12, 14, 16, 19],
+      motif: [note(0, .5, 1.0), note(2, .5, .82), note(1, .5, .74), note(4, .5, .92), rest(.5), note(3, .5, .72), note(6, .75, 1.0), note(4, .25, .72)],
+      barShift: [0, 2, 0, -1],
+      midWave: [0, 1, 0.36, 0.08, 0.14, 0], midFilt: 1650, midSpread: 0.50, midGain: 0.20, midDetune: 2.2,
+      space: 0.34, fx: {},
+      wave: [0, 1],
+      modRatio: 1.0, fmIdx: 1.35, fmTau: 0.110,
+      tineRatio: 7.0, tineIdx: 0.72, tineTau: 0.055, tineGain: 0.26,
+      overRatio: 2.0, overGain: 0.14, overTau: 0.085,
+      filtMul: 7.2, filtEnd: 3.4, filtQ: -2.4,
+      atk: 0.002, hold: 0.014, tau: 0.235, gain: 0.33,
     },
-    // 02 FunSearch (F3^8 cap set): A Minor Pentatonic, woody ternary marimba bar, cap-avoiding stride
+    // 02 FunSearch (F3^8 cap set): D Minor, Mutable Instruments Rings physical modal wood/marimba resonator
     funsearch: {
-      name: 'F3 ternary marimba bar', mode: 'A Minor Pentatonic',
-      droneGain: 0.18, tonicGain: 0.10,
-      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.D4, JI.G4], [JI.A3, JI.C4, JI.G4]],
-      scale: [JI.C5, JI.D5, JI.E5, JI.G5, JI.A5, JI.C6, JI.D6, JI.E6],
-      midWave: [0, 1, 0, 0.28, 0, 0.06], midFilt: 1220, midSpread: 0.50, midGain: 0.24, space: 0.36,
-      wave: [0, 1, 0, 0.36, 0, 0, 0.10, 0, 0, 0.04],
-      modRatio: 2.0, fmIdx: 0.22, fmTau: 0.020,
-      overRatio: 2.0, overGain: 0.24, overTau: 0.065,
-      filtMul: 5.2, filtEnd: 2.5, filtQ: 1.0,
-      atk: 0.002, hold: 0.010, tau: 0.205, gain: 0.38,
-      step: (s, N) => (s * 2 + (s % 3 === 2 ? 1 : 0)) % N,
-      rhythm: (s) => [0.85, 0.85, 1.30][s % 3],
+      synth: 'rings', school: 'Mutable Instruments Rings Modal',
+      name: 'Rings F3 modal wood bar', mode: 'D Minor', key: 'D', barSec: 1.65,
+      droneGain: 0.06, bassGain: 0.22, bassStyle: 'pluck',
+      prog: [[0, [3, 7, 2]], [8, [0, 3, 7]], [5, [8, 0, 3]], [7, [0, 2, 5]]],
+      sc: [-5, -2, 0, 2, 3, 5, 7, 10],
+      motif: [note(2, .5, 1.0), note(4, .5, .78), rest(.5), note(1, .25, .72), note(3, .25, .72), note(6, .5, .95), note(4, .25, .68), note(3, .25, .74)],
+      barShift: [0, 1, 0, -2],
+      midWave: [0, 1, 0, 0.26, 0, 0.06], midFilt: 1080, midSpread: 0.52, midGain: 0.24, midDetune: 1.2,
+      space: 0.34, fx: {},
+      wave: [0, 1, 0, 0.24, 0, 0, 0.06],
+      modalRatios: [1.0, 2.0, 3.984], modalT60: 0.52, modalBright: 3400, modalMix: 0.72,
+      modRatio: 2.0, fmIdx: 0.18, fmTau: 0.015,
+      overRatio: 2.0, overGain: 0.14, overTau: 0.055,
+      filtMul: 5.0, filtEnd: 2.2, filtQ: -2.0,
+      atk: 0.0018, hold: 0.010, tau: 0.205, gain: 0.42,
     },
-    // 03 AlphaEvolve (S^10 593 kissing spheres): A Major 7 Crystal, zonal sphere chime, 11-step orbit
+    // 03 AlphaEvolve (S^10 593 kissing spheres): E Lydian, Glass Harmonica beating modal pair + shimmer delay
     alphaevolve: {
-      name: 'S10 kissing-sphere chime', mode: 'A Major 7 Crystal',
-      droneGain: 0.10, tonicGain: 0.12,
-      chords: [[JI.A3, JI.Cs4, JI.Gs4], [JI.B3, JI.E4, JI.Gs4], [JI.A3, JI.Cs4, JI.Fs4]],
-      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Gs6],
-      midWave: [0, 1, 0.24, 0.14, 0.08, 0.05], midFilt: 1620, midSpread: 0.56, midGain: 0.24, space: 0.44,
-      wave: [0, 1, 0.24, 0.16, 0.06, 0.08],
-      modRatio: 2.0, fmIdx: 0.26, fmTau: 0.038,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.175,
-      filtMul: 6.4, filtEnd: 3.4, filtQ: 1.1,
-      atk: 0.003, hold: 0.016, tau: 0.275, gain: 0.33,
-      step: (s, N) => (s * 3) % N,
-      rhythm: (s) => (s % 11 === 10) ? 1.55 : 0.92,
+      synth: 'glass', school: 'Glass Harmonica & Shimmer',
+      name: 'S10 glass harmonica & shimmer', mode: 'E Lydian', key: 'E', barSec: 2.45,
+      droneGain: 0.06, bassGain: 0.22, bassStyle: 'bowed',
+      prog: [[0, [4, 7, 11]], [0, [2, 6, 9]], [9, [0, 4, 7]], [7, [2, 7, 9]]],
+      sc: [7, 9, 11, 12, 14, 16, 18, 19],
+      motif: [note(3, .5, .9), note(4, .25, .72), note(5, .5, .78), note(6, 1.0, 1.05), note(4, .5, .74), note(2, .5, .72), rest(.25), note(0, .5, .68)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.22, 0.04, 0.02], midFilt: 2200, midSpread: 0.62, midGain: 0.25, midDetune: 1.8,
+      space: 0.46, fx: { shim: 0.34 },
+      wave: [0, 1, 0.14, 0.03],
+      beatHz: 0.65,
+      modRatio: 2.0, fmIdx: 0.08, fmTau: 0.060,
+      overRatio: 2.0, overGain: 0.24, overTau: 0.340,
+      filtMul: 6.8, filtEnd: 3.8, filtQ: -2.8,
+      atk: 0.032, hold: 0.048, tau: 0.440, gain: 0.39,
     },
-    // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): A Quartal Sus2, plucked silk harp, 3-braid tour
+    // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): B Dorian, true fractional-delay Karplus-Strong harp
     cycles: {
-      name: 'Z_m^3 three-braid harp', mode: 'A Quartal Sus2',
-      droneGain: 0.18, tonicGain: 0.10,
-      chords: [[JI.A3, JI.B3, JI.E4], [JI.A3, JI.D4, JI.E4], [JI.B3, JI.E4, JI.G4]],
-      scale: [JI.D5, JI.E5, JI.G5, JI.A5, JI.B5, JI.D6, JI.E6, JI.G6],
-      midWave: [0, 1, 0.38, 0.18, 0.09, 0.04], midFilt: 1360, midSpread: 0.54, midGain: 0.24, space: 0.40,
-      wave: [0, 1, 0.41, 0.24, 0.16, 0.11, 0.08],
-      modRatio: 1.0, fmIdx: 0.18, fmTau: 0.018,
-      overRatio: 1.5, overGain: 0.18, overTau: 0.125,
-      filtMul: 6.4, filtEnd: 2.6, filtQ: 0.8,
-      atk: 0.0018, hold: 0.012, tau: 0.245, gain: 0.40,
-      step: (s, N) => (Math.floor(s / 3) + (s % 3) * 2) % N,
-      rhythm: (s) => [0.78, 0.78, 1.28][s % 3],
+      synth: 'ks', school: 'Karplus-Strong Plucked Harp',
+      name: 'Karplus-Strong three-braid harp', mode: 'B Dorian', key: 'B', barSec: 1.50,
+      droneGain: 0.03, bassGain: 0.24, bassStyle: 'pluck',
+      prog: [[0, [3, 7, 10]], [5, [9, 3, 7]], [8, [0, 3, 7]], [7, [10, 2, 5]]],
+      sc: [0, 3, 5, 7, 10, 12, 15, 17],
+      motif: [note(0, .5, 1.0), note(3, .5, .74), note(6, .5, .80), note(1, .5, .90), note(4, .5, .72), note(7, .5, .82),
+        note(2, .5, .88), note(5, .5, .72), note(6, .5, .80), note(3, .5, .85), note(4, .5, .72), rest(.5)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.34, 0.16, 0.08, 0.04], midFilt: 1320, midSpread: 0.56, midGain: 0.23, midDetune: 1.5,
+      space: 0.38, fx: {},
+      wave: [0, 1, 0.44, 0.26, 0.15, 0.09, 0.05],
+      ksPick: 0.22, ksDecay: 0.9965,
+      modRatio: 1.0, fmIdx: 0.10, fmTau: 0.012,
+      overRatio: 2.0, overGain: 0.10, overTau: 0.090,
+      filtMul: 6.5, filtEnd: 2.4, filtQ: -2.4,
+      atk: 0.0015, hold: 0.012, tau: 0.265, gain: 0.45,
     },
-    // 05 Jacobian (|det J| = 2, 3->1 fold): A Minor 9, octave-folded glass tine, descending 3->1 triplet
+    // 05 Jacobian (|det J| = 2, 3->1 fold): F# Minor, West Coast Buchla 259 Wavefolder + 292 Vactrol LPG
     jacobian: {
-      name: '|det J|=2 octave-fold tine', mode: 'A Minor 9',
-      droneGain: 0.12, tonicGain: 0.11,
-      chords: [[JI.A3, JI.C4, JI.E4], [JI.B3, JI.D4, JI.G4], [JI.A3, JI.E4, JI.G4]],
-      scale: [JI.C5, JI.E5, JI.G5, JI.A5, JI.B5, JI.D6, JI.E6, JI.G6],
-      midWave: [0, 1, 0.42, 0, 0.14, 0], midFilt: 1360, midSpread: 0.48, midGain: 0.23, space: 0.38,
-      wave: [0, 1, 0.46, 0, 0.18, 0, 0.06],
-      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.026,
-      overRatio: 2.0, overGain: 0.24, overTau: 0.130,
-      filtMul: 6.0, filtEnd: 3.0, filtQ: 1.0,
-      atk: 0.0022, hold: 0.012, tau: 0.230, gain: 0.35,
-      step: (s, N) => (s % 3 === 2) ? 0 : (N - 1 - (s % N)),
-      rhythm: (s) => [0.74, 0.74, 1.46][s % 3],
+      synth: 'buchla', school: 'Buchla 259 Wavefolder + 292 LPG',
+      name: 'Buchla 259/292 vactrol fold', mode: 'F# Minor', key: 'Fs', barSec: 1.70,
+      droneGain: 0.03, bassGain: 0.24, bassStyle: 'buchla',
+      prog: [[0, [2, 3, 7]], [8, [0, 3, 7]], [5, [8, 0, 3]], [7, [10, 2, 5]]],
+      sc: [3, 5, 7, 8, 10, 12, 14, 15],
+      motif: [note(7, .25, 1.0), note(6, .25, .85), note(5, .5, .92), note(4, .25, .82), note(3, .25, .76), note(2, .5, .88), note(0, 1.0, 1.0), rest(1.0)],
+      barShift: [0, -1, 0, -2],
+      midWave: [0, 1, 0.18, 0.08, 0.03], midFilt: 960, midSpread: 0.48, midGain: 0.22, midDetune: 1.0,
+      space: 0.30, fx: {},
+      wave: [0, 1],
+      foldPeak: 0.84, foldRest: 0.20, foldTau: 0.070, lpgMid: 720, lpgEnd: 260, pitchDrop: 24,
+      modRatio: 2.0, fmIdx: 0.16, fmTau: 0.022,
+      overRatio: 2.0, overGain: 0.08, overTau: 0.080,
+      filtMul: 6.8, filtEnd: 1.8, filtQ: -1.4,
+      atk: 0.0035, hold: 0.012, tau: 0.255, gain: 0.39,
     },
-    // 06 Kakeya (Gaussian directional searchlight): A Major 9, airy glass flute, smooth pendulum sweep
+    // 06 Kakeya (Gaussian searchlight): G Major 9, Roland Juno-106 DCO + Dual MN3009 BBD Stereo Chorus
     kakeya: {
-      name: 'Gaussian glass flute', mode: 'A Major 9',
-      droneGain: 0.16, tonicGain: 0.11,
-      chords: [[JI.A3, JI.Cs4, JI.B4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.Gs4]],
-      scale: [JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Fs6, JI.Gs6],
-      midWave: [0, 1, 0.48, 0.12, 0.02, 0], midFilt: 1560, midSpread: 0.62, midGain: 0.24, space: 0.46,
-      wave: [0, 1, 0.72, 0.26, 0.05],
-      modRatio: 1.0, fmIdx: 0.12, fmTau: 0.060,
-      overRatio: 2.0, overGain: 0.16, overTau: 0.195,
-      filtMul: 5.0, filtEnd: 2.8, filtQ: 0.7,
-      atk: 0.010, hold: 0.024, tau: 0.285, gain: 0.34,
-      step: (s, N) => {
-        if (N <= 1) return 0;
-        const p = 2 * (N - 1), r = s % p;
-        return r < N ? r : p - r;
-      },
-      rhythm: (s) => 1.02 + 0.18 * Math.sin(s * 0.9),
+      synth: 'juno', school: 'Roland Juno-106 + MN3009 BBD Chorus',
+      name: 'Juno-106 BBD chorus DCO', mode: 'G Major 9', key: 'G', barSec: 2.60,
+      droneGain: 0.03, bassGain: 0.24, bassStyle: 'juno',
+      prog: [[0, [4, 11, 2]], [9, [0, 7, 11]], [5, [0, 4, 9]], [7, [4, 9, 11]]],
+      sc: [4, 7, 9, 11, 12, 14, 16, 19],
+      motif: [note(0, .5, .74), note(1, .5, .80), note(2, .5, .88), note(4, .5, .96), note(6, .5, 1.05), note(7, .5, 1.0), note(5, .5, .90), note(3, .25, .78), rest(.25)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.50, 0.33, 0.24, 0.18, 0.13, 0.09], midFilt: 1480, midSpread: 0.54, midGain: 0.26, midDetune: 1.8,
+      space: 0.38, fx: { juno: 0.62 },
+      wave: [0, 1, 0.50, 0.33, 0.25, 0.19, 0.14, 0.10],
+      subGain: 0.28,
+      modRatio: 1.0, fmIdx: 0.06, fmTau: 0.045,
+      overRatio: 2.0, overGain: 0.08, overTau: 0.180,
+      filtMul: 4.8, filtEnd: 2.1, filtQ: 0.8,
+      atk: 0.016, hold: 0.028, tau: 0.335, gain: 0.39,
     },
-    // 07 Cohen-Lenstra (5-torsion class groups): A Mixolydian Pentatonic, resonant rosewood bar, mod-5 orbit
+    // 07 Cohen-Lenstra (5-torsion class groups): C Major, Make Noise Eurorack DPO + Optomix + Mimeophon
     cohenlenstra: {
-      name: '5-torsion resonant bar', mode: 'A Mixolydian Pentatonic',
-      droneGain: 0.18, tonicGain: 0.10,
-      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.B3, JI.D4, JI.G4], [JI.A3, JI.D4, JI.G4]],
-      scale: [JI.Cs5, JI.E5, JI.G5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.G6],
-      midWave: [0, 1, 0.18, 0.08, 0.04, 0.22], midFilt: 1300, midSpread: 0.50, midGain: 0.24, space: 0.38,
-      wave: [0, 1, 0.22, 0.08, 0.05, 0.30],
-      modRatio: 2.0, fmIdx: 0.24, fmTau: 0.022,
-      overRatio: 2.0, overGain: 0.26, overTau: 0.080,
-      filtMul: 5.6, filtEnd: 2.6, filtQ: 1.0,
-      atk: 0.002, hold: 0.011, tau: 0.215, gain: 0.38,
-      step: (s, N) => (s * 2 + Math.floor(s / 5)) % N,
-      rhythm: (s) => (s % 5 === 4) ? 1.44 : 0.82,
+      synth: 'makenoise', school: 'Make Noise DPO / Optomix / Mimeophon',
+      name: 'Make Noise DPO + Mimeophon', mode: 'C Major', key: 'C', barSec: 1.75,
+      droneGain: 0.03, bassGain: 0.23, bassStyle: 'optomix',
+      prog: [[0, [4, 7, 11]], [11, [2, 7, 9]], [9, [0, 7, 11]], [5, [0, 4, 9]]],
+      sc: [0, 2, 4, 7, 9, 12, 14, 16],
+      motif: [note(0, .5, 1.0), note(2, .5, .76), note(3, .5, .82), note(5, .75, .96), note(4, .25, .72), note(3, .5, .76),
+        rest(.25), note(5, .25, .82), note(3, .5, .80), note(4, .5, .86), note(2, .5, .76)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.22, 0.12, 0.06, 0.16], midFilt: 1240, midSpread: 0.50, midGain: 0.23, midDetune: 2.0,
+      space: 0.28, fx: { mimeo: 0.44 },
+      wave: [0, 1],
+      foldPeak: 0.78, foldRest: 0.22, foldTau: 0.055,
+      modRatio: 1.5, fmIdx: 1.05, fmTau: 0.065,
+      overRatio: 2.0, overGain: 0.12, overTau: 0.065,
+      filtMul: 6.2, filtEnd: 2.0, filtQ: -1.6,
+      atk: 0.0022, hold: 0.010, tau: 0.175, gain: 0.42,
     },
-    // 08 Invariant Subspaces (nilpotent geometric chain eps^j): A Aeolian Minor, crystal drop, 4-step cascade
+    // 08 Invariant Subspaces (nilpotent chain eps^j): C# Aeolian, Reel-to-Reel Tape-Warped Ambient Synth
     isp: {
-      name: 'Nilpotent geometric drop', mode: 'A Aeolian Minor',
-      droneGain: 0.18, tonicGain: 0.10,
-      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.C4, JI.F4], [JI.A3, JI.D4, JI.F4]],
-      scale: [JI.C5, JI.D5, JI.F5, JI.A5, JI.C6, JI.D6, JI.E6, JI.A6],
-      midWave: [0, 1, 0.44, 0.20, 0.09, 0.04], midFilt: 1240, midSpread: 0.48, midGain: 0.24, space: 0.40,
-      wave: [0, 1, 0.55, 0.30, 0.16, 0.09],
-      modRatio: 1.5, fmIdx: 0.22, fmTau: 0.030,
-      overRatio: 2.0, overGain: 0.18, overTau: 0.100,
-      filtMul: 5.6, filtEnd: 2.5, filtQ: 0.9,
-      atk: 0.0025, hold: 0.012, tau: 0.235, gain: 0.41,
-      step: (s, N) => ((N - 1 - (s % 4)) % N + N) % N,
-      rhythm: (s) => [1.14, 0.92, 0.78, 1.36][s & 3],
-      ampMul: (s) => 1.0 - 0.12 * (s & 3),
+      synth: 'tape', school: 'Reel-to-Reel Tape Ambient Synth',
+      name: 'Tape-warped nilpotent ambient', mode: 'C# Aeolian', key: 'Cs', barSec: 2.35,
+      droneGain: 0.03, bassGain: 0.19, bassStyle: 'tape',
+      prog: [[0, [3, 7, 10]], [8, [0, 3, 7]], [5, [8, 0, 3]], [7, [10, 2, 5]]],
+      sc: [0, 2, 3, 5, 7, 8, 10, 12],
+      motif: [note(7, .5, 1.0), note(5, .5, .86), note(3, .5, .76), note(1, .5, .64), rest(.5),
+        note(6, .25, .90), note(4, .25, .78), note(2, .25, .70), note(0, .25, .64), rest(.5)],
+      barShift: [0, -1, 0, 1],
+      midWave: [0, 1, 0.36, 0.18, 0.08, 0.03], midFilt: 1020, midSpread: 0.46, midGain: 0.19, midDetune: 4.0,
+      space: 0.40, fx: { tape: 0.44 },
+      wave: [0, 1, 0.42, 0.22, 0.10, 0.04],
+      detuneCents: 4.5,
+      modRatio: 1.5, fmIdx: 0.12, fmTau: 0.035,
+      overRatio: 2.0, overGain: 0.10, overTau: 0.110,
+      filtMul: 3.8, filtEnd: 1.9, filtQ: -2.2,
+      atk: 0.014, hold: 0.022, tau: 0.310, gain: 0.32,
     },
-    // 09 Exotic 4-Spheres (gluing matrix, dual smooth structures): A Open Fifths, antipodal dual bell
+    // 09 Exotic 4-Spheres (antipodal gluing): D Lydian, Chowning Metallic FM Bell + Antipodal Ping-Pong
     exotic4: {
-      name: 'Antipodal gluing bell', mode: 'A Open Fifths',
-      droneGain: 0.18, tonicGain: 0.10,
-      chords: [[JI.A3, JI.E4, JI.A4], [JI.A3, JI.Cs4, JI.Fs4], [JI.B3, JI.E4, JI.B4]],
-      scale: [JI.D5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.D6, JI.E6, JI.A6],
-      midWave: [0, 1, 0.16, 0.26, 0.08, 0.10], midFilt: 1480, midSpread: 0.64, midGain: 0.24, space: 0.44,
-      wave: [0, 1, 0.14, 0.32, 0.08, 0.14, 0.05],
-      modRatio: 1.5, fmIdx: 0.26, fmTau: 0.036,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.155,
-      filtMul: 5.8, filtEnd: 3.0, filtQ: 1.0,
-      atk: 0.0025, hold: 0.016, tau: 0.265, gain: 0.37,
-      step: (s, N) => (s & 1) ? (N - 1 - ((s >> 1) % N)) : ((s >> 1) % N),
-      rhythm: (s) => (s & 1) ? 1.22 : 0.86,
+      synth: 'fmbell', school: 'Chowning FM Metallic Bell',
+      name: 'Chowning antipodal FM bell', mode: 'D Lydian', key: 'D', barSec: 1.95,
+      droneGain: 0.06, bassGain: 0.20, bassStyle: 'dx7',
+      prog: [[0, [2, 4, 7]], [11, [2, 7, 11]], [9, [0, 4, 7]], [5, [9, 0, 4]]],
+      sc: [7, 9, 11, 14, 16, 18, 19, 21],
+      motif: [note(6, .5, 1.0), note(4, .5, .82), note(5, .5, .78), rest(.5), note(1, .5, .92), note(3, .5, .82), note(2, .5, .78), rest(.5)],
+      barShift: [0, 1, 0, -1],
+      sweep: (seq, d) => (d >= 4 ? 0.68 : -0.68),
+      midWave: [0, 1, 0.14, 0.24, 0.08, 0.10], midFilt: 1850, midSpread: 0.68, midGain: 0.20, midDetune: 2.0,
+      space: 0.44, fx: { mimeo: 0.28 },
+      wave: [0, 1, 0.12, 0.18, 0.06],
+      beatHz: 0.55,
+      modRatio: 2.0, fmIdx: 1.85, fmTau: 0.195,
+      overRatio: 2.0, overGain: 0.24, overTau: 0.240,
+      filtMul: 6.8, filtEnd: 3.4, filtQ: -2.0,
+      atk: 0.0022, hold: 0.018, tau: 0.320, gain: 0.33,
       overAlt: (s) => (s & 1) ? 2.0 : 1.5,
     },
-    // 10 Riemann / Dedekind zeta_K = zeta * L: A Pure Harmonic Cathedral, Dirichlet crystal bell
+    // 10 Riemann / Dedekind zeta_K = zeta * L: A Minor Cathedral, Bowed Cello / Alto Vowel Formant Choir
     riemann: {
-      name: 'Dirichlet 1/k crystal bell', mode: 'A Cathedral Major',
-      droneGain: 0.15, tonicGain: 0.11,
-      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.B3, JI.E4, JI.Gs4], [JI.A3, JI.D4, JI.Fs4]],
-      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.A6],
-      midWave: [0, 1, 0.42, 0.24, 0.14, 0.08], midFilt: 1480, midSpread: 0.58, midGain: 0.24, space: 0.46,
-      wave: [0, 1, 0.50, 0.33, 0.25, 0.20],
-      modRatio: 2.0, fmIdx: 0.26, fmTau: 0.044,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.195,
-      filtMul: 6.2, filtEnd: 3.2, filtQ: 1.1,
-      atk: 0.003, hold: 0.018, tau: 0.295, gain: 0.37,
-      step: (s, N) => {
-        if (N <= 1) return 0;
-        const seq = [0, 2, 1, 3, 2, 4, 5, 3];
-        return seq[s % seq.length] % N;
-      },
-      rhythm: (s) => (s % 6 === 5) ? 1.55 : 1.05,
+      synth: 'formant', school: 'Bowed Cello & Alto Formant Choir',
+      name: 'Cathedral bowed formant choir', mode: 'A Minor Cathedral', key: 'A', barSec: 2.80,
+      droneGain: 0.06, bassGain: 0.25, bassStyle: 'bowed',
+      prog: [[0, [2, 3, 7]], [8, [0, 3, 7]], [5, [3, 7, 8]], [7, [10, 2, 5]]],
+      sc: [0, 3, 5, 7, 10, 12, 15, 19],
+      motif: [note(3, .5, .92), note(5, .75, 1.0), note(4, .25, .74), note(2, .5, .82), rest(.5), note(2, .5, .82), note(4, .25, .74), note(5, .75, 1.0)],
+      barShift: [0, 1, 0, -2],
+      midWave: [0, 1, 0.50, 0.33, 0.25, 0.20, 0.16, 0.13, 0.10], midFilt: 1750, midSpread: 0.62, midGain: 0.30, midDetune: 3.2,
+      midFormant: true,
+      space: 0.54, fx: { shim: 0.24 },
+      wave: [0, 1, 0.50, 0.33, 0.25, 0.20, 0.16, 0.13, 0.10, 0.08],
+      formants: [[450, 6.2, 0.72], [800, 7.5, 0.42], [2800, 9.0, 0.18]], vibCents: 16, vibDelay: 0.12,
+      modRatio: 2.0, fmIdx: 0.05, fmTau: 0.060,
+      overRatio: 2.0, overGain: 0.12, overTau: 0.280,
+      filtMul: 5.5, filtEnd: 3.0, filtQ: -2.4,
+      atk: 0.038, hold: 0.055, tau: 0.420, gain: 0.48,
     },
-    // 11 abc Conjecture (radical primes 2, 3, p): A Pythagorean Fifths, radical fifth bell
+    // 11 abc Conjecture (prime radicals): E Minor 9, East Coast Moog / SH-101 24 dB Resonant Ladder
     abc: {
-      name: 'Prime-radical fifth bell', mode: 'A Pythagorean Fifths',
-      droneGain: 0.08, tonicGain: 0.13,
-      chords: [[JI.A3, JI.B3, JI.E4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.A4]],
-      scale: [JI.D5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.D6, JI.E6, JI.Fs6],
-      midWave: [0, 1, 0.36, 0.26, 0, 0.12], midFilt: 1440, midSpread: 0.56, midGain: 0.24, space: 0.42,
-      wave: [0, 1, 0.42, 0.30, 0, 0.16, 0, 0.08],
-      modRatio: 1.5, fmIdx: 0.24, fmTau: 0.028,
-      overRatio: 1.5, overGain: 0.24, overTau: 0.135,
-      filtMul: 6.0, filtEnd: 2.9, filtQ: 1.0,
-      atk: 0.0022, hold: 0.013, tau: 0.245, gain: 0.40,
-      step: (s, N) => [0, 1, 2, 4, 2, 3, 5][s % 7] % N,
-      rhythm: (s) => [0.82, 1.08, 0.82, 1.32][s & 3],
+      synth: 'moog', school: 'East Coast Moog / SH-101 24 dB Ladder',
+      name: 'Moog 24 dB ladder lead', mode: 'E Minor 9', key: 'E', barSec: 1.45,
+      droneGain: 0.05, bassGain: 0.23, bassStyle: 'moog',
+      prog: [[0, [2, 3, 7]], [8, [0, 3, 7]], [3, [0, 7, 10]], [10, [0, 5, 10]]],
+      sc: [7, 10, 12, 14, 17, 19, 22, 24],
+      motif: [note(0, .5, 1.0), note(3, .5, .82), note(6, .5, .92), rest(.25), note(2, .25, .72), note(5, .5, .88), note(1, .5, .76), note(4, .5, .92), rest(.25), note(0, .25, .74)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.48, 0.32, 0.24, 0.18, 0.14], midFilt: 1120, midSpread: 0.50, midGain: 0.19, midDetune: 4.5,
+      space: 0.30, fx: {},
+      wave: [0, 1, 0.50, 0.33, 0.25, 0.20, 0.16, 0.13, 0.11, 0.09],
+      detuneCents: 5.5, subGain: 0.24,
+      modRatio: 1.5, fmIdx: 0.05, fmTau: 0.015,
+      overRatio: 1.5, overGain: 0.06, overTau: 0.070,
+      filtMul: 5.8, filtEnd: 1.5, filtQ: 3.0,
+      atk: 0.0025, hold: 0.012, tau: 0.195, gain: 0.33,
     },
-    // 12 Schanuel (exp(tau*(z+2*pi*i*k))): A Major 9 Celesta, exact 1/k! Taylor exponential celesta
+    // 12 Schanuel (exp spiral): B Major 9, Sequential Prophet-5 / Oberheim Polysynth Brass + Dimension-D
     schanuel: {
-      name: '1/k! Taylor celesta', mode: 'A Major 9 Celesta',
-      droneGain: 0.08, tonicGain: 0.13,
-      chords: [[JI.A3, JI.Cs4, JI.Gs4], [JI.A3, JI.Cs4, JI.Fs4], [JI.B3, JI.D4, JI.Fs4]],
-      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.Gs5, JI.B5, JI.Cs6, JI.E6, JI.Gs6],
-      midWave: [0, 1, 0.46, 0.15, 0.04, 0.01], midFilt: 1620, midSpread: 0.58, midGain: 0.22, space: 0.44,
-      wave: [0, 1, 0.50, 0.167, 0.042, 0.008],
-      modRatio: 2.0, fmIdx: 0.20, fmTau: 0.044,
-      overRatio: 2.0, overGain: 0.20, overTau: 0.180,
-      filtMul: 6.2, filtEnd: 3.4, filtQ: 0.9,
-      atk: 0.003, hold: 0.017, tau: 0.285, gain: 0.32,
-      step: (s, N) => ((s % 5) + Math.floor(s / 5)) % N,
-      rhythm: (s) => (s % 5 === 4) ? 1.42 : 0.94,
+      synth: 'prophet', school: 'Prophet-5 / Oberheim Brass + Dimension-D',
+      name: 'Prophet-5 brass & Dimension-D', mode: 'B Major 9', key: 'B', barSec: 2.50,
+      droneGain: 0.03, bassGain: 0.24, bassStyle: 'prophet',
+      prog: [[0, [2, 4, 7]], [9, [0, 7, 11]], [5, [0, 4, 9]], [7, [4, 9, 11]]],
+      sc: [0, 4, 7, 9, 12, 16, 19, 21],
+      motif: [note(0, .75, .82), note(1, .5, .76), note(3, .5, .86), note(5, .5, .96), note(7, 1.0, 1.05), note(6, .25, .72), note(4, .25, .70), note(2, .25, .68)],
+      barShift: [0, 1, 0, -1],
+      midWave: [0, 1, 0.50, 0.33, 0.25, 0.20, 0.16, 0.12], midFilt: 1380, midSpread: 0.62, midGain: 0.26, midDetune: 5.5,
+      midLfoHz: 0.20, midLfoDepth: 280,
+      space: 0.42, fx: { dim: 0.55 },
+      wave: [0, 1, 0.50, 0.33, 0.25, 0.19, 0.14, 0.10],
+      detuneCents: 5.0,
+      modRatio: 2.0, fmIdx: 0.06, fmTau: 0.045,
+      overRatio: 2.0, overGain: 0.08, overTau: 0.180,
+      filtMul: 4.6, filtEnd: 1.9, filtQ: 1.4,
+      atk: 0.018, hold: 0.030, tau: 0.340, gain: 0.38,
     },
-    // 13 Tensors (shared diagonal Y vs U): A Dorian Mallet, dyadic-triadic crystal mallet
+    // 13 Tensors (shared diagonal Y vs U): A Dorian Finale, Hybrid East/West Modular (DPO Fold + Rings + Mimeophon)
     tensors: {
-      name: 'Dyadic-triadic tensor mallet', mode: 'A Dorian',
-      droneGain: 0.09, tonicGain: 0.12,
-      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.G4]],
-      scale: [JI.C5, JI.D5, JI.E5, JI.Fs5, JI.A5, JI.C6, JI.D6, JI.E6],
-      midWave: [0, 1, 0.38, 0.24, 0.10, 0], midFilt: 1420, midSpread: 0.54, midGain: 0.24, space: 0.40,
-      wave: [0, 1, 0.48, 0.32, 0.16, 0, 0.10],
-      modRatio: 1.5, fmIdx: 0.24, fmTau: 0.026,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.120,
-      filtMul: 5.8, filtEnd: 2.8, filtQ: 1.0,
-      atk: 0.0022, hold: 0.012, tau: 0.230, gain: 0.38,
-      step: (s, N) => (s & 1) ? Math.min(N - 1, ((s >> 1) % N) + 1) : ((s >> 1) % N),
-      rhythm: (s) => [0.85, 0.85, 1.16, 0.85][s & 3],
+      synth: 'hybrid', school: 'Hybrid East/West Modular Finale',
+      name: 'Hybrid East/West modular finale', mode: 'A Dorian', key: 'A', barSec: 1.68,
+      droneGain: 0.05, bassGain: 0.22, bassStyle: 'moog',
+      prog: [[0, [2, 3, 7]], [5, [3, 7, 9]], [8, [0, 3, 7]], [10, [2, 5, 7]]],
+      sc: [0, 3, 7, 10, 12, 15, 19, 21],
+      motif: [note(0, .5, 1.0), note(2, .5, .82), note(1, .5, .74), rest(.5), note(6, .5, .96), note(7, .5, .86), note(5, .5, .78), note(4, .5, 1.0)],
+      barShift: [0, 1, 0, 0],
+      midWave: [0, 1, 0.42, 0.26, 0.14, 0.08], midFilt: 1520, midSpread: 0.56, midGain: 0.21, midDetune: 3.5,
+      space: 0.38, fx: { mimeo: 0.34 },
+      wave: [0, 1, 0.44, 0.28, 0.14, 0.08],
+      foldPeak: 0.72, foldRest: 0.18, foldTau: 0.060,
+      modalRatios: [1.0, 2.0, 3.0], modalT60: 0.48, modalBright: 3800, modalMix: 0.52,
+      modRatio: 1.5, fmIdx: 0.65, fmTau: 0.045,
+      overRatio: 2.0, overGain: 0.18, overTau: 0.140,
+      filtMul: 5.8, filtEnd: 2.2, filtQ: 1.8,
+      atk: 0.0022, hold: 0.013, tau: 0.235, gain: 0.36,
     },
   };
+  // Compile each plate's key into exact just-intonation frequencies and the motif's beat grid.
+  for (const pr of Object.values(ARP_PROFILES)) {
+    const root = pr.root = ROOT[pr.key];
+    pr.bars = pr.prog.map(([b, c]) => ({
+      bass: foldInto(keyNote(root, b), 80),
+      chord: c.map(s => foldInto(keyNote(root, s), 240)).sort((x, y) => x - y)
+    }));
+    const raw = pr.sc.map(s => keyNote(root, s));
+    let k = 1;
+    while (Math.min(...raw) * k < 439.9) k *= 2;
+    pr.scale = raw.map(h => h * k);
+    pr.beats = pr.motif.reduce((s, m) => s + m.t, 0);
+    pr.beatSec = pr.barSec / pr.beats;
+    let acc = 0;
+    pr.off = pr.motif.map(m => { const o = acc; acc += m.t; return o * pr.beatSec; });
+  }
   function arpProfileFor(pl) {
     return (pl && ARP_PROFILES[pl.id]) || ARP_PROFILES.alphatensor;
+  }
+
+  // Shared bar/motif sequencer for live playback and the offline film render: every motif step lives on a
+  // fixed grid of film time (bar * barSec + offset), so both paths play the same notes in the same bars.
+  function motifBarIdx(pr, ft) { return Math.floor(ft / pr.barSec) % pr.bars.length; }
+  function motifDegree(pr, d, barIdx) {
+    const n = pr.scale.length;
+    return Math.max(0, Math.min(n - 1, d + (pr.barShift[barIdx] || 0)));
+  }
+  function motifPan(pr, seq, d) {
+    const x = pr.sweep ? pr.sweep(seq, d) : Math.sin(seq * 1.15) * 0.45;
+    return Math.max(-0.88, Math.min(0.88, x * 0.92));
+  }
+  function pumpMotif(st, pr, ft, fire) {
+    const adv = () => { if (++st.step >= pr.motif.length) { st.step = 0; st.bar++; } };
+    const evt = () => st.bar * pr.barSec + pr.off[st.step];
+    if (st.bar < 0 || ft < st.last - 0.25 || ft > st.last + 0.5) {
+      st.bar = Math.floor(ft / pr.barSec); st.step = 0;
+      while (evt() < ft - 1e-9) adv();
+    }
+    st.last = ft;
+    for (let guard = 0; guard < 16; guard++) {
+      const et = evt();
+      if (et > ft + MOTIF_LOOK) break;
+      const m = pr.motif[st.step];
+      if (m.d >= 0 && et >= ft - MOTIF_LATE) {
+        const barIdx = Math.floor(st.bar) % pr.bars.length;
+        fire(et, motifDegree(pr, m.d, barIdx), m.v, barIdx);
+      }
+      adv();
+    }
   }
 
   function resetArp() {
@@ -1988,7 +2081,7 @@ a:hover{color:var(--active)}
     twinkleCssY.fill(-1);
     arpCandN = 0;
     arpSeq = 0;
-    arpTimer = 0.06;
+    motifPump.bar = -1;
   }
 
   G.drawPoints = function (ptVerts, ptCount, opts) {
@@ -2194,6 +2287,85 @@ a:hover{color:var(--active)}
     return { src, q:filter.Q, gain:level.gain };
   }
 
+  // Pre-allocated smooth WaveShaper curves (Buchla 259, Make Noise DPO, Moog ladder, Tape hysteresis),
+  // shared mallet noise exciter, and true fractional-delay Karplus-Strong plucked-string buffers.
+  function makeFoldCurve(k, bias = 0.08, mixSin = 0.85, n = 2049) {
+    const c = new Float32Array(n);
+    const fn = (x) => Math.tanh(mixSin * Math.sin(k * (x + bias)) + (1 - mixSin) * (x + bias));
+    const y0 = fn(0);
+    let pk = 0;
+    for (let i = 0; i < n; i++) {
+      const x = (2 * i) / (n - 1) - 1;
+      const y = fn(x) - y0;
+      c[i] = y;
+      if (Math.abs(y) > pk) pk = Math.abs(y);
+    }
+    const sc = pk > 1e-6 ? 0.92 / pk : 1;
+    for (let i = 0; i < n; i++) c[i] *= sc;
+    return c;
+  }
+  function makeSatCurve(drive = 1.65, n = 1025) {
+    const c = new Float32Array(n), norm = 1 / Math.tanh(drive);
+    for (let i = 0; i < n; i++) {
+      const x = (2 * i) / (n - 1) - 1;
+      c[i] = Math.tanh(drive * x) * norm;
+    }
+    return c;
+  }
+  function makeExciterBuf(ctx, dur = 0.012) {
+    const sr = ctx.sampleRate, len = Math.max(32, Math.floor(sr * dur));
+    const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    let seed = 73856093;
+    const clickLen = Math.min(len, Math.floor(sr * 0.0018));
+    for (let i = 0; i < len; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      const noise = (seed / 2147483648) - 1;
+      const env = Math.exp(-i / (sr * 0.0032));
+      const click = i < clickLen ? 0.45 * Math.sin(PI * i / clickLen) : 0;
+      d[i] = (noise * 0.85 + click) * env;
+    }
+    return buf;
+  }
+  function makeKSBuffer(ctx, hz, pick = 0.22, decay = 0.9965, dur = 1.35) {
+    const sr = ctx.sampleRate, len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
+    const exact = sr / hz - 0.5;
+    const N = Math.max(8, Math.floor(exact));
+    const frac = Math.max(0, exact - N);
+    const apC = (1 - frac) / (1 + frac);
+    const raw = new Float32Array(N), ring = new Float32Array(N);
+    let seed = (Math.imul(Math.round(hz * 100), 2654435761) ^ 0x5f3759df) >>> 0;
+    for (let i = 0; i < N; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      raw[i] = (seed / 2147483648) - 1;
+    }
+    const pOff = Math.max(1, Math.min(N - 1, Math.round(pick * N)));
+    let mean = 0;
+    for (let i = 0; i < N; i++) { ring[i] = raw[i] - raw[(i - pOff + N) % N]; mean += ring[i]; }
+    mean /= N;
+    let pk = 0;
+    for (let i = 0; i < N; i++) { ring[i] -= mean; if (Math.abs(ring[i]) > pk) pk = Math.abs(ring[i]); }
+    const sc = pk > 1e-6 ? 0.95 / pk : 1;
+    for (let i = 0; i < N; i++) ring[i] *= sc;
+    let pos = 0, apIn = 0, apOut = 0, e2 = 0, outPk = 0;
+    const rmsWin = Math.min(len, Math.floor(sr * 0.14));
+    for (let i = 0; i < len; i++) {
+      const nxt = pos + 1 < N ? pos + 1 : 0;
+      const avg = 0.5 * (ring[pos] + ring[nxt]) * decay;
+      const y = apC * avg + apIn - apC * apOut;
+      apIn = avg; apOut = y;
+      ring[pos] = y;
+      out[i] = y;
+      pos = nxt;
+      if (i < rmsWin) e2 += y * y;
+      if (Math.abs(y) > outPk) outPk = Math.abs(y);
+    }
+    const rms = Math.sqrt(e2 / Math.max(1, rmsWin));
+    const norm = Math.min(outPk > 1e-6 ? 0.92 / outPk : 1, rms > 1e-6 ? 0.56 / rms : 1);
+    for (let i = 0; i < len; i++) out[i] *= norm;
+    return buf;
+  }
+
   function makeBank(ctx, spec) {
     const stereo = ctx.createChannelMerger(2), master = ctx.createGain();
     const split = ctx.createChannelSplitter(2), mono = ctx.createGain();
@@ -2257,11 +2429,104 @@ a:hover{color:var(--active)}
     }
     const reference = oscillator(REF,true);
     const bass = !spec && partial(REF,false,directCenter);
-    const tonic = !spec && partial(F0,false,directCenter);
+
+    // Pre-allocated nonlinear curves & buffers shared across all 13 synth schools (zero per-frame allocs).
+    const foldCurve259 = makeFoldCurve(3.8 * PI, 0.08, 0.85, 2049);
+    const foldCurveDpo = makeFoldCurve(2.8 * PI, 0.14, 0.80, 2049);
+    const satCurveLadder = makeSatCurve(1.65, 1025);
+    const satCurveTape = makeSatCurve(1.50, 1025);
+    const exciterBuf = makeExciterBuf(ctx, 0.012);
+    // Pre-render exact fractional-delay Karplus-Strong plucked harp buffers for every KS plate pitch
+    const ksBufs = new Map();
+    for (const prof of Object.values(ARP_PROFILES)) {
+      if (prof.synth === 'ks') {
+        for (const hz of prof.scale) {
+          const key = Math.round(hz * 100);
+          if (!ksBufs.has(key)) ksBufs.set(key, makeKSBuffer(ctx, hz, prof.ksPick || 0.22, prof.ksDecay || 0.9965, 1.35));
+        }
+      }
+    }
+
+    // Tier 1B: Multi-school moving bass engine (dual osc + sub + ladder/tape saturation + 24 dB dual LPF).
+    // Silent (gain 0) until tuneBass is called so the 0..1 s analytic spectrum stays exact; dry-only.
+    const bassWaves = {
+      warm: ctx.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.26, 0.06, 0.02]), { disableNormalization: true }),
+      saw: ctx.createPeriodicWave(new Float32Array(9), new Float32Array([0, 0.56, 0.28, 0.19, 0.14, 0.11, 0.09, 0.07, 0.05]), { disableNormalization: true }),
+      sub: ctx.createPeriodicWave(new Float32Array(6), new Float32Array([0, 0.78, 0, 0.24, 0, 0.08]), { disableNormalization: true }),
+      tri: ctx.createPeriodicWave(new Float32Array(6), new Float32Array([0, 0.92, 0, -0.10, 0, 0.03]), { disableNormalization: true }),
+    };
+    const bassOsc = ctx.createOscillator(), bassSub = ctx.createOscillator();
+    const bassSubGain = ctx.createGain(), bassEnv = ctx.createGain();
+    const bassSat = ctx.createWaveShaper();
+    const bassFilt1 = ctx.createBiquadFilter(), bassFilt2 = ctx.createBiquadFilter();
+    bassOsc.setPeriodicWave(bassWaves.warm);
+    bassSub.setPeriodicWave(bassWaves.sub);
+    bassOsc.frequency.value = 110;
+    bassSub.frequency.value = 55;
+    bassSubGain.gain.value = 0;
+    bassEnv.gain.value = 0;
+    bassSat.curve = satCurveLadder; bassSat.oversample = '2x';
+    bassFilt1.type = bassFilt2.type = 'lowpass';
+    bassFilt1.frequency.value = bassFilt2.frequency.value = 420;
+    bassFilt1.Q.value = bassFilt2.Q.value = -2.4;
+    bassOsc.connect(bassSat);
+    bassSub.connect(bassSubGain).connect(bassSat);
+    bassSat.connect(bassFilt1).connect(bassFilt2).connect(bassEnv).connect(directCenter);
+    sources.push(bassOsc, bassSub);
+    let lastBassHz = 0, lastBassStyle = 'warm';
+    function tuneBass(hz, gain, now, immediate = false, pr = null) {
+      const style = (pr && pr.bassStyle) || 'warm';
+      const barChanged = !immediate && Math.abs(hz - lastBassHz) > 0.25 && gain > 0.01;
+      if (style !== lastBassStyle) {
+        const w = (style === 'moog' || style === 'prophet' || style === 'juno') ? bassWaves.saw
+          : (style === 'buchla' || style === 'optomix' || style === 'tape') ? bassWaves.tri : bassWaves.warm;
+        bassOsc.setPeriodicWave(w);
+        lastBassStyle = style;
+      }
+      lastBassHz = hz;
+      const subAmt = (style === 'juno' || style === 'moog') ? 0.24 : (style === 'prophet' ? 0.16 : 0);
+      const baseCut = style === 'moog' ? 320 : style === 'buchla' ? 270 : style === 'tape' ? 260 : style === 'juno' ? 460 : 390;
+      const qVal = style === 'moog' ? 2.6 : style === 'prophet' ? 0.8 : -2.4;
+      if (immediate) {
+        bassOsc.frequency.setValueAtTime(hz, now);
+        bassSub.frequency.setValueAtTime(Math.max(45, hz * 0.5), now);
+        bassSubGain.gain.setValueAtTime(subAmt, now);
+        bassFilt1.Q.setValueAtTime(qVal, now);
+        bassFilt2.Q.setValueAtTime(qVal, now);
+        bassFilt1.frequency.setValueAtTime(baseCut, now);
+        bassFilt2.frequency.setValueAtTime(baseCut, now);
+        bassEnv.gain.setValueAtTime(gain, now);
+      } else {
+        bassOsc.frequency.setTargetAtTime(hz, now, style === 'moog' ? 0.018 : 0.042);
+        bassSub.frequency.setTargetAtTime(Math.max(45, hz * 0.5), now, 0.035);
+        bassSubGain.gain.setTargetAtTime(subAmt, now, 0.05);
+        bassFilt1.Q.setTargetAtTime(qVal, now, 0.05);
+        bassFilt2.Q.setTargetAtTime(qVal, now, 0.05);
+        if (barChanged && (style === 'moog' || style === 'buchla' || style === 'optomix' || style === 'pluck' || style === 'dx7')) {
+          const pkCut = style === 'moog' ? 1950 : style === 'buchla' ? 1250 : style === 'optomix' ? 1100 : style === 'dx7' ? 1400 : 950;
+          const decayTau = style === 'moog' ? 0.15 : style === 'optomix' ? 0.11 : style === 'pluck' ? 0.16 : 0.20;
+          bassFilt1.frequency.cancelScheduledValues(now);
+          bassFilt2.frequency.cancelScheduledValues(now);
+          bassFilt1.frequency.setValueAtTime(pkCut, now);
+          bassFilt2.frequency.setValueAtTime(pkCut, now);
+          bassFilt1.frequency.setTargetAtTime(baseCut, now, decayTau);
+          bassFilt2.frequency.setTargetAtTime(baseCut, now, decayTau);
+          const sustainFrac = style === 'optomix' ? 0.52 : style === 'pluck' ? 0.58 : style === 'buchla' ? 0.62 : 0.78;
+          bassEnv.gain.cancelScheduledValues(now);
+          bassEnv.gain.setValueAtTime(Math.min(0.32, gain * 1.18), now);
+          bassEnv.gain.setTargetAtTime(gain * sustainFrac, now + 0.02, decayTau * 1.4);
+        } else {
+          bassFilt1.frequency.setTargetAtTime(baseCut, now, 0.08);
+          bassFilt2.frequency.setTargetAtTime(baseCut, now, 0.08);
+          bassEnv.gain.setTargetAtTime(gain, now, 0.08);
+        }
+      }
+    }
     const bells = !spec || spec.zeros ? { 'ζ':partial(880,true,fx), L:partial(1320,true,fx) } : null;
     const air = !spec || spec.air ? mistSource(ctx,fx) : null;
     if (air) sources.push(air.src);
-    // Tier 2: Per-plate warm three-voice midrange harmonic chord pad (220-560 Hz)
+
+    // Tier 2: Per-plate dual-oscillator three-voice harmonic chord pad + optional Cathedral Alto Formant Choir
     const midWaves = new Map();
     for (const [id, prof] of Object.entries(ARP_PROFILES)) {
       const im = new Float32Array(prof.midWave || [0, 1, 0.22, 0.06, 0.02]);
@@ -2274,106 +2539,264 @@ a:hover{color:var(--active)}
     const midFiltL = ctx.createBiquadFilter(), midFiltR = ctx.createBiquadFilter();
     midFiltL.type = midFiltR.type = 'lowpass';
     midFiltL.frequency.value = midFiltR.frequency.value = 1320;
-    midFiltL.Q.value = midFiltR.Q.value = 0.65;
-    midFiltL.connect(stereo, 0, 0);
-    midFiltR.connect(stereo, 0, 1);
+    midFiltL.Q.value = midFiltR.Q.value = -2.2;
+    const midDryL = ctx.createGain(), midDryR = ctx.createGain();
+    midDryL.gain.value = midDryR.gain.value = 1;
+    midFiltL.connect(midDryL).connect(stereo, 0, 0);
+    midFiltR.connect(midDryR).connect(stereo, 0, 1);
 
-    // Subtle stereo glass-hall acoustic space (live playback only — bypassed in deterministic offline spec verification).
-    // Fed only by midrange chord pad, sparkling arp plucks, and bells/air (never 55-110 Hz bass).
+    // Slow Prophet-5 / Oberheim filter breathing LFO (live-only)
+    let midLfoDepth = null;
+    if (!spec) {
+      const midLfo = ctx.createOscillator();
+      midLfoDepth = ctx.createGain();
+      midLfo.type = 'sine'; midLfo.frequency.value = 0.20;
+      midLfoDepth.gain.value = 0;
+      midLfo.connect(midLfoDepth);
+      midLfoDepth.connect(midFiltL.frequency);
+      midLfoDepth.connect(midFiltR.frequency);
+      sources.push(midLfo);
+    }
+
+    // Shared Cathedral Alto "o" 3-band vowel formant choir bank on chord pad (live-only, Plate 10)
+    let midFormantGain = null;
+    if (!spec) {
+      const mfIn = ctx.createGain();
+      midFormantGain = ctx.createGain();
+      midFormantGain.gain.value = 0;
+      midFiltL.connect(mfIn); midFiltR.connect(mfIn);
+      const mfSpecs = [[450, 6.2, 0.55], [800, 7.5, 0.34], [2800, 9.0, 0.16]];
+      for (let i = 0; i < mfSpecs.length; i++) {
+        const [ff, fq, fg] = mfSpecs[i];
+        const bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = fq;
+        g.gain.value = fg;
+        mfIn.connect(bp).connect(g).connect(midFormantGain);
+      }
+      midFormantGain.connect(stereo, 0, 0);
+      midFormantGain.connect(stereo, 0, 1);
+    }
+
+    // Live-only dedicated Stereo FX Buses (all bypassed in deterministic 0..1s offline spec verification):
+    // 1) Glass-Hall Reverb  2) Make Noise Mimeophon Ping-Pong + Halo  3) Roland Juno-106 Dual MN3009 BBD Chorus
+    // 4) Roland SDD-320 Dimension-D Chorus  5) Glass Harmonica Shimmer Delay  6) Reel-to-Reel Tape Wow/Flutter Bus
     let revIn = null, revSend = null;
-    if (!spec && typeof ctx.createConvolver === 'function') {
-      revIn = ctx.createChannelMerger(2);
-      const conv = ctx.createConvolver();
-      conv.normalize = false;
-      conv.buffer = makeReverbIR(ctx);
-      revSend = ctx.createGain();
-      revSend.gain.value = 0.30;
-      const revSplit = ctx.createChannelSplitter(2);
-      revIn.connect(conv).connect(revSend).connect(revSplit);
-      revSplit.connect(stereo, 0, 0);
-      revSplit.connect(stereo, 1, 1);
-      const midRevL = ctx.createGain(), midRevR = ctx.createGain();
-      midRevL.gain.value = midRevR.gain.value = 0.58;
-      midFiltL.connect(midRevL).connect(revIn, 0, 0);
-      midFiltR.connect(midRevR).connect(revIn, 0, 1);
-      const fxRev = ctx.createGain();
-      fxRev.gain.value = 0.44;
-      fx.connect(fxRev);
-      fxRev.connect(revIn, 0, 0);
-      fxRev.connect(revIn, 0, 1);
+    let mimeoIn = null, mimeoSend = null;
+    let junoIn = null, junoSend = null;
+    let dimIn = null, dimSend = null;
+    let shimIn = null, shimSend = null;
+    let tapeIn = null, tapeSend = null;
+    if (!spec) {
+      if (typeof ctx.createConvolver === 'function') {
+        revIn = ctx.createChannelMerger(2);
+        const conv = ctx.createConvolver();
+        conv.normalize = false;
+        conv.buffer = makeReverbIR(ctx);
+        revSend = ctx.createGain();
+        revSend.gain.value = 0.30;
+        const revSplit = ctx.createChannelSplitter(2);
+        revIn.connect(conv).connect(revSend).connect(revSplit);
+        revSplit.connect(stereo, 0, 0);
+        revSplit.connect(stereo, 1, 1);
+        const midRevL = ctx.createGain(), midRevR = ctx.createGain();
+        midRevL.gain.value = midRevR.gain.value = 0.54;
+        midFiltL.connect(midRevL).connect(revIn, 0, 0);
+        midFiltR.connect(midRevR).connect(revIn, 0, 1);
+        const fxRev = ctx.createGain();
+        fxRev.gain.value = 0.44;
+        fx.connect(fxRev);
+        fxRev.connect(revIn, 0, 0);
+        fxRev.connect(revIn, 0, 1);
+      }
+      // Make Noise Mimeophon: skewed stereo ping-pong + Color LPF/HPF + Halo allpass smear + μ-rate LFO
+      mimeoIn = ctx.createGain();
+      mimeoSend = ctx.createGain(); mimeoSend.gain.value = 0;
+      const mDelL = ctx.createDelay(1.0), mDelR = ctx.createDelay(1.0);
+      mDelL.delayTime.value = 0.215; mDelR.delayTime.value = 0.285;
+      const mLpL = ctx.createBiquadFilter(), mLpR = ctx.createBiquadFilter();
+      mLpL.type = mLpR.type = 'lowpass'; mLpL.frequency.value = 2600; mLpR.frequency.value = 2250;
+      mLpL.Q.value = mLpR.Q.value = -2.5;
+      const mHpL = ctx.createBiquadFilter(), mHpR = ctx.createBiquadFilter();
+      mHpL.type = mHpR.type = 'highpass'; mHpL.frequency.value = mHpR.frequency.value = 120;
+      mHpL.Q.value = mHpR.Q.value = -3.0;
+      const mApL = ctx.createBiquadFilter(), mApR = ctx.createBiquadFilter();
+      mApL.type = mApR.type = 'allpass'; mApL.frequency.value = 780; mApR.frequency.value = 1120;
+      mApL.Q.value = mApR.Q.value = 1.4;
+      const mFbL = ctx.createGain(), mFbR = ctx.createGain();
+      mFbL.gain.value = mFbR.gain.value = 0.42;
+      const mOutL = ctx.createGain(), mOutR = ctx.createGain();
+      mOutL.gain.value = mOutR.gain.value = 0.85;
+      mimeoIn.connect(mimeoSend);
+      mimeoSend.connect(mDelL);
+      mDelL.connect(mLpL).connect(mHpL).connect(mApL);
+      mApL.connect(mFbL).connect(mDelR);
+      mDelR.connect(mLpR).connect(mHpR).connect(mApR);
+      mApR.connect(mFbR).connect(mDelL);
+      mApL.connect(mOutL).connect(stereo, 0, 0);
+      mApR.connect(mOutR).connect(stereo, 0, 1);
+      const mLfo = ctx.createOscillator(), mLfoG = ctx.createGain();
+      mLfo.type = 'sine'; mLfo.frequency.value = 0.35; mLfoG.gain.value = 0.00045;
+      mLfo.connect(mLfoG); mLfoG.connect(mDelL.delayTime); mLfoG.connect(mDelR.delayTime);
+      sources.push(mLfo);
+
+      // Roland Juno-106 Dual MN3009 BBD Stereo Chorus (0.513 Hz triangle LFO, 3.5 ± 1.85 ms, 180 deg R invert)
+      junoIn = ctx.createGain();
+      junoSend = ctx.createGain(); junoSend.gain.value = 0;
+      const jHp = ctx.createBiquadFilter(), jLp = ctx.createBiquadFilter();
+      jHp.type = 'highpass'; jHp.frequency.value = 100; jHp.Q.value = -3.0;
+      jLp.type = 'lowpass'; jLp.frequency.value = 7500; jLp.Q.value = -3.0;
+      const jDelL = ctx.createDelay(0.04), jDelR = ctx.createDelay(0.04);
+      jDelL.delayTime.value = jDelR.delayTime.value = 0.0035;
+      const jLfo = ctx.createOscillator(), jModL = ctx.createGain(), jModR = ctx.createGain();
+      jLfo.type = 'triangle'; jLfo.frequency.value = 0.513;
+      jModL.gain.value = 0.00185; jModR.gain.value = -0.00185;
+      jLfo.connect(jModL).connect(jDelL.delayTime);
+      jLfo.connect(jModR).connect(jDelR.delayTime);
+      junoIn.connect(junoSend).connect(jHp).connect(jLp);
+      jLp.connect(jDelL).connect(stereo, 0, 0);
+      jLp.connect(jDelR).connect(stereo, 0, 1);
+      midFiltL.connect(junoIn); midFiltR.connect(junoIn);
+      sources.push(jLfo);
+
+      // Roland SDD-320 Dimension-D Wide Stereo Chorus (8.5 ± 2.0 ms @ 0.32 Hz, 180 deg R invert)
+      dimIn = ctx.createGain();
+      dimSend = ctx.createGain(); dimSend.gain.value = 0;
+      const dHp = ctx.createBiquadFilter(), dLp = ctx.createBiquadFilter();
+      dHp.type = 'highpass'; dHp.frequency.value = 100; dHp.Q.value = -3.0;
+      dLp.type = 'lowpass'; dLp.frequency.value = 8000; dLp.Q.value = -3.0;
+      const dDelL = ctx.createDelay(0.04), dDelR = ctx.createDelay(0.04);
+      dDelL.delayTime.value = dDelR.delayTime.value = 0.0085;
+      const dLfo = ctx.createOscillator(), dModL = ctx.createGain(), dModR = ctx.createGain();
+      dLfo.type = 'sine'; dLfo.frequency.value = 0.32;
+      dModL.gain.value = 0.0020; dModR.gain.value = -0.0020;
+      dLfo.connect(dModL).connect(dDelL.delayTime);
+      dLfo.connect(dModR).connect(dDelR.delayTime);
+      dimIn.connect(dimSend).connect(dHp).connect(dLp);
+      dLp.connect(dDelL).connect(stereo, 0, 0);
+      dLp.connect(dDelR).connect(stereo, 0, 1);
+      midFiltL.connect(dimIn); midFiltR.connect(dimIn);
+      sources.push(dLfo);
+
+      // Glass Harmonica / Cathedral Shimmer Stereo Feedback Delay (290 / 430 ms, LPF 3.6 kHz)
+      shimIn = ctx.createGain();
+      shimSend = ctx.createGain(); shimSend.gain.value = 0;
+      const sDelL = ctx.createDelay(1.0), sDelR = ctx.createDelay(1.0);
+      sDelL.delayTime.value = 0.290; sDelR.delayTime.value = 0.430;
+      const sLpL = ctx.createBiquadFilter(), sLpR = ctx.createBiquadFilter();
+      sLpL.type = sLpR.type = 'lowpass'; sLpL.frequency.value = sLpR.frequency.value = 3600;
+      sLpL.Q.value = sLpR.Q.value = -2.5;
+      const sHp = ctx.createBiquadFilter();
+      sHp.type = 'highpass'; sHp.frequency.value = 240; sHp.Q.value = -3.0;
+      const sFbL = ctx.createGain(), sFbR = ctx.createGain();
+      sFbL.gain.value = sFbR.gain.value = 0.42;
+      shimIn.connect(shimSend).connect(sHp);
+      sHp.connect(sDelL); sHp.connect(sDelR);
+      sDelL.connect(sLpL); sLpL.connect(sFbL).connect(sDelR); sLpL.connect(stereo, 0, 0);
+      sDelR.connect(sLpR); sLpR.connect(sFbR).connect(sDelL); sLpR.connect(stereo, 0, 1);
+
+      // Reel-to-Reel Tape Wow (0.55 Hz) + Flutter (7.2 Hz) + Magnetic Hysteresis + Head Bump Bus
+      tapeIn = ctx.createGain();
+      tapeSend = ctx.createGain(); tapeSend.gain.value = 0;
+      const tDelL = ctx.createDelay(0.05), tDelR = ctx.createDelay(0.05);
+      tDelL.delayTime.value = 0.012; tDelR.delayTime.value = 0.0135;
+      const wowLfo = ctx.createOscillator(), wowG = ctx.createGain();
+      wowLfo.type = 'sine'; wowLfo.frequency.value = 0.55; wowG.gain.value = 0.0014;
+      const flutLfo = ctx.createOscillator(), flutG = ctx.createGain();
+      flutLfo.type = 'sine'; flutLfo.frequency.value = 7.2; flutG.gain.value = 0.00009;
+      wowLfo.connect(wowG); flutLfo.connect(flutG);
+      wowG.connect(tDelL.delayTime); wowG.connect(tDelR.delayTime);
+      flutG.connect(tDelL.delayTime); flutG.connect(tDelR.delayTime);
+      const tSat = ctx.createWaveShaper(); tSat.curve = satCurveTape; tSat.oversample = '2x';
+      const tHp = ctx.createBiquadFilter(); tHp.type = 'highpass'; tHp.frequency.value = 140; tHp.Q.value = -3.0;
+      const tBump = ctx.createBiquadFilter(); tBump.type = 'peaking'; tBump.frequency.value = 165; tBump.Q.value = 1.2; tBump.gain.value = 2.5;
+      const tLp = ctx.createBiquadFilter(); tLp.type = 'lowpass'; tLp.frequency.value = 1480; tLp.Q.value = -2.2;
+      tapeIn.connect(tapeSend).connect(tSat).connect(tHp).connect(tBump).connect(tLp);
+      tLp.connect(tDelL).connect(stereo, 0, 0);
+      tLp.connect(tDelR).connect(stereo, 0, 1);
+      midFiltL.connect(tapeIn); midFiltR.connect(tapeIn);
+      sources.push(wowLfo, flutLfo);
     }
 
     const midBasePans = [-1, 0, 1];
     const midVoices = [];
     let midWaveKey = 'alphatensor';
     for (let k = 0; k < MID_SLOTS; k++) {
-      const osc = ctx.createOscillator(), env = ctx.createGain();
+      const osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      const env = ctx.createGain(), g1 = ctx.createGain(), g2 = ctx.createGain();
       const l = ctx.createGain(), r = ctx.createGain();
       osc.setPeriodicWave(defaultMidWave);
-      osc.frequency.value = 220 * (k + 1);
+      osc2.setPeriodicWave(defaultMidWave);
+      osc.frequency.value = osc2.frequency.value = 220 * (k + 1);
+      osc.detune.value = -2.0; osc2.detune.value = 2.0;
+      g1.gain.value = 0.55; g2.gain.value = 0.45;
       env.gain.value = 0;
       const p0 = midBasePans[k] * 0.48;
       l.gain.value = (1 - p0) * 0.5;
       r.gain.value = (1 + p0) * 0.5;
-      osc.connect(env);
+      osc.connect(g1).connect(env);
+      osc2.connect(g2).connect(env);
       env.connect(l).connect(midFiltL);
       env.connect(r).connect(midFiltR);
-      sources.push(osc);
-      midVoices.push({ osc, env: env.gain, l: l.gain, r: r.gain, hz: 0 });
+      sources.push(osc, osc2);
+      midVoices.push({ osc, osc2, env: env.gain, l: l.gain, r: r.gain, hz: 0 });
     }
     function tuneMid(chordHz, chordN, dry, now, immediate = false, pr = null) {
       const prof = pr || ARP_PROFILES.alphatensor;
       const wKey = Object.keys(ARP_PROFILES).find(k => ARP_PROFILES[k] === prof) || 'alphatensor';
       if (midWaveKey !== wKey) {
         const w = midWaves.get(wKey) || defaultMidWave;
-        for (const mv of midVoices) mv.osc.setPeriodicWave(w);
+        for (const mv of midVoices) { mv.osc.setPeriodicWave(w); mv.osc2.setPeriodicWave(w); }
         midWaveKey = wKey;
       }
       const cutoff = prof.midFilt || 1320;
       const spreadMid = prof.midSpread || 0.48;
-      const totalMid = prof.midGain || 0.090;
-      if (immediate) {
-        midFiltL.frequency.setValueAtTime(cutoff, now);
-        midFiltR.frequency.setValueAtTime(cutoff, now);
-      } else {
-        midFiltL.frequency.setTargetAtTime(cutoff, now, 0.08);
-        midFiltR.frequency.setTargetAtTime(cutoff, now, 0.08);
+      const totalMid = prof.midGain || 0.22;
+      const det = prof.midDetune || 1.5;
+      const fxCfg = prof.fx || {};
+      const ramp = (p, val, tau) => immediate ? p.setValueAtTime(val, now) : p.setTargetAtTime(val, now, tau);
+      ramp(midFiltL.frequency, cutoff, 0.08);
+      ramp(midFiltR.frequency, cutoff, 0.08);
+      const midQ = prof.synth === 'prophet' ? 1.2 : prof.synth === 'juno' ? 0.4 : -2.2;
+      ramp(midFiltL.Q, midQ, 0.08);
+      ramp(midFiltR.Q, midQ, 0.08);
+      if (midLfoDepth) ramp(midLfoDepth.gain, (prof.midLfoDepth || 0) * dry, 0.14);
+      if (midFormantGain) {
+        const fmOn = prof.midFormant ? 0.62 * dry : 0;
+        ramp(midFormantGain.gain, fmOn, 0.12);
+        ramp(midDryL.gain, prof.midFormant ? 0.52 : 1.0, 0.12);
+        ramp(midDryR.gain, prof.midFormant ? 0.52 : 1.0, 0.12);
       }
-      if (revSend) {
-        const spAmt = (prof.space || 0.30) * dry;
-        if (immediate) revSend.gain.setValueAtTime(spAmt, now);
-        else revSend.gain.setTargetAtTime(spAmt, now, 0.12);
-      }
+      if (revSend) ramp(revSend.gain, (prof.space || 0.34) * dry, 0.12);
+      if (mimeoSend) ramp(mimeoSend.gain, (fxCfg.mimeo || 0) * dry, 0.10);
+      if (junoSend) ramp(junoSend.gain, (fxCfg.juno || 0) * dry, 0.10);
+      if (dimSend) ramp(dimSend.gain, (fxCfg.dim || 0) * dry, 0.10);
+      if (shimSend) ramp(shimSend.gain, (fxCfg.shim || 0) * dry, 0.12);
+      if (tapeSend) ramp(tapeSend.gain, (fxCfg.tape || 0) * dry, 0.12);
+
       const perVoice = chordN > 0 ? Math.min(0.088, totalMid / chordN) : 0;
       for (let k = 0; k < MID_SLOTS; k++) {
         const mv = midVoices[k];
         const p = midBasePans[k] * spreadMid;
-        if (immediate) {
-          mv.l.setValueAtTime((1 - p) * 0.5, now);
-          mv.r.setValueAtTime((1 + p) * 0.5, now);
-        } else {
-          mv.l.setTargetAtTime((1 - p) * 0.5, now, 0.08);
-          mv.r.setTargetAtTime((1 + p) * 0.5, now, 0.08);
-        }
+        ramp(mv.l, (1 - p) * 0.5, 0.08);
+        ramp(mv.r, (1 + p) * 0.5, 0.08);
+        ramp(mv.osc.detune, -det, 0.06);
+        ramp(mv.osc2.detune, det, 0.06);
         if (k < chordN && dry > 0.01) {
           const hz = chordHz[k], g = perVoice * dry;
-          if (immediate) {
-            mv.osc.frequency.setValueAtTime(hz, now);
-            mv.env.setValueAtTime(g, now);
-          } else {
-            mv.osc.frequency.setTargetAtTime(hz, now, 0.065);
-            mv.env.setTargetAtTime(g, now, 0.095);
-          }
+          ramp(mv.osc.frequency, hz, 0.065);
+          ramp(mv.osc2.frequency, hz, 0.065);
+          ramp(mv.env, g, 0.095);
           mv.hz = hz;
         } else {
-          if (immediate) mv.env.setValueAtTime(0, now);
-          else mv.env.setTargetAtTime(0, now, 0.085);
+          ramp(mv.env, 0, 0.085);
         }
       }
     }
 
-    // Tier 3: Four-voice physical-math arpeggiator with per-plate PeriodicWave, decaying FM index,
-    // independent overtone decay, dynamic brightness lowpass, and real-time stereo particle panning
+    // Tier 3: Four-slot modular 13-synth-school melody rig (DX7 4-op FM, Rings Modal, Glass Harmonica,
+    // Karplus-Strong Harp, Buchla 259/292 Wavefolder+LPG, Juno-106 BBD, Make Noise DPO/Optomix/Mimeophon,
+    // Tape Ambient, Chowning Bell, Bowed Formant Choir, Moog 24 dB Ladder, Prophet-5 Brass, Hybrid Modular).
+    // Every voice terminates through `v.env` (exact `evalArpEnv`) -> `v.l/v.r` stereo particle panning!
     const arpWaves = new Map();
     for (const [id, prof] of Object.entries(ARP_PROFILES)) {
       const im = new Float32Array(prof.wave);
@@ -2382,36 +2805,129 @@ a:hover{color:var(--active)}
       if (l1 > 1) for (let i = 1; i < im.length; i++) im[i] /= l1;
       arpWaves.set(id, ctx.createPeriodicWave(new Float32Array(im.length), im, { disableNormalization: true }));
     }
+    const subSquareWave = ctx.createPeriodicWave(new Float32Array(8), new Float32Array([0, 0.72, 0, 0.24, 0, 0.12, 0, 0.06]), { disableNormalization: true });
     const defaultArpWave = arpWaves.get('alphatensor');
+    // Shared 5.2 Hz bowed expressivo vibrato LFO (enabled live on Bowed Formant Choir)
+    const vibLfo = ctx.createOscillator();
+    vibLfo.type = 'sine'; vibLfo.frequency.value = 5.2;
+    sources.push(vibLfo);
+
     const arpVoices = [];
     for (let k = 0; k < ARP_SLOTS; k++) {
-      const osc = ctx.createOscillator(), env = ctx.createGain();
+      const osc = ctx.createOscillator(), oscGain = ctx.createGain();
+      const osc2 = ctx.createOscillator(), osc2Gain = ctx.createGain();
+      const subOsc = ctx.createOscillator(), subGain = ctx.createGain();
       const modOsc = ctx.createOscillator(), fmGain = ctx.createGain();
+      const mod2Osc = ctx.createOscillator(), fm2Gain = ctx.createGain();
       const overOsc = ctx.createOscillator(), overEnv = ctx.createGain();
-      const filt = ctx.createBiquadFilter();
-      const l = ctx.createGain(), r = ctx.createGain();
-      osc.setPeriodicWave(defaultArpWave);
-      osc.frequency.value = 880;
-      modOsc.type = 'sine'; modOsc.frequency.value = 1760; fmGain.gain.value = 0;
-      modOsc.connect(fmGain).connect(osc.frequency);
+      const vibGain = ctx.createGain();
+      osc.setPeriodicWave(defaultArpWave); osc.frequency.value = 880; oscGain.gain.value = 1;
+      osc2.setPeriodicWave(defaultArpWave); osc2.frequency.value = 880; osc2Gain.gain.value = 0;
+      subOsc.setPeriodicWave(subSquareWave); subOsc.frequency.value = 440; subGain.gain.value = 0;
+      modOsc.type = 'sine'; modOsc.frequency.value = 880; fmGain.gain.value = 0;
+      mod2Osc.type = 'sine'; mod2Osc.frequency.value = 6160; fm2Gain.gain.value = 0;
       overOsc.type = 'sine'; overOsc.frequency.value = 1760; overEnv.gain.value = 0;
-      env.gain.value = 0;
-      filt.type = 'lowpass'; filt.frequency.value = 4800; filt.Q.value = 1.0;
+      vibGain.gain.value = 0;
+      modOsc.connect(fmGain).connect(osc.frequency);
+      mod2Osc.connect(fm2Gain).connect(osc2.frequency);
+      vibLfo.connect(vibGain); vibGain.connect(osc.detune); vibGain.connect(osc2.detune);
+
+      // Pre-shaper bus feeding parallel clean / Buchla 259 wavefolder / Make Noise DPO folder / Ladder-Tape sat
+      const oscBus = ctx.createGain();
+      osc.connect(oscGain).connect(oscBus);
+      osc2.connect(osc2Gain).connect(oscBus);
+      subOsc.connect(subGain).connect(oscBus);
+
+      const postShape = ctx.createGain();
+      const dryPath = ctx.createGain(); dryPath.gain.value = 1;
+      oscBus.connect(dryPath).connect(postShape);
+
+      const foldDrive = ctx.createGain(), foldShaper = ctx.createWaveShaper();
+      const foldDc = ctx.createBiquadFilter(), foldOut = ctx.createGain();
+      foldDrive.gain.value = 0; foldShaper.curve = foldCurve259; foldShaper.oversample = '4x';
+      foldDc.type = 'highpass'; foldDc.frequency.value = 30; foldDc.Q.value = -3.0;
+      foldOut.gain.value = 0;
+      oscBus.connect(foldDrive).connect(foldShaper).connect(foldDc).connect(foldOut).connect(postShape);
+
+      const dpoDrive = ctx.createGain(), dpoShaper = ctx.createWaveShaper(), dpoOut = ctx.createGain();
+      dpoDrive.gain.value = 0; dpoShaper.curve = foldCurveDpo; dpoShaper.oversample = '4x';
+      dpoOut.gain.value = 0;
+      oscBus.connect(dpoDrive).connect(dpoShaper).connect(dpoOut).connect(postShape);
+
+      const satIn = ctx.createGain(), satShaper = ctx.createWaveShaper(), satOut = ctx.createGain();
+      satIn.gain.value = 0; satShaper.curve = satCurveLadder; satShaper.oversample = '2x';
+      satOut.gain.value = 0;
+      oscBus.connect(satIn).connect(satShaper).connect(satOut).connect(postShape);
+
+      // Dual cascaded 12 dB = 24 dB/oct filter (Moog/SH-101/Prophet ladder OR Buchla 259 LPF + 292 LPG)
+      const filt1 = ctx.createBiquadFilter(), filt2 = ctx.createBiquadFilter();
+      filt1.type = filt2.type = 'lowpass';
+      filt1.frequency.value = filt2.frequency.value = 4800;
+      filt1.Q.value = filt2.Q.value = -2.4;
+      const filtOut = ctx.createGain(); filtOut.gain.value = 1;
+      postShape.connect(filt1).connect(filt2).connect(filtOut);
+
+      // Parallel 3-band Resonator / Formant Bank (Mutable Instruments Rings modal modes OR Alto Vowel Formants)
+      const resIn = ctx.createGain(), excLPF = ctx.createBiquadFilter();
+      excLPF.type = 'lowpass'; excLPF.frequency.value = 3400; excLPF.Q.value = 1.5;
+      const oscToRes = ctx.createGain(); oscToRes.gain.value = 0;
+      oscBus.connect(oscToRes).connect(resIn);
+      excLPF.connect(resIn);
+      const resBP = [], resGain = [], resOut = ctx.createGain();
+      resOut.gain.value = 0;
+      for (let m = 0; m < 3; m++) {
+        const bp = ctx.createBiquadFilter(), mg = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = 440 * (m + 1); bp.Q.value = 24;
+        mg.gain.value = 0;
+        resIn.connect(bp).connect(mg).connect(resOut);
+        resBP.push(bp); resGain.push(mg);
+      }
+
+      // Karplus-Strong acoustic harp body resonance EQ (240 Hz body + 2200 Hz bridge air)
+      const ksIn = ctx.createGain();
+      const ksBody1 = ctx.createBiquadFilter(), ksBody2 = ctx.createBiquadFilter();
+      ksBody1.type = 'peaking'; ksBody1.frequency.value = 240; ksBody1.Q.value = 2.6; ksBody1.gain.value = 3.2;
+      ksBody2.type = 'peaking'; ksBody2.frequency.value = 2200; ksBody2.Q.value = 2.0; ksBody2.gain.value = 2.2;
+      ksIn.connect(ksBody1).connect(ksBody2);
+
+      // Shared main VCA (`v.env` — exact `evalArpEnv`) + stereo particle panner (`v.l` / `v.r`)
+      const env = ctx.createGain(); env.gain.value = 0;
+      filtOut.connect(env);
+      resOut.connect(env);
+      ksBody2.connect(env);
+
+      const l = ctx.createGain(), r = ctx.createGain();
       l.gain.value = 0.5; r.gain.value = 0.5;
-      osc.connect(env).connect(filt);
-      overOsc.connect(overEnv).connect(filt);
-      filt.connect(l).connect(stereo, 0, 0);
-      filt.connect(r).connect(stereo, 0, 1);
+      env.connect(l).connect(stereo, 0, 0);
+      env.connect(r).connect(stereo, 0, 1);
+      overOsc.connect(overEnv);
+      overEnv.connect(l);
+      overEnv.connect(r);
+
+      // Live-only per-plate FX sends (controlled cleanly by shared bus send levels in `tuneMid`)
       if (revIn) {
         const arpRevL = ctx.createGain(), arpRevR = ctx.createGain();
-        arpRevL.gain.value = arpRevR.gain.value = 0.90;
+        arpRevL.gain.value = arpRevR.gain.value = 0.85;
         l.connect(arpRevL).connect(revIn, 0, 0);
         r.connect(arpRevR).connect(revIn, 0, 1);
       }
-      sources.push(osc, modOsc, overOsc);
+      if (mimeoIn) { env.connect(mimeoIn); }
+      if (junoIn) { env.connect(junoIn); }
+      if (dimIn) { env.connect(dimIn); }
+      if (shimIn) { overEnv.connect(shimIn); }
+      if (tapeIn) { env.connect(tapeIn); }
+
+      sources.push(osc, osc2, subOsc, modOsc, mod2Osc, overOsc);
       arpVoices.push({
-        osc, env: env.gain, modOsc, fmGain: fmGain.gain,
-        overOsc, overEnv: overEnv.gain, filt, l: l.gain, r: r.gain, waveKey: 'alphatensor',
+        osc, oscGain: oscGain.gain, osc2, osc2Gain: osc2Gain.gain, subOsc, subGain: subGain.gain,
+        modOsc, fmGain: fmGain.gain, mod2Osc, fm2Gain: fm2Gain.gain,
+        overOsc, overEnv: overEnv.gain, vibGain: vibGain.gain,
+        dryPath: dryPath.gain, foldDrive: foldDrive.gain, foldOut: foldOut.gain,
+        dpoDrive: dpoDrive.gain, dpoOut: dpoOut.gain, satIn: satIn.gain, satOut: satOut.gain,
+        filt1, filt2, filtOut: filtOut.gain,
+        excLPF, oscToRes: oscToRes.gain, resBP, resGain, resOut: resOut.gain,
+        ksIn, ksSrc: null, excSrc: null,
+        env: env.gain, l: l.gain, r: r.gain, waveKey: 'alphatensor',
         t0: -1e9, atk: 0.003, hold: 0.012, tau: 0.18, amp: 0, v0: 0
       });
     }
@@ -2424,9 +2940,12 @@ a:hover{color:var(--active)}
     function pluckArp(slot, hz, pan, amp, prof, seq, now) {
       const v = arpVoices[slot & 3];
       const pr = prof || ARP_PROFILES.alphatensor;
+      const syn = pr.synth || 'dx7';
       const wKey = Object.keys(ARP_PROFILES).find(k => ARP_PROFILES[k] === pr) || 'alphatensor';
       if (v.waveKey !== wKey) {
-        v.osc.setPeriodicWave(arpWaves.get(wKey) || defaultArpWave);
+        const w = arpWaves.get(wKey) || defaultArpWave;
+        v.osc.setPeriodicWave(w);
+        v.osc2.setPeriodicWave(w);
         v.waveKey = wKey;
       }
       const p = Math.max(-0.88, Math.min(0.88, pan));
@@ -2434,35 +2953,230 @@ a:hover{color:var(--active)}
       // Exact continuity on slot reuse: compute residual tail at `now` using the shared piecewise envelope
       const prevAbs = v.amp > 0 ? v.amp * evalArpEnv(now - v.t0, v.atk, v.hold, v.tau, v.v0) : 0;
       const v0 = g > 1e-9 ? Math.min(1, prevAbs / g) : 0;
+      const kls = Math.min(1, Math.pow(261.6 / Math.max(110, hz), 0.65)); // FM keyboard level scaling
       const overRatio = pr.overAlt ? pr.overAlt(seq) : pr.overRatio;
-      const fStart = Math.min(11500, hz * pr.filtMul);
-      const fEnd = Math.min(7200, Math.max(1200, hz * pr.filtEnd));
+
+      // Cleanly stop any prior one-shot KS or Rings exciter buffer on this voice slot
+      if (v.ksSrc) { try { v.ksSrc.stop(now); } catch (_) {} v.ksSrc = null; }
+      if (v.excSrc) { try { v.excSrc.stop(now); } catch (_) {} v.excSrc = null; }
+
+      // Reset routing switches at `now`
+      v.oscGain.cancelScheduledValues(now); v.osc2Gain.cancelScheduledValues(now); v.subGain.cancelScheduledValues(now);
+      v.dryPath.cancelScheduledValues(now); v.foldDrive.cancelScheduledValues(now); v.foldOut.cancelScheduledValues(now);
+      v.dpoDrive.cancelScheduledValues(now); v.dpoOut.cancelScheduledValues(now);
+      v.satIn.cancelScheduledValues(now); v.satOut.cancelScheduledValues(now);
+      v.filtOut.cancelScheduledValues(now); v.oscToRes.cancelScheduledValues(now); v.resOut.cancelScheduledValues(now);
+      v.fmGain.cancelScheduledValues(now); v.fm2Gain.cancelScheduledValues(now); v.vibGain.cancelScheduledValues(now);
+      v.osc.detune.cancelScheduledValues(now); v.osc2.detune.cancelScheduledValues(now);
+      v.osc.frequency.cancelScheduledValues(now); v.osc2.frequency.cancelScheduledValues(now);
+      v.filt1.frequency.cancelScheduledValues(now); v.filt2.frequency.cancelScheduledValues(now);
+
+      v.oscGain.setValueAtTime(1, now); v.osc2Gain.setValueAtTime(0, now); v.subGain.setValueAtTime(0, now);
+      v.dryPath.setValueAtTime(1, now); v.foldDrive.setValueAtTime(0, now); v.foldOut.setValueAtTime(0, now);
+      v.dpoDrive.setValueAtTime(0, now); v.dpoOut.setValueAtTime(0, now);
+      v.satIn.setValueAtTime(0, now); v.satOut.setValueAtTime(0, now);
+      v.filtOut.setValueAtTime(1, now); v.oscToRes.setValueAtTime(0, now); v.resOut.setValueAtTime(0, now);
+      v.fmGain.setValueAtTime(0, now); v.fm2Gain.setValueAtTime(0, now); v.vibGain.setValueAtTime(0, now);
+      v.osc.detune.setValueAtTime(0, now); v.osc2.detune.setValueAtTime(0, now);
 
       v.osc.frequency.setValueAtTime(hz, now);
+      v.osc2.frequency.setValueAtTime(hz, now);
+      v.subOsc.frequency.setValueAtTime(Math.max(55, hz * 0.5), now);
       v.modOsc.frequency.setValueAtTime(Math.min(14000, hz * pr.modRatio), now);
       v.overOsc.frequency.setValueAtTime(Math.min(14000, hz * overRatio), now);
+
+      const fStart = Math.min(12000, hz * pr.filtMul);
+      const fEnd = Math.min(7200, Math.max(420, hz * pr.filtEnd));
+      v.filt1.Q.setValueAtTime(pr.filtQ, now);
+      v.filt2.Q.setValueAtTime(pr.filtQ, now);
+      v.filt1.frequency.setValueAtTime(fStart, now);
+      v.filt2.frequency.setValueAtTime(fStart, now);
+      v.filt1.frequency.setTargetAtTime(fEnd, now, Math.max(0.03, pr.tau * 0.55));
+      v.filt2.frequency.setTargetAtTime(fEnd, now, Math.max(0.03, pr.tau * 0.55));
+
+      // Per-school synthesizer topology configuration
+      if (syn === 'dx7') {
+        // Yamaha DX7 4-op FM: Pair 1 (1:1 Rhodes body) + Pair 2 (1:14/7 glassy tine +4 cents)
+        const fm1 = Math.min(12000, hz * pr.modRatio);
+        v.fmGain.setValueAtTime(fm1 * pr.fmIdx * kls, now);
+        v.fmGain.setTargetAtTime(fm1 * 0.14 * kls, now, pr.fmTau);
+        let tRat = pr.tineRatio || 7.0;
+        while (hz * tRat > 9500 && tRat > 2.5) tRat *= 0.5;
+        const fm2 = hz * tRat;
+        v.mod2Osc.frequency.setValueAtTime(fm2, now);
+        v.fm2Gain.setValueAtTime(fm2 * (pr.tineIdx || 0.72) * kls, now);
+        v.fm2Gain.setTargetAtTime(0, now, pr.tineTau || 0.055);
+        v.osc2.detune.setValueAtTime(4.0, now);
+        v.oscGain.setValueAtTime(0.76, now);
+        v.osc2Gain.setValueAtTime(pr.tineGain || 0.26, now);
+        v.osc2Gain.setTargetAtTime(0.02, now, 0.095);
+      } else if (syn === 'buchla') {
+        // West Coast Buchla 259 Wavefolder + 292 VTL5C3 Two-Stage Vactrol LPG
+        if (!spec && pr.pitchDrop) {
+          v.osc.frequency.setValueAtTime(hz + pr.pitchDrop, now);
+          v.osc.frequency.setTargetAtTime(hz, now, 0.016);
+        }
+        v.dryPath.setValueAtTime(0.32, now); // Buchla 259 direct sine path
+        v.foldOut.setValueAtTime(0.68, now);
+        const fPk = (pr.foldPeak || 0.84) * Math.min(1, Math.pow(330 / Math.max(220, hz), 0.35));
+        v.foldDrive.setValueAtTime(fPk, now);
+        v.foldDrive.setTargetAtTime(pr.foldRest || 0.20, now, pr.foldTau || 0.070);
+        // filt1 = 259 fixed 1.6 kHz output softener; filt2 = 292 two-stage vactrol LPG
+        v.filt1.Q.setValueAtTime(-3.0, now);
+        v.filt1.frequency.setValueAtTime(Math.max(1600, hz * 2.4), now);
+        v.filt2.Q.setValueAtTime(-1.4, now);
+        v.filt2.frequency.setValueAtTime(Math.min(8000, hz * 7.0), now);
+        v.filt2.frequency.setTargetAtTime(Math.max(hz * 1.4, pr.lpgMid || 720), now, 0.032);
+        v.filt2.frequency.setTargetAtTime(Math.max(hz * 1.05, pr.lpgEnd || 260), now + 0.055, 0.19);
+      } else if (syn === 'makenoise') {
+        // Make Noise DPO (linear FM -> asymmetric folder) + Optomix damped vactrol LPG -> Mimeophon
+        const fm1 = Math.min(12000, hz * pr.modRatio);
+        v.fmGain.setValueAtTime(fm1 * pr.fmIdx * kls, now);
+        v.fmGain.setTargetAtTime(fm1 * 0.12 * kls, now, pr.fmTau);
+        v.dryPath.setValueAtTime(0.34, now);
+        v.dpoOut.setValueAtTime(0.66, now);
+        v.dpoDrive.setValueAtTime((pr.foldPeak || 0.78) * Math.min(1, Math.pow(330 / Math.max(220, hz), 0.35)), now);
+        v.dpoDrive.setTargetAtTime(pr.foldRest || 0.22, now, pr.foldTau || 0.055);
+        v.filt1.Q.setValueAtTime(-2.6, now);
+        v.filt2.Q.setValueAtTime(-1.6, now);
+        v.filt2.frequency.setValueAtTime(Math.min(9000, hz * 6.4), now);
+        v.filt2.frequency.setTargetAtTime(Math.max(hz * 1.2, 520), now, 0.035);
+      } else if (syn === 'rings') {
+        // Mutable Instruments Rings: mallet noise impulse exciting 3 tuned modal bandpass resonators
+        v.filtOut.setValueAtTime(0.56, now);
+        v.resOut.setValueAtTime(pr.modalMix || 0.72, now);
+        v.excLPF.frequency.setValueAtTime(pr.modalBright || 3400, now);
+        const ratios = pr.modalRatios || [1, 2, 3.984], t60 = pr.modalT60 || 0.52;
+        const maxF = ctx.sampleRate * 0.40;
+        for (let m = 0; m < 3; m++) {
+          const fk = hz * ratios[m];
+          if (fk < maxF) {
+            const qk = Math.max(18, Math.min(92, (t60 * Math.pow(0.72, m) * fk) / 2.2));
+            v.resBP[m].frequency.setValueAtTime(fk, now);
+            v.resBP[m].Q.setValueAtTime(qk, now);
+            const wt = (m === 0 ? 0.58 : m === 1 ? 0.34 : 0.20) * Math.sqrt(qk / 20);
+            v.resGain[m].gain.setValueAtTime(wt, now);
+          } else {
+            v.resGain[m].gain.setValueAtTime(0, now);
+          }
+        }
+        const exc = ctx.createBufferSource();
+        exc.buffer = exciterBuf;
+        exc.connect(v.excLPF);
+        exc.start(now);
+        v.excSrc = exc;
+      } else if (syn === 'ks') {
+        // True Pre-Rendered Fractional-Delay Karplus-Strong Plucked Harp + Acoustic Body EQ
+        const ksBuf = ksBufs.get(Math.round(hz * 100));
+        if (ksBuf) {
+          v.filtOut.setValueAtTime(0.18, now); // subtle fundamental anchor
+          const src = ctx.createBufferSource();
+          src.buffer = ksBuf;
+          src.connect(v.ksIn);
+          src.start(now);
+          v.ksSrc = src;
+        }
+      } else if (syn === 'glass') {
+        // Glass Harmonica: beating modal twin pair (f0 + f0 + 0.65 Hz) + delayed +12 st shimmer halo
+        v.oscGain.setValueAtTime(0.52, now);
+        v.osc2Gain.setValueAtTime(0.48, now);
+        v.osc2.frequency.setValueAtTime(hz + (spec ? 0 : (pr.beatHz || 0.65)), now);
+      } else if (syn === 'fmbell') {
+        // Chowning FM Metallic Bell: decaying 1:2 / 1:1.5 index + 0.55 Hz beating twin
+        const fm1 = Math.min(12000, hz * pr.modRatio);
+        v.fmGain.setValueAtTime(fm1 * pr.fmIdx * kls, now);
+        v.fmGain.setTargetAtTime(fm1 * 0.06 * kls, now, pr.fmTau);
+        v.oscGain.setValueAtTime(0.68, now);
+        v.osc2Gain.setValueAtTime(0.30, now);
+        v.osc2.frequency.setValueAtTime(hz + (spec ? 0 : (pr.beatHz || 0.55)), now);
+      } else if (syn === 'formant') {
+        // Bowed Cello / Alto Vowel Formant Choir: sawtooth + delayed 5.2 Hz vibrato -> 3 parallel formants
+        v.filtOut.setValueAtTime(0.46, now);
+        v.oscToRes.setValueAtTime(0.95, now);
+        v.resOut.setValueAtTime(0.62, now);
+        const fms = pr.formants || [[450, 6.2, 0.72], [800, 7.5, 0.42], [2800, 9.0, 0.18]];
+        for (let m = 0; m < 3; m++) {
+          v.resBP[m].frequency.setValueAtTime(fms[m][0], now);
+          v.resBP[m].Q.setValueAtTime(fms[m][1], now);
+          v.resGain[m].gain.setValueAtTime(fms[m][2], now);
+        }
+        if (!spec && pr.vibCents) {
+          v.vibGain.setValueAtTime(0, now);
+          v.vibGain.setTargetAtTime(pr.vibCents, now + (pr.vibDelay || 0.12), 0.14);
+        }
+      } else if (syn === 'moog') {
+        // East Coast Moog / SH-101: dual detuned saws + sub-square -> tanh ladder sat -> 24 dB resonant LPF
+        const det = pr.detuneCents || 5.5;
+        v.osc.detune.setValueAtTime(-det, now);
+        v.osc2.detune.setValueAtTime(det, now);
+        v.oscGain.setValueAtTime(0.42, now);
+        v.osc2Gain.setValueAtTime(0.36, now);
+        v.subGain.setValueAtTime(pr.subGain || 0.22, now);
+        v.dryPath.setValueAtTime(0, now);
+        v.satIn.setValueAtTime(0.95, now);
+        v.satOut.setValueAtTime(0.72, now); // headroom for +6 dB cascaded 24 dB resonance
+      } else if (syn === 'juno') {
+        // Roland Juno-106 DCO: saw + sub-square -> warm 24 dB LPF -> Dual MN3009 BBD Chorus
+        v.oscGain.setValueAtTime(0.68, now);
+        v.subGain.setValueAtTime(pr.subGain || 0.28, now);
+      } else if (syn === 'prophet') {
+        // Sequential Prophet-5 / Oberheim Polysynth Brass: dual detuned saws -> warm 24 dB brass sweep
+        const det = pr.detuneCents || 5.0;
+        v.osc.detune.setValueAtTime(-det, now);
+        v.osc2.detune.setValueAtTime(det, now);
+        v.oscGain.setValueAtTime(0.52, now);
+        v.osc2Gain.setValueAtTime(0.46, now);
+      } else if (syn === 'tape') {
+        // Reel-to-Reel Tape Ambient: warm detuned pair -> tape saturation -> dark magnetic roll-off -> wow/flutter bus
+        const det = pr.detuneCents || 4.5;
+        v.osc.detune.setValueAtTime(-det, now);
+        v.osc2.detune.setValueAtTime(det, now);
+        v.oscGain.setValueAtTime(0.54, now);
+        v.osc2Gain.setValueAtTime(0.44, now);
+        v.dryPath.setValueAtTime(0, now);
+        v.satIn.setValueAtTime(0.92, now);
+        v.satOut.setValueAtTime(0.92, now);
+      } else if (syn === 'hybrid') {
+        // Plate 13 Hybrid Finale: alternates West Coast DPO Fold (Y) & Modal Resonator + East Coast Filter (U)
+        if (seq & 1) {
+          const fm1 = Math.min(12000, hz * pr.modRatio);
+          v.fmGain.setValueAtTime(fm1 * pr.fmIdx * kls, now);
+          v.fmGain.setTargetAtTime(0, now, pr.fmTau);
+          v.dryPath.setValueAtTime(0.38, now);
+          v.dpoOut.setValueAtTime(0.62, now);
+          v.dpoDrive.setValueAtTime(pr.foldPeak || 0.72, now);
+          v.dpoDrive.setTargetAtTime(pr.foldRest || 0.18, now, pr.foldTau || 0.060);
+        } else {
+          v.filtOut.setValueAtTime(0.62, now);
+          v.resOut.setValueAtTime(pr.modalMix || 0.52, now);
+          v.excLPF.frequency.setValueAtTime(pr.modalBright || 3800, now);
+          const ratios = pr.modalRatios || [1, 2, 3], maxF = ctx.sampleRate * 0.40;
+          for (let m = 0; m < 3; m++) {
+            const fk = hz * ratios[m];
+            if (fk < maxF) {
+              const qk = Math.max(18, Math.min(84, (0.48 * Math.pow(0.72, m) * fk) / 2.2));
+              v.resBP[m].frequency.setValueAtTime(fk, now);
+              v.resBP[m].Q.setValueAtTime(qk, now);
+              v.resGain[m].gain.setValueAtTime((m === 0 ? 0.54 : 0.28) * Math.sqrt(qk / 20), now);
+            } else v.resGain[m].gain.setValueAtTime(0, now);
+          }
+          const exc = ctx.createBufferSource();
+          exc.buffer = exciterBuf; exc.connect(v.excLPF); exc.start(now);
+          v.excSrc = exc;
+        }
+      }
 
       v.l.cancelScheduledValues(now);
       v.r.cancelScheduledValues(now);
       v.l.setValueAtTime((1 - p) * 0.5, now);
       v.r.setValueAtTime((1 + p) * 0.5, now);
 
-      // Decaying FM index (Sound of Math keyTine primitive: glassy strike melts into pure tone)
-      v.fmGain.cancelScheduledValues(now);
-      v.fmGain.setValueAtTime(hz * pr.fmIdx, now);
-      v.fmGain.setTargetAtTime(0, now, pr.fmTau);
-
-      // Independent mallet/bell overtone decay (Sound of Math keyBar / keyBell primitive)
+      // Independent overtone / shimmer ghost envelope
       v.overEnv.cancelScheduledValues(now);
       v.overEnv.setValueAtTime(0, now);
-      v.overEnv.setTargetAtTime(g * pr.overGain, now, pr.atk);
+      const ovAtk = syn === 'glass' ? Math.max(0.06, pr.atk * 2.2) : pr.atk;
+      v.overEnv.setTargetAtTime(g * pr.overGain, now, ovAtk);
       v.overEnv.setTargetAtTime(0, now + pr.hold * 0.6, pr.overTau);
-
-      // Dynamic brightness filter sweep
-      v.filt.Q.setValueAtTime(pr.filtQ, now);
-      v.filt.frequency.cancelScheduledValues(now);
-      v.filt.frequency.setValueAtTime(fStart, now);
-      v.filt.frequency.setTargetAtTime(fEnd, now, Math.max(0.03, pr.tau * 0.55));
 
       // Main carrier amplitude envelope anchored at exact v0*g so Web Audio matches evalArpEnv sample-for-sample
       v.env.cancelScheduledValues(now);
@@ -2482,12 +3196,20 @@ a:hover{color:var(--active)}
       }
     }
     function silenceExtras(now) {
-      if (tonic) { tonic.cancelScheduledValues(now); tonic.setTargetAtTime(0, now, 0.015); }
+      bassEnv.gain.cancelScheduledValues(now); bassEnv.gain.setTargetAtTime(0, now, 0.015);
       for (const mv of midVoices) { mv.env.cancelScheduledValues(now); mv.env.setTargetAtTime(0, now, 0.015); }
+      if (mimeoSend) mimeoSend.gain.setTargetAtTime(0, now, 0.02);
+      if (junoSend) junoSend.gain.setTargetAtTime(0, now, 0.02);
+      if (dimSend) dimSend.gain.setTargetAtTime(0, now, 0.02);
+      if (shimSend) shimSend.gain.setTargetAtTime(0, now, 0.02);
+      if (tapeSend) tapeSend.gain.setTargetAtTime(0, now, 0.02);
       for (const v of arpVoices) {
+        if (v.ksSrc) { try { v.ksSrc.stop(now); } catch (_) {} v.ksSrc = null; }
+        if (v.excSrc) { try { v.excSrc.stop(now); } catch (_) {} v.excSrc = null; }
         v.env.cancelScheduledValues(now); v.env.setTargetAtTime(0, now, 0.012);
         v.overEnv.cancelScheduledValues(now); v.overEnv.setTargetAtTime(0, now, 0.010);
         v.fmGain.cancelScheduledValues(now); v.fmGain.setTargetAtTime(0, now, 0.010);
+        v.fm2Gain.cancelScheduledValues(now); v.fm2Gain.setTargetAtTime(0, now, 0.010);
         v.amp = 0; v.v0 = 0;
       }
     }
@@ -2534,29 +3256,30 @@ a:hover{color:var(--active)}
       if (!spec) {
         const curPl = plate();
         const pr = arpProfileFor(curPl);
-        // Sculpt raw mathematical drone bed so consonant chords & upfront melody lead cleanly in key,
-        // while keeping the pure A = 110 Hz tonic warm and raising the bridge pedal seamlessly across plates.
+        // Keep the mathematical drone bed a faint glass texture so the plate's own key leads; the moving warm
+        // bass carries each bar's true root, and the bridge pedal rises seamlessly across plates.
         setDroneGain(mix(pr.droneGain, 0.55, bridge), now, false);
-        if (tonic) set(tonic, (pr.tonicGain || 0.10) * dry, now);
         buildMidChord(sp, curPl);
+        tuneBass(midBassHz, pr.bassGain * dry, now, false, pr);
         tuneMid(midChordHz, midChordN, dry, now, false, pr);
       }
     }
     if (spec) tune(spec,0);
     for (const src of sources) src.start(start);
-    return { master, mono, fx, start, reference, tune, bells, air, midVoices, tuneMid, arpVoices, pluckArp, panArp, setDroneGain, silenceExtras };
+    return { master, mono, fx, start, reference, tune, bells, air, midVoices, tuneMid, tuneBass, arpVoices, pluckArp, panArp, setDroneGain, silenceExtras };
   }
 
-  function buildMidChord(spec, pl) {
-    const pr = arpProfileFor(pl || plate());
-    const prog = (pl && pl.film && Number.isFinite(pl.film.progress)) ? pl.film.progress : 0;
-    const actIdx = prog < 0.36 ? 0 : prog < 0.72 ? 1 : 2;
-    const voicing = pr.chords[actIdx] || pr.chords[0];
-    midChordN = Math.min(MID_SLOTS, voicing.length);
+  // Select the plate's current bar from film time (timeSec overrides it for deterministic checks).
+  function buildMidChord(spec, pl, timeSec) {
+    const p = pl || plate(), pr = arpProfileFor(p);
+    const ft = timeSec !== undefined ? timeSec : (p && p.film && Number.isFinite(p.film.time)) ? p.film.time : 0;
+    const bar = pr.bars[motifBarIdx(pr, ft)];
+    midChordN = Math.min(MID_SLOTS, bar.chord.length);
     for (let i = 0; i < midChordN; i++) {
-      midChordHz[i] = voicing[i];
+      midChordHz[i] = bar.chord[i];
       midChordW[i] = 1 / (1 + 0.15 * i);
     }
+    midBassHz = bar.bass;
     return midChordN;
   }
 
@@ -2594,12 +3317,12 @@ a:hover{color:var(--active)}
     const canFire = ui.playing && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
     if (canFire && arpCandN > 0) {
       buildArpScale(spec, pl);
-      arpTimer -= dt;
-      if (arpTimer <= 0 && arpScaleN > 0) {
-        const pr = arpProfileFor(pl);
-        const N = arpScaleN;
+      const pr = arpProfileFor(pl);
+      const N = arpScaleN;
+      const ft = pl.film.time;
+      pumpMotif(motifPump, pr, ft, (evtT, noteIdx, vel) => {
         const seq = arpSeq++;
-        const noteIdx = ((pr.step(seq, N) % N) + N) % N;
+        const lead = Math.max(0, evtT - ft);
         const hz = arpScaleHz[noteIdx];
         const pitchNorm = N > 1 ? noteIdx / (N - 1) : 0.5;
         const targetY = -0.52 + 1.04 * pitchNorm;
@@ -2613,7 +3336,7 @@ a:hover{color:var(--active)}
             if (twinkleCall[s] === cid && twinkleVert[s] === vid) repeatPenalty += 2.5;
           }
           const dy = Math.abs(arpCandY[k] - targetY);
-          const sweepX = Math.sin(seq * 1.15) * 0.45;
+          const sweepX = pr.sweep ? pr.sweep(seq, noteIdx) : Math.sin(seq * 1.15) * 0.45;
           const dx = Math.abs(arpCandX[k] - sweepX) * 0.35;
           const sc = dy + dx + repeatPenalty;
           if (sc < bestScore) { bestScore = sc; best = k; }
@@ -2624,12 +3347,11 @@ a:hover{color:var(--active)}
         // Pan strongly with the particle's horizontal side/direction (-0.88 left .. +0.88 right)
         const pan = Math.max(-0.88, Math.min(0.88, px * 0.92));
         const energy = Math.max(0, Math.min(1, pl.film.energy));
-        const ampMul = pr.ampMul ? pr.ampMul(seq) : 1.0;
-        const amp = pr.gain * ampMul * (0.72 + 0.28 * Math.min(1, pa)) * (1 - ui.bridge) * (0.78 + 0.22 * energy);
+        const amp = pr.gain * vel * (0.72 + 0.28 * Math.min(1, pa)) * (1 - ui.bridge) * (0.78 + 0.22 * energy);
 
         // Schedule onset on the exact AudioContext render clock (with 4ms lookahead so audio thread never clips onset);
         // visual brightness evaluates the identical piecewise envelope at speaker output time `outSec`.
-        const t0 = audioRunning ? Math.max(A.bank.start, A.ctx.currentTime + 0.004) : outSec;
+        const t0 = audioRunning ? Math.max(A.bank.start, A.ctx.currentTime + 0.004 + lead) : outSec + lead;
         arpSlot = (arpSlot + 1) & 3;
         let v0 = 0;
         if (audible && audioRunning) {
@@ -2649,12 +3371,9 @@ a:hover{color:var(--active)}
         arpLastPan = pan;
         arpLastCall = cid;
         arpLastVert = vid;
-
-        const baseStep = mix(0.205, 0.125, energy);
-        arpTimer = baseStep * pr.rhythm(seq);
-      }
-    } else if (!ui.playing || document.hidden || A.bgSuspended) {
-      arpTimer = Math.min(arpTimer, 0.08);
+      });
+    } else {
+      motifPump.bar = -1;
     }
 
     // Evaluate the exact shared piecewise envelope at speaker output time `outSec` (zero arbitrary offset)
@@ -2662,7 +3381,7 @@ a:hover{color:var(--active)}
       const o = k * 4;
       const age = outSec - twinkleT0[k];
       let env = 0;
-      if (twinkleT0[k] > 0 && twinkleCall[k] >= 0 && age >= 0 && age < 1.8 && !document.hidden && !A.bgSuspended) {
+      if (twinkleT0[k] > 0 && twinkleCall[k] >= 0 && age >= 0 && age < 3.0 && !document.hidden && !A.bgSuspended) {
         env = evalArpEnv(age, twinkleAtk[k], twinkleHold[k], twinkleTau[k], twinkleV0[k]);
       }
       twinkleBuf[o] = twinkleCall[k];
@@ -2770,7 +3489,7 @@ a:hover{color:var(--active)}
     } else {
       A.bgSuspended = false;
       ui.lastFrame = 0;
-      arpTimer = Math.max(arpTimer, 0.10);
+      motifPump.bar = -1;
       if (ui.soundOn && !ui.userMuted && A.ctx && A.ctx.state === 'suspended') {
         A.ctx.resume().catch(() => {});
       }
@@ -2801,7 +3520,7 @@ a:hover{color:var(--active)}
     const pr = arpProfileFor(plate);
     const scaleN = buildArpScale(spec, plate);
     const scale = Array.from(arpScaleHz.subarray(0, scaleN));
-    const midN = buildMidChord(spec, plate);
+    const midN = buildMidChord(spec, plate, 0);
     const midChord = Array.from(midChordHz.subarray(0, midN));
     const octx = new OAC(4, SR + Math.floor(0.40 * SR), SR);
     const bank = makeBank(octx,spec), channels = octx.createChannelMerger(4);
@@ -2817,6 +3536,7 @@ a:hover{color:var(--active)}
     if (bank.air) bank.air.gain.setValueAtTime(.06,1);
     if (bank.bells) { strike(bank.bells['ζ'],1); strike(bank.bells.L,1.125); }
     if (midChord.length) bank.tuneMid(midChordHz, midN, 1, 1.0, true, pr);
+    bank.tuneBass(pr.bars[0].bass, pr.bassGain, 1.0, true, pr);
     if (scale.length) {
       bank.pluckArp(0, scale[0],  0.75, pr.gain, pr, 0, 1.02);
       bank.pluckArp(1, scale[scale.length - 1], -0.75, pr.gain, pr, 1, 1.22);
@@ -2868,11 +3588,12 @@ a:hover{color:var(--active)}
     const peakRatio = predictedPeak ? tonePeak/predictedPeak : null;
     const match = predictedPeak < 1e-9 ? tonePeak < 1e-9 :
       corr > .9999 && Math.abs(rmsRatio - 1) < .001 && Math.abs(peakRatio - 1) < .001;
-    // Verify every chord and melody pitch lies strictly on the pure just-intonation lattice rooted at A = 110 Hz
-    const jiSet = Object.values(JI);
-    const isJI = (hz) => Number.isFinite(hz) && jiSet.some(j => Math.abs(j - hz) / j < 1e-4);
-    const arpInKey = scale.length >= 6 && scale.every(hz => hz >= 520 && hz <= 1800 && isJI(hz));
-    const midInKey = midChord.length === 3 && midChord.every(hz => hz >= 219 && hz <= 520 && isJI(hz));
+    // Every melody pitch is finite and in 440..2200 Hz and on the plate's pure just lattice; every bar's bass and
+    // chord is finite, pure over the key root and inside the pad (210..540 Hz) / bass (73..165 Hz) registers.
+    const arpInKey = scale.length >= 6 && pr.scale.every(hz => Number.isFinite(hz) && hz >= 439.9 && hz <= 2200 && isPureOf(pr.root, hz));
+    const midInKey = pr.bars.length === 4 && pr.beats > 0 && pr.barSec >= 1.25 && pr.barSec <= 3.20 && pr.bars.every(b =>
+      Number.isFinite(b.bass) && b.bass >= 73 && b.bass <= 165 && isPureOf(pr.root, b.bass) &&
+      b.chord.length === 3 && b.chord.every(hz => Number.isFinite(hz) && hz >= 210 && hz <= 540 && isPureOf(pr.root, hz)));
     // Isolate right-side (+0.75 pan at 1.02s) and left-side (-0.75 pan at 1.22s) arp stereo phasors
     // scaling the subtracted 0..1s baseline by pr.droneGain since droneGain steps to pr.droneGain at t=1.0s
     const dg = pr.droneGain;
@@ -2933,7 +3654,8 @@ a:hover{color:var(--active)}
     }
     const envSyncOk = preOnsetMax === 0 && maxEnvErr < 5e-4;
     effects.arp = {
-      profile: pr.name, scale, midChord, inKey: arpInKey, midInKey,
+      profile: pr.name, mode: pr.mode, key: pr.key, scale, midChord, bars: pr.bars.map(b => ({ bass: b.bass, chord: b.chord })),
+      inKey: arpInKey, midInKey,
       pluckMag: +arpMag.toFixed(6), rightPanOk, leftPanOk, stereoPanOk: arpLR,
       maxEnvErr: +maxEnvErr.toExponential(2), envSyncOk
     };
@@ -2977,21 +3699,21 @@ a:hover{color:var(--active)}
       const fadeOut = seg.fadeOut ?? (si === segments.length - 1 ? 0.55 : 0.28);
       const stepDt = 0.10;
       const startFilm = seg.startFilmSec ?? (pl.film.duration * 0.28);
-
+      const dur = pl.film.duration;
       // Master envelope across segment
       bank.master.gain.setValueAtTime(si === 0 ? 0 : LIVE_MASTER * 0.45, t0);
       bank.master.gain.linearRampToValueAtTime(LIVE_MASTER, t0 + Math.min(fadeIn, seg.durSec * 0.35));
       bank.master.gain.setValueAtTime(LIVE_MASTER, Math.max(t0 + fadeIn, t1 - fadeOut));
       bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 ? 0 : LIVE_MASTER * 0.45, t1);
 
-      // Step film spectrum + 3-act JI chords + tonic + sculpted drone
+      // Step film spectrum + 4-bar voice-led chords + moving bass + faint drone bed
       for (let dt = 0; dt < seg.durSec; dt += stepDt) {
-        const ft = (startFilm + dt) % pl.film.duration;
+        const ft = (startFilm + dt) % dur;
         pl.film.seek(ft);
         bank.tune(pl.getSpectrum(), t0 + dt, 0, 0);
       }
 
-      // Schedule upfront JI particle melody plucks (explicit list or exact pr.step/rhythm walk)
+      // Schedule the particle melody (explicit list, or the same bar/motif sequencer live playback runs)
       let slot = 0;
       if (Array.isArray(seg.plucks) && seg.plucks.length) {
         for (const pk of seg.plucks) {
@@ -3002,22 +3724,21 @@ a:hover{color:var(--active)}
           }
         }
       } else {
-        const scale = pr.scale;
-        let pt = t0 + 0.06, seq = 0;
-        while (pt < t1 - 0.10) {
-          const ft = (startFilm + (pt - t0)) % pl.film.duration;
-          pl.film.seek(ft);
-          const energy = Math.max(0, Math.min(1, pl.film.energy));
-          const noteIdx = ((pr.step(seq, scale.length) % scale.length) + scale.length) % scale.length;
-          const hz = scale[noteIdx];
-          const pan = Math.max(-0.82, Math.min(0.82, Math.sin(seq * 1.15) * 0.72));
-          const ampMul = pr.ampMul ? pr.ampMul(seq) : 1.0;
-          const amp = pr.gain * ampMul * (0.86 + 0.14 * energy);
-          bank.pluckArp(slot, hz, pan, amp, pr, seq, pt);
-          slot = (slot + 1) & 3;
-          const baseStep = mix(0.205, 0.125, energy);
-          pt += baseStep * pr.rhythm(seq);
-          seq++;
+        const pump = { bar: -1, step: 0, last: 0 };
+        let seq = 0;
+        for (let dt = 0; dt < seg.durSec - 0.10; dt += 0.01) {
+          const ft = (startFilm + dt) % dur;
+          pumpMotif(pump, pr, ft, (evtT, noteIdx, vel) => {
+            const pt = t0 + dt + Math.max(0, evtT - ft);
+            if (pt >= t1 - 0.10) return;
+            pl.film.seek(ft);
+            const energy = Math.max(0, Math.min(1, pl.film.energy));
+            const pan = motifPan(pr, seq, noteIdx);
+            const amp = pr.gain * vel * (0.86 + 0.14 * energy);
+            bank.pluckArp(slot, pr.scale[noteIdx], pan, amp, pr, seq, pt);
+            slot = (slot + 1) & 3;
+            seq++;
+          });
         }
       }
       cursor = t1;

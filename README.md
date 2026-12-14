@@ -1,42 +1,172 @@
+<samp>
+
 # What AI Math Looks Like
 
-[Open in the browser](https://aimath.lookmom.art/) · Thirteen interactive volumetric WebGL2 plates with live drafting commentary and harmonic synthesis.
+Thirteen interactive WebGL2 plates, in chronological order from 2022 to 2026, give a face to mathematics found or checked with AI at Google DeepMind, Anthropic and OpenAI. Each plate is drawn in blown glass beside a live 2D drafting commentary, and is scored in pure just intonation across thirteen distinct Web Audio synthesiser architectures. The page computes the exact finite witness in your browser and labels what is only illustration.
 
-An independent Lookmom visual and acoustic folio tracing published AI mathematics breakthroughs from **2022 to 2026** across **Google DeepMind**, **Anthropic**, and **OpenAI**.
+[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 46 s · 9.3 MB  ·  [X sharing pack](docs/x-pack.md)
 
-## The Thirteen Plates (2022–2026)
+## The film
 
-1. **Forty-Seven Products** (`#alphatensor`) · 2022-10-05 · Google DeepMind — Exact $\mathbb{F}_2$ rank-47 decomposition of $\langle 4,4,4\rangle$ matrix multiplication, beating Strassen's 1969 bound of 49 ([Nature](https://www.nature.com/articles/s41586-022-05172-4))
-2. **No Three on a Line** (`#funsearch`) · 2023-12-14 · Google DeepMind — Exact 512-point cap set in $\mathbb{F}_3^8$ verified across all $130{,}816$ unordered pairs ([Nature](https://www.nature.com/articles/s41586-023-06924-6))
-3. **593 Kissing Spheres** (`#alphaevolve`) · 2025-05-14 · Google DeepMind — Exact 593-sphere kissing configuration in $\mathbb{R}^{11}$ and rank-48 complex $\langle 4,4,4\rangle$ tensor decomposition ([arXiv:2506.13131](https://arxiv.org/abs/2506.13131))
-4. **Claude's Cycles** (`#cycles`) · 2026-02-28 · Anthropic — Knuth's exact 3-line decomposition of $(\mathbb{Z}/m\mathbb{Z})^3$ into three edge-disjoint directed Hamiltonian cycles for odd $m \ge 3$ ([Knuth note](https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf))
-5. **Three Sheets, One Point** (`#jacobian`) · 2026-07-19 · Anthropic — Exact degree-(7, 6, 4) counterexample $F:\mathbb{C}^3\to\mathbb{C}^3$ with symbolic $\det J(F)\equiv -2$ and 3-to-1 fiber $F(p_0)=F(p_+)=F(p_-)$ ([Alpöge announcement](https://x.com/__alpoge__/status/2079028340955197566) · [Isabelle AFP](https://www.isa-afp.org/entries/Jacobian_Counterexample.html))
-6. **The Imaginary Searchlight** (`#kakeya`) · 2026-10-26 · OpenAI — Half-wave propagator $U(T) = e^{-iT|D|}$ and imaginary light-ray filter $G(\nu) = e^{-\ell N(1-\omega\cdot\nu)}$ ([openai/math F079](https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026))
-7. **Average Five-Torsion** (`#cohenlenstra`) · 2026-12-02 · Google DeepMind — Exact 5-torsion class-group counts $|\mathrm{Cl}(\Delta)[5]|$ across 1,246 negative fundamental discriminants ($|\Delta| \le 4096$) approaching the Cohen–Lenstra mean $2$ ([google-deepmind/superhuman](https://github.com/google-deepmind/superhuman/blob/main/cohen_lenstra/average_5_torsion.pdf))
-8. **No Invariant Plane** (`#isp`) · 2026-12-02 · Anthropic — Exact rational $10\times 10$ finite nilpotent block perturbation $S = x + \varepsilon R$ with $S^2 = \varepsilon y$, $S^{10}=0$, $S^9\neq 0$, leaking an invariant plane ([anthropics/formal-math](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf))
-9. **Exotic Four-Spheres** (`#exotic4`) · 2026-12-04 / 07 · OpenAI & Anthropic — Dual study of skein-lasagna oriented torus wafers (04 Dec) and the $(-1, 3)$ logarithmic-transform gluing matrix $A = \bigl[\begin{smallmatrix}0&-1\\1&3\end{smallmatrix}\bigr]$ (07 Dec) ([openai/math F381](https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf) · [Manolescu outline](https://github.com/manolesc/ExoticFourSphere/blob/main/outline.pdf))
-10. **Two Kinds of Zero** (`#riemann`) · 2026-12-12 · OpenAI — Dedekind zeta factorization $\zeta_{\mathbb{Q}(\sqrt{-3})}(s) = \zeta(s)\,L(s,\chi_{-3})$ ([openai/math F384](https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026))
-11. **The Three Marks** (`#abc`) · 2026-12-12 · OpenAI — Hopf link of $XY(X+Y)$ marked points and the extremal family $1 + (3^{2^j}-1) = 3^{2^j}$ ([openai/math F383](https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026))
-12. **Five Paths, One Period** (`#schanuel`) · 2026-12-12 · OpenAI — Five exponential lifts $(1, i\pi, \pi, \log\pi, e\log\pi) \mapsto (e, -1, e^\pi, \pi, \pi^e)$ with period $2\pi i$ ([openai/math F382](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026))
-13. **Same Rank, Different Cost** (`#tensors`) · 2026-12-12 · OpenAI — Shared diagonal $Y$ vs little Coppersmith–Winograd $U$ on the unit triangle ([openai/math F382](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026))
+<a href="https://aimath.lookmom.art/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/poster.jpg">
+    <img src="docs/preview.webp" alt="A glass lattice of forty-seven products turns beside a drafting rail, then the film passes through all thirteen plates: a cap set, kissing spheres, three Hamiltonian cycles, a folded polynomial map and the December 2026 preprints." width="100%">
+  </picture>
+</a>
 
-## Controls
+A silent preview across all thirteen plates. The download above is the whole film with sound.
 
-- **Play (`Space` or center triangle):** Starts the 165-second 13-plate chronological suite with harmonic sound and legato transitions.
-- **Chronological Index (`2022 — 2026`):** Click, scroll, or use `←` / `→` / `↑` / `↓` to jump to any plate; stays on the chosen plate for 3 full cycles before rejoining the suite.
-- **Stage drag:** Orbit in 3D or drag plate handles directly.
-- **Ruler:** Drag or focus and use `←` / `→` to step parameters; `S` toggles sound; `R` or double-click resets.
+Drag a plate to orbit it. Scrub the timeline to move through the film. Press <kbd>Space</kbd> to play or pause, <kbd>←</kbd> and <kbd>→</kbd> to change plates, <kbd>S</kbd> for sound and <kbd>R</kbd> to reset.
 
-## Notes & Independence
+## Thirteen plates
 
-Each plate computes exact finite witnesses in the browser beside clearly labelled peer-reviewed breakthroughs, unrefereed preprints, conjectures, or visual/acoustic interpretations. Nothing rendered here proves any theorem, and this independent study is not affiliated with or endorsed by Google DeepMind, Anthropic, or OpenAI.
+[![Thirteen chronological plates of AI mathematics, 2022–2026](docs/plates.jpg)](https://aimath.lookmom.art/)
 
-## Build locally
+[01 Forty-Seven Products](https://aimath.lookmom.art/#alphatensor) · [02 No Three on a Line](https://aimath.lookmom.art/#funsearch) · [03 593 Kissing Spheres](https://aimath.lookmom.art/#alphaevolve) · [04 Claude’s Cycles](https://aimath.lookmom.art/#cycles)<br>
+[05 Three Sheets, One Point](https://aimath.lookmom.art/#jacobian) · [06 The Imaginary Searchlight](https://aimath.lookmom.art/#kakeya) · [07 Average Five-Torsion](https://aimath.lookmom.art/#cohenlenstra) · [08 No Invariant Plane](https://aimath.lookmom.art/#isp)<br>
+[09 Exotic Four-Spheres](https://aimath.lookmom.art/#exotic4) · [10 Two Kinds of Zero](https://aimath.lookmom.art/#riemann) · [11 The Three Marks](https://aimath.lookmom.art/#abc) · [12 Five Paths, One Period](https://aimath.lookmom.art/#schanuel)<br>
+[13 Same Rank, Different Cost](https://aimath.lookmom.art/#tensors)
 
-```bash
-python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist --write-root-index
+## Notes and sketches
+
+Each note says what the page computes exactly in your browser, what is illustration, and which synthesiser architecture and key carry the plate. A plate shows a finite witness. It is not a proof of the theorem around it.
+
+### 01 · AlphaTensor — Rank-47 4×4 Matrix Multiplication
+
+Oct 2022  ·  Google DeepMind  ·  AlphaTensor  ·  [Paper](https://www.nature.com/articles/s41586-022-05172-4)  ·  [Open plate](https://aimath.lookmom.art/#alphatensor)
+
+[![Sketch of plate 01: a glass lattice of 47 rank-one products over F₂](docs/plates/01-alphatensor.jpg)](https://aimath.lookmom.art/#alphatensor)
+
+The 47 published rank-one terms are XOR-ed into a 4096-bit tensor and compared with the 4×4 multiplication target; the residual is 0. This checks a 47-term decomposition over F₂ and does not show 47 is minimal, and the glass lattice is a picture of parity. Voice: Yamaha DX7 4-op FM tine in A major.
+
+### 02 · FunSearch — A 512-Point Cap Set in F₃⁸
+
+Dec 2023  ·  Google DeepMind  ·  FunSearch  ·  [Paper](https://www.nature.com/articles/s41586-023-06924-6)  ·  [Open plate](https://aimath.lookmom.art/#funsearch)
+
+[![Sketch of plate 02: pleated glass wings holding 512 points of a cap set](docs/plates/02-funsearch.jpg)](https://aimath.lookmom.art/#funsearch)
+
+The page rebuilds 512 distinct points from the published generator and tests all 130,816 pairs: three distinct points of F₃⁸ are collinear exactly when they sum to zero, and none do. One example does not imply the paper’s asymptotic bound, and the silk chords are a lookup picture, not Euclidean lines. Voice: Mutable Instruments Rings modal wood bar in D minor.
+
+### 03 · AlphaEvolve — 593 Kissing Spheres in R¹¹
+
+May 2025  ·  Google DeepMind  ·  AlphaEvolve (Gemini)  ·  [Paper](https://arxiv.org/abs/2506.13131)  ·  [Open plate](https://aimath.lookmom.art/#alphaevolve)
+
+[![Sketch of plate 03: 593 spheres touching a central sphere, projected from eleven dimensions](docs/plates/03-alphaevolve.jpg)](https://aimath.lookmom.art/#alphaevolve)
+
+In exact integers, every pair of the 593 points is at least 60° apart, and a rank-48 complex ⟨4,4,4⟩ decomposition contracts to the matrix-product target with zero imaginary part. Both are constructions, not optimality proofs, and the eleven dimensions are projected to three, so overlap on screen is not overlap in R¹¹. Voice: glass harmonica beating modals and shimmer in E Lydian.
+
+### 04 · Claude’s Cycles — Three Hamiltonian Circuits
+
+Feb 2026  ·  Anthropic  ·  Claude Opus 4.6  ·  [Paper](https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf)  ·  [Open plate](https://aimath.lookmom.art/#cycles)
+
+[![Sketch of plate 04: three glass circuits sharing every vertex of a torus in a cube](docs/plates/04-cycles.jpg)](https://aimath.lookmom.art/#cycles)
+
+The stated rule is walked from the origin for five odd m: each cycle visits all m³ vertices and returns, and the three use 3m³ distinct directed arcs. That is a finite check, not a proof for every odd m, and the elbows and capillaries are a routing convention for drawing a torus in a cube. Voice: fractional-delay Karplus–Strong plucked harp in B Dorian.
+
+### 05 · Jacobian — Three Sheets, One Point
+
+Jul 2026  ·  Anthropic  ·  Claude Fable 5  ·  [Announcement](https://x.com/__alpoge__/status/2079028340955197566)  ·  [Isabelle AFP entry](https://www.isa-afp.org/entries/Jacobian_Counterexample.html)  ·  [Open plate](https://aimath.lookmom.art/#jacobian)
+
+[![Sketch of plate 05: three glass horns of a polynomial map meeting at one point](docs/plates/05-jacobian.jpg)](https://aimath.lookmom.art/#jacobian)
+
+Every non-constant coefficient of det J cancels to leave −2, and three distinct points map to the same point with zero residual. The mouths are true images of small patches; the horn bodies are interpolation and do not show a three-sheeted cover. Voice: Buchla 259 wavefolder and 292 vactrol lowpass gate in F♯ minor.
+
+### 06 · Kakeya — The Imaginary Searchlight
+
+Oct 2026  ·  OpenAI  ·  openai/math F079  ·  [Paper](https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026)  ·  [Open plate](https://aimath.lookmom.art/#kakeya)
+
+[![Sketch of plate 06: silk cones of a Gaussian directional filter](docs/plates/06-kakeya.jpg)](https://aimath.lookmom.art/#kakeya)
+
+The directional filter G(ν) and its half-maximum cone angle are computed from exact formulas over a finite set of directions. No local-smoothing or Kakeya bound is proven or tested here, and the cones are level sets of G, not the paper’s fiber ellipsoid. Voice: Roland Juno-106 DCO with dual BBD stereo chorus in G major 9. A preprint with a posted formalisation, awaiting peer review.
+
+### 07 · Cohen–Lenstra — Average Five-Torsion
+
+Dec 2026  ·  Google DeepMind  ·  Gemini 4 / Aletheia 2  ·  [Paper](https://github.com/google-deepmind/superhuman/blob/main/cohen_lenstra/average_5_torsion.pdf)  ·  [Open plate](https://aimath.lookmom.art/#cohenlenstra)
+
+[![Sketch of plate 07: a bowed rod and five-petal rosettes counting five-torsion classes](docs/plates/07-cohenlenstra.jpg)](https://aimath.lookmom.art/#cohenlenstra)
+
+Every reduced form of each discriminant is composed in the quadratic order and g⁵ is tested against the principal class. The printed mean is an exact average over a prefix of fields, not the theorem’s limit, and the rosettes are a picture of the counts. Voice: Make Noise DPO, Optomix and Mimeophon ping-pong in C major. A Lean release, awaiting peer review.
+
+### 08 · Invariant Subspaces — No Invariant Plane
+
+Dec 2026  ·  Anthropic  ·  Research Claude  ·  [Paper](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf)  ·  [Open plate](https://aimath.lookmom.art/#isp)
+
+[![Sketch of plate 08: a nilpotent chain of glass blocks leaking an invariant plane](docs/plates/08-isp.jpg)](https://aimath.lookmom.art/#isp)
+
+One small rational instance of the published block lemma is checked in exact BigInt rationals: S² = εy, S¹⁰ = 0 and S⁹ ≠ 0. Every finite nilpotent example has invariant subspaces, so this proves nothing about Hilbert space itself. Voice: reel-to-reel tape ambient synth with wow and flutter in C♯ aeolian. Not refereed.
+
+### 09 · Exotic Four-Spheres
+
+Dec 2026  ·  OpenAI and Anthropic  ·  openai/math · Claude  ·  [Paper](https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf)  ·  [Outline](https://github.com/manolesc/ExoticFourSphere/blob/main/outline.pdf)  ·  [Open plate](https://aimath.lookmom.art/#exotic4)
+
+[![Sketch of plate 09: two separate torus pictures of two smooth structures on one four-sphere](docs/plates/09-exotic4.jpg)](https://aimath.lookmom.art/#exotic4)
+
+The signed multiplicity count, det A = 1, its integer inverse, the holonomy exponent and dim SU(2)⁴ = 12 against 8 are computed exactly. No Khovanov or monopole invariant is computed, and an exotic S⁴ cannot be drawn in 3D, so the two tori are separate shots of a local picture. Voice: Chowning antipodal FM bell in D Lydian.
+
+### 10 · Riemann — Two Kinds of Zero
+
+Dec 2026  ·  OpenAI  ·  openai/math F384  ·  [Paper](https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026)  ·  [Open plate](https://aimath.lookmom.art/#riemann)
+
+[![Sketch of plate 10: a glass spindle pinching where either factor of a Dedekind zeta product vanishes](docs/plates/10-riemann.jpg)](https://aimath.lookmom.art/#riemann)
+
+The factorisation is exact; ζ(s) and the Hurwitz values are numerical, from a truncated Euler–Maclaurin sum. A finite sweep proves neither the extended Riemann hypothesis nor the paper’s argument, and the spindle’s radius and angle are display encodings. Voice: bowed cello and alto vowel formant choir in A minor. A Lean-checked preprint, which is not peer review.
+
+### 11 · abc Conjecture — The Three Marks
+
+Dec 2026  ·  OpenAI  ·  openai/math F383  ·  [Paper](https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026)  ·  [Open plate](https://aimath.lookmom.art/#abc)
+
+[![Sketch of plate 11: three marked points and the extremal family 1 + (3^(2^j) − 1) = 3^(2^j)](docs/plates/11-abc.jpg)](https://aimath.lookmom.art/#abc)
+
+For j = 1…5 the page checks a + b = c, gcd(a, b) = 1, the prime factorisation of b and the family bound c/rad(abc) ≥ 2^(j+1)/3, all exactly. The Hopf link of the marked points is a geometric picture, not a computation about them. Voice: East Coast Moog 24 dB resonant ladder in E minor 9. A Lean-checked preprint.
+
+### 12 · Schanuel — Five Paths, One Period
+
+Dec 2026  ·  OpenAI  ·  openai/math F382  ·  [Paper](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)  ·  [Open plate](https://aimath.lookmom.art/#schanuel)
+
+[![Sketch of plate 12: five lifts to e, −1, e^π, π and π^e, each turn adding 2πi](docs/plates/12-schanuel.jpg)](https://aimath.lookmom.art/#schanuel)
+
+The five arguments, their endpoints, the period 2πi and the identity ∫ du/u = z + 2πik are exact. The windings are chosen representatives, the radial log(1+|γ|) is a graphical device, and no transcendence degree or algebraic independence is computed. Voice: Sequential Prophet-5 brass with Dimension-D chorus in B major 9. A Lean-checked preprint.
+
+### 13 · Tensors — Same Rank, Different Cost
+
+Dec 2026  ·  OpenAI  ·  openai/math F382  ·  [Paper](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026)  ·  [Open plate](https://aimath.lookmom.art/#tensors)
+
+[![Sketch of plate 13: a shared diagonal Y and the Coppersmith–Winograd U on the unit triangle](docs/plates/13-tensors.jpg)](https://aimath.lookmom.art/#tensors)
+
+The triangle, supports, cut ranks and w(Y) are exact. B_U bounds P(U) from above, so the displayed gap is a lower bound, and the 3D extrusion is a visual encoding on a common scale. The finite ranks of plates 01 and 03 are not the asymptotic cost studied here. Voice: hybrid East/West modular finale (DPO fold, Rings modal and Mimeophon) in A Dorian. A preprint with partial Lean.
+
+## Sound and glass
+
+Each plate is blown-glass geometry in a WebGL2 shader with light trails, and a 2D drafting rail beside it narrates the same exact numbers. The score is pure just intonation tuned to each plate’s own key root (A = 440 Hz concert pitch): thirteen distinct synthesiser architectures at individual tempos (1.45–2.80 s per bar), moving bass lines, dual-oscillator four-bar chord pads, an upfront four-voice particle melody, and six stereo FX buses (2.1 s glass-hall reverb, Mimeophon ping-pong, Juno BBD, Dimension-D, shimmer, and tape wow/flutter) into a soft-knee limiter. Every particle is tied one to one to a note envelope and pans live with its screen side, so what you see strike is what you hear, and audio suspends automatically when the tab is backgrounded.
+
+<details>
+<summary>Playback and controls</summary>
+
+- The viewer needs WebGL2. Press Play if your browser blocks autoplay or you prefer reduced motion. Sound can be switched off at any time.
+- Drag to orbit. Scrub the timeline, or press <kbd>Space</kbd> to play and pause.
+- <kbd>←</kbd> and <kbd>→</kbd> change plates, <kbd>S</kbd> toggles sound and <kbd>R</kbd> resets the current plate. Each plate has a link in the address bar, such as `#alphatensor`.
+- Audio is generated live with Web Audio. It starts after the first gesture and pauses when the page is hidden.
+
+</details>
+
+<details>
+<summary>Run locally and build</summary>
+
+Run `python3 -m http.server 8000` from the repository root and open <http://localhost:8000/>. To make the single-file deployment directory:
+
+```sh
+python3 tools/build_site.py --site-url https://example.org --out dist --write-root-index
 ```
 
-## License
+To check a plate’s score without a speaker, open the browser console and run `window.__plates.verifyAudioOffline(i)`, where `i` is the plate index from 0 to 12. It renders that plate offline and reports its audio levels, just-intonation tuning, stereo panning, and envelope sync.
 
-MIT License — see [`LICENSE`](LICENSE). Third-party witness attributions are listed in `dist/THIRD-PARTY-NOTICES.txt`.
+</details>
+
+## Credits and licence
+
+Made by the studio lookmom (lookmom@lookmom.art). An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Anthropic or OpenAI. Third-party code and upstream attributions are listed in [THIRD_PARTY.md](THIRD_PARTY.md). To cite, see [CITATION.cff](CITATION.cff).
+
+Code, pictures and sound made by the studio are under the [MIT licence](LICENSE).
+
+</samp>

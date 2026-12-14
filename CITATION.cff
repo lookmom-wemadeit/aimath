@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you cite this piece, please use these details."
+title: "What AI Math Looks Like"
+type: software
+authors:
+  - name: "lookmom"
+    email: "lookmom@lookmom.art"
+url: "https://aimath.lookmom.art/"
+repository-code: "https://github.com/lookmom-wemadeit/aimath"
+license: MIT
