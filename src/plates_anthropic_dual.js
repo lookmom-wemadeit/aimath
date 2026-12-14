@@ -120,7 +120,7 @@
       let q = 0;
       for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (let k = 0; k < m; k++) {
         const p = pos(i, j, k);
-        setBead(g.nodes, q++, p[0], p[1], p[2], C.ice, 2.4, .72);
+        setBead(g.nodes, q++, p[0], p[1], p[2], C.ice, 2.8, .19 * Math.min(1, 5 / m));
       }
       const tickAlpha = .18 * (3 / m) ** 2, tl = clamp(.34 * h, .012, .05);
       for (let c = 0; c < 3; c++) {
@@ -289,8 +289,8 @@
       N: 125, m: 5, act: 1, manual: false, flow: 0,
       tubes: [
         { c: 0, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 1 },
-        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 2 },
-        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 5 },
       ]
     };
     function beadX(g, c) {
@@ -386,23 +386,21 @@
           }
         };
         cube(g.half, .24);
-        o.lineWidth = 1.0;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.5;
         gfx.drawLines(g.ticks.a, g.ticks.n, 'LINES', o);
-        o.lineWidth = 2.0;
         gfx.drawPoints(g.nodes, g.nNodes, o);
         // beads
         let n = 0;
         const origin = project(o, -g.half, -g.half, -g.half, {});
-        setBead(S.pts, n++, -g.half, -g.half, -g.half, C.ice, 5.5, 1.85);
+        setBead(S.pts, n++, -g.half, -g.half, -g.half, C.ice, 32, 2.55);
         let tx = origin.ndcX, ty = origin.ndcY;
         for (let c = 0; c < 3; c++) {
           const p = S.bpos[c];
           const vis = S.manual ? 1 : sm(heads[c]() * 12) * lit;
           const dist = hyp3(p[0] + g.half, p[1] + g.half, p[2] + g.half);
           const flare = vis * sm(dist / .16);
-          setBead(S.pts, n++, p[0], p[1], p[2], COLS[c], 5.2, flare > .04 ? 1.9 : 0);
+          setBead(S.pts, n++, p[0], p[1], p[2], COLS[c], 40, .38 * flare);
+          setBead(S.pts, n++, p[0], p[1], p[2], WHITE, 28 * flare, flare > .04 ? 2.6 : 0);
           if (c === (S.drag >= 0 ? S.drag : 0)) { const pr = project(o, p[0], p[1], p[2], {}); tx = pr.ndcX; ty = pr.ndcY; }
         }
         gfx.drawPoints(S.pts, n, o);
@@ -429,7 +427,7 @@
         // the three activated beads, true projected leaders
         if (!d.small) {
           for (let c = 0; c < 3; c++) {
-            const p = d.at(S.view, S.pts, (1 + c) * 8);
+            const p = d.at(S.view, S.pts, (1 + 2 * c) * 8);
             d.row(p.cssY - 26 + 8 * c, AX[c], CSS[c], p, 1, 'axis ' + (g.cert.ax[c][Math.floor(((S.manual ? S.scrub * N : beadX(g, c)) % N + N) % N)]));
           }
           d.flush(d.left + 83, 46);
@@ -482,7 +480,7 @@
           tb.pan = clamp(rx * invX * 0.86, -0.86, 0.86);
           tb.height = clamp(0.5 + ry * invY * 0.5, 0, 1);
           tb.nodeVert = (cert.vi[c][step] * m + cert.vj[c][step]) * m + cert.vk[c][step];
-          tb.beadVert = 1 + c;
+          tb.beadVert = 1 + 2 * c;
           flowSum += spd * gate;
         }
         tubeMotion.N = N;
@@ -697,7 +695,7 @@
 
     const S = {
       P: null, k: 32, conv: 0, loc: 0, glow: 0, userYaw: 0, userPitch: 0, drag: false, view: null,
-      lines: new LineBuf(10400), lines2: new LineBuf(1200), lines3: new LineBuf(400), pts: new Float32Array(80 * 8), meshes: [], rims: [], idx: null, curK: 0, prevConv: -1,
+      lines: new LineBuf(10400), pts: new Float32Array(40 * 8), meshes: [], rims: [], idx: null, curK: 0, prevConv: -1,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'ice', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -849,7 +847,7 @@
         S.curK = S.k; S.prevConv = S.conv;
         o.time = now;
         const pulse = frac1(now / 16 * 3);
-        const L = S.lines, L2 = S.lines2, L3 = S.lines3; L.clear(); L2.clear(); L3.clear();
+        const L = S.lines; L.clear();
         for (let i = 0; i < 3; i++) {
           const inf = hornInfo[i], mesh = S.meshes[i];
           o.material = MATERIAL.petal;
@@ -873,7 +871,7 @@
           const pa = [0, 0, 0], pb = [0, 0, 0];
           for (let n = 0; n < NT; n++) {
             m3p(sh.mouth, n, 1, pa); m3p(sh.mouth, n + 1, 1, pb);
-            L2.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .69 - .23 * S.loc);
+            L.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .69 - .23 * S.loc);
             for (let g = 0; g < 2; g++) {
               m3p(sh.inner[g], n, 1, pa); m3p(sh.inner[g], n + 1, 1, pb);
               L.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .24 - .14 * S.loc);
@@ -893,12 +891,12 @@
           }
           // Cut-glass collar around the measured source chart.
           for (let k = 0; k < NT * 13; k += 13) {
-            L2.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+13], mesh[k+14], mesh[k+15], colF, .93);
+            L.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+13], mesh[k+14], mesh[k+15], colF, .93);
           }
           const A = inf.A;
           for (let n = 0; n < NT; n += 2) {
             const n2 = n + 2;
-            L2.seg(A[0] + .092 * sh.src[3 * n], A[1] + .092 * sh.src[3 * n + 1], A[2] + .092 * sh.src[3 * n + 2],
+            L.seg(A[0] + .092 * sh.src[3 * n], A[1] + .092 * sh.src[3 * n + 1], A[2] + .092 * sh.src[3 * n + 2],
               A[0] + .092 * sh.src[3 * n2], A[1] + .092 * sh.src[3 * n2 + 1], A[2] + .092 * sh.src[3 * n2 + 2], col, .9);
           }
         }
@@ -912,32 +910,25 @@
             for (let a = 0; a < 8; a++) {
               const x = (a & 1) - .5, y = ((a >> 1) & 1) - .5, z = (a >> 2) - .5;
               const coord = j => hornInfo[i].M[j] + .30 * S.loc * dir[j] + k * (x * Jm[j][0] + y * Jm[j][1] + z * Jm[j][2]);
-              setBead(pts, n++, coord(0), coord(1), coord(2), HF[i], a === 7 ? 5.5 : 2.4, (a === 7 ? 1.85 : .78) * S.loc);
+              setBead(pts, n++, coord(0), coord(1), coord(2), HF[i], a === 7 ? 17 : 5, (a === 7 ? 1.85 : .75) * S.loc);
               for (let d = 1; d <= 4; d *= 2) if (a & d) {
                 const p = start + a * 8, q = p - d * 8;
-                L3.seg(pts[p], pts[p+1], pts[p+2], pts[q], pts[q+1], pts[q+2], a === d ? HF[i] : HS[i], (a === d ? 2.1 : 1.35) * S.loc);
+                L.seg(pts[p], pts[p+1], pts[p+2], pts[q], pts[q+1], pts[q+2], a === d ? HF[i] : HS[i], (a === d ? 2.1 : 1.35) * S.loc);
               }
             }
           }
         }
         for (let s = 0; s < 24; s++) {
           const z = -.55 + 1.1 * s / 24, a = Math.sin(PI * (s + .5) / 24);
-          L3.seg(pinX, 0, z, pinX, 0, z + 1.1 / 24, C.ice, .44 + 1.62 * a);
+          L.seg(pinX, 0, z, pinX, 0, z + 1.1 / 24, C.ice, .44 + 1.62 * a);
         }
-        o.lineWidth = 1.0;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.6;
-        gfx.drawLines(L2.a, L2.n, 'LINES', o);
-        o.lineWidth = 2.2;
-        gfx.drawLines(L3.a, L3.n, 'LINES', o);
-        setBead(S.pts, n++, pinX, 0, 0, WHITE, 5.5, 1.85);
+        setBead(S.pts, n++, pinX, 0, 0, C.ice, 30, .18);
+        setBead(S.pts, n++, pinX, 0, 0, WHITE, 31, 2.45);
         for (let i = 0; i < 3; i++) {
           const { A, M } = hornInfo[i];
-          setBead(S.pts, n++, A[0], A[1], A[2], HS[i], 5.5, 1.85);
-          setBead(S.pts, n++, M[0], M[1], M[2], HS[i], 5.2, 1.85 * Math.max(.06, 1 - sm(ci(i))));
-          // printed ink samples along the horn seam (mouth lip)
-          const mo = ck.sheets[i].mouth;
-          for (let q = 0; q < NT; q += 18) setBead(S.pts, n++, M[0] + SC * mo[3 * q], M[1] + SC * mo[3 * q + 1], M[2] + SC * mo[3 * q + 2], HS[i], 2.4, .78);
+          setBead(S.pts, n++, A[0], A[1], A[2], HS[i], 20, 2.15);
+          setBead(S.pts, n++, M[0], M[1], M[2], HS[i], 10, 1.65 * (1 - sm(ci(i))));
         }
         gfx.drawPoints(S.pts, n, o);
         const pr = project(o, pinX, 0, 0, draft.point);
@@ -1118,8 +1109,7 @@
     const hues = [C.sky, C.sky, C.mint, C.foam, C.ice], roles = [3, 3, 2, 2, 4];
     const S = {
       P: null, r: 6, ext: 0, couple: 0, chainN: 0, leak: 0, userYaw: 0, userPitch: 0, view: null, drag: false,
-      lines: new LineBuf(1024), guide: new LineBuf(512), chain: new LineBuf(64), cut: new LineBuf(16),
-      pts: new Float32Array(160 * 8), leaves: [], edges: [], idxLeaf: null, veil: null, ribbon: null, ribbonR: -1,
+      lines: new LineBuf(1024), pts: new Float32Array(40 * 8), leaves: [], edges: [], idxLeaf: null, veil: null, ribbon: null, ribbonR: -1,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'pink', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -1244,10 +1234,9 @@
       },
 
       renderGL(PP, now) {
-        const gfx = PP.gfx, L = S.lines, LG = S.guide, LC = S.chain, LX = S.cut;
-        L.clear(); LG.clear(); LC.clear(); LX.clear();
-        const o = aim(S, S.zoom, 0, .11 * S.leak, 0, .075, false, 6);
-        o.time = now; o.openWork = false;
+        const gfx = PP.gfx, L = S.lines; L.clear();
+        const o = aim(S, S.zoom, 0, .11 * S.leak, 0, .075, false, 26);
+        o.time = now;
         const count = S.idxLeaf.length;
         if (S.ribbonR !== S.r) {
           S.ribbonR = S.r;
@@ -1260,13 +1249,12 @@
           veil(u, v, tip); fit(o, tip.x, tip.y, tip.z, .02);
         }
         ray(1, .5, tip); fit(o, tip.x, tip.y, tip.z, .075);
-        o.scale *= .84;
         let n = 0;
         ray(0, .5, spark);
-        setBead(S.pts, n++, spark.x, spark.y, spark.z, C.floss, 5.2, 1.85 * S.leak);
-        const edge = (B, mesh, k, step, length, color, power) => {
+        setBead(S.pts, n++, spark.x, spark.y, spark.z, C.floss, 16, 1.9 * S.leak);
+        const edge = (mesh, k, step, length, color, power) => {
           for (let i = 0; i < length; i++, k += step) {
-            B.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+step], mesh[k+step+1], mesh[k+step+2], color, power);
+            L.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+step], mesh[k+step+1], mesh[k+step+2], color, power);
           }
         };
         const stride = (NLV + 1) * 13;
@@ -1280,63 +1268,46 @@
           o.material = MATERIAL.tube; o.section = 2; o.energy = 1.46 * e;
           gfx.drawSilkMesh(S.edges[2*j], S.idxEdge, S.idxEdge.length, o);
           gfx.drawSilkMesh(S.edges[2*j+1], S.idxEdge, S.idxEdge.length, o);
-          edge(L, mesh, 0, 13, NLV, hues[j], 1.12 * e);
-          edge(L, mesh, NLU * stride, 13, NLV, hues[j], .94 * e);
-          edge(LG, mesh, 0, stride, NLU, hues[j], .82 * e);
+          edge(mesh, 0, 13, NLV, hues[j], 1.12 * e);
+          edge(mesh, NLU * stride, 13, NLV, hues[j], .94 * e);
+          edge(mesh, 0, stride, NLU, hues[j], .82 * e);
           const a = thread[2*j], b = thread[2*j+1];
-          LC.seg(...a, ...b, C.ice, .98 * e);
-          // diamond basis pins with a printed ink dot at the chain midpoint
-          setBead(S.pts, n++, ...a, hues[j], 5.2, 1.85);
-          setBead(S.pts, n++, ...b, WHITE, 5.2, 1.85);
-          setBead(S.pts, n++, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, C.ice, 2.4, .80);
-          if (j < NL - 1) {
-            const c = thread[2*j+2];
-            LC.seg(...b, ...c, C.ice, .62 * S.couple);
-            setBead(S.pts, n++, (b[0] + c[0]) / 2, (b[1] + c[1]) / 2, (b[2] + c[2]) / 2, C.ice, 2.2, .80 * S.couple);
-          }
+          L.seg(...a, ...b, C.ice, .98 * e);
+          setBead(S.pts, n++, ...a, hues[j], 7, e);
+          setBead(S.pts, n++, ...b, WHITE, 9, 1.72 * e);
+          if (j < NL - 1) L.seg(...b, ...thread[2*j+2], C.ice, .62 * S.couple);
         }
         const strength = .48 + .52 * S.ext;
         o.material = MATERIAL.petal; o.section = -1 - frac1(now * .25);
-        o.energy = .78 * strength; o.openWork = true;
+        o.energy = .78 * strength;
         gfx.drawSilkMesh(S.veil, S.idxLeaf, count, o);
         for (const i of [0, 1]) {
-          edge(LG, S.veil, i * NLU * stride, 13, NLV, C.floss, .92 * strength);
-          edge(L, S.veil, i * 13 * NLV, stride, NLU, C.pink, 1.58 * strength);
-          // printed ink dots on the ker(h) slicing-surface rims
-          for (let q = 0; q <= 12; q++) {
-            const k = i * 13 * NLV + Math.round(q * NLU / 12) * stride;
-            setBead(S.pts, n++, S.veil[k], S.veil[k+1], S.veil[k+2], C.pink, 2.6, .80);
-          }
+          edge(S.veil, i * NLU * stride, 13, NLV, C.floss, .92 * strength);
+          edge(S.veil, i * 13 * NLV, stride, NLU, C.pink, 1.58 * strength);
         }
         const step = Math.min(8, Math.floor(S.chainN)), a = thread[step], b = thread[step+1];
         const t = sm(S.chainN - step), power = chainVis();
         if (power) {
           const x = mix(a[0], b[0], t), y = mix(a[1], b[1], t), z = mix(a[2], b[2], t);
-          setBead(S.pts, n++, x, y, z, WHITE, 5.2, 1.85 * power);
+          setBead(S.pts, n++, x, y, z, C.sky, 33, .51 * power);
+          setBead(S.pts, n++, x, y, z, WHITE, 22, 2.65 * power);
         }
         if (S.leak > 0) {
           const reach = sm(S.leak * 1.22);
           o.section = reach; o.energy = 1.56 * S.leak;
           gfx.drawSilkMesh(S.ribbon, S.idxLeaf, count, o);
           ray(reach, .5, tip);
-          setBead(S.pts, n++, tip.x, tip.y, tip.z, C.mint, 5.2, 1.85 * S.leak);
+          setBead(S.pts, n++, tip.x, tip.y, tip.z, C.mint, 39, .52 * S.leak);
+          setBead(S.pts, n++, tip.x, tip.y, tip.z, WHITE, 24, 2.58 * S.leak);
           if (S.r && reach === 1) {
             veil(.826, .36, spark);
-            LX.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.floss, .91 * S.leak);
-            setBead(S.pts, n++, spark.x, spark.y, spark.z, C.pink, 5.2, 1.85 * S.leak);
+            L.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.floss, .91 * S.leak);
+            setBead(S.pts, n++, spark.x, spark.y, spark.z, C.pink, 11, 1.76 * S.leak);
           }
         }
-        o.openWork = false;
         const hy = -.242 + .02 * S.r;
-        setBead(S.pts, n++, -.74, hy, .21, C.pink, 5.2, 1.85);
-        o.lineWidth = .95;
-        gfx.drawLines(LG.a, LG.n, 'LINES', o);
-        o.lineWidth = 1.4;
+        setBead(S.pts, n++, -.74, hy, .21, C.pink, 15, 1.92);
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 2.1;
-        gfx.drawLines(LC.a, LC.n, 'LINES', o);
-        o.lineWidth = 2.3;
-        gfx.drawLines(LX.a, LX.n, 'LINES', o);
         gfx.drawPoints(S.pts, n, o);
         const hp = project(o, -.74, hy, .21, {});
         gfx.drawTetherNDC(hp.ndcX, hp.ndcY, C.pink, .55);
@@ -1442,7 +1413,7 @@
 
     const S = {
       P: null, j: 3, split: 0, mixB: 0, theta: 0, scan: 0, align: 0, userYaw: 0, userPitch: 0, drag: false, manual: false, view: null,
-      lines: new LineBuf(2 + 16 * (4 * NU + 22)), seam: new LineBuf(16 * 16), pts: new Float32Array(192 * 8), wafer: [null, null], heavy: null, idxW: null, idxH: null,
+      lines: new LineBuf(2 + 16 * (4 * NU + 22)), pts: new Float32Array(40 * 8), wafer: [null, null], heavy: null, idxW: null, idxH: null,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'floss', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -1604,8 +1575,7 @@
 
       renderGL(PP, now) {
         const gfx = PP.gfx, j = S.j, nS = 2 * j;
-        const o = aim(S, S.zoom, 0, 0, 0, .075, true, 6);
-        o.openWork = false;
+        const o = aim(S, S.zoom, 0, 0, 0, .075, true, 26);
         const half = sheetZ(j, nS - 2) + TH;
         for (let i = 0; i < 32; i++) {
           const x = Math.cos(TAU * i / 32), y = Math.sin(TAU * i / 32);
@@ -1613,14 +1583,7 @@
           fit(o, (R0 + RW) * x, (R0 + RW) * y, half, .025);
           fit(o, (R0 + RW) * x, (R0 + RW) * y, -half, .025);
         }
-        o.scale *= .88;
-        const L = S.lines, LS = S.seam; L.clear(); LS.clear();
-        let n = 0;
-        // seed first: the dragged witness is always bead 0
-        seed(S.theta, tmp3);
-        S.seedX = tmp3[0]; S.seedY = tmp3[1]; S.seedZ = tmp3[2];
-        const seedPos = [tmp3[0], tmp3[1], tmp3[2]];
-        setBead(S.pts, n++, ...seedPos, S.mixB > .5 ? C.pink : C.sky, 5.2, 1.85);
+        const L = S.lines; L.clear();
         const hEn = sm((S.mixB - .39) / .22);
         const wEn = (1 - hEn) ** 1.55 * Math.min(1, (3 / j) ** .9);
         if (wEn > 0) {
@@ -1639,38 +1602,25 @@
               L.seg(mesh[k], mesh[k+1], z, mesh[k+stride], mesh[k+stride+1], z, col, (rim ? .55 : 1.06) * e);
             }
             const sa = sign * S.theta, sx = Math.cos(sa), sy = Math.sin(sa);
-            LS.seg((R0 - RW) * sx, (R0 - RW) * sy, z, (R0 + RW) * sx, (R0 + RW) * sy, z, C.ice, .98 * e);
+            L.seg((R0 - RW) * sx, (R0 - RW) * sy, z, (R0 + RW) * sx, (R0 + RW) * sy, z, C.ice, .98 * e);
             for (let q = 0; q < 5; q++) {
               const a = sa + TAU * q / 5, x = Math.cos(a), y = Math.sin(a);
               for (const wing of [-1, 1]) {
                 const r = R0 + RW + wing * .021;
-                LS.seg((R0 + RW) * x, (R0 + RW) * y, z, r * x + .04 * sign * y, r * y - .04 * sign * x, z, col, 1.35 * e);
+                L.seg((R0 + RW) * x, (R0 + RW) * y, z, r * x + .04 * sign * y, r * y - .04 * sign * x, z, col, 1.35 * e);
               }
-            }
-            // crisp printed ink dots along the active seam rim, diamond witness on the seam
-            const dots = Math.max(6, Math.ceil(36 / nS));
-            for (let q = 0; q < dots; q++) {
-              const a = sa + TAU * q / dots;
-              setBead(S.pts, n++, (R0 + RW) * Math.cos(a), (R0 + RW) * Math.sin(a), z, col, q ? 2.8 : 5.2, q ? .82 : 1.85);
             }
           }
           o.center[2] = 0;
         }
         o.time = now;
         if (hEn > 0) {
-          for (let q = 0; q < 48; q++) {
-            curvePt(TAU * q / 48, tmp3);
-            const witness = q % 16 === 0;
-            setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], witness ? WHITE : C.pink, witness ? 5.2 : 3.0, witness ? 1.85 : .82);
-          }
           o.material = MATERIAL.glass; o.energy = .68 * hEn;
           gfx.drawSilkMesh(S.heavy, S.idxH, S.idxH.length, o);
           o.material = MATERIAL.sphere; o.section = 1.36; o.energy = .84 * hEn;
           gfx.drawSilkMesh(S.bore, S.idxH, S.idxH.length, o);
           if (hEn === 1) {
-            o.lineWidth = 1.0;
             gfx.drawLines(S.ribs.a, S.ribs.n, 'LINES', o);
-            o.lineWidth = 2.4;
             gfx.drawLines(S.highlights.a, S.highlights.n, 'LINES', o);
           }
           o.material = MATERIAL.tube; o.section = 9; o.energy = 1.22 * hEn;
@@ -1681,12 +1631,20 @@
             gfx.drawSilkMesh(S.braid, S.idxB, m * NW * 6, o);
           }
         }
-        o.lineWidth = 1.2;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.9;
-        gfx.drawLines(LS.a, LS.n, 'LINES', o);
+        seed(S.theta, tmp3);
+        S.seedX = tmp3[0]; S.seedY = tmp3[1]; S.seedZ = tmp3[2];
+        let n = 0;
+        const seamCol = S.mixB > .5 ? C.pink : C.sky;
+        for (let k = 0; k < 32; k++) {
+          const th = S.theta + TAU * (k + 0.5) / 32;
+          seed(th, tmp3);
+          setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], (k & 1) ? C.ice : seamCol, 2.3, 0.72);
+        }
+        setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, seamCol, 48, .56);
+        setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, WHITE, 32, 2.54);
         gfx.drawPoints(S.pts, n, o);
-        const pr = project(o, seedPos[0], seedPos[1], seedPos[2], {});
+        const pr = project(o, S.seedX, S.seedY, S.seedZ, {});
         gfx.drawTetherNDC(pr.ndcX, pr.ndcY, S.mixB > .5 ? C.pink : C.ice, .55);
       },
 

@@ -1521,7 +1521,7 @@ curl -s -X POST __SITE_URL__/mcp \
   const PT_RANGE = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64];
   const MAX_PT_SIZE = Math.max(16, Math.min(PT_RANGE[1] || 64, 256));
 
-  // Shared aspect-preserving projection + consistent clip-space depth, identical to P.gfx.project3D
+  // Shared aspect-preserving projection, identical to P.gfx.project3D
   const GLSL_PROJ = `
   uniform mat3  u_rot;
   uniform vec3  u_center;
@@ -1533,13 +1533,9 @@ curl -s -X POST __SITE_URL__/mcp \
     vec3 p = u_rot * ((pos - u_center) * u_scale);
     float denom = max(0.25, 1.0 - p.z * u_perspective);
     return vec3((p.xy / denom) * u_aspect + u_cNdc, p.z);
-  }
-  float depthNdc(float pz) {
-    // Positive camera-space pz is nearer; WebGL NDC z = -1 near, +1 far
-    return clamp(-pz * 0.14, -0.96, 0.96);
   }`;
 
-  const VS_CARBON = `#version 300 es
+  const VS_SILK = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec3  a_tU;
@@ -1549,7 +1545,7 @@ curl -s -X POST __SITE_URL__/mcp \
   layout(location = 5) in float a_role;
   out vec2 v_uv;
   out vec3 v_normal;
-  out vec3 v_view;
+  out float v_face;
   out float v_depth;
   out float v_alpha;
   flat out float v_role;
@@ -1558,189 +1554,121 @@ curl -s -X POST __SITE_URL__/mcp \
     vec3 p = u_rot * ((a_pos - u_center) * u_scale);
     vec3 n = u_rot * cross(a_tU, a_tV);
     v_normal = n;
-    v_view = vec3(0.0, 0.0, 1.0) - u_perspective * p;
+    v_face = dot(n, normalize(vec3(0.,0.,1.) - u_perspective*p));
     v_uv = a_uv;
     v_depth = p.z;
     v_alpha = a_alpha;
     v_role = a_role;
-    float denom = max(0.25, 1.0 - p.z * u_perspective);
-    gl_Position = vec4((p.xy / denom) * u_aspect + u_cNdc, depthNdc(p.z), 1.0);
+    float denom = max(0.25, 1.0 - p.z*u_perspective);
+    gl_Position = vec4((p.xy / denom) * u_aspect + u_cNdc, 0., 1.);
   }`;
 
   const MATERIAL = { glass:0, cone:1, sphere:2, tube:3, petal:4, crown:5, sail:6 };
-  const FS_CARBON = `#version 300 es
+  const FS_SILK = `#version 300 es
   precision highp float;
   in vec2 v_uv;
   in vec3 v_normal;
-  in vec3 v_view;
+  in float v_face;
   in float v_depth;
   in float v_alpha;
   flat in float v_role;
   uniform float u_time;
   uniform float u_energy;
-  uniform int   u_material;
+  uniform int u_material;
   uniform float u_section;
-  uniform float u_dpr;
-  uniform float u_openWork;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
 
-  // Printing inks in linear light (sRGB^2.2) — zero glass, zero specular
-  const vec3 L_SKY   = vec3(0.056, 0.604, 1.000); // #45CBFF
-  const vec3 L_PINK  = vec3(1.000, 0.076, 0.402); // #FF4FA8
-  const vec3 L_MINT  = vec3(0.024, 0.815, 0.591); // #2BE8C9
-  const vec3 L_ICE   = vec3(0.471, 0.799, 1.000); // #B5E6FF
-  const vec3 L_FLOSS = vec3(1.000, 0.456, 0.665); // #FFB3D4
-  const vec3 L_FOAM  = vec3(0.399, 0.896, 0.739); // #A8F3DE
-  const vec3 L_IVORY = vec3(0.858, 0.824, 0.778); // #EEEAE4
-  const vec3 CARBON_DARK  = vec3(0.0085, 0.0102, 0.0118); // ~#181B1D
-  const vec3 CARBON_LIGHT = vec3(0.0290, 0.0338, 0.0385); // ~#303437
-
-  // Analytically anti-aliased, Nyquist band-limited copperplate ruling (zero shimmer/crawl)
-  float ruling(float q, float widthPx) {
-    float fp = max(length(vec2(dFdx(q), dFdy(q))), 1e-5);
-    float distPx = abs(fract(q + 0.5) - 0.5) / fp;
-    float w = max(0.75, widthPx);
-    float cover = 1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx);
-    return cover * (1.0 - smoothstep(0.20, 0.36, fp));
+  // Filter the fibres smoothly before they reach Nyquist so fullscreen & 4K zooms never shimmer.
+  float silk(float turns) {
+    float f = 0.5 + 0.5*cos(6.2831853*turns);
+    float fw = length(vec2(dFdx(turns), dFdy(turns)));
+    return f*f*f*f * (1. - smoothstep(.14,.56,fw));
   }
-  float boundaryStroke(float coord, float widthPx) {
-    float fp = max(length(vec2(dFdx(coord), dFdy(coord))), 1e-5);
-    float distPx = abs(coord) / fp;
-    float w = max(0.85, widthPx);
-    return (1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx)) * (1.0 - smoothstep(0.38, 0.65, fp));
+  float hair(float d) {
+    float fw = length(vec2(dFdx(d), dFdy(d)));
+    return 1. - smoothstep(0., max(.0001,1.30*fw), abs(d));
   }
-
   void main() {
-    float visAlpha = clamp(v_alpha * clamp(u_energy, 0.0, 1.8), 0.0, 1.0);
-    if (visAlpha < 0.015) discard;
-
     float u = v_uv.x, v = v_uv.y;
-    float nLen = length(v_normal);
-    vec3 N = nLen > 1e-6 ? v_normal / nLen : vec3(0.0, 0.0, 1.0);
-    vec3 V = normalize(v_view);
-    float signedNdv = dot(N, V);
-    float frontFace = smoothstep(-0.04, 0.04, signedNdv);
-    N = signedNdv < 0.0 ? -N : N;
-
-    // One broad fixed diffuse key — zero specular, zero environment reflections
-    vec3 L = normalize(vec3(-0.46, 0.72, 0.51));
-    float ndl = dot(N, L);
-    float diffuse = clamp(0.34 + 0.66 * max(ndl, 0.0), 0.0, 1.0);
-    float depthTone = mix(0.66, 1.06, smoothstep(-0.85, 0.85, v_depth));
-
-    int role = int(v_role + 0.5);
-    vec3 ink  = role == 1 ? L_PINK  : role == 2 ? L_MINT : role == 4 ? L_ICE : role == 5 ? L_FLOSS : L_SKY;
-    vec3 pale = role == 1 ? L_FLOSS : role == 2 ? L_FOAM : role == 4 ? L_IVORY : role == 5 ? L_IVORY : L_ICE;
-    if (u_material == 0 && role == 0) {
-      ink = mix(L_PINK, L_SKY, frontFace);
-      pale = mix(L_FLOSS, L_ICE, frontFace);
-    } else if (u_material == 2) {
-      float gw = exp(-u_section * (1.0 - cos(3.14159265 * u)));
-      ink = mix(L_SKY, L_MINT, gw);
-      pale = mix(L_ICE, L_FOAM, gw);
-    } else if (u_material == 3 && role == 3) {
-      ink = L_SKY; pale = L_ICE;
-    }
-
-    // Screen-space derivative silhouette contour (exact pixel width, never a glossy rim)
-    float ndvGrad = max(length(vec2(dFdx(signedNdv), dFdy(signedNdv))), 1e-4);
-    float silDistPx = abs(signedNdv) / ndvGrad;
-    float dpr = max(u_dpr, 1.0);
-    float silW = 1.65 * dpr;
-    float silLine = 1.0 - smoothstep(silW * 0.5 - 0.55, silW * 0.5 + 0.55, silDistPx);
-    // Clean narrow dark carbon separation band immediately inside silhouette
-    float silGuard = smoothstep(silW * 0.5 + 0.4, silW * 0.5 + 2.4 * dpr, silDistPx);
-
-    // Explicit mesh boundary ink cuts
-    float hemStroke = max(boundaryStroke(v, 1.35 * dpr), boundaryStroke(1.0 - v, 1.35 * dpr));
-    float tipStroke = max(boundaryStroke(u, 1.35 * dpr), boundaryStroke(1.0 - u, 1.35 * dpr));
-
-    // Material-specific object-locked copperplate engraving rulings (zero animated moire)
-    float majCut = 0.0, minCut = 0.0, crossCut = 0.0, hatchCut = 0.0, markCut = 0.0;
-    float wMaj = 1.15 * dpr, wMin = 0.85 * dpr, wCross = 0.80 * dpr;
-
+    vec3 sky   = vec3(0.271, 0.796, 1.000); // #45CBFF
+    vec3 pink  = vec3(1.000, 0.310, 0.659); // #FF4FA8
+    vec3 mint  = vec3(0.169, 0.910, 0.788); // #2BE8C9
+    vec3 ice   = vec3(0.710, 0.902, 1.000); // #B5E6FF
+    vec3 floss = vec3(1.000, 0.702, 0.831); // #FFB3D4
+    vec3 foam  = vec3(0.659, 0.953, 0.871); // #A8F3DE
+    int role = int(v_role + .5);
+    vec3 dye  = role==1 ? pink  : role==2 ? mint : role==4 ? ice : role==5 ? floss : sky;
+    vec3 tint = role==1 ? floss : role==2 ? foam : role==4 ? vec3(0.90, 0.96, 1.0) : role==5 ? vec3(1.0, 0.89, 0.94) : ice;
+    float grazing = 1.-min(1.,abs(v_face));
+    float rim = pow(grazing, 4.);
+    float caustic = pow(grazing, 14.);
+    float key = dot(v_normal,vec3(.51,.81,.29));
+    float gleam = pow(min(1.,abs(key)),24.);
+    float front = smoothstep(-.06,.06,v_face);
+    float drift = .5+.5*cos(12.56637*v + 6.2831853*u - u_time*1.5707963);
+    float hem = hair(v)+hair(1.-v);
+    float tip = hair(u)+hair(1.-u);
+    float light, white;
     if (u_material == 0) {
-      // Engraved sheet / pleated fan / curved manifold
-      majCut   = ruling(v * 8.0,  wMaj);
-      minCut   = ruling(v * 48.0, wMin);
-      crossCut = ruling(u * 18.0, wCross);
-      hatchCut = ruling((u * 26.0 + v * 26.0), 0.78 * dpr) * smoothstep(0.56, 0.14, diffuse);
-      markCut  = max(hemStroke, tipStroke * 0.85);
+      if (role==0) {
+        float mw = .68*smoothstep(.42,.98,drift);
+        dye  = mix(mix(pink, sky, front), mint, mw);
+        tint = mix(mix(floss, ice, front), foam, mw);
+      }
+      // u counts turns of unwrapped arg F plus axial travel.
+      float flow = u-.5*u_time;
+      float thread = silk(8.*u+.32*sin(6.283*v)-u_time)+silk(69.*v+flow);
+      float wave = silk(flow+1.5*v);
+      light = .10+.14*thread+.30*wave+.75*rim+1.26*caustic+.56*gleam+.50*hem;
+      white = .48*caustic+.23*gleam;
     } else if (u_material == 1) {
-      // Conical section cage: crisp generators + measured cross-rings
-      float r = abs(2.0 * u - 1.0);
-      majCut   = ruling(v * 12.0, wMaj * 1.05);
-      minCut   = ruling(v * 48.0, wMin);
-      crossCut = ruling(r * 14.0, wMaj * 0.95);
-      markCut  = tipStroke;
+      float r=abs(2.*u-1.);
+      float thread = silk(84.*v)+.35*silk(29.*r-u_time)+1.4*silk(4.*r-.5*u_time);
+      light = (.082+.13*thread+.79*rim+.65*caustic+.26*gleam)*(.6+.4*r)+.86*tip;
+      white = .15*caustic;
     } else if (u_material == 2) {
-      // Engraved mathematical sphere: latitude hatches + sparse crisp meridians
-      majCut   = ruling(u * 12.0, wMaj);
-      minCut   = ruling(u * 48.0, wMin);
-      crossCut = ruling(v * 16.0, wCross);
-      hatchCut = ruling((u * 32.0 - v * 16.0), 0.78 * dpr) * smoothstep(0.52, 0.12, diffuse);
-      markCut  = 0.0;
+      // The signed sphere has polar coordinate u measured from the steering axis.
+      float gw = exp(-u_section*(1.-cos(3.14159265*u)));
+      dye  = mix(ice, mint, gw);
+      tint = mix(vec3(0.90, 0.97, 1.0), foam, gw);
+      light = .027+.28*rim+1.96*caustic+.065*silk(18.*u)+.18*gleam;
+      white = .47*caustic;
     } else if (u_material == 3) {
-      // Solid matte enamel track / ring / tube with crisp longitudinal ink bands + section rings
-      majCut   = ruling(v * 4.0, wMaj * 1.15);
-      minCut   = ruling(v * 16.0, wMin);
-      crossCut = ruling(u * max(12.0, abs(u_section) * 1.5), wCross);
-      hatchCut = ruling((u * 24.0 + v * 8.0), 0.78 * dpr) * smoothstep(0.50, 0.10, diffuse);
-      markCut  = tipStroke * 0.8;
+      float helix = silk(2.*v+u_section*u-u_time*.5) + .65*silk(3.*v-u_section*u-u_time*.75);
+      float cane = silk(16.*v+.25*sin(12.56637*u)) + .35*silk(41.*v)+2.8*helix;
+      float band = pow(max(0.,1.-abs(abs(key)-.54)),38.);
+      light = .085+.11*cane+.42*rim+1.28*caustic+.48*band+.93*gleam;
+      white = .38*caustic+.62*gleam+.29*band;
+      if (role==3) { dye = mix(sky, ice, .42); tint = vec3(0.88, 0.96, 1.0); }
     } else if (u_material == 4) {
-      // Sculpted vane / ribbon / rosette petal with crisp mathematical section cut
-      float traced = u_section < 0.0 ? 1.0 : 1.0 - smoothstep(u_section, u_section + 0.008, u);
-      float secDist = abs(u - (u_section < 0.0 ? -1.0 - u_section : u_section));
-      float secLine = boundaryStroke(secDist, 1.85 * dpr);
-      majCut   = ruling(v * 6.0,  wMaj) * (0.35 + 0.65 * traced);
-      minCut   = ruling(v * 30.0, wMin) * (0.28 + 0.72 * traced);
-      crossCut = ruling(u * 18.0, wCross) * (0.25 + 0.75 * traced);
-      markCut  = max(hemStroke * (0.45 + 0.55 * traced), secLine * 1.15);
+      float ribs = silk(15.*v+1.5*u)+.48*silk(39.*v-2.*u);
+      // Negative sections encode a returning light on a completed path.
+      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,u);
+      float d = u-(u_section<0. ? -1.-u_section : u_section);
+      float pulse = exp(-1100.*d*d);
+      light = (.22+.33*ribs+.65*rim+.58*gleam+1.05*hem+.42*drift*drift)*(.10+.90*traced)+1.75*pulse;
+      white = .29*gleam+.12*hem+.44*pulse;
     } else {
-      // Crown (5) and tension sails (6): ruled architectural contour surfaces
-      bool crown = (u_material == 5);
-      majCut   = ruling(u * 8.0,  wMaj);
-      minCut   = ruling(u * 40.0, wMin);
-      crossCut = ruling(v * (crown ? 16.0 : 12.0), wCross);
-      hatchCut = ruling((u * 22.0 + v * 22.0), 0.78 * dpr) * smoothstep(0.54, 0.12, diffuse);
-      markCut  = max(max(hemStroke, tipStroke), boundaryStroke(1.0 - v, 1.8 * dpr));
+      // Woven ruled surfaces: the brightest threads follow the generators.
+      bool crown = u_material==5;
+      float shuttle = silk(5.*v-.5*u_time+(crown ? u : -u));
+      float weave = silk(36.*u)+.38*silk(81.*u)+shuttle;
+      float reflection = pow(.5+.5*cos(6.283185*(u+.18*v+key*.56)),8.);
+      float section = hair(1.-v)+exp(-22.*(1.-v))*silk(7.*u-u_time);
+      light = .062+.21*weave+.14*reflection+.46*tip+.29*hem+.15*rim;
+      if (!crown) light += .076+.14*weave;
+      light += section * (crown ? 1.2 : .94);
+      white = .09*reflection+.26*section;
     }
-
-    // Open-work perforated architectural mode: real physical cut openings between engraved contours (ZERO milky glass!)
-    if (u_openWork > 0.5) {
-      float inkMask = max(max(majCut * 0.92, crossCut * 0.88), max(minCut * 0.42, max(markCut, silLine * 0.95)));
-      float alpha = clamp(inkMask * clamp(visAlpha * 1.15, 0.0, 1.0), 0.0, 1.0);
-      if (alpha < 0.03) discard;
-      vec3 lineCol = mix(ink, pale, clamp(max(markCut, silLine) * 0.72 + majCut * 0.28, 0.0, 1.0)) * depthTone;
-      o_col = vec4(lineCol * alpha, alpha);
-      return;
-    }
-
-    // Matte black carbon relief body with subtle printing ink undertone
-    vec3 body = mix(CARBON_DARK, CARBON_LIGHT, diffuse);
-    body = mix(body, ink * 0.24, 0.04 + 0.08 * diffuse);
-    body *= depthTone;
-
-    // Layer engraved strokes via bounded mix (NEVER additive white-hot knots!)
-    float inside = silGuard;
-    vec3 col = body;
-    col = mix(col, ink * (0.28 * depthTone), hatchCut * 0.55 * inside);
-    col = mix(col, ink * (0.44 * depthTone), crossCut * 0.58 * inside);
-    col = mix(col, ink * (0.58 * depthTone), minCut   * 0.62 * inside);
-    col = mix(col, mix(ink, pale, 0.36) * (0.86 * depthTone), majCut * 0.82 * inside);
-    col = mix(col, mix(pale, L_IVORY, 0.35) * depthTone, clamp(markCut * 0.92, 0.0, 1.0));
-    // Crisp continuous pale silhouette edge ink (outer contour)
-    vec3 silCol = mix(pale, L_IVORY, 0.28) * depthTone;
-    col = mix(col, silCol, clamp(silLine * 0.95, 0.0, 1.0));
-
-    // Modulate cleanly if plate dims a secondary surface
-    float dim = smoothstep(0.02, 0.38, visAlpha);
-    col = mix(CARBON_DARK * 0.7, col, dim);
-    o_col = vec4(col, 1.0);
+    vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
+    vec3 col = mix(body, vec3(1.), white);
+    float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
+    o_rad = vec4(col * (light * v_alpha * depth * u_energy * u_hdrScale), 1.0);
   }`;
 
-  // Analytically anti-aliased signed-distance ink segment shader (eliminates 100% of raw aliased GL_LINES!)
-  const VS_INK_SEG = `#version 300 es
+  // Analytically anti-aliased additive HDR filament segment shader (zero jagged 1px GL_LINES!)
+  const VS_LINE_SEG = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3 a_p0;
   layout(location = 1) in vec4 a_c0;
@@ -1765,7 +1693,7 @@ curl -s -X POST __SITE_URL__/mcp \
     float len = length(d);
     vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
     vec2 perp = vec2(-dir.y, dir.x);
-    float halfW = max(0.55, u_widthPx * 0.5);
+    float halfW = max(0.50, u_widthPx * 0.5);
     float pad = halfW + 1.15;
     vec2 scr = mix(s0 - dir * pad, s1 + dir * pad, end) + perp * (side * pad);
     vec2 ndc = (scr / u_res) * 2.0 - 1.0;
@@ -1775,30 +1703,28 @@ curl -s -X POST __SITE_URL__/mcp \
     v_len = len;
     v_halfW = halfW;
     v_depth = pr.z;
-    // Slight coplanar depth bias so engraved surface seams sit crisply on front carbon faces while back faces occlude
-    gl_Position = vec4(ndc, clamp(depthNdc(pr.z) - 0.0022, -0.99, 0.99), 1.0);
+    gl_Position = vec4(ndc, 0.0, 1.0);
   }`;
-  const FS_INK_SEG = `#version 300 es
+  const FS_LINE_SEG = `#version 300 es
   precision highp float;
   in vec4  v_col;
   in vec2  v_local;
   in float v_len;
   in float v_halfW;
   in float v_depth;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
     float cx = clamp(v_local.x, 0.0, v_len);
     float dist = length(v_local - vec2(cx, 0.0));
     float cov = 1.0 - smoothstep(v_halfW - 0.55, v_halfW + 0.55, dist);
     if (cov <= 0.004) discard;
-    float depthTone = mix(0.62, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
-    float a = clamp(v_col.a, 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    o_rad = vec4(v_col.rgb * (v_col.a * cov * atmo * 0.92 * u_hdrScale), 1.0);
   }`;
 
-  // Resting printed ink particles (NO halos, NO glow, NO bloom — razor-sharp printed dots & witness diamonds)
-  const VS_INK_POINT = `#version 300 es
+  // Resting crisp pinpoint particles (NO halos, NO glow unless struck by a high-register note!)
+  const VS_POINT = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec4  a_col;
@@ -1809,55 +1735,58 @@ curl -s -X POST __SITE_URL__/mcp \
   out float v_depth;
   out float v_pxSize;
   out float v_isWitness;
+  out float v_suppress;
   ${GLSL_PROJ}
   void main() {
     v_col = a_col;
     vec3 pr = projectPos(a_pos);
     v_depth = pr.z;
-    float witness = a_col.a > 1.25 ? 1.0 : 0.0;
+    // Suppress legacy oversized pure-halo underlay sprites (sz >= 15, alpha < 0.85) so resting beads never glow
+    float suppress = (a_size >= 15.0 && a_col.a < 0.85) ? 1.0 : 0.0;
+    v_suppress = suppress;
+    float witness = a_col.a > 1.5 ? 1.0 : 0.0;
     v_isWitness = witness;
-    // Semantic crisp printed ink diameters (CSS px): dust/samples 1.6-3.2px, witnesses 3.6-5.6px (never fuzzy blobs)
+    float denom = max(0.25, 1.0 - pr.z * u_perspective);
+    float pScale = clamp(1.0 / denom, 0.78, 1.28);
+    // Crisp subpixel-sharp resting dots (1.5-3.1 CSS px) & small sharp witness diamonds (3.4-5.0 CSS px)
     float cssDiam = witness > 0.5
-      ? clamp(3.4 + a_size * 0.14, 3.6, 5.8)
-      : clamp(1.35 + a_size * 0.28, 1.6, 3.4);
-    float pxDiam = cssDiam * u_pxScale;
-    float totalPx = clamp(pxDiam + (witness > 0.5 ? 4.5 * u_pxScale : 2.5), 3.0, u_maxPt);
+      ? clamp(3.1 + a_size * 0.075, 3.4, 5.0)
+      : clamp(1.30 + a_size * 0.24, 1.55, 3.15);
+    float pxDiam = cssDiam * u_pxScale * pScale;
+    float totalPx = suppress > 0.5 ? 0.0 : clamp(pxDiam + 2.4, 2.8, u_maxPt);
     gl_PointSize = totalPx;
     v_pxSize = totalPx;
-    gl_Position = vec4(pr.xy, clamp(depthNdc(pr.z) - 0.0032, -0.99, 0.99), 1.0);
+    gl_Position = vec4(pr.xy, 0.0, 1.0);
   }`;
-  const FS_INK_POINT = `#version 300 es
+  const FS_POINT = `#version 300 es
   precision highp float;
   in vec4  v_col;
   in float v_depth;
   in float v_pxSize;
   in float v_isWitness;
-  uniform float u_pxScale;
-  out vec4 o_col;
+  in float v_suppress;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
+    if (v_suppress > 0.5) discard;
     vec2 p = (gl_PointCoord - 0.5) * v_pxSize;
-    float depthTone = mix(0.64, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
+    float atmo = mix(0.46, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    float rPx = max(0.75, (v_pxSize - 2.4) * 0.5);
     if (v_isWitness > 0.5) {
-      // Crisp solid diamond witness + thin 1px engraved registration ring (zero glow/blur)
-      float coreR = max(1.6, (v_pxSize - 4.5 * u_pxScale) * 0.5);
-      float dDiam = (abs(p.x) + abs(p.y)) * 0.70710678 - coreR;
-      float coreCov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
-      float ringR = coreR + 1.85 * u_pxScale;
-      float ringCov = 1.0 - smoothstep(0.45 * u_pxScale - 0.5, 0.45 * u_pxScale + 0.5, abs(length(p) - ringR));
-      float cov = max(coreCov, ringCov * 0.72);
+      // Crisp tiny geometric diamond marker — zero halo, zero flaring rays when unlit
+      float dDiam = (abs(p.x) + abs(p.y)) * 0.70710678 - rPx;
+      float cov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
       if (cov <= 0.004) discard;
-      vec3 ivory = vec3(0.858, 0.824, 0.778);
-      vec3 col = mix(lin, ivory, coreCov * 0.48);
-      o_col = vec4(col * cov, cov);
+      vec3 col = mix(v_col.rgb, vec3(0.95, 0.96, 0.98), 0.35);
+      o_rad = vec4(col * (0.62 * cov * atmo * u_hdrScale), 1.0);
       return;
     }
-    float rPx = max(0.75, (v_pxSize - 2.5) * 0.5);
     float d = length(p) - rPx;
     float cov = 1.0 - smoothstep(-0.55, 0.55, d);
     if (cov <= 0.004) discard;
-    float a = clamp(v_col.a, 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    // Cap resting dot radiance cleanly below bloom threshold so unlit particles NEVER glow
+    float a = min(v_col.a, 0.85) * 0.58;
+    o_rad = vec4(v_col.rgb * (a * cov * atmo * u_hdrScale), 1.0);
   }`;
 
   // Note-ONLY emission shader: invoked EXCLUSIVELY for actively sounding high-register melody/arp vertices!
@@ -1877,7 +1806,7 @@ curl -s -X POST __SITE_URL__/mcp \
     v_col = a_col;
     v_env = clamp(u_env, 0.0, 1.0);
     vec3 pr = projectPos(a_pos);
-    float sz = clamp((10.5 + 8.5 * v_env) * u_pxScale, 10.0, u_maxPt);
+    float sz = clamp((10.5 + 9.0 * v_env) * u_pxScale, 10.0, u_maxPt);
     gl_PointSize = sz;
     v_pxSize = sz;
     gl_Position = vec4(pr.xy, 0.0, 1.0);
@@ -1897,20 +1826,17 @@ curl -s -X POST __SITE_URL__/mcp \
     float r = length(p) / s;
     vec2 ap = abs(p) / s;
     float maxR = (v_pxSize * 0.5) / s;
-    float edgeFade = smoothstep(maxR, maxR * 0.55, r);
-    // Razor-sharp jewel-like white-hot pinprick core + delicate 4-point optical diffraction cross + tight halo
-    float core = exp(-r * r * 0.52);
-    float halo = exp(-r * r * 0.13) * 0.36;
-    float crossGlint = (exp(-ap.y * 3.4) * exp(-ap.x * 0.42) + exp(-ap.x * 3.4) * exp(-ap.y * 0.42)) * 0.55;
-    float intensity = (core * 1.25 + crossGlint + halo) * edgeFade * v_env;
+    float edgeFade = smoothstep(maxR, maxR * 0.52, r);
+    float core = exp(-r * r * 0.56);
+    float halo = exp(-r * r * 0.14) * 0.34;
+    float crossGlint = (exp(-ap.y * 3.6) * exp(-ap.x * 0.42) + exp(-ap.x * 3.6) * exp(-ap.y * 0.42)) * 0.58;
+    float intensity = (core * 1.35 + crossGlint + halo) * edgeFade * v_env;
     if (intensity <= 0.003) discard;
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2));
-    vec3 ivory = vec3(0.96, 0.94, 0.91);
-    vec3 energy = mix(lin, ivory, clamp(0.76 * core + 0.14, 0.0, 0.92));
-    o_emit = vec4(energy * (2.65 * intensity) * u_hdrScale, 1.0);
+    vec3 energy = mix(v_col.rgb, vec3(1.0), clamp(0.72 * core + 0.15, 0.0, 0.92));
+    o_emit = vec4(energy * (2.55 * intensity) * u_hdrScale, 1.0);
   }`;
 
-  // Analytically anti-aliased NDC tether ink ribbon (no glow, crisp ink line connecting seed orb to sculpture)
+  // Analytically anti-aliased additive HDR tether ribbon connecting seed orb to sculpture
   const VS_TETHER_QUAD = `#version 300 es
   precision highp float;
   layout(location = 0) in float a_t;
@@ -1935,7 +1861,7 @@ curl -s -X POST __SITE_URL__/mcp \
     float len = length(d);
     vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
     vec2 perp = vec2(-dir.y, dir.x);
-    float pad = max(0.6, u_widthPx * 0.5) + 1.0;
+    float pad = max(0.55, u_widthPx * 0.5) + 1.0;
     vec2 scr = pc + perp * (side * pad);
     v_t = s;
     v_across = side * pad;
@@ -1948,16 +1874,15 @@ curl -s -X POST __SITE_URL__/mcp \
   uniform vec3  u_rgb;
   uniform float u_alpha;
   uniform float u_widthPx;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
-    float halfW = max(0.55, u_widthPx * 0.5);
+    float halfW = max(0.50, u_widthPx * 0.5);
     float cov = 1.0 - smoothstep(halfW - 0.55, halfW + 0.55, abs(v_across));
     if (cov <= 0.004) discard;
     float fade = sin(3.14159265 * clamp(v_t, 0.0, 1.0));
     float tip = smoothstep(0.0, 0.14, v_t) * (1.0 - smoothstep(0.86, 1.0, v_t));
-    vec3 lin = pow(max(u_rgb, 0.0), vec3(2.2));
-    float a = clamp(u_alpha * (0.28 + 0.72 * fade * tip), 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    o_rad = vec4(u_rgb * (u_alpha * (0.28 + 0.72 * fade * tip) * cov * u_hdrScale), 1.0);
   }`;
 
   const VS_QUAD = `#version 300 es
@@ -1969,7 +1894,33 @@ curl -s -X POST __SITE_URL__/mcp \
     gl_Position = vec4(p, 0.0, 1.0);
   }`;
 
-  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active note emission (never fed full scene!)
+  // Exact pre-glass HDR feedback trail pass (gentle DPR-calibrated diffusion + exponential persistence)
+  const FS_TRAIL = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  uniform sampler2D u_curr;
+  uniform sampler2D u_prev;
+  uniform vec2  u_res;
+  uniform float u_dpr;
+  uniform float u_decay;
+  out vec4 o_rad;
+  void main() {
+    vec2 px = (0.72 * u_dpr) / u_res;
+    vec2 dg = px * 0.70710678;
+    vec3 p = texture(u_prev, v_uv).rgb * 0.56
+           + (texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb) * 0.08
+           + (texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb) * 0.03;
+    vec3 c = texture(u_curr, v_uv).rgb;
+    o_rad = vec4(p * u_decay + c * (1.0 - u_decay), 1.0);
+  }`;
+
+  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active high-register note emission
   const FS_KAWASE_DOWN = `#version 300 es
   precision highp float;
   in vec2 v_uv;
@@ -2009,16 +1960,19 @@ curl -s -X POST __SITE_URL__/mcp \
     o_rad = vec4(lo * u_wLo + hi * u_wHi, 1.0);
   }`;
 
-  // Final resolve: crisp 4x MSAA carbon+ink over exact #101112 + note-only emission/bloom (0 when silent)
+  // Exact pre-glass luminous silk resolve + strict note-only sparkle bloom on #101112 plate
   const FS_RESOLVE = `#version 300 es
   precision highp float;
   in vec2 v_uv;
-  uniform sampler2D u_carbon;
+  uniform sampler2D u_hdr;
+  uniform sampler2D u_trail;
   uniform sampler2D u_emit;
   uniform sampler2D u_bloom;
+  uniform vec2  u_res;
+  uniform float u_dpr;
   uniform float u_invHdrScale;
   uniform float u_hasEmit;
-  uniform float u_dissolve;
+  uniform float u_dissolve, u_bridge;
   out vec4 o_col;
 
   float hash12(vec2 p) {
@@ -2028,43 +1982,71 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   void main() {
-    const vec3 PLATE_SRGB = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
-    const vec3 PLATE_LIN  = pow(PLATE_SRGB, vec3(2.2));
+    const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
 
-    vec4 carb = texture(u_carbon, v_uv);
-    float d = clamp(u_dissolve, 0.0, 1.0);
+    vec3 curr = texture(u_hdr, v_uv).rgb * u_invHdrScale;
+    vec3 tr   = texture(u_trail, v_uv).rgb * u_invHdrScale;
+    vec3 rad  = curr * (0.74 - 0.65 * u_bridge) + tr * 0.32;
 
-    // Premultiplied carbon+ink over exact #101112 matte
-    vec3 lin = carb.rgb * d + PLATE_LIN * (1.0 - carb.a * d);
+    // Gentle DPR-calibrated 8-tap caustic sheen strictly above resting-particle threshold (0.68)
+    vec2 p1 = (0.95 * u_dpr) / u_res;
+    vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
+    vec3 h1 = max(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale - 0.68, 0.0);
+    vec3 h2 = max(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0);
+    rad += (h1 * 0.022 + h2 * 0.014) * (1.0 - u_bridge);
 
-    // Strictly note-triggered light (when muted or between notes, u_hasEmit == 0.0 -> zero light added)
+    // Strictly note-triggered particle glow (zero when muted or between high-register notes)
     if (u_hasEmit > 0.5) {
-      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.52) * u_invHdrScale * d;
-      lin += em;
-      // Soft knee highlight compression strictly above 1.0 so bright note cores stay jewel-clean
-      float p = max(lin.r, max(lin.g, lin.b));
-      if (p > 0.92) {
-        float c = 0.92 + (p - 0.92) / (1.0 + (p - 0.92) * 1.15);
-        lin *= c / p;
-        float whiteLift = smoothstep(1.35, 3.8, p) * 0.55;
-        lin = mix(lin, vec3(c), whiteLift);
-      }
+      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.46) * u_invHdrScale;
+      rad += em * (1.0 - u_bridge);
     }
 
-    vec3 disp = pow(max(lin, 0.0), vec3(1.0 / 2.2));
+    vec3 mapped = vec3(1.0) - exp(-rad * 1.28);
+    float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+    mapped = mix(vec3(lum), mapped, 1.058);
+    mapped = mix(mapped, vec3(lum), smoothstep(0.76, 1.0, lum) * 0.40);
+    mapped *= u_dissolve;
+
+    // Sparse microscopic stationary stars in empty darkness above the floor datum (DPR-invariant)
+    vec2 cssFrag = gl_FragCoord.xy / max(u_dpr, 1.0);
+    vec2 cell = floor(cssFrag / 142.0);
+    vec2 fpos = fract(cssFrag / 142.0);
+    float rnd = hash12(cell + 19.7);
+    float star = 0.0;
+    if (rnd > 0.68 && v_uv.y > 0.11) {
+      vec2 sp = vec2(hash12(cell + 3.1), hash12(cell + 9.7)) * 0.76 + 0.12;
+      float d = length((fpos - sp) * 142.0);
+      float bright = 0.24 + 0.50 * fract(rnd * 37.0);
+      star = exp(-d * d * 2.8) * bright * (1.0 - smoothstep(0.02, 0.16, lum));
+    }
+    star *= u_dissolve;
+
+    vec3 starTint = mix(vec3(0.71, 0.90, 1.00), vec3(1.00, 0.78, 0.88), fract(rnd * 13.7));
+    vec3 finalCol = PLATE + mapped * (vec3(1.0) - PLATE) + starTint * star * 0.60;
+
+    // Roll the brightest channels toward 254, leaving one code for dither.
+    vec3 hot = max(finalCol - 250.0 / 255.0, 0.0);
+    finalCol -= hot * hot / (hot + 4.0 / 255.0);
     float dith = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
-    o_col = vec4(clamp(disp + dith, 0.0, 1.0), 1.0);
+    o_col = vec4(clamp(finalCol + dith, 0.0, 1.0), 1.0);
   }`;
 
-  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_perspective'];
-  const progCarbon     = createProgram(VS_CARBON, FS_CARBON, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section', 'u_dpr', 'u_openWork']);
-  const progInkSeg     = createProgram(VS_INK_SEG, FS_INK_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
-  const progInkPoint   = createProgram(VS_INK_POINT, FS_INK_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
-  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env', 'u_hdrScale']);
-  const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha']);
+  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_hdrScale', 'u_perspective'];
+  const progSilk       = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
+  const progLineSeg    = createProgram(VS_LINE_SEG, FS_LINE_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
+  const progPoint      = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
+  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env']);
+  const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha', 'u_hdrScale']);
+  const progTrail      = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
   const progKawaseDown = createProgram(VS_QUAD, FS_KAWASE_DOWN, ['u_src', 'u_texel']);
   const progKawaseUp   = createProgram(VS_QUAD, FS_KAWASE_UP, ['u_lo', 'u_hi', 'u_texel', 'u_wLo', 'u_wHi']);
-  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_carbon', 'u_emit', 'u_bloom', 'u_invHdrScale', 'u_hasEmit', 'u_dissolve']);
+  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_emit', 'u_bloom', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasEmit', 'u_dissolve', 'u_bridge']);
 
   // Reusable GPU buffers: grown only when a larger payload arrives
   function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
@@ -2107,7 +2089,7 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   const lineVbo = makeDynBuffer();
-  // Instanced analytically anti-aliased ink segment VAOs for BOTH LINES (stride 56) and LINE_STRIP (stride 28)
+  // Instanced analytically anti-aliased SDF filament VAOs for BOTH LINES (stride 56) and LINE_STRIP (stride 28)
   function makeSegVao(stride) {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -2154,11 +2136,12 @@ curl -s -X POST __SITE_URL__/mcp \
     aspectX: 1, aspectY: 1,
     useFloat: useFloatFBO, msaaSamples: 0
   };
-  let msaaFbo = null, msaaColorRb = null, msaaDepthRb = null;
-  let carbonFbo = null, carbonTex = null;
+  let msaaHdrFbo = null, msaaHdrRb = null;
+  let hdrTex = null, hdrFbo = null;
+  let trailTex = [null, null], trailFbo = [null, null], trailIdx = 0, trailPrimed = false;
   let emitFbo = null, emitTex = null;
   let bloomDown = [], bloomUp = null;
-  let frameEmitCount = 0, trailPrimed = false;
+  let frameEmitCount = 0;
   const IDENT3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
   function makeColorTex(w, h, forceEight = false) {
@@ -2178,85 +2161,82 @@ curl -s -X POST __SITE_URL__/mcp \
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.clearColor(0, 0, 0, 0);
+    gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     return { tex, fbo, w, h };
   }
 
   function destroyTargets() {
-    if (!carbonFbo) return;
-    if (msaaFbo) { gl.deleteFramebuffer(msaaFbo); gl.deleteRenderbuffer(msaaColorRb); gl.deleteRenderbuffer(msaaDepthRb); }
-    gl.deleteFramebuffer(carbonFbo); gl.deleteTexture(carbonTex);
-    gl.deleteFramebuffer(emitFbo);   gl.deleteTexture(emitTex);
+    if (!hdrFbo) return;
+    if (msaaHdrFbo) { gl.deleteFramebuffer(msaaHdrFbo); gl.deleteRenderbuffer(msaaHdrRb); }
+    gl.deleteFramebuffer(hdrFbo); gl.deleteTexture(hdrTex);
+    for (let i = 0; i < 2; i++) { gl.deleteFramebuffer(trailFbo[i]); gl.deleteTexture(trailTex[i]); }
+    gl.deleteFramebuffer(emitFbo); gl.deleteTexture(emitTex);
     for (const b of bloomDown) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
     if (bloomUp) { gl.deleteFramebuffer(bloomUp.fbo); gl.deleteTexture(bloomUp.tex); }
-    msaaFbo = msaaColorRb = msaaDepthRb = carbonFbo = carbonTex = emitFbo = emitTex = bloomUp = null;
-    bloomDown = [];
+    msaaHdrFbo = msaaHdrRb = hdrFbo = hdrTex = emitFbo = emitTex = bloomUp = null;
+    trailFbo = [null, null]; trailTex = [null, null]; bloomDown = [];
   }
 
-  G.clearTrails = function () { trailPrimed = false; };
+  G.clearTrails = function () {
+    trailPrimed = false;
+    if (!trailFbo[0]) return;
+    gl.clearColor(0, 0, 0, 1);
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[i]);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
 
   G.resize = function () {
     const r = glCanvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    // Full native Retina / 4K resolution support (up to 3840px) for razor-sharp fullscreen & square playback
+    // Full native Retina / 4K resolution (up to 3840px) for razor-sharp square & fullscreen playback
     const maxDim = Math.min(MAX_TEX_DIM, 3840);
-    const targetDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5);
+    const targetDpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.25, 2), 3);
     const w = Math.max(2, Math.min(maxDim, Math.round(r.width * targetDpr)));
     const h = Math.max(2, Math.min(maxDim, Math.round(r.height * targetDpr)));
     G.dpr = w / r.width; G.cssW = r.width; G.cssH = r.height;
     G.aspectX = Math.min(1, r.height / r.width);
     G.aspectY = Math.min(1, r.width / r.height);
-    if (w === G.fbW && h === G.fbH && carbonFbo) return false;
+    if (w === G.fbW && h === G.fbH && hdrFbo) return false;
     G.fbW = w; G.fbH = h;
     glCanvas.width = w; glCanvas.height = h;
     cvCanvas.width = w; cvCanvas.height = h;
     destroyTargets();
 
-    // 1. Hardware 4x MSAA Carbon + Ink framebuffer (zero triangle/line jaggies; probes RGBA16F -> RGBA8 safely)
-    let useEightCarbon = !useFloatFBO;
+    // 1. Hardware 4x MSAA HDR renderbuffer (eliminates triangle silhouette jaggies while keeping pure-additive HDR silk)
+    let useEightHdr = !useFloatFBO;
+    G.msaaSamples = 0;
     if (MSAA_MAX >= 2) {
-      const tryFormats = useFloatFBO ? [[gl.RGBA16F, false], [gl.RGBA8, true]] : [[gl.RGBA8, true]];
-      for (const [fmt, isEight] of tryFormats) {
-        const fbo = gl.createFramebuffer();
-        const cRb = gl.createRenderbuffer();
-        const dRb = gl.createRenderbuffer();
-        gl.bindRenderbuffer(gl.RENDERBUFFER, cRb);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, fmt, w, h);
-        gl.bindRenderbuffer(gl.RENDERBUFFER, dRb);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, gl.DEPTH_COMPONENT24, w, h);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cRb);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, dRb);
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
-          msaaFbo = fbo; msaaColorRb = cRb; msaaDepthRb = dRb;
-          G.msaaSamples = MSAA_MAX; useEightCarbon = isEight;
-          break;
-        }
-        gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(cRb); gl.deleteRenderbuffer(dRb);
+      const fmt = useFloatFBO ? gl.RGBA16F : gl.RGBA8;
+      const fbo = gl.createFramebuffer();
+      const rb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, fmt, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+        msaaHdrFbo = fbo; msaaHdrRb = rb; G.msaaSamples = MSAA_MAX;
+      } else {
+        gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(rb);
       }
     }
 
-    // Resolve target for Carbon + Ink (attach depth renderbuffer if MSAA unavailable)
-    const c0 = makeHdrTarget(w, h, useEightCarbon);
-    carbonTex = c0.tex; carbonFbo = c0.fbo;
-    if (!msaaFbo) {
-      G.msaaSamples = 0;
-      msaaDepthRb = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, msaaDepthRb);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, carbonFbo);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msaaDepthRb);
-    }
+    const h0 = makeHdrTarget(w, h, useEightHdr); hdrTex = h0.tex; hdrFbo = h0.fbo;
+    const t0 = makeHdrTarget(w, h, useEightHdr); trailTex[0] = t0.tex; trailFbo[0] = t0.fbo;
+    const t1 = makeHdrTarget(w, h, useEightHdr); trailTex[1] = t1.tex; trailFbo[1] = t1.fbo;
 
-    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4 ONLY)
-    const e0 = makeHdrTarget(w, h); emitTex = e0.tex; emitFbo = e0.fbo;
+    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4)
+    const e0 = makeHdrTarget(w, h, useEightHdr); emitTex = e0.tex; emitFbo = e0.fbo;
     const bw1 = Math.max(2, w >> 1), bh1 = Math.max(2, h >> 1);
     const bw2 = Math.max(2, w >> 2), bh2 = Math.max(2, h >> 2);
-    bloomDown = [makeHdrTarget(bw1, bh1), makeHdrTarget(bw2, bh2)];
-    bloomUp = makeHdrTarget(bw1, bh1);
+    bloomDown = [makeHdrTarget(bw1, bh1, useEightHdr), makeHdrTarget(bw2, bh2, useEightHdr)];
+    bloomUp = makeHdrTarget(bw1, bh1, useEightHdr);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    trailIdx = 0; trailPrimed = false;
     return true;
   };
 
@@ -2285,12 +2265,12 @@ curl -s -X POST __SITE_URL__/mcp \
     v.scale = scale;
     // Point sprites stay measured in CSS pixels, even on a small stage.
     const pad = 1.38*beadSize+4;
-    // Reserve only the caption and active drafting margin; respect widescreen fullscreen aspect cleanly
-    const gutter = G.cssW<=640 ? Math.min(.26*G.cssW,74) : 96;
-    const side = mix(.955,1-2*gutter/G.cssW,S.track ?? 1);
+    // Reserve the caption and the two drafting margins in the same frustum; respect fullscreen aspect cleanly
+    const gutter = G.cssW<=640 ? Math.min(.29*G.cssW,82) : 113;
+    const side = mix(.93,1-2*gutter/G.cssW,S.track ?? 1);
     v.side = G.aspectX / Math.min(side,1-pad/G.cssW);
-    v.top = G.aspectY / (Math.min(.95,1-Math.max(112,pad)/G.cssH)-cy);
-    v.bottom = G.aspectY / (-P.WALL_Y_NDC - 2*Math.min(34/G.cssH,.09) + cy);
+    v.top = G.aspectY / (Math.min(.94,1-Math.max(132,pad)/G.cssH)-cy);
+    v.bottom = G.aspectY / (-P.WALL_Y_NDC - 2*Math.min(38/G.cssH,.1) + cy);
     return v;
   }
   function fit(v, x, y, z, radius = 0) {
@@ -2391,15 +2371,14 @@ curl -s -X POST __SITE_URL__/mcp \
     drawPointCallId = 0;
     arpCandN = 0;
     frameEmitCount = 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
     gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-
-    // Clear 4x MSAA Carbon + Ink framebuffer (transparent so Resolve composites cleanly over exact #101112)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.depthMask(true);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clearDepth(1.0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
   };
 
   G.drawSilkMesh = function (verts, indices, indexCount, opts) {
@@ -2408,33 +2387,19 @@ curl -s -X POST __SITE_URL__/mcp \
       uploadDyn(e.vbo, verts);
       e.dirty = false;
     }
-    const mat = opts.material ?? MATERIAL.glass;
-    const energy = (opts.energy ?? 1) * G.energy;
-    if (energy <= 0.002) return;
-    const openWork = !!(opts.openWork || mat === MATERIAL.cone || mat === MATERIAL.sail);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    if (openWork) {
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(false);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    } else {
-      gl.depthFunc(gl.LESS);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    }
-    gl.useProgram(progCarbon.p);
-    setProj(progCarbon, opts);
-    gl.uniform1i(progCarbon.u.u_material, mat);
-    gl.uniform1f(progCarbon.u.u_time, opts.time || 0.0);
-    gl.uniform1f(progCarbon.u.u_energy, energy);
-    gl.uniform1f(progCarbon.u.u_section, opts.section ?? 0);
-    gl.uniform1f(progCarbon.u.u_dpr, G.dpr);
-    gl.uniform1f(progCarbon.u.u_openWork, openWork ? 1.0 : 0.0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progSilk.p);
+    setProj(progSilk, opts);
+    gl.uniform1i(progSilk.u.u_material, opts.material ?? MATERIAL.glass);
+    gl.uniform1f(progSilk.u.u_time, opts.time || 0.0);
+    gl.uniform1f(progSilk.u.u_energy, (opts.energy ?? 1) * G.energy);
+    gl.uniform1f(progSilk.u.u_section, opts.section ?? 0);
     gl.bindVertexArray(e.vao);
     gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
+    if (G.still) gl.flush();
   };
 
   G.drawLines = function (lineVerts, vertCount, mode, opts) {
@@ -2443,17 +2408,15 @@ curl -s -X POST __SITE_URL__/mcp \
     const segCount = isStrip ? (vertCount - 1) : ((vertCount / 2) | 0);
     if (segCount < 1) return;
     uploadDyn(lineVbo, lineVerts.subarray(0, vertCount * 7));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(progInkSeg.p);
-    setProj(progInkSeg, opts);
-    gl.uniform2f(progInkSeg.u.u_res, G.fbW, G.fbH);
-    const cssW = (opts && opts.lineWidth) || 1.25;
-    gl.uniform1f(progInkSeg.u.u_widthPx, Math.max(0.95, cssW * G.dpr));
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progLineSeg.p);
+    setProj(progLineSeg, opts);
+    gl.uniform2f(progLineSeg.u.u_res, G.fbW, G.fbH);
+    const cssW = (opts && opts.lineWidth) || 1.05;
+    gl.uniform1f(progLineSeg.u.u_widthPx, Math.max(0.95, cssW * G.dpr));
     gl.bindVertexArray(isStrip ? segStripVao : segLinesVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segCount);
   };
@@ -2967,17 +2930,15 @@ curl -s -X POST __SITE_URL__/mcp \
     uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
     const pxScale = G.fbW / Math.max(1, G.cssW);
 
-    // 1. Resting printed ink dots & witness diamonds -> 4x MSAA Carbon+Ink buffer (NEVER bloomed, ZERO glow!)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(false);
+    // 1. Resting crisp pinpoint dots & small diamond witnesses -> 4x MSAA HDR buffer (NO halos, NO glow!)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(progInkPoint.p);
-    setProj(progInkPoint, opts);
-    gl.uniform1f(progInkPoint.u.u_pxScale, pxScale);
-    gl.uniform1f(progInkPoint.u.u_maxPt, MAX_PT_SIZE);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progPoint.p);
+    setProj(progPoint, opts);
+    gl.uniform1f(progPoint.u.u_pxScale, pxScale);
+    gl.uniform1f(progPoint.u.u_maxPt, MAX_PT_SIZE);
     gl.bindVertexArray(pointVao);
     gl.drawArrays(gl.POINTS, 0, ptCount);
 
@@ -2987,12 +2948,11 @@ curl -s -X POST __SITE_URL__/mcp \
       if (env > 0.01 && twinkleCall[k] === cid && twinkleVert[k] >= 0 && twinkleVert[k] < ptCount) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, emitFbo);
         if (frameEmitCount === 0) {
-          gl.clearColor(0, 0, 0, 0);
+          gl.clearColor(0, 0, 0, 1);
           gl.clear(gl.COLOR_BUFFER_BIT);
         }
         frameEmitCount++;
         gl.disable(gl.DEPTH_TEST);
-        gl.depthMask(false);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.useProgram(progNoteEmit.p);
@@ -3007,37 +2967,55 @@ curl -s -X POST __SITE_URL__/mcp \
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
     gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(progTetherQuad.p);
     gl.uniform2f(progTetherQuad.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
     gl.uniform2f(progTetherQuad.u.u_dst, dstX, dstY);
     gl.uniform2f(progTetherQuad.u.u_res, G.fbW, G.fbH);
-    gl.uniform1f(progTetherQuad.u.u_widthPx, Math.max(1.0, 1.35 * G.dpr));
+    gl.uniform1f(progTetherQuad.u.u_widthPx, Math.max(1.0, 1.15 * G.dpr));
     gl.uniform3f(progTetherQuad.u.u_rgb, rgb[0], rgb[1], rgb[2]);
     gl.uniform1f(progTetherQuad.u.u_alpha, alpha);
+    gl.uniform1f(progTetherQuad.u.u_hdrScale, HDR_SCALE);
     gl.bindVertexArray(tetherVao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, TETHER_N * 2);
   };
 
   G.endFrame = function (dissolve, dt) {
+    const readIdx = trailIdx;
+    const writeIdx = 1 - trailIdx;
+    const tau = plate().film.trail;
+    const decay = !trailPrimed || !tau ? 0 : Math.exp(-Math.max(.001, dt) / tau);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
 
-    // 1. Resolve 4x MSAA Carbon + Ink buffer -> carbonTex
-    if (msaaFbo) {
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFbo);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, carbonFbo);
+    // 1. Resolve 4x MSAA HDR silk + SDF lines + resting dots -> hdrTex
+    if (msaaHdrFbo) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaHdrFbo);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, hdrFbo);
       gl.blitFramebuffer(0, 0, G.fbW, G.fbH, 0, 0, G.fbW, G.fbH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     }
 
     gl.bindVertexArray(vaoQuad);
 
-    // 2. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
+    // 2. Exact pre-glass ping-pong HDR feedback trail pass
+    gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
+    gl.useProgram(progTrail.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
+    gl.uniform1i(progTrail.u.u_curr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[readIdx]);
+    gl.uniform1i(progTrail.u.u_prev, 1);
+    gl.uniform2f(progTrail.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progTrail.u.u_dpr, G.dpr);
+    gl.uniform1f(progTrail.u.u_decay, decay);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    trailIdx = writeIdx;
+    trailPrimed = true;
+
+    // 3. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
     if (frameEmitCount > 0) {
       const b0 = bloomDown[0], b1 = bloomDown[1];
       gl.useProgram(progKawaseDown.p);
@@ -3064,16 +3042,20 @@ curl -s -X POST __SITE_URL__/mcp \
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
-    // 3. Final display resolve: sharp 4x MSAA carbon+ink over exact #101112 + note-only glow
+    // 4. Final display resolve: pre-glass luminous silk + trails + strict note-only sparkles on #101112
     gl.viewport(0, 0, G.fbW, G.fbH);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(progResolve.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, carbonTex);   gl.uniform1i(progResolve.u.u_carbon, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, emitTex);     gl.uniform1i(progResolve.u.u_emit, 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex); gl.uniform1i(progResolve.u.u_bloom, 2);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);              gl.uniform1i(progResolve.u.u_hdr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[writeIdx]);  gl.uniform1i(progResolve.u.u_trail, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, emitTex);             gl.uniform1i(progResolve.u.u_emit, 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex);         gl.uniform1i(progResolve.u.u_bloom, 3);
+    gl.uniform2f(progResolve.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progResolve.u.u_dpr, G.dpr);
     gl.uniform1f(progResolve.u.u_invHdrScale, 1 / HDR_SCALE);
     gl.uniform1f(progResolve.u.u_hasEmit, frameEmitCount > 0 ? 1.0 : 0.0);
     gl.uniform1f(progResolve.u.u_dissolve, dissolve);
+    gl.uniform1f(progResolve.u.u_bridge, ui.bridge);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindVertexArray(null);
   };
@@ -6017,7 +5999,7 @@ curl -s -X POST __SITE_URL__/mcp \
   const C = P.COLORS;
   const S = {
     P: null, rf: RANK, ref: 0, userYaw: 0, userPitch: 0, drag: false, x0: 0, r0: 0,
-    lines: new LineBuf(4300), grid: new LineBuf(2400), hot: new LineBuf(1200), pts: new PtBuf(900),
+    lines: new LineBuf(4300), pts: new PtBuf(750),
     hb: new Float32Array(3), tip: new Float32Array(3), tmp: {}, spec: null, specKey: ''
   };
   const nInt = () => clamp(Math.round(S.rf), 0, RANK);
@@ -6031,7 +6013,7 @@ curl -s -X POST __SITE_URL__/mcp \
       S.ref = bank(t, 1.7, 1.4);
       S.pitch = DEG * (24 + arc(t, [[1.3, .9, 9], [3.2, .8, -26], [6, 1.6, 20], [8.8, 1, -9], [10.9, 1, 6]]));
       S.roll = DEG * (-5 + 12 * bank(t, 3.4, 1.1) - 9 * bank(t, 6.4, 1.6) + 7 * bank(t, 9.2, 1.1));
-      S.zoom = .74 + .06 * bank(t, 1.9, 1.5) + .08 * bank(t, 9.8, 1.9) - .05 * bank(t, 5.6, 1.5);
+      S.zoom = .64 + .06 * bank(t, 1.9, 1.5) + .08 * bank(t, 9.8, 1.9) - .05 * bank(t, 5.6, 1.5);
       S.lens = .2 + .1 * bank(t, 3.3, 1.2) + .08 * bank(t, 9.5, 1.5);
       S.energy = .94 + .08 * bank(t, 5.9, 2.5) + .1 * bank(t, 10, 1.9);
       S.lead = .045 + .02 * bank(t, 3.3, 1.2);
@@ -6091,8 +6073,8 @@ curl -s -X POST __SITE_URL__/mcp \
       if (on) {
         const x = tip[0], y = tip[1], z = tip[2];
         tip[(k + 1) % 3] = tip[(k + 2) % 3] = 0;
-        S.hot.seg(x, y, z, tip[0], tip[1], tip[2], col, .95 * on);
-        pts.add(tip[0], tip[1], tip[2], col, .95 * on, 3.2);
+        L.seg(x, y, z, tip[0], tip[1], tip[2], col, .82 * on);
+        pts.add(tip[0], tip[1], tip[2], col, 1.38 * on, 8);
         comb(k, t, 0, tip);
       }
       for (let j = 1; j <= NV; j++) {
@@ -6100,21 +6082,13 @@ curl -s -X POST __SITE_URL__/mcp \
         comb(k, t, j / NV, tip);
         L.seg(x, y, z, tip[0], tip[1], tip[2], col, .42 + 1.35 * on);
       }
-      pts.add(tip[0], tip[1], tip[2], col, .7 + .25 * on, 2.2 + .8 * on);
+      pts.add(tip[0], tip[1], tip[2], col, .9 + .58 * on, 5 + 5 * on);
     }
   }
   function composeScene(drift) {
     const L = S.lines, pts = S.pts;
-    L.clear(); S.grid.clear(); S.hot.clear(); pts.clear();
-    // Outer cube cage: twelve decisive perimeter edges.
-    for (let e = 0; e < 3; e++) {
-      const m = (e + 1) % 3, n = (e + 2) % 3, p = S.tip;
-      for (let q = 0; q < 4; q++) {
-        p[m] = q & 1 ? HB : -HB; p[n] = q & 2 ? HB : -HB; p[e] = -HB;
-        const x = p[0], y = p[1], z = p[2]; p[e] = HB;
-        L.seg(x, y, z, p[0], p[1], p[2], C.ice, .8);
-      }
-    }
+    L.clear(); pts.clear();
+    const size = Math.min(1, G.cssW / 530);
     const rf = clamp(S.rf, 0, RANK), a = Math.floor(rf), b = Math.min(a + 1, RANK);
     const s = sm(rf - a), flash = 4 * s * (1 - s), A = PRE[a], B = PRE[b];
     for (let k = 0; k < 3; k++) weave(k, a, b, s);
@@ -6128,11 +6102,17 @@ curl -s -X POST __SITE_URL__/mcp \
         const x = cx(c >> 8), y = cx((c >> 4) & 15), z = cx(c & 15);
         const old = bitOf(A, c), next = bitOf(B, c), w = mix(old, next, s);
         if (bitOf(TARGET, c)) {
-          if (w > .5) pts.add(x, y, z, C.mint, 1.65, 6.2);
-          else pts.add(x, y, z, C.ice, .65 + .3 * w, 2.4);
-        } else if (w > .5) pts.add(x, y, z, C.pink, 1.65, 5.4);
-        else if (w > 0) pts.add(x, y, z, C.pink, .65 + .3 * w, 2.6);
-        if (old !== next && flash > .15) pts.add(x, y, z, C.white, .95, 3.2);
+          const lit = .5 + .5 * Math.cos(TAU * (x + y - z - drift * .25));
+          pts.add(x, y, z, C.ice, .56 + .82 * w, 4 + 3 * w);
+          if (w > 0) {
+            pts.add(x, y, z, C.mint, .42 * w, 17 * size);
+            pts.add(x, y, z, C.sky, 1.95 * w, (12 + 11 * lit) * w * size);
+          }
+        } else if (w > 0) pts.add(x, y, z, C.pink, 1.25 * w, 6);
+        if (old !== next && flash) {
+          pts.add(x, y, z, C.pink, .34 * flash, 22);
+          pts.add(x, y, z, C.white, 1.35 * flash, 7);
+        }
       }
     }
     // One thread per pair of supported coordinates, through the third axis.
@@ -6145,12 +6125,11 @@ curl -s -X POST __SITE_URL__/mcp \
         if (!seat && !active) continue;
         p[m] = cx(i); p[n] = cx(j); p[k] = -HB;
         const x = p[0], y = p[1], z = p[2]; p[k] = HB;
-        if (active > .02) S.hot.seg(x, y, z, p[0], p[1], p[2], tooth[k], Math.min(1, .35 + .65 * active));
-        else S.grid.seg(x, y, z, p[0], p[1], p[2], C.ice, .38);
+        L.seg(x, y, z, p[0], p[1], p[2], active ? tooth[k] : C.ice, .095 + .42 * active);
       }
     }
     comb(2, 0, 1, S.hb);
-    pts.add(S.hb[0], S.hb[1], S.hb[2], C.floss, 1.85, 6.5);
+    pts.add(S.hb[0], S.hb[1], S.hb[2], C.floss, 2.55, 30);
   }
 
   P.registerPlate({
@@ -6215,9 +6194,7 @@ curl -s -X POST __SITE_URL__/mcp \
         o.section = -1.5 + .51 * Math.cos(PI * drift * .5 + TAU * k / 3);
         gfx.drawSilkMesh(S.wings[k], S.idx, S.idx.length, o);
       }
-      o.lineWidth = .95; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
-      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
-      o.lineWidth = 2.1; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
+      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const pr = project(o, S.hb[0], S.hb[1], S.hb[2], S.tmp);
       gfx.drawTetherNDC(pr.ndcX, pr.ndcY, C.floss, .55);
@@ -6377,7 +6354,7 @@ curl -s -X POST __SITE_URL__/mcp \
 
   const S = {
     P: null, sep: 0, hop: 0, manual: false, mx: SHOW[0], my: SHOW[1], userYaw: 0, userPitch: 0,
-    drag: false, lines: new LineBuf(8300), grid: new LineBuf(6000), hot: new LineBuf(600), pts: new PtBuf(CAP + 160),
+    drag: false, lines: new LineBuf(8300), pts: new PtBuf(CAP + 90),
     pa: {}, pb: {}, pw: 0, cur: new Float32Array(CAP * 3), tmp: {}, spec: null, specKey: ''
   };
   const arc = (t, keys) => { let s = 0; for (const [h, w, d] of keys) s += d * rush(t, h, w); return s; };
@@ -6390,7 +6367,7 @@ curl -s -X POST __SITE_URL__/mcp \
       S.yaw = .51 * Math.sin(S.yaw);
       S.pitch = DEG * (16 + arc(t, [[1.4, 1, 8], [3.4, .8, -18], [5.8, 1.6, 16], [8.1, 1, -14], [10.8, 1.1, 8]]));
       S.roll = DEG * (-4 + 9 * bank(t, 3.5, 1.2) - 12 * bank(t, 6, 1.6) + 8 * bank(t, 9.5, 1.2));
-      S.zoom = .7 + .06 * bank(t, 2, 1.7) + .08 * bank(t, 6.3, 1.9) + .06 * bank(t, 10, 1.7);
+      S.zoom = .6 + .06 * bank(t, 2, 1.7) + .08 * bank(t, 6.3, 1.9) + .06 * bank(t, 10, 1.7);
       S.lens = .2 + .1 * bank(t, 3.4, 1.2) + .1 * bank(t, 8.4, 1.5);
       S.energy = .94 + .1 * bank(t, 6, 2.2) + .08 * bank(t, 10, 1.6);
       S.lead = .05;
@@ -6425,24 +6402,24 @@ curl -s -X POST __SITE_URL__/mcp \
   }
   const WINGS = [0, 1, 2, 3].map(wing);
   function fan(o, f) {
-    const L = S.lines, G2 = S.grid, pts = S.pts, mesh = S.env[f], col = FCOL[f];
+    const L = S.lines, pts = S.pts, mesh = S.env[f], col = FCOL[f];
     const stride = 13 * (NV + 1);
     if (S.built !== S.sep) G.fillGridVerts(NU, NV, WINGS[f], mesh, false, false);
     for (let i = 0; i < mesh.length; i += 13) fit(o, mesh[i], mesh[i+1], mesh[i+2]);
     for (let j = 0; j <= NV; j++) {
       const k = NU * stride + j * 13;
-      if (j) L.seg(mesh[k-13], mesh[k-12], mesh[k-11], mesh[k], mesh[k+1], mesh[k+2], col, 1);
+      if (j) L.seg(mesh[k-13], mesh[k-12], mesh[k-11], mesh[k], mesh[k+1], mesh[k+2], col, 1.75);
       if (j % 5) continue;
       for (let i = j * 13; i < k; i += stride) {
-        (j % 20 ? G2 : L).seg(mesh[i], mesh[i+1], mesh[i+2], mesh[i+stride], mesh[i+stride+1], mesh[i+stride+2], col, j % 20 ? .6 : 1);
+        L.seg(mesh[i], mesh[i+1], mesh[i+2], mesh[i+stride], mesh[i+stride+1], mesh[i+stride+2], col, j % 20 ? .54 : 1.12);
       }
       if (j === NV) continue;
       for (let row = 0; row < 8; row++) {
         const index = f * 128 + j / 5 * 8 + row, i = (6 + row * 6) * stride + j * 13;
         const x = mesh[i], y = mesh[i+1], z = mesh[i+2];
         S.cur[index*3] = x; S.cur[index*3+1] = y; S.cur[index*3+2] = z;
-        pts.add(x, y, z, col, .72 + row * .033, 2.0 + row * .17);
-        if (row === 7) pts.add(x, y, z, C.white, 1.65, 5.2);
+        pts.add(x, y, z, col, .82 + row * .09, (3.7 + .38 * row) * S.px);
+        if (row === 7) pts.add(x, y, z, C.white, 1.62, 11 * S.px);
       }
     }
   }
@@ -6479,9 +6456,10 @@ curl -s -X POST __SITE_URL__/mcp \
       for (let j = 0; j < ARC; j++) {
         const l = (j * 9 + 4) * 13, r = l + 9 * 13;
         const fade = sm((j + .5) / 11);
-        S.hot.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, Math.min(1, w * fade));
+        S.lines.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, 1.55 * w * fade);
       }
-      if (w > .5) pts.add(x, y, z, col, 1.65, 5.8);
+      pts.add(x, y, z, col, 1.42 * w, 15 * S.px);
+      pts.add(x, y, z, col, 3.3 * w, 42 * S.px * w);
     }
   }
 
@@ -6548,7 +6526,7 @@ curl -s -X POST __SITE_URL__/mcp \
       const gfx = PP.gfx;
       const o = aim(S, S.zoom * 3, 0, 0, 0, S.lead, false, 30);
       S.px = Math.min(1, gfx.cssW / 550);
-      S.lines.clear(); S.grid.clear(); S.hot.clear(); S.pts.clear();
+      S.lines.clear(); S.pts.clear();
       for (let f = 0; f < 4; f++) fan(o, f);
       S.built = S.sep;
       o.time = drift; o.material = MATERIAL.petal; o.energy = .86;
@@ -6559,9 +6537,7 @@ curl -s -X POST __SITE_URL__/mcp \
       const pa = pairs();
       mark(o, pa, 1 - S.pw, 0);
       mark(o, S.pb, S.pw, 1);
-      o.lineWidth = 1; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
-      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
-      o.lineWidth = 2.0; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
+      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const t = project(o, bpos(pa.y, 0), bpos(pa.y, 1), bpos(pa.y, 2), S.tmp);
       gfx.drawTetherNDC(t.ndcX, t.ndcY, C.floss, .55);
@@ -6773,7 +6749,7 @@ curl -s -X POST __SITE_URL__/mcp \
   const S = {
     P: null, sel: NS - 1, gat: 1, ext: 0, foc: 0, aln: 0, rec: 0, userYaw: 0, userPitch: 0,
     drag: false, key: '', P3: new Float32Array(NS * 3), near: new Uint8Array(NS), nearAngle: 0, nearCount: 0,
-    lines: new LineBuf(1200), grid: new LineBuf(6000), hot: new LineBuf(400), pts: new PtBuf(NS + 120), tmp: {}, spec: null, specKey: ''
+    lines: new LineBuf(6000), pts: new PtBuf(NS * 2 + 120), tmp: {}, spec: null, specKey: ''
   };
   // Neighbours in the normalised configuration: angles are ≥ 60° exactly.
   function neighbours(sel) {
@@ -6828,15 +6804,15 @@ curl -s -X POST __SITE_URL__/mcp \
       S.rec = rush(t, 9.9, .6) - rush(t, 12.2, .7);
       S.pitch = DEG * (14 + arc(t, [[1.5, 1, 10], [3.6, .8, -22], [6.3, 1.4, 20], [9.1, 1.1, -12], [11.4, 1, 4]]));
       S.roll = DEG * (-5 + 10 * bank(t, 3.7, 1.2) - 10 * bank(t, 6.5, 1.7) + 8 * bank(t, 10, 1.4));
-      S.zoom = .76 + .14 * (S.foc * S.aln) + .04 * bank(t, 1.8, 1.4) - .03 * bank(t, 10.5, 1.3);
+      S.zoom = .66 + .14 * (S.foc * S.aln) + .04 * bank(t, 1.8, 1.4) - .03 * bank(t, 10.5, 1.3);
       S.lens = .2 + .1 * bank(t, 3.6, 1.2) + .1 * bank(t, 5.6, 1.5);
       S.energy = .95 + .1 * S.foc + .08 * S.rec;
       S.lead = .05;
     });
 
   function compose(o, drift, focus) {
-    const L = S.lines, G2 = S.grid, H = S.hot, pts = S.pts, p = S.P3;
-    L.clear(); G2.clear(); H.clear(); pts.clear();
+    const L = S.lines, pts = S.pts, p = S.P3, size = Math.min(1, G.cssW / 570);
+    L.clear(); pts.clear();
     for (let i = 0; i < NS; i++) {
       const w = i === NS - 1 ? S.ext : .24 + .76 * sm((S.gat * (NS - 1) - i) / 24 + .5);
       if (!w) continue;
@@ -6845,24 +6821,26 @@ curl -s -X POST __SITE_URL__/mcp \
       const col = sel ? C.floss : near ? (i & 1 ? C.pink : C.mint) : i % 3 ? C.sky : C.ice;
       const glint = .5 + .5 * Math.cos(TAU * (x - y + .25 * drift));
       const al = w * (sel ? 1 : (near ? .97 : .76) * (1 - .46 * focus));
-      G2.seg(.48*x, .48*y, .48*z, x, y, z, col, al * (near ? .86 : .4));
-      G2.a[(G2.n - 2)*7 + 6] = 0;
-      if (sel) pts.add(x, y, z, col, 1.85, 5.5);
-      else pts.add(x, y, z, col, Math.max(.65, Math.min(.9, al * .95)), near ? 2.8 : 1.8 + .6 * glint);
+      L.seg(.48*x, .48*y, .48*z, x, y, z, col, al * (near ? .86 : .4));
+      L.a[(L.n - 2)*7 + 6] = 0;
+      pts.add(x, y, z, col, 1.38 * al, size * (sel ? 14 : near ? 9 : 4 + 2 * glint));
+      if (near || sel || i % 8 === 0) pts.add(x, y, z, col, 2.1 * w, size * w * (sel ? 32 : (9 + glint * 10) * (1 - .34 * focus)));
       fit(o, x, y, z, .055);
     }
     // Crystal ribs follow the actual sphere mesh, not its projected outline.
     const v = S.heart, stride = 13 * (NV_S + 1);
     for (let i = 0; i <= NU_S; i++) for (let j = 0; j < NV_S; j++) {
       const l = i * stride + 13 * j;
-      if (i && !(j % 8)) G2.seg(v[l-stride], v[l-stride+1], v[l-stride+2], v[l], v[l+1], v[l+2], C.sky, .6);
-      if (i && i < NU_S && !(i % 8)) (i === 32 ? L : G2).seg(v[l], v[l+1], v[l+2], v[l+13], v[l+14], v[l+15], i === 32 ? C.pink : C.mint, i === 32 ? 1 : .6);
+      if (i && !(j % 8)) L.seg(v[l-stride], v[l-stride+1], v[l-stride+2], v[l], v[l+1], v[l+2], C.sky, .44);
+      if (i && i < NU_S && !(i % 8)) L.seg(v[l], v[l+1], v[l+2], v[l+13], v[l+14], v[l+15], i === 32 ? C.pink : C.mint, i === 32 ? .88 : .43);
     }
+    pts.add(0, 0, 0, C.mint, .36, 74 * size);
+    pts.add(0, 0, 0, C.ice, 2.2, 31 * size);
     if (S.rec > 0) {
       for (let j = 0; j < 49; j++) {
         const k = (j * 2 * (NV_L + 1) + NV_L) * 13, r = S.ring;
-        if (j < RANK_C) pts.add(r[k], r[k+1], r[k+2], C.ice, .9 * S.rec, 2.8);
-        else pts.add(r[k], r[k+1], r[k+2], C.pink, .65 * S.rec, 2.2);
+        if (j < RANK_C) pts.add(r[k], r[k+1], r[k+2], C.ice, 1.5 * S.rec, size * 9);
+        else pts.add(r[k], r[k+1], r[k+2], C.pink, .28 * S.rec, 3);
         const expand = .8 + .2 * sm(S.rec * 3);
         fit(o, expand*r[k], expand*r[k+1], expand*r[k+2], .04);
       }
@@ -6876,10 +6854,12 @@ curl -s -X POST __SITE_URL__/mcp \
       for (let i = 0; i <= 72; i++) {
         const a = TAU * i / 72, c = r * Math.cos(a), s = r * Math.sin(a);
         const tx = .5*x + c*bx + s*y*bz, ty = .5*y + s*h, tz = .5*z + c*bz - s*y*bx;
-        if (i) H.seg(px, py, pz, tx, ty, tz, n ? C.floss : C.white, Math.min(1, focus));
+        if (i) L.seg(px, py, pz, tx, ty, tz, n ? C.floss : C.white, focus * (n ? 1.25 : 2.45));
         px = tx; py = ty; pz = tz;
       }
     }
+    pts.add(.5*x, .5*y, .5*z, C.pink, .77 * focus, size * 58);
+    pts.add(.5*x, .5*y, .5*z, C.white, 4.6 * focus, size * 72 * focus);
   }
 
   P.registerPlate({
@@ -6974,9 +6954,7 @@ curl -s -X POST __SITE_URL__/mcp \
         o.material = MATERIAL.crown; o.energy = 1.4 * S.rec;
         gfx.drawSilkMesh(S.ring, S.lidx, S.lidx.length, o);
       }
-      o.lineWidth = 1; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
-      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
-      o.lineWidth = 2.1; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
+      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const t = project(o, p[sel * 3], p[sel * 3 + 1], p[sel * 3 + 2], S.tmp);
       gfx.drawTetherNDC(t.ndcX, t.ndcY, C.floss, .55 * Math.max(.3, S.ext));
@@ -7174,12 +7152,11 @@ curl -s -X POST __SITE_URL__/mcp \
   const C = P.COLORS;
   const L_ROD = 1.55, HM = .55, DATUM = -.22;
   const NU = 144, NV = 28, RU = 192, RV = 10;
-  const HERO = idxOf(-47);
+  const GOLD = [1, .88, .62], HERO = idxOf(-47);
   const S = {
     P: null, cut: 24, userYaw: 0, userPitch: 0, drag: false, dragR: 0, nR: 28,
     idx: null, rod: null, ribIdx: null, rib: null, knifeIdx: null, knife: null,
-    lines: new LineBuf(4 * N + 1200), mean: new LineBuf(N + 64), ros: new LineBuf(5 * sumCyc + 64),
-    datum: new LineBuf(16), cutL: new LineBuf(16), pts: new PtBuf(N + 8 * sumCyc + 32),
+    lines: new LineBuf(4 * N + 1200), pts: new PtBuf(N + 8 * sumCyc + 32),
     hd: new Float32Array(3), tmp: {}, spec: null, specKey: '', accent: 0
   };
   const cutInt = () => clamp(Math.round(S.cut), 1, N);
@@ -7196,7 +7173,7 @@ curl -s -X POST __SITE_URL__/mcp \
       S.yaw = .43 * Math.sin(S.yaw);
       S.pitch = DEG * (12 + arc(t, [[1.5, 1, 7], [3.6, .8, -16], [6.3, 1.5, 14], [9, 1.2, -10], [11.5, 1, 5]]));
       S.roll = DEG * (-3 + 8 * bank(t, 3.7, 1.2) - 9 * bank(t, 6.5, 1.6) + 6 * bank(t, 10, 1.3));
-      S.zoom = .79 + .015 * bank(t, 2, 1.5) + .015 * bank(t, 10, 2);
+      S.zoom = .72 + .05 * bank(t, 2, 1.5) + .06 * bank(t, 10, 2);
       S.lens = .18 + .1 * bank(t, 3.6, 1.2) + .08 * bank(t, 9.3, 1.5);
       S.energy = .95 + .08 * bank(t, 6.3, 2.5) + .08 * bank(t, 10.5, 1.8);
       S.lead = .05;
@@ -7238,20 +7215,20 @@ curl -s -X POST __SITE_URL__/mcp \
     o.section = -1.5 - .5 * Math.cos(PI * o.time * .5);
     G.drawSilkMesh(mesh, idx, idx.length, o);
     c[0] = c[2] = 0; c[1] = cy; o.scale = scale;
-    // engraved diamond witness at each rosette heart
-    pts.add(x, y, z, C.white, 1.85, 5.2);
+    pts.add(x, y, z, GOLD, 1.49 * al, hero ? 16 : 7 * S.density);
+    pts.add(x, y, z, C.white, 2.5 * al, hero ? 37 : 15 * S.density);
     if (r < .09) return;
     const stride = hero ? 13 * 13 : 5 * 13, steps = hero ? 24 : 8;
     for (let j = 0; j < 5; j++) {
       const k = (j + .5) * steps * stride + stride - 13;
       const tx = x + r * mesh[k], ty = y + r * mesh[k+1], tz = z + r * mesh[k+2];
-      pts.add(tx, ty, tz, col, .72 + .2 * Math.min(1, al), hero ? 2.8 : 2.2);
-      S.ros.seg(x, y, z, tx, ty, tz, col, Math.max(.3, .9 * Math.min(1, al)));
+      pts.add(tx, ty, tz, col, 1.46 * al, hero ? 10 : 4);
+      S.lines.seg(x, y, z, tx, ty, tz, col, .68 * al);
     }
   }
   function compose(o) {
     const L = S.lines, pts = S.pts, nR = S.nR, cut = cutInt();
-    L.clear(); pts.clear(); S.mean.clear(); S.ros.clear(); S.datum.clear(); S.cutL.clear();
+    L.clear(); pts.clear();
     const density = S.density = Math.min(1, Math.sqrt(95 / nR));
     const compact = Math.min(1, G.cssW / 590), silk = Math.min(1, 55 / nR) ** .36;
     const last = Math.min(N, Math.floor(nR)), shrink = Math.min(1, 32 / nR);
@@ -7259,10 +7236,10 @@ curl -s -X POST __SITE_URL__/mcp \
     for (let i = 0; i < last; i++) {
       const x = xOfN(i + .5), y = bowY(x / L_ROD), on = i < cut ? 1 : .16;
       const mean = meanY(i + 1);
-      if (i) S.mean.seg(prev, prevY, 0, x, mean, 0, C.mint, i < cut ? 1 : .24);
+      if (i) L.seg(prev, prevY, 0, x, mean, 0, C.foam, i < cut ? 1.7 : .21);
       prev = x; prevY = mean;
       L.seg(x, y, 0, x, mean, 0, NCYC[i] ? C.floss : C.sky, on * silk * silk * (NCYC[i] ? .86 : .46));
-      pts.add(x, y, 0, C.ice, i < cut ? .92 : .72, 2 + .8 * density * compact);
+      pts.add(x, y, 0, C.ice, 1.14 * on * density * density, (3 + density * 3) * compact);
       for (let j = 0; j < NCYC[i]; j++) {
         const hero = i === HERO, a = ordinal++ * 2.399963;
         const radius = hero ? .105 + .48 * shrink : (.18 + .075 * Math.cos(a)) * density;
@@ -7272,11 +7249,12 @@ curl -s -X POST __SITE_URL__/mcp \
       }
     }
     const kx = xOfN(cut - .5), ky = meanY(cut);
-    S.datum.seg(-L_ROD, DATUM, 0, L_ROD, DATUM, 0, C.white, 1);
-    S.cutL.seg(kx, ky - .24, 0, kx, bowY(kx/L_ROD) + .13, 0, C.white, 1);
+    L.seg(-L_ROD, DATUM, 0, L_ROD, DATUM, 0, C.white, 1.56);
+    L.seg(kx, ky - .24, 0, kx, bowY(kx/L_ROD) + .13, 0, C.white, 1.85);
     S.hd[0] = kx; S.hd[1] = ky; S.hd[2] = 0;
-    pts.add(kx, ky, 0, C.mint, 1.85, 5.2);
-    pts.add(kx, DATUM, 0, C.white, .92, 2.8);
+    pts.add(kx, ky, 0, C.mint, 1.36, 16);
+    pts.add(kx, ky, 0, C.mint, 3.2, 38);
+    pts.add(kx, DATUM, 0, C.white, 1.48, 9);
   }
 
   const dstr = (d) => '−' + (-d).toLocaleString('en-US');
@@ -7368,11 +7346,7 @@ curl -s -X POST __SITE_URL__/mcp \
       gfx.fillGridVerts(12, 3, knifeFn, S.knife, false, true);
       o.material = MATERIAL.glass; o.energy = 1.01;
       gfx.drawSilkMesh(S.knife, S.knifeIdx, S.knifeIdx.length, o);
-      o.lineWidth = .95; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
-      o.lineWidth = 1.6; gfx.drawLines(S.ros.a, S.ros.n, 'LINES', o);
-      o.lineWidth = 1.4; gfx.drawLines(S.datum.a, S.datum.n, 'LINES', o);
-      o.lineWidth = 2.1; gfx.drawLines(S.mean.a, S.mean.n, 'LINES', o);
-      o.lineWidth = 2.3; gfx.drawLines(S.cutL.a, S.cutL.n, 'LINES', o);
+      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const pr = project(o, S.hd[0], S.hd[1], S.hd[2], S.tmp);
       gfx.drawTetherNDC(pr.ndcX, pr.ndcY, C.mint, .55);
@@ -7571,7 +7545,7 @@ curl -s -X POST __SITE_URL__/mcp \
       let q = 0;
       for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (let k = 0; k < m; k++) {
         const p = pos(i, j, k);
-        setBead(g.nodes, q++, p[0], p[1], p[2], C.ice, 2.4, .72);
+        setBead(g.nodes, q++, p[0], p[1], p[2], C.ice, 2.8, .19 * Math.min(1, 5 / m));
       }
       const tickAlpha = .18 * (3 / m) ** 2, tl = clamp(.34 * h, .012, .05);
       for (let c = 0; c < 3; c++) {
@@ -7740,8 +7714,8 @@ curl -s -X POST __SITE_URL__/mcp \
       N: 125, m: 5, act: 1, manual: false, flow: 0,
       tubes: [
         { c: 0, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 1 },
-        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 2 },
-        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 5 },
       ]
     };
     function beadX(g, c) {
@@ -7837,23 +7811,21 @@ curl -s -X POST __SITE_URL__/mcp \
           }
         };
         cube(g.half, .24);
-        o.lineWidth = 1.0;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.5;
         gfx.drawLines(g.ticks.a, g.ticks.n, 'LINES', o);
-        o.lineWidth = 2.0;
         gfx.drawPoints(g.nodes, g.nNodes, o);
         // beads
         let n = 0;
         const origin = project(o, -g.half, -g.half, -g.half, {});
-        setBead(S.pts, n++, -g.half, -g.half, -g.half, C.ice, 5.5, 1.85);
+        setBead(S.pts, n++, -g.half, -g.half, -g.half, C.ice, 32, 2.55);
         let tx = origin.ndcX, ty = origin.ndcY;
         for (let c = 0; c < 3; c++) {
           const p = S.bpos[c];
           const vis = S.manual ? 1 : sm(heads[c]() * 12) * lit;
           const dist = hyp3(p[0] + g.half, p[1] + g.half, p[2] + g.half);
           const flare = vis * sm(dist / .16);
-          setBead(S.pts, n++, p[0], p[1], p[2], COLS[c], 5.2, flare > .04 ? 1.9 : 0);
+          setBead(S.pts, n++, p[0], p[1], p[2], COLS[c], 40, .38 * flare);
+          setBead(S.pts, n++, p[0], p[1], p[2], WHITE, 28 * flare, flare > .04 ? 2.6 : 0);
           if (c === (S.drag >= 0 ? S.drag : 0)) { const pr = project(o, p[0], p[1], p[2], {}); tx = pr.ndcX; ty = pr.ndcY; }
         }
         gfx.drawPoints(S.pts, n, o);
@@ -7880,7 +7852,7 @@ curl -s -X POST __SITE_URL__/mcp \
         // the three activated beads, true projected leaders
         if (!d.small) {
           for (let c = 0; c < 3; c++) {
-            const p = d.at(S.view, S.pts, (1 + c) * 8);
+            const p = d.at(S.view, S.pts, (1 + 2 * c) * 8);
             d.row(p.cssY - 26 + 8 * c, AX[c], CSS[c], p, 1, 'axis ' + (g.cert.ax[c][Math.floor(((S.manual ? S.scrub * N : beadX(g, c)) % N + N) % N)]));
           }
           d.flush(d.left + 83, 46);
@@ -7933,7 +7905,7 @@ curl -s -X POST __SITE_URL__/mcp \
           tb.pan = clamp(rx * invX * 0.86, -0.86, 0.86);
           tb.height = clamp(0.5 + ry * invY * 0.5, 0, 1);
           tb.nodeVert = (cert.vi[c][step] * m + cert.vj[c][step]) * m + cert.vk[c][step];
-          tb.beadVert = 1 + c;
+          tb.beadVert = 1 + 2 * c;
           flowSum += spd * gate;
         }
         tubeMotion.N = N;
@@ -8148,7 +8120,7 @@ curl -s -X POST __SITE_URL__/mcp \
 
     const S = {
       P: null, k: 32, conv: 0, loc: 0, glow: 0, userYaw: 0, userPitch: 0, drag: false, view: null,
-      lines: new LineBuf(10400), lines2: new LineBuf(1200), lines3: new LineBuf(400), pts: new Float32Array(80 * 8), meshes: [], rims: [], idx: null, curK: 0, prevConv: -1,
+      lines: new LineBuf(10400), pts: new Float32Array(40 * 8), meshes: [], rims: [], idx: null, curK: 0, prevConv: -1,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'ice', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -8300,7 +8272,7 @@ curl -s -X POST __SITE_URL__/mcp \
         S.curK = S.k; S.prevConv = S.conv;
         o.time = now;
         const pulse = frac1(now / 16 * 3);
-        const L = S.lines, L2 = S.lines2, L3 = S.lines3; L.clear(); L2.clear(); L3.clear();
+        const L = S.lines; L.clear();
         for (let i = 0; i < 3; i++) {
           const inf = hornInfo[i], mesh = S.meshes[i];
           o.material = MATERIAL.petal;
@@ -8324,7 +8296,7 @@ curl -s -X POST __SITE_URL__/mcp \
           const pa = [0, 0, 0], pb = [0, 0, 0];
           for (let n = 0; n < NT; n++) {
             m3p(sh.mouth, n, 1, pa); m3p(sh.mouth, n + 1, 1, pb);
-            L2.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .69 - .23 * S.loc);
+            L.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .69 - .23 * S.loc);
             for (let g = 0; g < 2; g++) {
               m3p(sh.inner[g], n, 1, pa); m3p(sh.inner[g], n + 1, 1, pb);
               L.seg(pa[0], pa[1], pa[2], pb[0], pb[1], pb[2], col, .24 - .14 * S.loc);
@@ -8344,12 +8316,12 @@ curl -s -X POST __SITE_URL__/mcp \
           }
           // Cut-glass collar around the measured source chart.
           for (let k = 0; k < NT * 13; k += 13) {
-            L2.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+13], mesh[k+14], mesh[k+15], colF, .93);
+            L.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+13], mesh[k+14], mesh[k+15], colF, .93);
           }
           const A = inf.A;
           for (let n = 0; n < NT; n += 2) {
             const n2 = n + 2;
-            L2.seg(A[0] + .092 * sh.src[3 * n], A[1] + .092 * sh.src[3 * n + 1], A[2] + .092 * sh.src[3 * n + 2],
+            L.seg(A[0] + .092 * sh.src[3 * n], A[1] + .092 * sh.src[3 * n + 1], A[2] + .092 * sh.src[3 * n + 2],
               A[0] + .092 * sh.src[3 * n2], A[1] + .092 * sh.src[3 * n2 + 1], A[2] + .092 * sh.src[3 * n2 + 2], col, .9);
           }
         }
@@ -8363,32 +8335,25 @@ curl -s -X POST __SITE_URL__/mcp \
             for (let a = 0; a < 8; a++) {
               const x = (a & 1) - .5, y = ((a >> 1) & 1) - .5, z = (a >> 2) - .5;
               const coord = j => hornInfo[i].M[j] + .30 * S.loc * dir[j] + k * (x * Jm[j][0] + y * Jm[j][1] + z * Jm[j][2]);
-              setBead(pts, n++, coord(0), coord(1), coord(2), HF[i], a === 7 ? 5.5 : 2.4, (a === 7 ? 1.85 : .78) * S.loc);
+              setBead(pts, n++, coord(0), coord(1), coord(2), HF[i], a === 7 ? 17 : 5, (a === 7 ? 1.85 : .75) * S.loc);
               for (let d = 1; d <= 4; d *= 2) if (a & d) {
                 const p = start + a * 8, q = p - d * 8;
-                L3.seg(pts[p], pts[p+1], pts[p+2], pts[q], pts[q+1], pts[q+2], a === d ? HF[i] : HS[i], (a === d ? 2.1 : 1.35) * S.loc);
+                L.seg(pts[p], pts[p+1], pts[p+2], pts[q], pts[q+1], pts[q+2], a === d ? HF[i] : HS[i], (a === d ? 2.1 : 1.35) * S.loc);
               }
             }
           }
         }
         for (let s = 0; s < 24; s++) {
           const z = -.55 + 1.1 * s / 24, a = Math.sin(PI * (s + .5) / 24);
-          L3.seg(pinX, 0, z, pinX, 0, z + 1.1 / 24, C.ice, .44 + 1.62 * a);
+          L.seg(pinX, 0, z, pinX, 0, z + 1.1 / 24, C.ice, .44 + 1.62 * a);
         }
-        o.lineWidth = 1.0;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.6;
-        gfx.drawLines(L2.a, L2.n, 'LINES', o);
-        o.lineWidth = 2.2;
-        gfx.drawLines(L3.a, L3.n, 'LINES', o);
-        setBead(S.pts, n++, pinX, 0, 0, WHITE, 5.5, 1.85);
+        setBead(S.pts, n++, pinX, 0, 0, C.ice, 30, .18);
+        setBead(S.pts, n++, pinX, 0, 0, WHITE, 31, 2.45);
         for (let i = 0; i < 3; i++) {
           const { A, M } = hornInfo[i];
-          setBead(S.pts, n++, A[0], A[1], A[2], HS[i], 5.5, 1.85);
-          setBead(S.pts, n++, M[0], M[1], M[2], HS[i], 5.2, 1.85 * Math.max(.06, 1 - sm(ci(i))));
-          // printed ink samples along the horn seam (mouth lip)
-          const mo = ck.sheets[i].mouth;
-          for (let q = 0; q < NT; q += 18) setBead(S.pts, n++, M[0] + SC * mo[3 * q], M[1] + SC * mo[3 * q + 1], M[2] + SC * mo[3 * q + 2], HS[i], 2.4, .78);
+          setBead(S.pts, n++, A[0], A[1], A[2], HS[i], 20, 2.15);
+          setBead(S.pts, n++, M[0], M[1], M[2], HS[i], 10, 1.65 * (1 - sm(ci(i))));
         }
         gfx.drawPoints(S.pts, n, o);
         const pr = project(o, pinX, 0, 0, draft.point);
@@ -8569,8 +8534,7 @@ curl -s -X POST __SITE_URL__/mcp \
     const hues = [C.sky, C.sky, C.mint, C.foam, C.ice], roles = [3, 3, 2, 2, 4];
     const S = {
       P: null, r: 6, ext: 0, couple: 0, chainN: 0, leak: 0, userYaw: 0, userPitch: 0, view: null, drag: false,
-      lines: new LineBuf(1024), guide: new LineBuf(512), chain: new LineBuf(64), cut: new LineBuf(16),
-      pts: new Float32Array(160 * 8), leaves: [], edges: [], idxLeaf: null, veil: null, ribbon: null, ribbonR: -1,
+      lines: new LineBuf(1024), pts: new Float32Array(40 * 8), leaves: [], edges: [], idxLeaf: null, veil: null, ribbon: null, ribbonR: -1,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'pink', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -8695,10 +8659,9 @@ curl -s -X POST __SITE_URL__/mcp \
       },
 
       renderGL(PP, now) {
-        const gfx = PP.gfx, L = S.lines, LG = S.guide, LC = S.chain, LX = S.cut;
-        L.clear(); LG.clear(); LC.clear(); LX.clear();
-        const o = aim(S, S.zoom, 0, .11 * S.leak, 0, .075, false, 6);
-        o.time = now; o.openWork = false;
+        const gfx = PP.gfx, L = S.lines; L.clear();
+        const o = aim(S, S.zoom, 0, .11 * S.leak, 0, .075, false, 26);
+        o.time = now;
         const count = S.idxLeaf.length;
         if (S.ribbonR !== S.r) {
           S.ribbonR = S.r;
@@ -8711,13 +8674,12 @@ curl -s -X POST __SITE_URL__/mcp \
           veil(u, v, tip); fit(o, tip.x, tip.y, tip.z, .02);
         }
         ray(1, .5, tip); fit(o, tip.x, tip.y, tip.z, .075);
-        o.scale *= .84;
         let n = 0;
         ray(0, .5, spark);
-        setBead(S.pts, n++, spark.x, spark.y, spark.z, C.floss, 5.2, 1.85 * S.leak);
-        const edge = (B, mesh, k, step, length, color, power) => {
+        setBead(S.pts, n++, spark.x, spark.y, spark.z, C.floss, 16, 1.9 * S.leak);
+        const edge = (mesh, k, step, length, color, power) => {
           for (let i = 0; i < length; i++, k += step) {
-            B.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+step], mesh[k+step+1], mesh[k+step+2], color, power);
+            L.seg(mesh[k], mesh[k+1], mesh[k+2], mesh[k+step], mesh[k+step+1], mesh[k+step+2], color, power);
           }
         };
         const stride = (NLV + 1) * 13;
@@ -8731,63 +8693,46 @@ curl -s -X POST __SITE_URL__/mcp \
           o.material = MATERIAL.tube; o.section = 2; o.energy = 1.46 * e;
           gfx.drawSilkMesh(S.edges[2*j], S.idxEdge, S.idxEdge.length, o);
           gfx.drawSilkMesh(S.edges[2*j+1], S.idxEdge, S.idxEdge.length, o);
-          edge(L, mesh, 0, 13, NLV, hues[j], 1.12 * e);
-          edge(L, mesh, NLU * stride, 13, NLV, hues[j], .94 * e);
-          edge(LG, mesh, 0, stride, NLU, hues[j], .82 * e);
+          edge(mesh, 0, 13, NLV, hues[j], 1.12 * e);
+          edge(mesh, NLU * stride, 13, NLV, hues[j], .94 * e);
+          edge(mesh, 0, stride, NLU, hues[j], .82 * e);
           const a = thread[2*j], b = thread[2*j+1];
-          LC.seg(...a, ...b, C.ice, .98 * e);
-          // diamond basis pins with a printed ink dot at the chain midpoint
-          setBead(S.pts, n++, ...a, hues[j], 5.2, 1.85);
-          setBead(S.pts, n++, ...b, WHITE, 5.2, 1.85);
-          setBead(S.pts, n++, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, C.ice, 2.4, .80);
-          if (j < NL - 1) {
-            const c = thread[2*j+2];
-            LC.seg(...b, ...c, C.ice, .62 * S.couple);
-            setBead(S.pts, n++, (b[0] + c[0]) / 2, (b[1] + c[1]) / 2, (b[2] + c[2]) / 2, C.ice, 2.2, .80 * S.couple);
-          }
+          L.seg(...a, ...b, C.ice, .98 * e);
+          setBead(S.pts, n++, ...a, hues[j], 7, e);
+          setBead(S.pts, n++, ...b, WHITE, 9, 1.72 * e);
+          if (j < NL - 1) L.seg(...b, ...thread[2*j+2], C.ice, .62 * S.couple);
         }
         const strength = .48 + .52 * S.ext;
         o.material = MATERIAL.petal; o.section = -1 - frac1(now * .25);
-        o.energy = .78 * strength; o.openWork = true;
+        o.energy = .78 * strength;
         gfx.drawSilkMesh(S.veil, S.idxLeaf, count, o);
         for (const i of [0, 1]) {
-          edge(LG, S.veil, i * NLU * stride, 13, NLV, C.floss, .92 * strength);
-          edge(L, S.veil, i * 13 * NLV, stride, NLU, C.pink, 1.58 * strength);
-          // printed ink dots on the ker(h) slicing-surface rims
-          for (let q = 0; q <= 12; q++) {
-            const k = i * 13 * NLV + Math.round(q * NLU / 12) * stride;
-            setBead(S.pts, n++, S.veil[k], S.veil[k+1], S.veil[k+2], C.pink, 2.6, .80);
-          }
+          edge(S.veil, i * NLU * stride, 13, NLV, C.floss, .92 * strength);
+          edge(S.veil, i * 13 * NLV, stride, NLU, C.pink, 1.58 * strength);
         }
         const step = Math.min(8, Math.floor(S.chainN)), a = thread[step], b = thread[step+1];
         const t = sm(S.chainN - step), power = chainVis();
         if (power) {
           const x = mix(a[0], b[0], t), y = mix(a[1], b[1], t), z = mix(a[2], b[2], t);
-          setBead(S.pts, n++, x, y, z, WHITE, 5.2, 1.85 * power);
+          setBead(S.pts, n++, x, y, z, C.sky, 33, .51 * power);
+          setBead(S.pts, n++, x, y, z, WHITE, 22, 2.65 * power);
         }
         if (S.leak > 0) {
           const reach = sm(S.leak * 1.22);
           o.section = reach; o.energy = 1.56 * S.leak;
           gfx.drawSilkMesh(S.ribbon, S.idxLeaf, count, o);
           ray(reach, .5, tip);
-          setBead(S.pts, n++, tip.x, tip.y, tip.z, C.mint, 5.2, 1.85 * S.leak);
+          setBead(S.pts, n++, tip.x, tip.y, tip.z, C.mint, 39, .52 * S.leak);
+          setBead(S.pts, n++, tip.x, tip.y, tip.z, WHITE, 24, 2.58 * S.leak);
           if (S.r && reach === 1) {
             veil(.826, .36, spark);
-            LX.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.floss, .91 * S.leak);
-            setBead(S.pts, n++, spark.x, spark.y, spark.z, C.pink, 5.2, 1.85 * S.leak);
+            L.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.floss, .91 * S.leak);
+            setBead(S.pts, n++, spark.x, spark.y, spark.z, C.pink, 11, 1.76 * S.leak);
           }
         }
-        o.openWork = false;
         const hy = -.242 + .02 * S.r;
-        setBead(S.pts, n++, -.74, hy, .21, C.pink, 5.2, 1.85);
-        o.lineWidth = .95;
-        gfx.drawLines(LG.a, LG.n, 'LINES', o);
-        o.lineWidth = 1.4;
+        setBead(S.pts, n++, -.74, hy, .21, C.pink, 15, 1.92);
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 2.1;
-        gfx.drawLines(LC.a, LC.n, 'LINES', o);
-        o.lineWidth = 2.3;
-        gfx.drawLines(LX.a, LX.n, 'LINES', o);
         gfx.drawPoints(S.pts, n, o);
         const hp = project(o, -.74, hy, .21, {});
         gfx.drawTetherNDC(hp.ndcX, hp.ndcY, C.pink, .55);
@@ -8893,7 +8838,7 @@ curl -s -X POST __SITE_URL__/mcp \
 
     const S = {
       P: null, j: 3, split: 0, mixB: 0, theta: 0, scan: 0, align: 0, userYaw: 0, userPitch: 0, drag: false, manual: false, view: null,
-      lines: new LineBuf(2 + 16 * (4 * NU + 22)), seam: new LineBuf(16 * 16), pts: new Float32Array(192 * 8), wafer: [null, null], heavy: null, idxW: null, idxH: null,
+      lines: new LineBuf(2 + 16 * (4 * NU + 22)), pts: new Float32Array(40 * 8), wafer: [null, null], heavy: null, idxW: null, idxH: null,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'floss', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -9055,8 +9000,7 @@ curl -s -X POST __SITE_URL__/mcp \
 
       renderGL(PP, now) {
         const gfx = PP.gfx, j = S.j, nS = 2 * j;
-        const o = aim(S, S.zoom, 0, 0, 0, .075, true, 6);
-        o.openWork = false;
+        const o = aim(S, S.zoom, 0, 0, 0, .075, true, 26);
         const half = sheetZ(j, nS - 2) + TH;
         for (let i = 0; i < 32; i++) {
           const x = Math.cos(TAU * i / 32), y = Math.sin(TAU * i / 32);
@@ -9064,14 +9008,7 @@ curl -s -X POST __SITE_URL__/mcp \
           fit(o, (R0 + RW) * x, (R0 + RW) * y, half, .025);
           fit(o, (R0 + RW) * x, (R0 + RW) * y, -half, .025);
         }
-        o.scale *= .88;
-        const L = S.lines, LS = S.seam; L.clear(); LS.clear();
-        let n = 0;
-        // seed first: the dragged witness is always bead 0
-        seed(S.theta, tmp3);
-        S.seedX = tmp3[0]; S.seedY = tmp3[1]; S.seedZ = tmp3[2];
-        const seedPos = [tmp3[0], tmp3[1], tmp3[2]];
-        setBead(S.pts, n++, ...seedPos, S.mixB > .5 ? C.pink : C.sky, 5.2, 1.85);
+        const L = S.lines; L.clear();
         const hEn = sm((S.mixB - .39) / .22);
         const wEn = (1 - hEn) ** 1.55 * Math.min(1, (3 / j) ** .9);
         if (wEn > 0) {
@@ -9090,38 +9027,25 @@ curl -s -X POST __SITE_URL__/mcp \
               L.seg(mesh[k], mesh[k+1], z, mesh[k+stride], mesh[k+stride+1], z, col, (rim ? .55 : 1.06) * e);
             }
             const sa = sign * S.theta, sx = Math.cos(sa), sy = Math.sin(sa);
-            LS.seg((R0 - RW) * sx, (R0 - RW) * sy, z, (R0 + RW) * sx, (R0 + RW) * sy, z, C.ice, .98 * e);
+            L.seg((R0 - RW) * sx, (R0 - RW) * sy, z, (R0 + RW) * sx, (R0 + RW) * sy, z, C.ice, .98 * e);
             for (let q = 0; q < 5; q++) {
               const a = sa + TAU * q / 5, x = Math.cos(a), y = Math.sin(a);
               for (const wing of [-1, 1]) {
                 const r = R0 + RW + wing * .021;
-                LS.seg((R0 + RW) * x, (R0 + RW) * y, z, r * x + .04 * sign * y, r * y - .04 * sign * x, z, col, 1.35 * e);
+                L.seg((R0 + RW) * x, (R0 + RW) * y, z, r * x + .04 * sign * y, r * y - .04 * sign * x, z, col, 1.35 * e);
               }
-            }
-            // crisp printed ink dots along the active seam rim, diamond witness on the seam
-            const dots = Math.max(6, Math.ceil(36 / nS));
-            for (let q = 0; q < dots; q++) {
-              const a = sa + TAU * q / dots;
-              setBead(S.pts, n++, (R0 + RW) * Math.cos(a), (R0 + RW) * Math.sin(a), z, col, q ? 2.8 : 5.2, q ? .82 : 1.85);
             }
           }
           o.center[2] = 0;
         }
         o.time = now;
         if (hEn > 0) {
-          for (let q = 0; q < 48; q++) {
-            curvePt(TAU * q / 48, tmp3);
-            const witness = q % 16 === 0;
-            setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], witness ? WHITE : C.pink, witness ? 5.2 : 3.0, witness ? 1.85 : .82);
-          }
           o.material = MATERIAL.glass; o.energy = .68 * hEn;
           gfx.drawSilkMesh(S.heavy, S.idxH, S.idxH.length, o);
           o.material = MATERIAL.sphere; o.section = 1.36; o.energy = .84 * hEn;
           gfx.drawSilkMesh(S.bore, S.idxH, S.idxH.length, o);
           if (hEn === 1) {
-            o.lineWidth = 1.0;
             gfx.drawLines(S.ribs.a, S.ribs.n, 'LINES', o);
-            o.lineWidth = 2.4;
             gfx.drawLines(S.highlights.a, S.highlights.n, 'LINES', o);
           }
           o.material = MATERIAL.tube; o.section = 9; o.energy = 1.22 * hEn;
@@ -9132,12 +9056,20 @@ curl -s -X POST __SITE_URL__/mcp \
             gfx.drawSilkMesh(S.braid, S.idxB, m * NW * 6, o);
           }
         }
-        o.lineWidth = 1.2;
         gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth = 1.9;
-        gfx.drawLines(LS.a, LS.n, 'LINES', o);
+        seed(S.theta, tmp3);
+        S.seedX = tmp3[0]; S.seedY = tmp3[1]; S.seedZ = tmp3[2];
+        let n = 0;
+        const seamCol = S.mixB > .5 ? C.pink : C.sky;
+        for (let k = 0; k < 32; k++) {
+          const th = S.theta + TAU * (k + 0.5) / 32;
+          seed(th, tmp3);
+          setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], (k & 1) ? C.ice : seamCol, 2.3, 0.72);
+        }
+        setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, seamCol, 48, .56);
+        setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, WHITE, 32, 2.54);
         gfx.drawPoints(S.pts, n, o);
-        const pr = project(o, seedPos[0], seedPos[1], seedPos[2], {});
+        const pr = project(o, S.seedX, S.seedY, S.seedZ, {});
         gfx.drawTetherNDC(pr.ndcX, pr.ndcY, S.mixB > .5 ? C.pink : C.ice, .55);
       },
 
@@ -9221,7 +9153,42 @@ curl -s -X POST __SITE_URL__/mcp \
 }
 
 {
+// Roll the edge of a silk grid in its own tangent frame. The source row is
+// the measured curve, not a second approximation of the underlying path.
 const facets = 12;
+const rimCos = Float64Array.from({length:facets+1}, (_,i)=>Math.cos(TAU*i/facets));
+const rimSin = Float64Array.from({length:facets+1}, (_,i)=>Math.sin(TAU*i/facets));
+function rolledEdge(n, idx) {
+  const verts = new Float32Array((n+1)*(facets+1)*13);
+  let source, start, stride, width, row, x, y, z, nx, ny, nz, bx, by, bz;
+  function edge(u,v,o) {
+    const j = Math.round(v*facets);
+    if (!j) {
+      row = 13*(start+Math.round(u*n)*stride);
+      x=source[row]; y=source[row+1]; z=source[row+2];
+      const a=row+(stride===1 ? 6 : 3), b=row+(stride===1 ? 3 : 6);
+      const tx=source[a], ty=source[a+1], tz=source[a+2];
+      nx=ty*source[b+2]-tz*source[b+1];
+      ny=tz*source[b]-tx*source[b+2];
+      nz=tx*source[b+1]-ty*source[b];
+      const w=typeof width==='number' ? width : width(source,row,u);
+      const r=w/Math.sqrt(Math.max(1e-12,nx*nx+ny*ny+nz*nz));
+      nx*=r; ny*=r; nz*=r;
+      const f=1/Math.sqrt(Math.max(1e-12,tx*tx+ty*ty+tz*tz));
+      bx=(ty*nz-tz*ny)*f; by=(tz*nx-tx*nz)*f; bz=(tx*ny-ty*nx)*f;
+    }
+    const c=rimCos[j], s=rimSin[j];
+    o.x=x+c*nx+s*bx; o.y=y+c*ny+s*by; o.z=z+c*nz+s*bz;
+    o.role=source[row+12]; o.alpha=source[row+11];
+  }
+  return {
+    fill(grid,first,step,radius,loop=false) {
+      source=grid; start=first; stride=step; width=radius;
+      G.fillGridVerts(n,facets,edge,verts,loop,true);
+    },
+    draw(view) { G.drawSilkMesh(verts,idx,idx.length,view); }
+  };
+}
 function hairline(L,grid,first,step,n,col,light) {
   const d=step*13;
   for(let i=0,a=first*13;i<n;i++,a+=d) {
@@ -9236,10 +9203,12 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
 /* ───────── Plate 01 · Two Kinds of Zero (Family 384) ───────── */
 {
   const colors = [P.COLORS.ice,P.COLORS.sky,P.COLORS.pink];
-  const ribs = new LineBuf(18000), edges = new LineBuf(2000), sparks = new LineBuf(1400), dust = new PtBuf(3100);
-  const cores = [];
+  const ribs = new LineBuf(18000), sparks = new LineBuf(1400), dust = new PtBuf(3100);
+  const cores = [], hems = [], cuffs=[];
+  let cuffIdx;
   const bore = 32;
   let boreIdx;
+  const hemWidth = (v,i)=>Math.min(.008,.095*Math.hypot(v[i],v[i+2]));
   const TWO_PI = 2 * Math.PI;
   const COEF = [1 / 12, -1 / 720, 1 / 30240, -1 / 1209600];
   const LN3 = Math.log(3);
@@ -9391,7 +9360,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     const Fs = voices, Bs = widths, WIN = S.win;
     // Keep the same ordinate rows as σ leaves and rejoins the critical line.
     // Only the heights are pinned; evaluate each radius at the actual σ.
-    ribs.clear(); edges.clear();
+    ribs.clear();
     for (let i = 0; i <= NU; i++) heights[i] = t + (2*i/NU-1)*WIN;
     for (const z of windowZeros) {
       const i = Math.round((1+(z.t-t)/WIN)*NU/2);
@@ -9432,7 +9401,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       for(let j=0;j<=NV;j+=k ? 16 : 8) {
         if(j===NV/2) continue;
         const edge=j===0 || j===NV;
-        hairline(edge ? edges : ribs,verts,j,NV+1,NU,color,edge ? 1.02 : .38);
+        if(edge) hems[2*k+(j ? 1 : 0)].fill(verts,j,NV+1,hemWidth);
+        hairline(ribs,verts,j,NV+1,NU,color,edge ? 1.02 : .38);
       }
     }
     // active beads at tau = t
@@ -9447,6 +9417,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         arc[b] = r*Math.cos(angle); arc[b+1] = 0; arc[b+2] = r*Math.sin(angle);
         arc.set(colors[k], b+3); arc[b+6] = 1.65;
       }
+      // The surviving section is evaluated at t, not the nearest pinned row.
+      const roll=.009*sm(r/.08);
+      if(roll) gfx.fillGridVerts(NV,facets,(u,v,o)=>{
+        const j=7*Math.round(u*NV), h=Math.round(v*facets);
+        const t=1+roll*rimCos[h]/r;
+        o.x=arc[j]*t; o.y=roll*rimSin[h]; o.z=arc[j+2]*t;
+        o.role=k===1 ? 3 : 1; o.alpha=sm(r/.08);
+      },cuffs[k-1],false,true);
     }
     S.cacheT = t; S.cacheS = sg; S.cacheW = WIN;
   }
@@ -9464,17 +9442,17 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const al=grid[a+11]*sm(S.R[k][row]/.075);
         if(!al) continue;
         dust.add(mix(grid[a],grid[b],f),mix(grid[a+1],grid[b+1],f),mix(grid[a+2],grid[b+2],f),
-          k ? colors[k] : (j<NV/2 ? P.COLORS.mint : P.COLORS.sky),Math.min(.9,al*(.3+.62*flare)),size*(1.8+.8*flare));
+          k ? colors[k] : (j<NV/2 ? P.COLORS.mint : P.COLORS.sky),al*(.26+1.14*flare),size*(2.3+2.7*flare));
       }
     }
     for(const z of windowZeros) {
       const y=(z.t-S.t)/S.win, fade=sm((1-Math.abs(y))*6);
       if(!fade) continue;
       const c=colors[z.kind==='L' ? 2 : 1], near=Math.exp(-y*y*110);
-      dust.add(0,y,0,c,Math.min(.92,fade*.82),size*2.4);
-      dust.add(0,y,0,c,fade*(1.6+.3*lock*near),5.2);
+      dust.add(0,y,0,c,fade*(.44+lock*(1.62+.48*near)),size*(5+lock*(11+5*near)));
       if(!lock) continue;
       const r=(.052+.035*near)*(1.75-.75*lock), al=fade*lock;
+      dust.add(0,y,0,c,.19*al,size*(30+12*near));
       let x=r, zz=0;
       for(let i=1;i<=48;i++) {
         const a=TAU*i/48, xx=r*Math.cos(a), next=r*Math.sin(a);
@@ -9482,7 +9460,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         if(i%12===0) {
           sparks.seg(xx,y,next,0,y+r*.5,0,c,.76*al);
           sparks.seg(xx,y,next,0,y-r*.5,0,c,.76*al);
-          dust.add(xx,y,next,c,1.6*al,5.2);
+          dust.add(xx,y,next,c,1.64*al,6.2*size);
         }
         x=xx; zz=next;
       }
@@ -9519,8 +9497,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.P = PP;
       const nv = (NU + 1) * (NV + 1);
       S.verts = [0, 1, 2].map(() => new Float32Array(nv * 13));
+      const edgeIdx=G.buildGridIndices(NU,facets);
       boreIdx=G.buildGridIndices(NU,bore);
-      for(let k=0;k<3;k++) cores.push(new Float32Array(NF*(bore+1)*13));
+      cuffIdx=G.buildGridIndices(NV,facets);
+      for(let j=0;j<2;j++) cuffs.push(new Float32Array(13*(NV+1)*(facets+1)));
+      for(let k=0;k<3;k++) {
+        cores.push(new Float32Array(NF*(bore+1)*13));
+        hems.push(rolledEdge(NU,edgeIdx),rolledEdge(NU,edgeIdx));
+      }
       S.idx = PP.gfx.buildGridIndices(NU, NV);
       S.R = [0, 1, 2].map(() => new Float64Array(NU + 1));
       S.A = [0, 1, 2].map(() => new Float64Array(NU + 1));
@@ -9576,34 +9560,29 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         gfx.drawSilkMesh(S.verts[k],S.idx,n,base);
         base.energy=k ? .31 : .21;
         gfx.drawSilkMesh(cores[k],boreIdx,boreIdx.length,base);
+        base.energy=k ? .86 : .65;
+        hems[k*2].draw(base); hems[k*2+1].draw(base);
       }
       phaseDust(now);
-      base.lineWidth=1.0;
       gfx.drawLines(ribs.a,ribs.n,'LINES',base);
-      base.lineWidth=2.0;
-      gfx.drawLines(edges.a,edges.n,'LINES',base);
-      base.lineWidth=1.1;
       gfx.drawLines(sparks.a,sparks.n,'LINES',base);
       gfx.drawPoints(dust.a,dust.n,base);
-      base.lineWidth=1.2;
       gfx.drawLines(S.axis, 2, 'LINES', base);
-      base.lineWidth=1.7;
       gfx.drawLines(S.fil[1], NF, 'LINE_STRIP', base);
       gfx.drawLines(S.fil[2], NF, 'LINE_STRIP', base);
-      base.lineWidth=2.2;
       gfx.drawLines(S.fil[0], NF, 'LINE_STRIP', base);
       base.material=MATERIAL.tube; base.energy=.95; base.section=1;
       for(let k=0;k<2;k++) {
         const arc=sections[k];
         if(Math.hypot(arc[0],arc[2])<.001) continue;
+        gfx.drawSilkMesh(cuffs[k],cuffIdx,cuffIdx.length,base);
         gfx.drawLines(arc,NV+1,'LINE_STRIP',base);
       }
-      base.lineWidth=1.35;
       const p=S.pts;
       for(let k=0;k<3;k++) {
         const i=k*3, o=k*8;
         p[o]=S.bead[i]; p[o+1]=0; p[o+2]=S.bead[i+2]; p.set(colors[k],o+3);
-        p[o+6]=1.9*sm(Math.hypot(p[o],p[o+2])/.035); p[o+7]=5.2;
+        p[o+6]=sm(Math.hypot(p[o],p[o+2])/.035); p[o+7]=(k ? 7 : 11)*jewelScale();
       }
       gfx.drawPoints(p,3,base);
       const pr = draft.at(base,S.bead,0);
@@ -9731,8 +9710,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     mist.set(P.COLORS.foam,i*8+3);
   }
   const sphere = new Float32Array((NU+1)*(NV+1)*13);
-  const lining=new Float32Array(sphere.length);
-  const flutes=new LineBuf(18000), rim=new LineBuf(1024), cuts=new PtBuf(3*NV), star=new LineBuf(48), glints=new PtBuf(48);
+  const lining=new Float32Array(sphere.length), lips=[];
+  const flutes=new LineBuf(18000), cuts=new PtBuf(3*NV), star=new LineBuf(48), glints=new PtBuf(48);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const QS = [0.5, 1.5, 3.0];
   const levels=['e⁻⁰·⁵','e⁻¹·⁵','e⁻³'];
@@ -9746,7 +9725,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   const S = {
     P: null, T: T_MIN, ell: ELL_MIN, az: 0, el: 0, userYaw: 0, userPitch: 0,
     drag: null, gx: 0, gy: 0, cache: '', specKey: '',
-    shells: null, idx: null, rays: null, hot: null, hotN: 0, rings: null, pts: null, spec: null,
+    shells: null, idx: null, rays: null, rings: null, pts: null, spec: null,
     front: {}, w: new Float64Array(3), u1: new Float64Array(3), u2: new Float64Array(3)
   };
   // 96 Fibonacci-sphere unit directions
@@ -9811,7 +9790,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.pitch = DEG*(-22+57*cast-63*hunt+78*lock-34*focus-30*rush(t,7.12,1.55)+63*out-71*back);
       S.roll = DEG*(11-36*bank(t,1,1)+15*bank(t,2.75,1.28)-34*bank(t,5.18,1.3)
                    -27*(rush(t,7.17,1.66)-out)-17*bank(t,9.24,1.08)+16*bank(t,11.33,1.15));
-      S.zoom = .80+.11*(cast-hunt)+.20*(focus-out)+.12*bank(t,10.3,1.42);
+      S.zoom = .54+.15*(cast-hunt)+.30*(focus-out)+.17*bank(t,10.3,1.42);
       S.lens = .18-.06*(cast-lock)+.12*(focus-out);
       S.energy = .91+.20*(focus-out)+.08*(out-back);
       S.lead = .075+.035*(hunt-focus)-.035*(out-back);
@@ -9829,7 +9808,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   let apertureKey = '';
   function buildAperture(gfx,w,u1,u2) {
     omegaOf(S.az, S.el, w); buildFrame(w, u1, u2);
-    flutes.clear(); rim.clear();
+    flutes.clear();
     // three G = e^{-q} double-cone shells
     for (let m = 0; m < 3; m++) {
       const al = alphaOfQ(QS[m]), ca = Math.cos(al), sa = Math.sin(al), sh = SHELL[m];
@@ -9843,11 +9822,12 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         o.alpha=(.62+.34*flute**3)*(.18+.82*sm(Math.abs(r)/.19)); o.role=sh.role;
       },S.shells[m],false,true);
       const grid=S.shells[m];
-      for(let j=0;j<NV;j+=8) hairline(flutes,grid,j,NV+1,NU,sh.col,.8);
+      for(let j=0;j<NV;j+=8) hairline(flutes,grid,j,NV+1,NU,sh.col,.54);
       for(let i=0;i<=NU;i+=6) {
         if(i===NU/2) continue;
-        if(i===0 || i===NU) hairline(rim,grid,i*(NV+1),1,NV,sh.col,1.4);
-        else hairline(flutes,grid,i*(NV+1),1,NV,sh.col,.55);
+        const edge=i===0 || i===NU;
+        if(edge) lips[2*m+(i ? 1 : 0)].fill(grid,i*(NV+1),1,.009+.005*sa,true);
+        hairline(flutes,grid,i*(NV+1),1,NV,sh.col,edge ? 1.4 : .36);
       }
     }
     // Equal solid-angle samples over q in [0,4], weighted by the directional filter.
@@ -9886,10 +9866,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       // At the waist thousands of samples share a few pixels. Transfer
       // their highlight to one resolved star as the projected cap shrinks.
       const spread=sm(d/(.052+.068*waist));
-      const raw=.58*filter[i]*sm((1-d)/.12)*(.55+.36*phaseLight[i]+.20*light)*spread;
-      if (raw<.16) { mist[k+6]=mist[k+7]=0; continue; }
-      mist[k+6]=.55+.4*Math.min(1,raw/.7);
-      mist[k+7]=1.8+1.4*Math.min(1,.5*d+.6*phaseLight[i]+.25*light);
+      mist[k+6]=.58*filter[i]*sm((1-d)/.12)*(.55+.36*phaseLight[i]+.20*light)*spread;
+      mist[k+7]=1.6+1.05*d+1.35*phaseLight[i]+.54*light;
     }
   }
   function front(u,v,o) {
@@ -9920,10 +9898,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const b=r*j/3, h=r*(j-1)/3;
         const hue=i%2 ? P.COLORS.pink : P.COLORS.sky;
         star.seg(dx*h,dy*h,dz*h,dx*b,dy*b,dz*b,hue,(4-j)*1.05*light);
-        glints.add(dx*b,dy*b,dz*b,hue,j===3 ? 1.85*light : .8*light,j===3 ? 5.2 : 2.4);
+        glints.add(dx*b,dy*b,dz*b,hue,(4-j)*.48*light,(6-j)*jewelScale());
       }
     }
-    view.lineWidth=1.85;
     G.drawLines(star.a,star.n,'LINES',view);
     G.drawPoints(glints.a,glints.n,view);
   }
@@ -9947,7 +9924,6 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     }
     // Dots, cut rings and tether sample the same signed displacement.
     const R = S.rays, p = S.pts;
-    S.hotN = 0;
     for (let j = 0; j < NR; j++) {
       const nx = FIB[j * 3], ny = FIB[j * 3 + 1], nz = FIB[j * 3 + 2];
       const g = Math.exp(-S.ell * N * (1 - (nx * w[0] + ny * w[1] + nz * w[2])));
@@ -9957,17 +9933,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       for (let k = 0; k < 4; k++) {
         const q=o+k*7, r=k===0 ? -1 : k===3 ? 1 : 0;
         R[q] = r * nx; R[q + 1] = r * ny; R[q + 2] = r * nz;
-        R[q+3]=cr; R[q+4]=cg; R[q+5]=cb; R[q+6]=Math.min(1,al*(r ? .8 : .3));
-      }
-      if (g > .35) {
-        S.hot.set(R.subarray(o, o + 28), S.hotN * 7); S.hotN += 4;
-        for (let k = 0; k < 4; k++) R[o + k * 7 + 6] = 0;
+        R[q+3]=cr; R[q+4]=cg; R[q+5]=cb; R[q+6]=al*(r ? .46 : .12);
       }
       const d = j * 8;
       const r = radius(nx,ny,nz);
       p[d] = r * nx; p[d + 1] = r * ny; p[d + 2] = r * nz;
       p[d + 3] = 0.78 + 0.22 * g; p[d + 4] = 0.95; p[d + 5] = 0.95 + 0.05 * g;
-      p[d+6]=(.72+.2*g)*resolve; p[d+7]=2+g;
+      p[d+6]=(.39+.85*g)*resolve; p[d+7]=2.8+2.8*g;
     }
     for (let m = 0; m < 3; m++) {
       const al=alphaOfQ(QS[m]), ca=Math.cos(al), sa=Math.sin(al), sh=SHELL[m], ring=S.rings[m];
@@ -9982,14 +9954,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     // beads: focus, steering, aperture handle
     let o = NR * 8;
     const g = Math.exp(-Math.pow(dT / 0.07, 2));
-    p[o]=p[o+1]=p[o+2]=0; p.set(P.COLORS.sky,o+3); p[o+6]=1.85; p[o+7]=5.2;
+    p[o]=p[o+1]=p[o+2]=0; p.set(P.COLORS.sky,o+3); p[o+6]=1.58+.82*g; p[o+7]=9+10*g;
     o += 8;
     p[o] = 0.85 * w[0]; p[o + 1] = 0.85 * w[1]; p[o + 2] = 0.85 * w[2];
-    p[o + 3] = 0.169; p[o + 4] = 0.910; p[o + 5] = 0.788; p[o + 6] = 1.85; p[o + 7] = 5.2;
+    p[o + 3] = 0.169; p[o + 4] = 0.910; p[o + 5] = 0.788; p[o + 6] = 1; p[o + 7] = 12;
     o += 8;
     const a3 = alphaOfQ(3), c3 = Math.cos(a3), s3 = Math.sin(a3);
     p[o] = 0.85 * (c3 * w[0] + s3 * u1[0]); p[o + 1] = 0.85 * (c3 * w[1] + s3 * u1[1]); p[o + 2] = 0.85 * (c3 * w[2] + s3 * u1[2]);
-    p[o + 3] = 1; p[o + 4] = 0.31; p[o + 5] = 0.659; p[o + 6] = 1.85; p[o + 7] = 5.2;
+    p[o + 3] = 1; p[o + 4] = 0.31; p[o + 5] = 0.659; p[o + 6] = 1; p[o + 7] = 8;
     S.cache = key();
   }
 
@@ -10030,8 +10002,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.shells = [0, 1, 2].map(() => new Float32Array(nv * 13));
       S.idx = PP.gfx.buildGridIndices(NU, NV);
       S.rays = new Float32Array(NR * 4 * 7);
-      S.hot = new Float32Array(NR * 4 * 7);
       S.rings=[0,1,2].map(()=>new Float32Array((NV+1)*7));
+      const edgeIdx=G.buildGridIndices(NV,facets);
+      for(let i=0;i<6;i++) lips.push(rolledEdge(NV,edgeIdx));
       S.pts = new Float32Array((NR + 3) * 8);
       S.spec = { c: new Float32Array(11), s: new Float32Array(11), accent: 'pink',
         voices:[tone('coherence',REF),tone('focal octave',8*F0)], air:{ q:0, gain:0 } };
@@ -10083,23 +10056,19 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       if (S.cache !== key()) rebuild();
       const base = camera();
       const n = NU * NV * 6;
-      base.material = MATERIAL.cone; base.openWork = true; base.time = now;
+      base.material = MATERIAL.cone; base.time = now;
       for (let m = 2; m >= 0; m--) {
         base.energy = SHELL[m].energy;
         gfx.drawSilkMesh(S.shells[m], S.idx, n, base);
       }
-      base.openWork = false; base.energy = 1;
-      base.lineWidth=1.05;
+      base.material=MATERIAL.tube; base.section=2; base.energy=1.14;
+      for(const lip of lips) lip.draw(base);
       gfx.drawLines(flutes.a,flutes.n,'LINES',base);
       gfx.drawLines(S.rays, NR * 4, 'LINES', base);
-      base.lineWidth=2.2;
-      gfx.drawLines(rim.a,rim.n,'LINES',base);
-      base.lineWidth=1.85;
-      gfx.drawLines(S.hot, S.hotN, 'LINES', base);
       gfx.drawPoints(mist,MIST,base);
       const dT = S.T - 1.5, w = S.w;
       if (dT !== 0) {
-        const resolve=sm(Math.abs(dT)/.062);
+        const resolve=sm(Math.abs(dT)/.062), size=jewelScale();
         base.material=MATERIAL.sphere; base.energy=.93*resolve; base.section=S.ell*N;
         gfx.drawSilkMesh(sphere,S.idx,n,base);
         base.energy=.56*resolve;
@@ -10107,11 +10076,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         cuts.clear();
         for(let m=0;m<3;m++) {
           const ring=S.rings[m], weight=sm(Math.abs(dT)*Math.sin(alphaOfQ(QS[m]))/.11);
-          base.lineWidth=2.3;
           gfx.drawLines(ring,NV+1,'LINE_STRIP',base);
           for(let j=0;j<NV;j++) {
             const k=7*j, flash=(.5+.5*Math.cos(TAU*(j*7/NV-now*.25+m/3)))**12;
-            cuts.add(ring[k],ring[k+1],ring[k+2],SHELL[m].col,weight*(.72+.2*flash),2+flash);
+            cuts.add(ring[k],ring[k+1],ring[k+2],SHELL[m].col,weight*(.22+1.6*flash),size*(2+4*flash));
           }
         }
         gfx.drawPoints(cuts.a,cuts.n,base);
@@ -10295,10 +10263,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.theta = PI/4 + .455*Math.sin(2*ph);
         S.beta = PI/2 + .88*Math.sin(ph);
         S.turn = ph;
-        S.pitch = DEG*(-6-25*skim+90*crane-73*strip+32*rush(t,7.27,1.73)+32*bloom-56*back);
-        S.roll = DEG*(15+19*bank(t,.86,.86)-31*bank(t,2.71,1.26)+20*bank(t,5.28,1.11)
+        S.pitch = DEG*(-18-25*skim+90*crane-73*strip+32*rush(t,7.27,1.73)+32*bloom-56*back);
+        S.roll = DEG*(7+19*bank(t,.86,.86)-31*bank(t,2.71,1.26)+20*bank(t,5.28,1.11)
                      -13*S.mu-28*bank(t,9.33,1.34)+19*bank(t,11.38,1.12));
-        S.zoom = .55+.19*(skim-crane)+.30*S.mu+.13*bank(t,10.76,1.63);
+        S.zoom = .51+.19*(skim-crane)+.30*S.mu+.13*bank(t,10.76,1.63);
         S.lens = .18+.09*(skim-crane)+.12*S.mu-.06*(bloom-back);
         S.energy = .97+.15*S.mu+.10*bank(t,9.45,1.1);
         S.lead = .08*(skim-crane)-.06*(bloom-back);
@@ -10389,7 +10357,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const radius=ringRadii[m]+.009+grain*.037+peel*(.095+.075*grain);
           caneAt(r,u,angle,radius,canePoint);
           const al=(1-peel)*(1-tail)*Math.min(1,3/Math.sqrt(copies));
-          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],al*(j ? .8 : 1.85),j ? 2+grain : 5.2);
+          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],al*(j ? .8+grain : 2.1),size*(j ? 2.9+2.3*grain : 9));
         }
       }
     }
@@ -10406,7 +10374,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         caneAt(r,u,0,0,canePoint);
         if(Math.hypot(canePoint.x-d.x,canePoint.y-d.y,canePoint.z)>d.radius) continue;
         caneAt(r,u,2*S.turn,ringRadii[m],canePoint);
-        jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],1.85,5.2);
+        jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],1.74+.22*Math.sin(3*S.turn+m),12*jewelScale());
         break;
       }
     }
@@ -10523,15 +10491,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         }
         multiplicity(1,F.bp[0][1]-1); multiplicity(2,F.e-1);
         for(let m=0;m<3;m++) linkGlint(m);
-        // Crisp ink samples ride every ring's outer stratum at all μ.
-        for(let m=0;m<3;m++) for(let k=0;k<14;k++) {
-          caneAt(S.rings[m],film.progress+k/14+m/3,2*S.turn+TAU*k/14,ringRadii[m],canePoint);
-          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],.8,2+.5*(k%3)/2);
-        }
-        o.lineWidth=1.7;
         gfx.drawLines(canes.a,canes.n,'LINES',o);
         gfx.drawPoints(jewels.a,jewels.n,o);
-        o.lineWidth=2.1;
         for (let m = 0; m < 3; m++) gfx.drawLines(S.strips[m], NU + 1, 'LINE_STRIP', o);
         // contact nodes ride their rings once per loop
         const q = S.pts, ph = film.progress;
@@ -10540,7 +10501,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const pos = ringAt(m, ph + m / 3), k = m * 8;
           q[k] = pos[0]; q[k + 1] = pos[1]; q[k + 2] = pos[2];
           const big = m === 2;
-          q[k + 3] = big ? 1 : RGB[m][0]; q[k + 4] = big ? 1 : RGB[m][1]; q[k + 5] = big ? 1 : RGB[m][2]; q[k + 6] = 1.85; q[k + 7] = 5.2;
+          q[k + 3] = big ? 1 : RGB[m][0]; q[k + 4] = big ? 1 : RGB[m][1]; q[k + 5] = big ? 1 : RGB[m][2]; q[k + 6] = 1; q[k + 7] = big ? 12 : 8;
           if (big) cNode = pos;
         }
         gfx.drawPoints(q, 3, o);
@@ -10642,7 +10603,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   /* ═════════════════════════ Plate 04 · Five Paths, One Period ═════════════════════════ */
   {
     const NU=256, NV=36, NS=NU;
-    const cups=[], waveDust=new PtBuf(2700);
+    const rims=[], cups=[], waveDust=new PtBuf(2700);
     const R1=.34*Math.log(2), ringSteps=128, cupSteps=40;
     const hp=new Float64Array(3), p0=new Float64Array(3);
     let ringIdx, cupIdx;
@@ -10668,7 +10629,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     const S = {
       P: null, s: 0, sel: 4, ks: PATHS.map((p) => p.defK), userYaw: 0, userPitch: 0,
       drag: -1, dragY0: 0, dragK0: 0, idx: null, verts: null,
-      lines: new LineBuf(6144), seam: new LineBuf(1500), edge: new LineBuf(1500), thread: new LineBuf(1500), spine: new LineBuf(4), cuts: new LineBuf(160), ring: new LineBuf(300), pts: new Float32Array(16 * 8),
+      lines: new LineBuf(6144), pts: new Float32Array(16 * 8),
       cj: 0, builtK: [], stagger: 0,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'sky', voices }, specKey: ''
     };
@@ -10702,6 +10663,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       o.y=hgt(angle)+width*((.44+.042*flute)*arch+slope*v);
       o.role=PATHS[S.cj].role; o.alpha=.79+.21*flute;
     }
+    function seamWidth(grid,i,u) { return .005+.007*Math.sin(PI*u); }
     function baseGlass(n,R,w,role) {
       const mesh=new Float32Array((n+1)*(facets+1)*13);
       G.fillGridVerts(n,facets,(u,v,o)=>{
@@ -10727,7 +10689,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const shine=(.5+.5*Math.cos(TAU*(grain+4*t-8*S.cycle)))**6;
         const al=(1-tail)*sm(t*18)*(pulse ? S.flash : .66);
         waveDust.add(mix(grid[a],grid[b],f),mix(grid[a+1],grid[b+1],f),mix(grid[a+2],grid[b+2],f),
-          path.rgb,Math.min(.92,al*(.62+.4*shine)),2.2+.8*shine);
+          path.rgb,al*(.56+1.96*shine),size*(2.8+4.6*shine));
       }
     }
     /* exact harmonic pair of path j at (s, k) */
@@ -10758,7 +10720,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.pitch = DEG*(-24+58*bud-54*lift+25*tips+85*plan-105*dive-9*fold);
         S.roll = DEG*(14-39*bank(t,1.27,1.27)+13*bank(t,3,1.23)-14*plan
                      -28*bank(t,5.7,.93)+24*bank(t,9.59,.94)+14*fold);
-        S.zoom = 1.08-.43*tips+.34*(plan-dive)+.43*fold;
+        S.zoom = 1.04-.43*tips+.34*(plan-dive)+.43*fold;
         S.lens = .27*(bud-lift)+.13*(lift-tips)+.24*(dive-fold);
         S.energy = .99+.1*(plan-dive)+.1*(1-S.s);
         S.track = 1-plan+dive;
@@ -10783,9 +10745,11 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.P = PP;
         S.idx = PP.gfx.buildGridIndices(NU, NV);
         S.verts = PATHS.map(() => new Float32Array((NU + 1) * (NV + 1) * 13));
+        const edgeIdx=G.buildGridIndices(NU,facets);
         ringIdx=G.buildGridIndices(ringSteps,facets); cupIdx=G.buildGridIndices(cupSteps,facets);
         S.unit=baseGlass(ringSteps,R1,.012,2);
         for(let j=0;j<5;j++) {
+          rims.push(rolledEdge(NU,edgeIdx));
           cups.push(baseGlass(cupSteps,.029+.006*j,.006,PATHS[j].role));
         }
         this.reset();
@@ -10848,6 +10812,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           if (S.builtCycle!==S.cycle || S.builtK[j] !== S.ks[j]) {
             S.cj=j; S.builtK[j]=S.ks[j];
             gfx.fillGridVerts(NU,NV,evalPetal,S.verts[j],false,false);
+            rims[j].fill(S.verts[j],0,NV+1,seamWidth);
           }
           // Fit the curled strips and the plane below them, also after
           // winding edits. Every vertical drop lies between these bounds.
@@ -10861,16 +10826,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const pale=j>=3;
           o.energy=(j===S.sel ? .88 : .79)*(pale ? .67 : 1);
           gfx.drawSilkMesh(S.verts[j],S.idx,NU*NV*6,o);
+          o.energy=pale ? .38 : .56; rims[j].draw(o);
           integrationWave(j,pulse ? S.pulse : tip(j),pulse);
         }
-        const L = S.lines, seam = S.seam, edge = S.edge, thread = S.thread, spine = S.spine, cuts = S.cuts, ring = S.ring;
-        L.clear(); seam.clear(); edge.clear(); thread.clear(); spine.clear(); cuts.clear(); ring.clear();
+        const L = S.lines; L.clear();
         for (let j = 0; j < 5; j++) {
           const blade=S.verts[j], stride=NV+1, traced=Math.floor(tip(j)*NU);
           for(let i=8;i<=traced;i+=8) hairline(L,blade,i*stride,1,NV,PATHS[j].rgb,.68);
-          for(let v=6;v<NV;v+=6) hairline(L,blade,v,stride,traced,PATHS[j].rgb,.38);
-          hairline(edge,blade,0,stride,traced,PATHS[j].rgb,1);
-          hairline(edge,blade,NV,stride,traced,PATHS[j].rgb,.92);
+          for(let v=6;v<=NV;v+=6) hairline(L,blade,v,stride,traced,PATHS[j].rgb,v===NV ? .92 : .38);
           const rgb = PATHS[j].rgb, sel = j === S.sel;
           // k = 0 sky reference
           let px = rad(j, 0), py = 0, pz = 0;
@@ -10887,14 +10850,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for (let i = 1; i <= n; i++) {
             const t = s * i / n;
             lifted(j, t, hp);
-            seam.seg(p0[0], p0[1], p0[2], hp[0], hp[1], hp[2], rgb, sel ? 1.65 : 1.15);
-            thread.seg(sx, 0, sz, hp[0], 0, hp[2], rgb, 0.22);
-            if(i%Math.max(1,Math.floor(n/8))===0) waveDust.add(hp[0],hp[1],hp[2],rgb,.8,2.6);
+            L.seg(p0[0], p0[1], p0[2], hp[0], hp[1], hp[2], rgb, sel ? 1.65 : 1.15);
+            L.seg(sx, 0, sz, hp[0], 0, hp[2], rgb, 0.22);
             p0[0] = hp[0]; p0[1] = hp[1]; p0[2] = hp[2]; sx = hp[0]; sz = hp[2];
           }
           // vertical drop filament
           lifted(j, s, hp);
-          thread.seg(hp[0], hp[1], hp[2], hp[0], 0, hp[2], rgb, sel ? 1.85 : 1.38);
+          L.seg(hp[0], hp[1], hp[2], hp[0], 0, hp[2], rgb, sel ? 1.85 : 1.38);
         }
         // mint unit-period circle |γ| = 1
         o.material=MATERIAL.tube; o.section=3; o.energy=1.26;
@@ -10902,22 +10864,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         gfx.drawPoints(waveDust.a,waveDust.n,o);
         for (let i = 0; i < NS; i++) {
           const a0 = TAU * i / NS, a1 = TAU * (i + 1) / NS;
-          ring.seg(R1 * Math.cos(a0), 0, R1 * Math.sin(a0), R1 * Math.cos(a1), 0, R1 * Math.sin(a1), MINT, 1.72);
+          L.seg(R1 * Math.cos(a0), 0, R1 * Math.sin(a0), R1 * Math.cos(a1), 0, R1 * Math.sin(a1), MINT, 1.72);
         }
-        // Period spine and one 2πi floor cut per winding level.
-        const top=Math.max(2,S.ks[1]+.5)*S.pitchHeight, pale=P.COLORS.ice;
-        spine.seg(0,-2*S.pitchHeight,0,0,top,0,pale,1.1);
-        for(let k=-2;k<=2;k++) for(let i=0;i<24;i++) {
-          const a0=TAU*i/24, a1=TAU*(i+1)/24, y=k*S.pitchHeight;
-          cuts.seg(.07*Math.cos(a0),y,.07*Math.sin(a0),.07*Math.cos(a1),y,.07*Math.sin(a1),pale,.5);
-        }
-        o.lineWidth=1.2; gfx.drawLines(thread.a, thread.n, 'LINES', o);
-        o.lineWidth=1.0; gfx.drawLines(L.a, L.n, 'LINES', o);
-        o.lineWidth=1.3; gfx.drawLines(cuts.a, cuts.n, 'LINES', o);
-        o.lineWidth=1.5; gfx.drawLines(edge.a, edge.n, 'LINES', o);
-        o.lineWidth=2.0; gfx.drawLines(seam.a, seam.n, 'LINES', o);
-        o.lineWidth=2.0; gfx.drawLines(ring.a, ring.n, 'LINES', o);
-        o.lineWidth=2.2; gfx.drawLines(spine.a, spine.n, 'LINES', o);
+        gfx.drawLines(L.a, L.n, 'LINES', o);
 
         // beads
         const q = S.pts;
@@ -10925,9 +10874,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           lifted(j, tip(j), hp);
           const rgb = PATHS[j].rgb, sel = j === S.sel, k = j * 8, k2 = (5 + j) * 8;
           q[k] = hp[0]; q[k + 1] = hp[1]; q[k + 2] = hp[2];
-          q[k + 3] = sel ? 1 : rgb[0]; q[k + 4] = sel ? 1 : rgb[1]; q[k + 5] = sel ? 1 : rgb[2]; q[k + 6] = 1.8; q[k + 7] = 5.0;
+          q[k + 3] = sel ? 1 : rgb[0]; q[k + 4] = sel ? 1 : rgb[1]; q[k + 5] = sel ? 1 : rgb[2]; q[k + 6] = 1; q[k + 7] = sel ? 12 : 7.5;
           q[k2] = hp[0]; q[k2 + 1] = 0; q[k2 + 2] = hp[2];
-          q.set(rgb,k2+3); q[k2+6]=.9; q[k2+7]=3.0;
+          q.set(rgb,k2+3); q[k2+6]=1.65; q[k2+7]=jewelScale()*(10+(pulse ? 6*S.flash*sm((S.pulse-.94)/.06) : 0));
           const x=o.center[0], z=o.center[2];
           o.center[0]=x-hp[0]; o.center[2]=z-hp[2]; o.energy=.84*sm(tip(j)/.12);
           gfx.drawSilkMesh(cups[j],cupIdx,cupIdx.length,o);
@@ -10936,10 +10885,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
             lifted(j,S.pulse,hp);
             const b=88+k;
             q[b]=hp[0]; q[b+1]=hp[1]; q[b+2]=hp[2]; q.set(rgb,b+3);
-            q[b+6]=1.8*S.flash*sm(S.pulse/.07); q[b+7]=5.0;
+            q[b+6]=2.04*S.flash*sm(S.pulse/.07); q[b+7]=17*jewelScale();
           }
         }
-        q[80] = 0; q[81] = 0; q[82] = 0; q[83] = 1; q[84] = 1; q[85] = 1; q[86] = 0.8; q[87] = 3.0;
+        q[80] = 0; q[81] = 0; q[82] = 0; q[83] = 1; q[84] = 1; q[85] = 1; q[86] = 0.7; q[87] = 6;
         gfx.drawPoints(q, pulse ? 16 : 11, o);
 
         lifted(S.sel, tip(S.sel), hp);
@@ -11066,8 +11015,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   {
     const TRI_SC = 1.62, RT = 1 / Math.sqrt(3), H_SC = .073;
     const NU=60, NV=56;
-    const foundation=[], witnesses=new PtBuf(2048);
-    const MINT = P.COLORS.mint;
+    const bevels=[], foundation=[], borders=[], witnesses=new PtBuf(2048);
+    const crownWidth=.013, sailWidth=(grid,i,h)=>.012*sm(h*8);
     const insetSteps=14;
     let baseIdx;
     const V = [0, 1, 2].map((k) => [TRI_SC * RT * Math.cos(TAU * k / 3 + PI / 6), TRI_SC * RT * Math.sin(TAU * k / 3 + PI / 6)]);
@@ -11082,7 +11031,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       P: null, m: 8, h: 0, voiceMix: 1, userYaw: 0, userPitch: 0,
       drag: false,
       idx: null, panels: [], builtM: 0, panel: 0, zT: 0, zB: 0,
-      lines: new LineBuf(1024), wires: new LineBuf(512), struts: new LineBuf(512), edges: new LineBuf(1024), cutBuf: new LineBuf(128), gap: new LineBuf(4), pts: new Float32Array(14*8),
+      lines: new LineBuf(1024), pts: new Float32Array(14*8),
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'mint' },
       specM: 0, specJ: 0, specMix: 0
     };
@@ -11099,7 +11048,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.pitch = DEG*(18+34*crown-106*dive+54*level+18*up);
         S.roll = DEG*(-12+34*bank(t,1.38,1.38)+12*climb-27*bank(t,5.1,.99)
                      +21*bank(t,7.7,1.05)-12*up);
-        S.zoom = .74+.25*crown+.07*dive-.32*level;
+        S.zoom = .65+.25*crown+.07*dive-.32*level;
         S.lens = .24*(crown-dive)+.29*(dive-rush(t,9.23,.48));
         S.energy = .94+.09*(climb-up)+.08*(level-up);
         S.gauge = rush(t,10.12,.4)-rush(t,12.21,.51);
@@ -11160,7 +11109,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       },face,false,false);
       return face;
     }
-    function weaveWires(L,k,light,J) {
+    function weaveWires(L,k,light) {
       for(let wire=0;wire<3;wire++) {
         const phase=TAU*(wire/3-S.shuttle);
         sail(k,.5+.42*Math.sin(phase),0,p);
@@ -11178,7 +11127,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const h=S.cut*i/NV, u=1-(1-h)/(h*(.60-bow(h)));
         if(u<0) { joined=false; continue; }
         sail(k,u,h,q);
-        if(joined) J.seg(p.x,p.y,p.z,q.x,q.y,q.z,FLOSS,1.73*light);
+        if(joined) L.seg(p.x,p.y,p.z,q.x,q.y,q.z,FLOSS,1.73*light);
         p.x=q.x; p.y=q.y; p.z=q.z; joined=true;
       }
     }
@@ -11189,7 +11138,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const a=i%3, A=V[a], B=V[(a+1)%3];
         const phase=fract(i*.618033989+S.shuttle/3), shine=(.5+.5*Math.cos(TAU*(3*phase+i*.19)))**7;
         const u=.5-.5*Math.cos(TAU*phase), r=t*Math.sqrt(fract((i+.5)*.754877666));
-        const al=(.5+.42*shine)*(.4+.6*gain), w=2.2+.8*shine;
+        const al=gain*(.48+1.35*shine), w=size*(2.6+3.4*shine);
         witnesses.add(r*mix(A[0],B[0],u),r*mix(A[1],B[1],u),g.hj*S.zT,P.COLORS.mint,al*(.24+.76*y),w);
         sail(a,u,g.hj,p);
         witnesses.add(p.x,p.y,p.z,PINK,al*(1-.76*y),w);
@@ -11223,7 +11172,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.idx = PP.gfx.buildGridIndices(NU,NV);
         for (let i=0;i<9;i++) S.panels.push(new Float32Array((NU+1)*(NV+1)*13));
         baseIdx=G.buildGridIndices(NU,insetSteps);
-        for(let k=0;k<3;k++) foundation.push(triangleFace(k));
+        const edgeIdx=G.buildGridIndices(NV,facets), borderIdx=G.buildGridIndices(NU,facets);
+        for(let k=0;k<3;k++) {
+          const face=triangleFace(k), border=rolledEdge(NU,borderIdx);
+          border.fill(face,0,insetSteps+1,.018);
+          foundation.push(face); borders.push(border);
+        }
+        for(let i=0;i<9;i++) bevels.push(rolledEdge(NV,edgeIdx));
         this.reset();
       },
       reset() {
@@ -11268,6 +11223,11 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for (let i=0;i<9;i++) {
             S.panel=i;
             gfx.fillGridVerts(NU,NV,panel,S.panels[i],false,false);
+            if(i<3) bevels[i].fill(S.panels[i],0,1,crownWidth);
+            if(i>=6) {
+              bevels[i-3].fill(S.panels[i],0,1,sailWidth);
+              bevels[i].fill(S.panels[i],NU*(NV+1),1,sailWidth);
+            }
           }
         }
         const follow = .16*S.h*S.voiceMix*(S.voiceMix>0 ? S.zT : -S.zB);
@@ -11288,18 +11248,12 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         }
         o.time = S.shuttle*2;
         const y=(1+S.voiceMix)/2, upper=.22+.78*Math.min(1,2*y), lower=.22+.78*Math.min(1,2-2*y);
-        const L=S.lines, W=S.wires, T=S.struts, E=S.edges, K=S.cutBuf, GP=S.gap;
-        L.clear(); W.clear(); T.clear(); E.clear(); K.clear(); GP.clear();
+        const L=S.lines; L.clear();
         for(let i=0;i<9;i++) {
           const crown=i<6, light=crown ? upper : lower;
           o.material=crown ? MATERIAL.crown : MATERIAL.sail;
           o.energy=(i<3 ? 1.03 : crown ? .48 : 1.21)*light;
           gfx.drawSilkMesh(S.panels[i],S.idx,NU*NV*6,o);
-          if(i<3) hairline(E,S.panels[i],0,1,NV,ICE,upper);
-          else if(i>=6) {
-            hairline(E,S.panels[i],0,1,NV,PINK,lower);
-            hairline(E,S.panels[i],NU*(NV+1),1,NV,PINK,lower);
-          }
           if(i>=3 && crown) continue;
           for(let j=5;j<NU;j+=5) hairline(L,S.panels[i],j*(NV+1),1,NV,crown ? ICE : PINK,.52*light);
         }
@@ -11308,14 +11262,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           gfx.drawSilkMesh(foundation[k],baseIdx,baseIdx.length,o);
           hairline(L,foundation[k],2,insetSteps+1,NU,FOAM,.96);
           hairline(L,foundation[k],0,1,insetSteps,FOAM,.66);
-          hairline(E,foundation[k],0,insetSteps+1,NU,FOAM,1.1);
-          weaveWires(W,k,lower,E);
+          o.material=MATERIAL.tube; o.section=2; o.energy=1.18;
+          borders[k].draw(o);
+          o.energy=upper; bevels[k].draw(o);
+          o.energy=lower; bevels[k+3].draw(o); bevels[k+6].draw(o);
+          weaveWires(L,k,lower);
         }
         cutLights(g,y);
-        for(let i=1;i<=g.m;i++) {
-          const h=i/g.m, th=taper(h);
-          for(let a=0;a<3;a++) witnesses.add(th*V[a][0],th*V[a][1],h*S.zT,ICE,h>g.hj ? .55 : .8,2.4);
-        }
         gfx.drawPoints(witnesses.a,witnesses.n,o);
         upperTri(L,0,g.CY,FOAM,1.58);
         for(let i=1;i<=g.m;i++) {
@@ -11323,7 +11276,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           upperTri(L,h,g.CY,FOAM,h>g.hj ? .12 : .5);
           for(let a=0;a<3;a++) crossbar(L,a,h,h>g.hj ? .11 : .32);
         }
-        upperTri(K,g.hj,g.CY,ICE,2.2);
+        upperTri(L,g.hj,g.CY,ICE,2.2);
         let n=0;
         const bead=(x,y,z,color,size,strength)=>{
           const k=n++*8, pts=S.pts;
@@ -11332,33 +11285,25 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const t=taper(g.hj);
         for(let a=0;a<3;a++) {
           const A=V[a];
-          bead(A[0],A[1],0,FOAM,5.2,1.85);
-          bead(t*A[0],t*A[1],g.hj*S.zT,ICE,5.2,1.85);
-          crossbar(K,a,g.hj,2.15);
-          bead(p.x,p.y,p.z,PINK,5.2,1.85);
-          bead(q.x,q.y,q.z,PINK,5.2,1.85);
+          bead(A[0],A[1],0,FOAM,15*jewelScale(),1.87);
+          bead(t*A[0],t*A[1],g.hj*S.zT,ICE,14,1.45);
+          crossbar(L,a,g.hj,2.15);
+          bead(p.x,p.y,p.z,PINK,12,1.5);
+          bead(q.x,q.y,q.z,PINK,12,1.5);
           // Only the faint edge threads extend past the active rank.
           for(let i=0;i<NV;i++) {
             const lo=i/NV, hi=(i+1)/NV, t0=taper(lo), t1=taper(hi);
-            T.seg(t0*A[0],t0*A[1],lo*S.zT,t1*A[0],t1*A[1],hi*S.zT,ICE,hi>g.hj ? .15 : .7);
+            L.seg(t0*A[0],t0*A[1],lo*S.zT,t1*A[0],t1*A[1],hi*S.zT,ICE,hi>g.hj ? .15 : .7);
             for(let j=0;j<=1;j++) {
               sail(a,j,lo,p); sail(a,j,hi,q);
-              T.seg(p.x,p.y,p.z,q.x,q.y,q.z,PINK,hi>g.hj ? .15 : .86);
+              L.seg(p.x,p.y,p.z,q.x,q.y,q.z,PINK,hi>g.hj ? .15 : .86);
             }
           }
         }
-        T.seg(0,0,S.zB,0,0,S.zT,WHITE,.62);
-        bead(0,0,g.hj*S.zT,ICE,6.0,1.9);
-        bead(0,0,g.hj*S.zB,FLOSS,6.0,1.9);
-        // Certified gap: from the reflected U bound up to w(Y), on the common orthographic scale.
-        const gapA=G.perspective ? 0 : rolling() || preview ? S.gauge : 1;
-        if(gapA>0) GP.seg(0,0,-S.zB,0,0,S.zT,MINT,1.6*gapA);
-        o.lineWidth=1.0; gfx.drawLines(L.a,L.n,'LINES',o);
-        o.lineWidth=1.3; gfx.drawLines(W.a,W.n,'LINES',o);
-        o.lineWidth=1.6; gfx.drawLines(T.a,T.n,'LINES',o);
-        o.lineWidth=1.8; gfx.drawLines(E.a,E.n,'LINES',o);
-        o.lineWidth=2.4; gfx.drawLines(K.a,K.n,'LINES',o);
-        o.lineWidth=2.8; gfx.drawLines(GP.a,GP.n,'LINES',o);
+        L.seg(0,0,S.zB,0,0,S.zT,WHITE,.62);
+        bead(0,0,g.hj*S.zT,ICE,17*jewelScale(),1.82);
+        bead(0,0,g.hj*S.zB,FLOSS,17*jewelScale(),1.82);
+        gfx.drawLines(L.a,L.n,'LINES',o);
         gfx.drawPoints(S.pts,n,o);
         if (y > 0) {
           const pr = project(o,0,0,g.hj*S.zT,draft.point);

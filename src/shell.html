@@ -1521,7 +1521,7 @@ curl -s -X POST __SITE_URL__/mcp \
   const PT_RANGE = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64];
   const MAX_PT_SIZE = Math.max(16, Math.min(PT_RANGE[1] || 64, 256));
 
-  // Shared aspect-preserving projection + consistent clip-space depth, identical to P.gfx.project3D
+  // Shared aspect-preserving projection, identical to P.gfx.project3D
   const GLSL_PROJ = `
   uniform mat3  u_rot;
   uniform vec3  u_center;
@@ -1533,13 +1533,9 @@ curl -s -X POST __SITE_URL__/mcp \
     vec3 p = u_rot * ((pos - u_center) * u_scale);
     float denom = max(0.25, 1.0 - p.z * u_perspective);
     return vec3((p.xy / denom) * u_aspect + u_cNdc, p.z);
-  }
-  float depthNdc(float pz) {
-    // Positive camera-space pz is nearer; WebGL NDC z = -1 near, +1 far
-    return clamp(-pz * 0.14, -0.96, 0.96);
   }`;
 
-  const VS_CARBON = `#version 300 es
+  const VS_SILK = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec3  a_tU;
@@ -1549,7 +1545,7 @@ curl -s -X POST __SITE_URL__/mcp \
   layout(location = 5) in float a_role;
   out vec2 v_uv;
   out vec3 v_normal;
-  out vec3 v_view;
+  out float v_face;
   out float v_depth;
   out float v_alpha;
   flat out float v_role;
@@ -1558,189 +1554,121 @@ curl -s -X POST __SITE_URL__/mcp \
     vec3 p = u_rot * ((a_pos - u_center) * u_scale);
     vec3 n = u_rot * cross(a_tU, a_tV);
     v_normal = n;
-    v_view = vec3(0.0, 0.0, 1.0) - u_perspective * p;
+    v_face = dot(n, normalize(vec3(0.,0.,1.) - u_perspective*p));
     v_uv = a_uv;
     v_depth = p.z;
     v_alpha = a_alpha;
     v_role = a_role;
-    float denom = max(0.25, 1.0 - p.z * u_perspective);
-    gl_Position = vec4((p.xy / denom) * u_aspect + u_cNdc, depthNdc(p.z), 1.0);
+    float denom = max(0.25, 1.0 - p.z*u_perspective);
+    gl_Position = vec4((p.xy / denom) * u_aspect + u_cNdc, 0., 1.);
   }`;
 
   const MATERIAL = { glass:0, cone:1, sphere:2, tube:3, petal:4, crown:5, sail:6 };
-  const FS_CARBON = `#version 300 es
+  const FS_SILK = `#version 300 es
   precision highp float;
   in vec2 v_uv;
   in vec3 v_normal;
-  in vec3 v_view;
+  in float v_face;
   in float v_depth;
   in float v_alpha;
   flat in float v_role;
   uniform float u_time;
   uniform float u_energy;
-  uniform int   u_material;
+  uniform int u_material;
   uniform float u_section;
-  uniform float u_dpr;
-  uniform float u_openWork;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
 
-  // Printing inks in linear light (sRGB^2.2) — zero glass, zero specular
-  const vec3 L_SKY   = vec3(0.056, 0.604, 1.000); // #45CBFF
-  const vec3 L_PINK  = vec3(1.000, 0.076, 0.402); // #FF4FA8
-  const vec3 L_MINT  = vec3(0.024, 0.815, 0.591); // #2BE8C9
-  const vec3 L_ICE   = vec3(0.471, 0.799, 1.000); // #B5E6FF
-  const vec3 L_FLOSS = vec3(1.000, 0.456, 0.665); // #FFB3D4
-  const vec3 L_FOAM  = vec3(0.399, 0.896, 0.739); // #A8F3DE
-  const vec3 L_IVORY = vec3(0.858, 0.824, 0.778); // #EEEAE4
-  const vec3 CARBON_DARK  = vec3(0.0085, 0.0102, 0.0118); // ~#181B1D
-  const vec3 CARBON_LIGHT = vec3(0.0290, 0.0338, 0.0385); // ~#303437
-
-  // Analytically anti-aliased, Nyquist band-limited copperplate ruling (zero shimmer/crawl)
-  float ruling(float q, float widthPx) {
-    float fp = max(length(vec2(dFdx(q), dFdy(q))), 1e-5);
-    float distPx = abs(fract(q + 0.5) - 0.5) / fp;
-    float w = max(0.75, widthPx);
-    float cover = 1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx);
-    return cover * (1.0 - smoothstep(0.20, 0.36, fp));
+  // Filter the fibres smoothly before they reach Nyquist so fullscreen & 4K zooms never shimmer.
+  float silk(float turns) {
+    float f = 0.5 + 0.5*cos(6.2831853*turns);
+    float fw = length(vec2(dFdx(turns), dFdy(turns)));
+    return f*f*f*f * (1. - smoothstep(.14,.56,fw));
   }
-  float boundaryStroke(float coord, float widthPx) {
-    float fp = max(length(vec2(dFdx(coord), dFdy(coord))), 1e-5);
-    float distPx = abs(coord) / fp;
-    float w = max(0.85, widthPx);
-    return (1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx)) * (1.0 - smoothstep(0.38, 0.65, fp));
+  float hair(float d) {
+    float fw = length(vec2(dFdx(d), dFdy(d)));
+    return 1. - smoothstep(0., max(.0001,1.30*fw), abs(d));
   }
-
   void main() {
-    float visAlpha = clamp(v_alpha * clamp(u_energy, 0.0, 1.8), 0.0, 1.0);
-    if (visAlpha < 0.015) discard;
-
     float u = v_uv.x, v = v_uv.y;
-    float nLen = length(v_normal);
-    vec3 N = nLen > 1e-6 ? v_normal / nLen : vec3(0.0, 0.0, 1.0);
-    vec3 V = normalize(v_view);
-    float signedNdv = dot(N, V);
-    float frontFace = smoothstep(-0.04, 0.04, signedNdv);
-    N = signedNdv < 0.0 ? -N : N;
-
-    // One broad fixed diffuse key — zero specular, zero environment reflections
-    vec3 L = normalize(vec3(-0.46, 0.72, 0.51));
-    float ndl = dot(N, L);
-    float diffuse = clamp(0.34 + 0.66 * max(ndl, 0.0), 0.0, 1.0);
-    float depthTone = mix(0.66, 1.06, smoothstep(-0.85, 0.85, v_depth));
-
-    int role = int(v_role + 0.5);
-    vec3 ink  = role == 1 ? L_PINK  : role == 2 ? L_MINT : role == 4 ? L_ICE : role == 5 ? L_FLOSS : L_SKY;
-    vec3 pale = role == 1 ? L_FLOSS : role == 2 ? L_FOAM : role == 4 ? L_IVORY : role == 5 ? L_IVORY : L_ICE;
-    if (u_material == 0 && role == 0) {
-      ink = mix(L_PINK, L_SKY, frontFace);
-      pale = mix(L_FLOSS, L_ICE, frontFace);
-    } else if (u_material == 2) {
-      float gw = exp(-u_section * (1.0 - cos(3.14159265 * u)));
-      ink = mix(L_SKY, L_MINT, gw);
-      pale = mix(L_ICE, L_FOAM, gw);
-    } else if (u_material == 3 && role == 3) {
-      ink = L_SKY; pale = L_ICE;
-    }
-
-    // Screen-space derivative silhouette contour (exact pixel width, never a glossy rim)
-    float ndvGrad = max(length(vec2(dFdx(signedNdv), dFdy(signedNdv))), 1e-4);
-    float silDistPx = abs(signedNdv) / ndvGrad;
-    float dpr = max(u_dpr, 1.0);
-    float silW = 1.65 * dpr;
-    float silLine = 1.0 - smoothstep(silW * 0.5 - 0.55, silW * 0.5 + 0.55, silDistPx);
-    // Clean narrow dark carbon separation band immediately inside silhouette
-    float silGuard = smoothstep(silW * 0.5 + 0.4, silW * 0.5 + 2.4 * dpr, silDistPx);
-
-    // Explicit mesh boundary ink cuts
-    float hemStroke = max(boundaryStroke(v, 1.35 * dpr), boundaryStroke(1.0 - v, 1.35 * dpr));
-    float tipStroke = max(boundaryStroke(u, 1.35 * dpr), boundaryStroke(1.0 - u, 1.35 * dpr));
-
-    // Material-specific object-locked copperplate engraving rulings (zero animated moire)
-    float majCut = 0.0, minCut = 0.0, crossCut = 0.0, hatchCut = 0.0, markCut = 0.0;
-    float wMaj = 1.15 * dpr, wMin = 0.85 * dpr, wCross = 0.80 * dpr;
-
+    vec3 sky   = vec3(0.271, 0.796, 1.000); // #45CBFF
+    vec3 pink  = vec3(1.000, 0.310, 0.659); // #FF4FA8
+    vec3 mint  = vec3(0.169, 0.910, 0.788); // #2BE8C9
+    vec3 ice   = vec3(0.710, 0.902, 1.000); // #B5E6FF
+    vec3 floss = vec3(1.000, 0.702, 0.831); // #FFB3D4
+    vec3 foam  = vec3(0.659, 0.953, 0.871); // #A8F3DE
+    int role = int(v_role + .5);
+    vec3 dye  = role==1 ? pink  : role==2 ? mint : role==4 ? ice : role==5 ? floss : sky;
+    vec3 tint = role==1 ? floss : role==2 ? foam : role==4 ? vec3(0.90, 0.96, 1.0) : role==5 ? vec3(1.0, 0.89, 0.94) : ice;
+    float grazing = 1.-min(1.,abs(v_face));
+    float rim = pow(grazing, 4.);
+    float caustic = pow(grazing, 14.);
+    float key = dot(v_normal,vec3(.51,.81,.29));
+    float gleam = pow(min(1.,abs(key)),24.);
+    float front = smoothstep(-.06,.06,v_face);
+    float drift = .5+.5*cos(12.56637*v + 6.2831853*u - u_time*1.5707963);
+    float hem = hair(v)+hair(1.-v);
+    float tip = hair(u)+hair(1.-u);
+    float light, white;
     if (u_material == 0) {
-      // Engraved sheet / pleated fan / curved manifold
-      majCut   = ruling(v * 8.0,  wMaj);
-      minCut   = ruling(v * 48.0, wMin);
-      crossCut = ruling(u * 18.0, wCross);
-      hatchCut = ruling((u * 26.0 + v * 26.0), 0.78 * dpr) * smoothstep(0.56, 0.14, diffuse);
-      markCut  = max(hemStroke, tipStroke * 0.85);
+      if (role==0) {
+        float mw = .68*smoothstep(.42,.98,drift);
+        dye  = mix(mix(pink, sky, front), mint, mw);
+        tint = mix(mix(floss, ice, front), foam, mw);
+      }
+      // u counts turns of unwrapped arg F plus axial travel.
+      float flow = u-.5*u_time;
+      float thread = silk(8.*u+.32*sin(6.283*v)-u_time)+silk(69.*v+flow);
+      float wave = silk(flow+1.5*v);
+      light = .10+.14*thread+.30*wave+.75*rim+1.26*caustic+.56*gleam+.50*hem;
+      white = .48*caustic+.23*gleam;
     } else if (u_material == 1) {
-      // Conical section cage: crisp generators + measured cross-rings
-      float r = abs(2.0 * u - 1.0);
-      majCut   = ruling(v * 12.0, wMaj * 1.05);
-      minCut   = ruling(v * 48.0, wMin);
-      crossCut = ruling(r * 14.0, wMaj * 0.95);
-      markCut  = tipStroke;
+      float r=abs(2.*u-1.);
+      float thread = silk(84.*v)+.35*silk(29.*r-u_time)+1.4*silk(4.*r-.5*u_time);
+      light = (.082+.13*thread+.79*rim+.65*caustic+.26*gleam)*(.6+.4*r)+.86*tip;
+      white = .15*caustic;
     } else if (u_material == 2) {
-      // Engraved mathematical sphere: latitude hatches + sparse crisp meridians
-      majCut   = ruling(u * 12.0, wMaj);
-      minCut   = ruling(u * 48.0, wMin);
-      crossCut = ruling(v * 16.0, wCross);
-      hatchCut = ruling((u * 32.0 - v * 16.0), 0.78 * dpr) * smoothstep(0.52, 0.12, diffuse);
-      markCut  = 0.0;
+      // The signed sphere has polar coordinate u measured from the steering axis.
+      float gw = exp(-u_section*(1.-cos(3.14159265*u)));
+      dye  = mix(ice, mint, gw);
+      tint = mix(vec3(0.90, 0.97, 1.0), foam, gw);
+      light = .027+.28*rim+1.96*caustic+.065*silk(18.*u)+.18*gleam;
+      white = .47*caustic;
     } else if (u_material == 3) {
-      // Solid matte enamel track / ring / tube with crisp longitudinal ink bands + section rings
-      majCut   = ruling(v * 4.0, wMaj * 1.15);
-      minCut   = ruling(v * 16.0, wMin);
-      crossCut = ruling(u * max(12.0, abs(u_section) * 1.5), wCross);
-      hatchCut = ruling((u * 24.0 + v * 8.0), 0.78 * dpr) * smoothstep(0.50, 0.10, diffuse);
-      markCut  = tipStroke * 0.8;
+      float helix = silk(2.*v+u_section*u-u_time*.5) + .65*silk(3.*v-u_section*u-u_time*.75);
+      float cane = silk(16.*v+.25*sin(12.56637*u)) + .35*silk(41.*v)+2.8*helix;
+      float band = pow(max(0.,1.-abs(abs(key)-.54)),38.);
+      light = .085+.11*cane+.42*rim+1.28*caustic+.48*band+.93*gleam;
+      white = .38*caustic+.62*gleam+.29*band;
+      if (role==3) { dye = mix(sky, ice, .42); tint = vec3(0.88, 0.96, 1.0); }
     } else if (u_material == 4) {
-      // Sculpted vane / ribbon / rosette petal with crisp mathematical section cut
-      float traced = u_section < 0.0 ? 1.0 : 1.0 - smoothstep(u_section, u_section + 0.008, u);
-      float secDist = abs(u - (u_section < 0.0 ? -1.0 - u_section : u_section));
-      float secLine = boundaryStroke(secDist, 1.85 * dpr);
-      majCut   = ruling(v * 6.0,  wMaj) * (0.35 + 0.65 * traced);
-      minCut   = ruling(v * 30.0, wMin) * (0.28 + 0.72 * traced);
-      crossCut = ruling(u * 18.0, wCross) * (0.25 + 0.75 * traced);
-      markCut  = max(hemStroke * (0.45 + 0.55 * traced), secLine * 1.15);
+      float ribs = silk(15.*v+1.5*u)+.48*silk(39.*v-2.*u);
+      // Negative sections encode a returning light on a completed path.
+      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,u);
+      float d = u-(u_section<0. ? -1.-u_section : u_section);
+      float pulse = exp(-1100.*d*d);
+      light = (.22+.33*ribs+.65*rim+.58*gleam+1.05*hem+.42*drift*drift)*(.10+.90*traced)+1.75*pulse;
+      white = .29*gleam+.12*hem+.44*pulse;
     } else {
-      // Crown (5) and tension sails (6): ruled architectural contour surfaces
-      bool crown = (u_material == 5);
-      majCut   = ruling(u * 8.0,  wMaj);
-      minCut   = ruling(u * 40.0, wMin);
-      crossCut = ruling(v * (crown ? 16.0 : 12.0), wCross);
-      hatchCut = ruling((u * 22.0 + v * 22.0), 0.78 * dpr) * smoothstep(0.54, 0.12, diffuse);
-      markCut  = max(max(hemStroke, tipStroke), boundaryStroke(1.0 - v, 1.8 * dpr));
+      // Woven ruled surfaces: the brightest threads follow the generators.
+      bool crown = u_material==5;
+      float shuttle = silk(5.*v-.5*u_time+(crown ? u : -u));
+      float weave = silk(36.*u)+.38*silk(81.*u)+shuttle;
+      float reflection = pow(.5+.5*cos(6.283185*(u+.18*v+key*.56)),8.);
+      float section = hair(1.-v)+exp(-22.*(1.-v))*silk(7.*u-u_time);
+      light = .062+.21*weave+.14*reflection+.46*tip+.29*hem+.15*rim;
+      if (!crown) light += .076+.14*weave;
+      light += section * (crown ? 1.2 : .94);
+      white = .09*reflection+.26*section;
     }
-
-    // Open-work perforated architectural mode: real physical cut openings between engraved contours (ZERO milky glass!)
-    if (u_openWork > 0.5) {
-      float inkMask = max(max(majCut * 0.92, crossCut * 0.88), max(minCut * 0.42, max(markCut, silLine * 0.95)));
-      float alpha = clamp(inkMask * clamp(visAlpha * 1.15, 0.0, 1.0), 0.0, 1.0);
-      if (alpha < 0.03) discard;
-      vec3 lineCol = mix(ink, pale, clamp(max(markCut, silLine) * 0.72 + majCut * 0.28, 0.0, 1.0)) * depthTone;
-      o_col = vec4(lineCol * alpha, alpha);
-      return;
-    }
-
-    // Matte black carbon relief body with subtle printing ink undertone
-    vec3 body = mix(CARBON_DARK, CARBON_LIGHT, diffuse);
-    body = mix(body, ink * 0.24, 0.04 + 0.08 * diffuse);
-    body *= depthTone;
-
-    // Layer engraved strokes via bounded mix (NEVER additive white-hot knots!)
-    float inside = silGuard;
-    vec3 col = body;
-    col = mix(col, ink * (0.28 * depthTone), hatchCut * 0.55 * inside);
-    col = mix(col, ink * (0.44 * depthTone), crossCut * 0.58 * inside);
-    col = mix(col, ink * (0.58 * depthTone), minCut   * 0.62 * inside);
-    col = mix(col, mix(ink, pale, 0.36) * (0.86 * depthTone), majCut * 0.82 * inside);
-    col = mix(col, mix(pale, L_IVORY, 0.35) * depthTone, clamp(markCut * 0.92, 0.0, 1.0));
-    // Crisp continuous pale silhouette edge ink (outer contour)
-    vec3 silCol = mix(pale, L_IVORY, 0.28) * depthTone;
-    col = mix(col, silCol, clamp(silLine * 0.95, 0.0, 1.0));
-
-    // Modulate cleanly if plate dims a secondary surface
-    float dim = smoothstep(0.02, 0.38, visAlpha);
-    col = mix(CARBON_DARK * 0.7, col, dim);
-    o_col = vec4(col, 1.0);
+    vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
+    vec3 col = mix(body, vec3(1.), white);
+    float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
+    o_rad = vec4(col * (light * v_alpha * depth * u_energy * u_hdrScale), 1.0);
   }`;
 
-  // Analytically anti-aliased signed-distance ink segment shader (eliminates 100% of raw aliased GL_LINES!)
-  const VS_INK_SEG = `#version 300 es
+  // Analytically anti-aliased additive HDR filament segment shader (zero jagged 1px GL_LINES!)
+  const VS_LINE_SEG = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3 a_p0;
   layout(location = 1) in vec4 a_c0;
@@ -1765,7 +1693,7 @@ curl -s -X POST __SITE_URL__/mcp \
     float len = length(d);
     vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
     vec2 perp = vec2(-dir.y, dir.x);
-    float halfW = max(0.55, u_widthPx * 0.5);
+    float halfW = max(0.50, u_widthPx * 0.5);
     float pad = halfW + 1.15;
     vec2 scr = mix(s0 - dir * pad, s1 + dir * pad, end) + perp * (side * pad);
     vec2 ndc = (scr / u_res) * 2.0 - 1.0;
@@ -1775,30 +1703,28 @@ curl -s -X POST __SITE_URL__/mcp \
     v_len = len;
     v_halfW = halfW;
     v_depth = pr.z;
-    // Slight coplanar depth bias so engraved surface seams sit crisply on front carbon faces while back faces occlude
-    gl_Position = vec4(ndc, clamp(depthNdc(pr.z) - 0.0022, -0.99, 0.99), 1.0);
+    gl_Position = vec4(ndc, 0.0, 1.0);
   }`;
-  const FS_INK_SEG = `#version 300 es
+  const FS_LINE_SEG = `#version 300 es
   precision highp float;
   in vec4  v_col;
   in vec2  v_local;
   in float v_len;
   in float v_halfW;
   in float v_depth;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
     float cx = clamp(v_local.x, 0.0, v_len);
     float dist = length(v_local - vec2(cx, 0.0));
     float cov = 1.0 - smoothstep(v_halfW - 0.55, v_halfW + 0.55, dist);
     if (cov <= 0.004) discard;
-    float depthTone = mix(0.62, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
-    float a = clamp(v_col.a, 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    o_rad = vec4(v_col.rgb * (v_col.a * cov * atmo * 0.92 * u_hdrScale), 1.0);
   }`;
 
-  // Resting printed ink particles (NO halos, NO glow, NO bloom — razor-sharp printed dots & witness diamonds)
-  const VS_INK_POINT = `#version 300 es
+  // Resting crisp pinpoint particles (NO halos, NO glow unless struck by a high-register note!)
+  const VS_POINT = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec4  a_col;
@@ -1809,55 +1735,58 @@ curl -s -X POST __SITE_URL__/mcp \
   out float v_depth;
   out float v_pxSize;
   out float v_isWitness;
+  out float v_suppress;
   ${GLSL_PROJ}
   void main() {
     v_col = a_col;
     vec3 pr = projectPos(a_pos);
     v_depth = pr.z;
-    float witness = a_col.a > 1.25 ? 1.0 : 0.0;
+    // Suppress legacy oversized pure-halo underlay sprites (sz >= 15, alpha < 0.85) so resting beads never glow
+    float suppress = (a_size >= 15.0 && a_col.a < 0.85) ? 1.0 : 0.0;
+    v_suppress = suppress;
+    float witness = a_col.a > 1.5 ? 1.0 : 0.0;
     v_isWitness = witness;
-    // Semantic crisp printed ink diameters (CSS px): dust/samples 1.6-3.2px, witnesses 3.6-5.6px (never fuzzy blobs)
+    float denom = max(0.25, 1.0 - pr.z * u_perspective);
+    float pScale = clamp(1.0 / denom, 0.78, 1.28);
+    // Crisp subpixel-sharp resting dots (1.5-3.1 CSS px) & small sharp witness diamonds (3.4-5.0 CSS px)
     float cssDiam = witness > 0.5
-      ? clamp(3.4 + a_size * 0.14, 3.6, 5.8)
-      : clamp(1.35 + a_size * 0.28, 1.6, 3.4);
-    float pxDiam = cssDiam * u_pxScale;
-    float totalPx = clamp(pxDiam + (witness > 0.5 ? 4.5 * u_pxScale : 2.5), 3.0, u_maxPt);
+      ? clamp(3.1 + a_size * 0.075, 3.4, 5.0)
+      : clamp(1.30 + a_size * 0.24, 1.55, 3.15);
+    float pxDiam = cssDiam * u_pxScale * pScale;
+    float totalPx = suppress > 0.5 ? 0.0 : clamp(pxDiam + 2.4, 2.8, u_maxPt);
     gl_PointSize = totalPx;
     v_pxSize = totalPx;
-    gl_Position = vec4(pr.xy, clamp(depthNdc(pr.z) - 0.0032, -0.99, 0.99), 1.0);
+    gl_Position = vec4(pr.xy, 0.0, 1.0);
   }`;
-  const FS_INK_POINT = `#version 300 es
+  const FS_POINT = `#version 300 es
   precision highp float;
   in vec4  v_col;
   in float v_depth;
   in float v_pxSize;
   in float v_isWitness;
-  uniform float u_pxScale;
-  out vec4 o_col;
+  in float v_suppress;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
+    if (v_suppress > 0.5) discard;
     vec2 p = (gl_PointCoord - 0.5) * v_pxSize;
-    float depthTone = mix(0.64, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
+    float atmo = mix(0.46, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    float rPx = max(0.75, (v_pxSize - 2.4) * 0.5);
     if (v_isWitness > 0.5) {
-      // Crisp solid diamond witness + thin 1px engraved registration ring (zero glow/blur)
-      float coreR = max(1.6, (v_pxSize - 4.5 * u_pxScale) * 0.5);
-      float dDiam = (abs(p.x) + abs(p.y)) * 0.70710678 - coreR;
-      float coreCov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
-      float ringR = coreR + 1.85 * u_pxScale;
-      float ringCov = 1.0 - smoothstep(0.45 * u_pxScale - 0.5, 0.45 * u_pxScale + 0.5, abs(length(p) - ringR));
-      float cov = max(coreCov, ringCov * 0.72);
+      // Crisp tiny geometric diamond marker — zero halo, zero flaring rays when unlit
+      float dDiam = (abs(p.x) + abs(p.y)) * 0.70710678 - rPx;
+      float cov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
       if (cov <= 0.004) discard;
-      vec3 ivory = vec3(0.858, 0.824, 0.778);
-      vec3 col = mix(lin, ivory, coreCov * 0.48);
-      o_col = vec4(col * cov, cov);
+      vec3 col = mix(v_col.rgb, vec3(0.95, 0.96, 0.98), 0.35);
+      o_rad = vec4(col * (0.62 * cov * atmo * u_hdrScale), 1.0);
       return;
     }
-    float rPx = max(0.75, (v_pxSize - 2.5) * 0.5);
     float d = length(p) - rPx;
     float cov = 1.0 - smoothstep(-0.55, 0.55, d);
     if (cov <= 0.004) discard;
-    float a = clamp(v_col.a, 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    // Cap resting dot radiance cleanly below bloom threshold so unlit particles NEVER glow
+    float a = min(v_col.a, 0.85) * 0.58;
+    o_rad = vec4(v_col.rgb * (a * cov * atmo * u_hdrScale), 1.0);
   }`;
 
   // Note-ONLY emission shader: invoked EXCLUSIVELY for actively sounding high-register melody/arp vertices!
@@ -1877,7 +1806,7 @@ curl -s -X POST __SITE_URL__/mcp \
     v_col = a_col;
     v_env = clamp(u_env, 0.0, 1.0);
     vec3 pr = projectPos(a_pos);
-    float sz = clamp((10.5 + 8.5 * v_env) * u_pxScale, 10.0, u_maxPt);
+    float sz = clamp((10.5 + 9.0 * v_env) * u_pxScale, 10.0, u_maxPt);
     gl_PointSize = sz;
     v_pxSize = sz;
     gl_Position = vec4(pr.xy, 0.0, 1.0);
@@ -1897,20 +1826,17 @@ curl -s -X POST __SITE_URL__/mcp \
     float r = length(p) / s;
     vec2 ap = abs(p) / s;
     float maxR = (v_pxSize * 0.5) / s;
-    float edgeFade = smoothstep(maxR, maxR * 0.55, r);
-    // Razor-sharp jewel-like white-hot pinprick core + delicate 4-point optical diffraction cross + tight halo
-    float core = exp(-r * r * 0.52);
-    float halo = exp(-r * r * 0.13) * 0.36;
-    float crossGlint = (exp(-ap.y * 3.4) * exp(-ap.x * 0.42) + exp(-ap.x * 3.4) * exp(-ap.y * 0.42)) * 0.55;
-    float intensity = (core * 1.25 + crossGlint + halo) * edgeFade * v_env;
+    float edgeFade = smoothstep(maxR, maxR * 0.52, r);
+    float core = exp(-r * r * 0.56);
+    float halo = exp(-r * r * 0.14) * 0.34;
+    float crossGlint = (exp(-ap.y * 3.6) * exp(-ap.x * 0.42) + exp(-ap.x * 3.6) * exp(-ap.y * 0.42)) * 0.58;
+    float intensity = (core * 1.35 + crossGlint + halo) * edgeFade * v_env;
     if (intensity <= 0.003) discard;
-    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2));
-    vec3 ivory = vec3(0.96, 0.94, 0.91);
-    vec3 energy = mix(lin, ivory, clamp(0.76 * core + 0.14, 0.0, 0.92));
-    o_emit = vec4(energy * (2.65 * intensity) * u_hdrScale, 1.0);
+    vec3 energy = mix(v_col.rgb, vec3(1.0), clamp(0.72 * core + 0.15, 0.0, 0.92));
+    o_emit = vec4(energy * (2.55 * intensity) * u_hdrScale, 1.0);
   }`;
 
-  // Analytically anti-aliased NDC tether ink ribbon (no glow, crisp ink line connecting seed orb to sculpture)
+  // Analytically anti-aliased additive HDR tether ribbon connecting seed orb to sculpture
   const VS_TETHER_QUAD = `#version 300 es
   precision highp float;
   layout(location = 0) in float a_t;
@@ -1935,7 +1861,7 @@ curl -s -X POST __SITE_URL__/mcp \
     float len = length(d);
     vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
     vec2 perp = vec2(-dir.y, dir.x);
-    float pad = max(0.6, u_widthPx * 0.5) + 1.0;
+    float pad = max(0.55, u_widthPx * 0.5) + 1.0;
     vec2 scr = pc + perp * (side * pad);
     v_t = s;
     v_across = side * pad;
@@ -1948,16 +1874,15 @@ curl -s -X POST __SITE_URL__/mcp \
   uniform vec3  u_rgb;
   uniform float u_alpha;
   uniform float u_widthPx;
-  out vec4 o_col;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
   void main() {
-    float halfW = max(0.55, u_widthPx * 0.5);
+    float halfW = max(0.50, u_widthPx * 0.5);
     float cov = 1.0 - smoothstep(halfW - 0.55, halfW + 0.55, abs(v_across));
     if (cov <= 0.004) discard;
     float fade = sin(3.14159265 * clamp(v_t, 0.0, 1.0));
     float tip = smoothstep(0.0, 0.14, v_t) * (1.0 - smoothstep(0.86, 1.0, v_t));
-    vec3 lin = pow(max(u_rgb, 0.0), vec3(2.2));
-    float a = clamp(u_alpha * (0.28 + 0.72 * fade * tip), 0.0, 1.0) * cov;
-    o_col = vec4(lin * a, a);
+    o_rad = vec4(u_rgb * (u_alpha * (0.28 + 0.72 * fade * tip) * cov * u_hdrScale), 1.0);
   }`;
 
   const VS_QUAD = `#version 300 es
@@ -1969,7 +1894,33 @@ curl -s -X POST __SITE_URL__/mcp \
     gl_Position = vec4(p, 0.0, 1.0);
   }`;
 
-  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active note emission (never fed full scene!)
+  // Exact pre-glass HDR feedback trail pass (gentle DPR-calibrated diffusion + exponential persistence)
+  const FS_TRAIL = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  uniform sampler2D u_curr;
+  uniform sampler2D u_prev;
+  uniform vec2  u_res;
+  uniform float u_dpr;
+  uniform float u_decay;
+  out vec4 o_rad;
+  void main() {
+    vec2 px = (0.72 * u_dpr) / u_res;
+    vec2 dg = px * 0.70710678;
+    vec3 p = texture(u_prev, v_uv).rgb * 0.56
+           + (texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb) * 0.08
+           + (texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb) * 0.03;
+    vec3 c = texture(u_curr, v_uv).rgb;
+    o_rad = vec4(p * u_decay + c * (1.0 - u_decay), 1.0);
+  }`;
+
+  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active high-register note emission
   const FS_KAWASE_DOWN = `#version 300 es
   precision highp float;
   in vec2 v_uv;
@@ -2009,16 +1960,19 @@ curl -s -X POST __SITE_URL__/mcp \
     o_rad = vec4(lo * u_wLo + hi * u_wHi, 1.0);
   }`;
 
-  // Final resolve: crisp 4x MSAA carbon+ink over exact #101112 + note-only emission/bloom (0 when silent)
+  // Exact pre-glass luminous silk resolve + strict note-only sparkle bloom on #101112 plate
   const FS_RESOLVE = `#version 300 es
   precision highp float;
   in vec2 v_uv;
-  uniform sampler2D u_carbon;
+  uniform sampler2D u_hdr;
+  uniform sampler2D u_trail;
   uniform sampler2D u_emit;
   uniform sampler2D u_bloom;
+  uniform vec2  u_res;
+  uniform float u_dpr;
   uniform float u_invHdrScale;
   uniform float u_hasEmit;
-  uniform float u_dissolve;
+  uniform float u_dissolve, u_bridge;
   out vec4 o_col;
 
   float hash12(vec2 p) {
@@ -2028,43 +1982,71 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   void main() {
-    const vec3 PLATE_SRGB = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
-    const vec3 PLATE_LIN  = pow(PLATE_SRGB, vec3(2.2));
+    const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
 
-    vec4 carb = texture(u_carbon, v_uv);
-    float d = clamp(u_dissolve, 0.0, 1.0);
+    vec3 curr = texture(u_hdr, v_uv).rgb * u_invHdrScale;
+    vec3 tr   = texture(u_trail, v_uv).rgb * u_invHdrScale;
+    vec3 rad  = curr * (0.74 - 0.65 * u_bridge) + tr * 0.32;
 
-    // Premultiplied carbon+ink over exact #101112 matte
-    vec3 lin = carb.rgb * d + PLATE_LIN * (1.0 - carb.a * d);
+    // Gentle DPR-calibrated 8-tap caustic sheen strictly above resting-particle threshold (0.68)
+    vec2 p1 = (0.95 * u_dpr) / u_res;
+    vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
+    vec3 h1 = max(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale - 0.68, 0.0);
+    vec3 h2 = max(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0);
+    rad += (h1 * 0.022 + h2 * 0.014) * (1.0 - u_bridge);
 
-    // Strictly note-triggered light (when muted or between notes, u_hasEmit == 0.0 -> zero light added)
+    // Strictly note-triggered particle glow (zero when muted or between high-register notes)
     if (u_hasEmit > 0.5) {
-      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.52) * u_invHdrScale * d;
-      lin += em;
-      // Soft knee highlight compression strictly above 1.0 so bright note cores stay jewel-clean
-      float p = max(lin.r, max(lin.g, lin.b));
-      if (p > 0.92) {
-        float c = 0.92 + (p - 0.92) / (1.0 + (p - 0.92) * 1.15);
-        lin *= c / p;
-        float whiteLift = smoothstep(1.35, 3.8, p) * 0.55;
-        lin = mix(lin, vec3(c), whiteLift);
-      }
+      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.46) * u_invHdrScale;
+      rad += em * (1.0 - u_bridge);
     }
 
-    vec3 disp = pow(max(lin, 0.0), vec3(1.0 / 2.2));
+    vec3 mapped = vec3(1.0) - exp(-rad * 1.28);
+    float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+    mapped = mix(vec3(lum), mapped, 1.058);
+    mapped = mix(mapped, vec3(lum), smoothstep(0.76, 1.0, lum) * 0.40);
+    mapped *= u_dissolve;
+
+    // Sparse microscopic stationary stars in empty darkness above the floor datum (DPR-invariant)
+    vec2 cssFrag = gl_FragCoord.xy / max(u_dpr, 1.0);
+    vec2 cell = floor(cssFrag / 142.0);
+    vec2 fpos = fract(cssFrag / 142.0);
+    float rnd = hash12(cell + 19.7);
+    float star = 0.0;
+    if (rnd > 0.68 && v_uv.y > 0.11) {
+      vec2 sp = vec2(hash12(cell + 3.1), hash12(cell + 9.7)) * 0.76 + 0.12;
+      float d = length((fpos - sp) * 142.0);
+      float bright = 0.24 + 0.50 * fract(rnd * 37.0);
+      star = exp(-d * d * 2.8) * bright * (1.0 - smoothstep(0.02, 0.16, lum));
+    }
+    star *= u_dissolve;
+
+    vec3 starTint = mix(vec3(0.71, 0.90, 1.00), vec3(1.00, 0.78, 0.88), fract(rnd * 13.7));
+    vec3 finalCol = PLATE + mapped * (vec3(1.0) - PLATE) + starTint * star * 0.60;
+
+    // Roll the brightest channels toward 254, leaving one code for dither.
+    vec3 hot = max(finalCol - 250.0 / 255.0, 0.0);
+    finalCol -= hot * hot / (hot + 4.0 / 255.0);
     float dith = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
-    o_col = vec4(clamp(disp + dith, 0.0, 1.0), 1.0);
+    o_col = vec4(clamp(finalCol + dith, 0.0, 1.0), 1.0);
   }`;
 
-  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_perspective'];
-  const progCarbon     = createProgram(VS_CARBON, FS_CARBON, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section', 'u_dpr', 'u_openWork']);
-  const progInkSeg     = createProgram(VS_INK_SEG, FS_INK_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
-  const progInkPoint   = createProgram(VS_INK_POINT, FS_INK_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
-  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env', 'u_hdrScale']);
-  const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha']);
+  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_hdrScale', 'u_perspective'];
+  const progSilk       = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
+  const progLineSeg    = createProgram(VS_LINE_SEG, FS_LINE_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
+  const progPoint      = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
+  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env']);
+  const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha', 'u_hdrScale']);
+  const progTrail      = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
   const progKawaseDown = createProgram(VS_QUAD, FS_KAWASE_DOWN, ['u_src', 'u_texel']);
   const progKawaseUp   = createProgram(VS_QUAD, FS_KAWASE_UP, ['u_lo', 'u_hi', 'u_texel', 'u_wLo', 'u_wHi']);
-  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_carbon', 'u_emit', 'u_bloom', 'u_invHdrScale', 'u_hasEmit', 'u_dissolve']);
+  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_emit', 'u_bloom', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasEmit', 'u_dissolve', 'u_bridge']);
 
   // Reusable GPU buffers: grown only when a larger payload arrives
   function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
@@ -2107,7 +2089,7 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   const lineVbo = makeDynBuffer();
-  // Instanced analytically anti-aliased ink segment VAOs for BOTH LINES (stride 56) and LINE_STRIP (stride 28)
+  // Instanced analytically anti-aliased SDF filament VAOs for BOTH LINES (stride 56) and LINE_STRIP (stride 28)
   function makeSegVao(stride) {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -2154,11 +2136,12 @@ curl -s -X POST __SITE_URL__/mcp \
     aspectX: 1, aspectY: 1,
     useFloat: useFloatFBO, msaaSamples: 0
   };
-  let msaaFbo = null, msaaColorRb = null, msaaDepthRb = null;
-  let carbonFbo = null, carbonTex = null;
+  let msaaHdrFbo = null, msaaHdrRb = null;
+  let hdrTex = null, hdrFbo = null;
+  let trailTex = [null, null], trailFbo = [null, null], trailIdx = 0, trailPrimed = false;
   let emitFbo = null, emitTex = null;
   let bloomDown = [], bloomUp = null;
-  let frameEmitCount = 0, trailPrimed = false;
+  let frameEmitCount = 0;
   const IDENT3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
   function makeColorTex(w, h, forceEight = false) {
@@ -2178,85 +2161,82 @@ curl -s -X POST __SITE_URL__/mcp \
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.clearColor(0, 0, 0, 0);
+    gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     return { tex, fbo, w, h };
   }
 
   function destroyTargets() {
-    if (!carbonFbo) return;
-    if (msaaFbo) { gl.deleteFramebuffer(msaaFbo); gl.deleteRenderbuffer(msaaColorRb); gl.deleteRenderbuffer(msaaDepthRb); }
-    gl.deleteFramebuffer(carbonFbo); gl.deleteTexture(carbonTex);
-    gl.deleteFramebuffer(emitFbo);   gl.deleteTexture(emitTex);
+    if (!hdrFbo) return;
+    if (msaaHdrFbo) { gl.deleteFramebuffer(msaaHdrFbo); gl.deleteRenderbuffer(msaaHdrRb); }
+    gl.deleteFramebuffer(hdrFbo); gl.deleteTexture(hdrTex);
+    for (let i = 0; i < 2; i++) { gl.deleteFramebuffer(trailFbo[i]); gl.deleteTexture(trailTex[i]); }
+    gl.deleteFramebuffer(emitFbo); gl.deleteTexture(emitTex);
     for (const b of bloomDown) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
     if (bloomUp) { gl.deleteFramebuffer(bloomUp.fbo); gl.deleteTexture(bloomUp.tex); }
-    msaaFbo = msaaColorRb = msaaDepthRb = carbonFbo = carbonTex = emitFbo = emitTex = bloomUp = null;
-    bloomDown = [];
+    msaaHdrFbo = msaaHdrRb = hdrFbo = hdrTex = emitFbo = emitTex = bloomUp = null;
+    trailFbo = [null, null]; trailTex = [null, null]; bloomDown = [];
   }
 
-  G.clearTrails = function () { trailPrimed = false; };
+  G.clearTrails = function () {
+    trailPrimed = false;
+    if (!trailFbo[0]) return;
+    gl.clearColor(0, 0, 0, 1);
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[i]);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
 
   G.resize = function () {
     const r = glCanvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    // Full native Retina / 4K resolution support (up to 3840px) for razor-sharp fullscreen & square playback
+    // Full native Retina / 4K resolution (up to 3840px) for razor-sharp square & fullscreen playback
     const maxDim = Math.min(MAX_TEX_DIM, 3840);
-    const targetDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5);
+    const targetDpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.25, 2), 3);
     const w = Math.max(2, Math.min(maxDim, Math.round(r.width * targetDpr)));
     const h = Math.max(2, Math.min(maxDim, Math.round(r.height * targetDpr)));
     G.dpr = w / r.width; G.cssW = r.width; G.cssH = r.height;
     G.aspectX = Math.min(1, r.height / r.width);
     G.aspectY = Math.min(1, r.width / r.height);
-    if (w === G.fbW && h === G.fbH && carbonFbo) return false;
+    if (w === G.fbW && h === G.fbH && hdrFbo) return false;
     G.fbW = w; G.fbH = h;
     glCanvas.width = w; glCanvas.height = h;
     cvCanvas.width = w; cvCanvas.height = h;
     destroyTargets();
 
-    // 1. Hardware 4x MSAA Carbon + Ink framebuffer (zero triangle/line jaggies; probes RGBA16F -> RGBA8 safely)
-    let useEightCarbon = !useFloatFBO;
+    // 1. Hardware 4x MSAA HDR renderbuffer (eliminates triangle silhouette jaggies while keeping pure-additive HDR silk)
+    let useEightHdr = !useFloatFBO;
+    G.msaaSamples = 0;
     if (MSAA_MAX >= 2) {
-      const tryFormats = useFloatFBO ? [[gl.RGBA16F, false], [gl.RGBA8, true]] : [[gl.RGBA8, true]];
-      for (const [fmt, isEight] of tryFormats) {
-        const fbo = gl.createFramebuffer();
-        const cRb = gl.createRenderbuffer();
-        const dRb = gl.createRenderbuffer();
-        gl.bindRenderbuffer(gl.RENDERBUFFER, cRb);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, fmt, w, h);
-        gl.bindRenderbuffer(gl.RENDERBUFFER, dRb);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, gl.DEPTH_COMPONENT24, w, h);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cRb);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, dRb);
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
-          msaaFbo = fbo; msaaColorRb = cRb; msaaDepthRb = dRb;
-          G.msaaSamples = MSAA_MAX; useEightCarbon = isEight;
-          break;
-        }
-        gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(cRb); gl.deleteRenderbuffer(dRb);
+      const fmt = useFloatFBO ? gl.RGBA16F : gl.RGBA8;
+      const fbo = gl.createFramebuffer();
+      const rb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, fmt, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+        msaaHdrFbo = fbo; msaaHdrRb = rb; G.msaaSamples = MSAA_MAX;
+      } else {
+        gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(rb);
       }
     }
 
-    // Resolve target for Carbon + Ink (attach depth renderbuffer if MSAA unavailable)
-    const c0 = makeHdrTarget(w, h, useEightCarbon);
-    carbonTex = c0.tex; carbonFbo = c0.fbo;
-    if (!msaaFbo) {
-      G.msaaSamples = 0;
-      msaaDepthRb = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, msaaDepthRb);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, carbonFbo);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msaaDepthRb);
-    }
+    const h0 = makeHdrTarget(w, h, useEightHdr); hdrTex = h0.tex; hdrFbo = h0.fbo;
+    const t0 = makeHdrTarget(w, h, useEightHdr); trailTex[0] = t0.tex; trailFbo[0] = t0.fbo;
+    const t1 = makeHdrTarget(w, h, useEightHdr); trailTex[1] = t1.tex; trailFbo[1] = t1.fbo;
 
-    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4 ONLY)
-    const e0 = makeHdrTarget(w, h); emitTex = e0.tex; emitFbo = e0.fbo;
+    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4)
+    const e0 = makeHdrTarget(w, h, useEightHdr); emitTex = e0.tex; emitFbo = e0.fbo;
     const bw1 = Math.max(2, w >> 1), bh1 = Math.max(2, h >> 1);
     const bw2 = Math.max(2, w >> 2), bh2 = Math.max(2, h >> 2);
-    bloomDown = [makeHdrTarget(bw1, bh1), makeHdrTarget(bw2, bh2)];
-    bloomUp = makeHdrTarget(bw1, bh1);
+    bloomDown = [makeHdrTarget(bw1, bh1, useEightHdr), makeHdrTarget(bw2, bh2, useEightHdr)];
+    bloomUp = makeHdrTarget(bw1, bh1, useEightHdr);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    trailIdx = 0; trailPrimed = false;
     return true;
   };
 
@@ -2285,12 +2265,12 @@ curl -s -X POST __SITE_URL__/mcp \
     v.scale = scale;
     // Point sprites stay measured in CSS pixels, even on a small stage.
     const pad = 1.38*beadSize+4;
-    // Reserve only the caption and active drafting margin; respect widescreen fullscreen aspect cleanly
-    const gutter = G.cssW<=640 ? Math.min(.26*G.cssW,74) : 96;
-    const side = mix(.955,1-2*gutter/G.cssW,S.track ?? 1);
+    // Reserve the caption and the two drafting margins in the same frustum; respect fullscreen aspect cleanly
+    const gutter = G.cssW<=640 ? Math.min(.29*G.cssW,82) : 113;
+    const side = mix(.93,1-2*gutter/G.cssW,S.track ?? 1);
     v.side = G.aspectX / Math.min(side,1-pad/G.cssW);
-    v.top = G.aspectY / (Math.min(.95,1-Math.max(112,pad)/G.cssH)-cy);
-    v.bottom = G.aspectY / (-P.WALL_Y_NDC - 2*Math.min(34/G.cssH,.09) + cy);
+    v.top = G.aspectY / (Math.min(.94,1-Math.max(132,pad)/G.cssH)-cy);
+    v.bottom = G.aspectY / (-P.WALL_Y_NDC - 2*Math.min(38/G.cssH,.1) + cy);
     return v;
   }
   function fit(v, x, y, z, radius = 0) {
@@ -2391,15 +2371,14 @@ curl -s -X POST __SITE_URL__/mcp \
     drawPointCallId = 0;
     arpCandN = 0;
     frameEmitCount = 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
     gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-
-    // Clear 4x MSAA Carbon + Ink framebuffer (transparent so Resolve composites cleanly over exact #101112)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.depthMask(true);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clearDepth(1.0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
   };
 
   G.drawSilkMesh = function (verts, indices, indexCount, opts) {
@@ -2408,33 +2387,19 @@ curl -s -X POST __SITE_URL__/mcp \
       uploadDyn(e.vbo, verts);
       e.dirty = false;
     }
-    const mat = opts.material ?? MATERIAL.glass;
-    const energy = (opts.energy ?? 1) * G.energy;
-    if (energy <= 0.002) return;
-    const openWork = !!(opts.openWork || mat === MATERIAL.cone || mat === MATERIAL.sail);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    if (openWork) {
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(false);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    } else {
-      gl.depthFunc(gl.LESS);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    }
-    gl.useProgram(progCarbon.p);
-    setProj(progCarbon, opts);
-    gl.uniform1i(progCarbon.u.u_material, mat);
-    gl.uniform1f(progCarbon.u.u_time, opts.time || 0.0);
-    gl.uniform1f(progCarbon.u.u_energy, energy);
-    gl.uniform1f(progCarbon.u.u_section, opts.section ?? 0);
-    gl.uniform1f(progCarbon.u.u_dpr, G.dpr);
-    gl.uniform1f(progCarbon.u.u_openWork, openWork ? 1.0 : 0.0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progSilk.p);
+    setProj(progSilk, opts);
+    gl.uniform1i(progSilk.u.u_material, opts.material ?? MATERIAL.glass);
+    gl.uniform1f(progSilk.u.u_time, opts.time || 0.0);
+    gl.uniform1f(progSilk.u.u_energy, (opts.energy ?? 1) * G.energy);
+    gl.uniform1f(progSilk.u.u_section, opts.section ?? 0);
     gl.bindVertexArray(e.vao);
     gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
+    if (G.still) gl.flush();
   };
 
   G.drawLines = function (lineVerts, vertCount, mode, opts) {
@@ -2443,17 +2408,15 @@ curl -s -X POST __SITE_URL__/mcp \
     const segCount = isStrip ? (vertCount - 1) : ((vertCount / 2) | 0);
     if (segCount < 1) return;
     uploadDyn(lineVbo, lineVerts.subarray(0, vertCount * 7));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(progInkSeg.p);
-    setProj(progInkSeg, opts);
-    gl.uniform2f(progInkSeg.u.u_res, G.fbW, G.fbH);
-    const cssW = (opts && opts.lineWidth) || 1.25;
-    gl.uniform1f(progInkSeg.u.u_widthPx, Math.max(0.95, cssW * G.dpr));
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progLineSeg.p);
+    setProj(progLineSeg, opts);
+    gl.uniform2f(progLineSeg.u.u_res, G.fbW, G.fbH);
+    const cssW = (opts && opts.lineWidth) || 1.05;
+    gl.uniform1f(progLineSeg.u.u_widthPx, Math.max(0.95, cssW * G.dpr));
     gl.bindVertexArray(isStrip ? segStripVao : segLinesVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segCount);
   };
@@ -2967,17 +2930,15 @@ curl -s -X POST __SITE_URL__/mcp \
     uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
     const pxScale = G.fbW / Math.max(1, G.cssW);
 
-    // 1. Resting printed ink dots & witness diamonds -> 4x MSAA Carbon+Ink buffer (NEVER bloomed, ZERO glow!)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(false);
+    // 1. Resting crisp pinpoint dots & small diamond witnesses -> 4x MSAA HDR buffer (NO halos, NO glow!)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
+    gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(progInkPoint.p);
-    setProj(progInkPoint, opts);
-    gl.uniform1f(progInkPoint.u.u_pxScale, pxScale);
-    gl.uniform1f(progInkPoint.u.u_maxPt, MAX_PT_SIZE);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progPoint.p);
+    setProj(progPoint, opts);
+    gl.uniform1f(progPoint.u.u_pxScale, pxScale);
+    gl.uniform1f(progPoint.u.u_maxPt, MAX_PT_SIZE);
     gl.bindVertexArray(pointVao);
     gl.drawArrays(gl.POINTS, 0, ptCount);
 
@@ -2987,12 +2948,11 @@ curl -s -X POST __SITE_URL__/mcp \
       if (env > 0.01 && twinkleCall[k] === cid && twinkleVert[k] >= 0 && twinkleVert[k] < ptCount) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, emitFbo);
         if (frameEmitCount === 0) {
-          gl.clearColor(0, 0, 0, 0);
+          gl.clearColor(0, 0, 0, 1);
           gl.clear(gl.COLOR_BUFFER_BIT);
         }
         frameEmitCount++;
         gl.disable(gl.DEPTH_TEST);
-        gl.depthMask(false);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.useProgram(progNoteEmit.p);
@@ -3007,37 +2967,55 @@ curl -s -X POST __SITE_URL__/mcp \
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
     gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(progTetherQuad.p);
     gl.uniform2f(progTetherQuad.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
     gl.uniform2f(progTetherQuad.u.u_dst, dstX, dstY);
     gl.uniform2f(progTetherQuad.u.u_res, G.fbW, G.fbH);
-    gl.uniform1f(progTetherQuad.u.u_widthPx, Math.max(1.0, 1.35 * G.dpr));
+    gl.uniform1f(progTetherQuad.u.u_widthPx, Math.max(1.0, 1.15 * G.dpr));
     gl.uniform3f(progTetherQuad.u.u_rgb, rgb[0], rgb[1], rgb[2]);
     gl.uniform1f(progTetherQuad.u.u_alpha, alpha);
+    gl.uniform1f(progTetherQuad.u.u_hdrScale, HDR_SCALE);
     gl.bindVertexArray(tetherVao);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, TETHER_N * 2);
   };
 
   G.endFrame = function (dissolve, dt) {
+    const readIdx = trailIdx;
+    const writeIdx = 1 - trailIdx;
+    const tau = plate().film.trail;
+    const decay = !trailPrimed || !tau ? 0 : Math.exp(-Math.max(.001, dt) / tau);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
 
-    // 1. Resolve 4x MSAA Carbon + Ink buffer -> carbonTex
-    if (msaaFbo) {
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFbo);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, carbonFbo);
+    // 1. Resolve 4x MSAA HDR silk + SDF lines + resting dots -> hdrTex
+    if (msaaHdrFbo) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaHdrFbo);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, hdrFbo);
       gl.blitFramebuffer(0, 0, G.fbW, G.fbH, 0, 0, G.fbW, G.fbH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     }
 
     gl.bindVertexArray(vaoQuad);
 
-    // 2. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
+    // 2. Exact pre-glass ping-pong HDR feedback trail pass
+    gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
+    gl.useProgram(progTrail.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
+    gl.uniform1i(progTrail.u.u_curr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[readIdx]);
+    gl.uniform1i(progTrail.u.u_prev, 1);
+    gl.uniform2f(progTrail.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progTrail.u.u_dpr, G.dpr);
+    gl.uniform1f(progTrail.u.u_decay, decay);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    trailIdx = writeIdx;
+    trailPrimed = true;
+
+    // 3. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
     if (frameEmitCount > 0) {
       const b0 = bloomDown[0], b1 = bloomDown[1];
       gl.useProgram(progKawaseDown.p);
@@ -3064,16 +3042,20 @@ curl -s -X POST __SITE_URL__/mcp \
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
-    // 3. Final display resolve: sharp 4x MSAA carbon+ink over exact #101112 + note-only glow
+    // 4. Final display resolve: pre-glass luminous silk + trails + strict note-only sparkles on #101112
     gl.viewport(0, 0, G.fbW, G.fbH);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(progResolve.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, carbonTex);   gl.uniform1i(progResolve.u.u_carbon, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, emitTex);     gl.uniform1i(progResolve.u.u_emit, 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex); gl.uniform1i(progResolve.u.u_bloom, 2);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);              gl.uniform1i(progResolve.u.u_hdr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[writeIdx]);  gl.uniform1i(progResolve.u.u_trail, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, emitTex);             gl.uniform1i(progResolve.u.u_emit, 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex);         gl.uniform1i(progResolve.u.u_bloom, 3);
+    gl.uniform2f(progResolve.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progResolve.u.u_dpr, G.dpr);
     gl.uniform1f(progResolve.u.u_invHdrScale, 1 / HDR_SCALE);
     gl.uniform1f(progResolve.u.u_hasEmit, frameEmitCount > 0 ? 1.0 : 0.0);
     gl.uniform1f(progResolve.u.u_dissolve, dissolve);
+    gl.uniform1f(progResolve.u.u_bridge, ui.bridge);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindVertexArray(null);
   };
