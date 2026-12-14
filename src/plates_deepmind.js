@@ -46,7 +46,7 @@
   const C = P.COLORS;
   const S = {
     P: null, rf: RANK, ref: 0, userYaw: 0, userPitch: 0, drag: false, x0: 0, r0: 0,
-    lines: new LineBuf(4300), pts: new PtBuf(750),
+    lines: new LineBuf(4300), grid: new LineBuf(2400), hot: new LineBuf(1200), pts: new PtBuf(900),
     hb: new Float32Array(3), tip: new Float32Array(3), tmp: {}, spec: null, specKey: ''
   };
   const nInt = () => clamp(Math.round(S.rf), 0, RANK);
@@ -60,7 +60,7 @@
       S.ref = bank(t, 1.7, 1.4);
       S.pitch = DEG * (24 + arc(t, [[1.3, .9, 9], [3.2, .8, -26], [6, 1.6, 20], [8.8, 1, -9], [10.9, 1, 6]]));
       S.roll = DEG * (-5 + 12 * bank(t, 3.4, 1.1) - 9 * bank(t, 6.4, 1.6) + 7 * bank(t, 9.2, 1.1));
-      S.zoom = .64 + .06 * bank(t, 1.9, 1.5) + .08 * bank(t, 9.8, 1.9) - .05 * bank(t, 5.6, 1.5);
+      S.zoom = .74 + .06 * bank(t, 1.9, 1.5) + .08 * bank(t, 9.8, 1.9) - .05 * bank(t, 5.6, 1.5);
       S.lens = .2 + .1 * bank(t, 3.3, 1.2) + .08 * bank(t, 9.5, 1.5);
       S.energy = .94 + .08 * bank(t, 5.9, 2.5) + .1 * bank(t, 10, 1.9);
       S.lead = .045 + .02 * bank(t, 3.3, 1.2);
@@ -120,8 +120,8 @@
       if (on) {
         const x = tip[0], y = tip[1], z = tip[2];
         tip[(k + 1) % 3] = tip[(k + 2) % 3] = 0;
-        L.seg(x, y, z, tip[0], tip[1], tip[2], col, .82 * on);
-        pts.add(tip[0], tip[1], tip[2], col, 1.38 * on, 8);
+        S.hot.seg(x, y, z, tip[0], tip[1], tip[2], col, .95 * on);
+        pts.add(tip[0], tip[1], tip[2], col, .95 * on, 3.2);
         comb(k, t, 0, tip);
       }
       for (let j = 1; j <= NV; j++) {
@@ -129,13 +129,21 @@
         comb(k, t, j / NV, tip);
         L.seg(x, y, z, tip[0], tip[1], tip[2], col, .42 + 1.35 * on);
       }
-      pts.add(tip[0], tip[1], tip[2], col, .9 + .58 * on, 5 + 5 * on);
+      pts.add(tip[0], tip[1], tip[2], col, .7 + .25 * on, 2.2 + .8 * on);
     }
   }
   function composeScene(drift) {
     const L = S.lines, pts = S.pts;
-    L.clear(); pts.clear();
-    const size = Math.min(1, G.cssW / 530);
+    L.clear(); S.grid.clear(); S.hot.clear(); pts.clear();
+    // Outer cube cage: twelve decisive perimeter edges.
+    for (let e = 0; e < 3; e++) {
+      const m = (e + 1) % 3, n = (e + 2) % 3, p = S.tip;
+      for (let q = 0; q < 4; q++) {
+        p[m] = q & 1 ? HB : -HB; p[n] = q & 2 ? HB : -HB; p[e] = -HB;
+        const x = p[0], y = p[1], z = p[2]; p[e] = HB;
+        L.seg(x, y, z, p[0], p[1], p[2], C.ice, .8);
+      }
+    }
     const rf = clamp(S.rf, 0, RANK), a = Math.floor(rf), b = Math.min(a + 1, RANK);
     const s = sm(rf - a), flash = 4 * s * (1 - s), A = PRE[a], B = PRE[b];
     for (let k = 0; k < 3; k++) weave(k, a, b, s);
@@ -149,17 +157,11 @@
         const x = cx(c >> 8), y = cx((c >> 4) & 15), z = cx(c & 15);
         const old = bitOf(A, c), next = bitOf(B, c), w = mix(old, next, s);
         if (bitOf(TARGET, c)) {
-          const lit = .5 + .5 * Math.cos(TAU * (x + y - z - drift * .25));
-          pts.add(x, y, z, C.ice, .56 + .82 * w, 4 + 3 * w);
-          if (w > 0) {
-            pts.add(x, y, z, C.mint, .42 * w, 17 * size);
-            pts.add(x, y, z, C.sky, 1.95 * w, (12 + 11 * lit) * w * size);
-          }
-        } else if (w > 0) pts.add(x, y, z, C.pink, 1.25 * w, 6);
-        if (old !== next && flash) {
-          pts.add(x, y, z, C.pink, .34 * flash, 22);
-          pts.add(x, y, z, C.white, 1.35 * flash, 7);
-        }
+          if (w > .5) pts.add(x, y, z, C.mint, 1.65, 6.2);
+          else pts.add(x, y, z, C.ice, .65 + .3 * w, 2.4);
+        } else if (w > .5) pts.add(x, y, z, C.pink, 1.65, 5.4);
+        else if (w > 0) pts.add(x, y, z, C.pink, .65 + .3 * w, 2.6);
+        if (old !== next && flash > .15) pts.add(x, y, z, C.white, .95, 3.2);
       }
     }
     // One thread per pair of supported coordinates, through the third axis.
@@ -172,11 +174,12 @@
         if (!seat && !active) continue;
         p[m] = cx(i); p[n] = cx(j); p[k] = -HB;
         const x = p[0], y = p[1], z = p[2]; p[k] = HB;
-        L.seg(x, y, z, p[0], p[1], p[2], active ? tooth[k] : C.ice, .095 + .42 * active);
+        if (active > .02) S.hot.seg(x, y, z, p[0], p[1], p[2], tooth[k], Math.min(1, .35 + .65 * active));
+        else S.grid.seg(x, y, z, p[0], p[1], p[2], C.ice, .38);
       }
     }
     comb(2, 0, 1, S.hb);
-    pts.add(S.hb[0], S.hb[1], S.hb[2], C.floss, 2.55, 30);
+    pts.add(S.hb[0], S.hb[1], S.hb[2], C.floss, 1.85, 6.5);
   }
 
   P.registerPlate({
@@ -241,7 +244,9 @@
         o.section = -1.5 + .51 * Math.cos(PI * drift * .5 + TAU * k / 3);
         gfx.drawSilkMesh(S.wings[k], S.idx, S.idx.length, o);
       }
-      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = .95; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
+      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 2.1; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const pr = project(o, S.hb[0], S.hb[1], S.hb[2], S.tmp);
       gfx.drawTetherNDC(pr.ndcX, pr.ndcY, C.floss, .55);
@@ -401,7 +406,7 @@
 
   const S = {
     P: null, sep: 0, hop: 0, manual: false, mx: SHOW[0], my: SHOW[1], userYaw: 0, userPitch: 0,
-    drag: false, lines: new LineBuf(8300), pts: new PtBuf(CAP + 90),
+    drag: false, lines: new LineBuf(8300), grid: new LineBuf(6000), hot: new LineBuf(600), pts: new PtBuf(CAP + 160),
     pa: {}, pb: {}, pw: 0, cur: new Float32Array(CAP * 3), tmp: {}, spec: null, specKey: ''
   };
   const arc = (t, keys) => { let s = 0; for (const [h, w, d] of keys) s += d * rush(t, h, w); return s; };
@@ -414,7 +419,7 @@
       S.yaw = .51 * Math.sin(S.yaw);
       S.pitch = DEG * (16 + arc(t, [[1.4, 1, 8], [3.4, .8, -18], [5.8, 1.6, 16], [8.1, 1, -14], [10.8, 1.1, 8]]));
       S.roll = DEG * (-4 + 9 * bank(t, 3.5, 1.2) - 12 * bank(t, 6, 1.6) + 8 * bank(t, 9.5, 1.2));
-      S.zoom = .6 + .06 * bank(t, 2, 1.7) + .08 * bank(t, 6.3, 1.9) + .06 * bank(t, 10, 1.7);
+      S.zoom = .7 + .06 * bank(t, 2, 1.7) + .08 * bank(t, 6.3, 1.9) + .06 * bank(t, 10, 1.7);
       S.lens = .2 + .1 * bank(t, 3.4, 1.2) + .1 * bank(t, 8.4, 1.5);
       S.energy = .94 + .1 * bank(t, 6, 2.2) + .08 * bank(t, 10, 1.6);
       S.lead = .05;
@@ -449,24 +454,24 @@
   }
   const WINGS = [0, 1, 2, 3].map(wing);
   function fan(o, f) {
-    const L = S.lines, pts = S.pts, mesh = S.env[f], col = FCOL[f];
+    const L = S.lines, G2 = S.grid, pts = S.pts, mesh = S.env[f], col = FCOL[f];
     const stride = 13 * (NV + 1);
     if (S.built !== S.sep) G.fillGridVerts(NU, NV, WINGS[f], mesh, false, false);
     for (let i = 0; i < mesh.length; i += 13) fit(o, mesh[i], mesh[i+1], mesh[i+2]);
     for (let j = 0; j <= NV; j++) {
       const k = NU * stride + j * 13;
-      if (j) L.seg(mesh[k-13], mesh[k-12], mesh[k-11], mesh[k], mesh[k+1], mesh[k+2], col, 1.75);
+      if (j) L.seg(mesh[k-13], mesh[k-12], mesh[k-11], mesh[k], mesh[k+1], mesh[k+2], col, 1);
       if (j % 5) continue;
       for (let i = j * 13; i < k; i += stride) {
-        L.seg(mesh[i], mesh[i+1], mesh[i+2], mesh[i+stride], mesh[i+stride+1], mesh[i+stride+2], col, j % 20 ? .54 : 1.12);
+        (j % 20 ? G2 : L).seg(mesh[i], mesh[i+1], mesh[i+2], mesh[i+stride], mesh[i+stride+1], mesh[i+stride+2], col, j % 20 ? .6 : 1);
       }
       if (j === NV) continue;
       for (let row = 0; row < 8; row++) {
         const index = f * 128 + j / 5 * 8 + row, i = (6 + row * 6) * stride + j * 13;
         const x = mesh[i], y = mesh[i+1], z = mesh[i+2];
         S.cur[index*3] = x; S.cur[index*3+1] = y; S.cur[index*3+2] = z;
-        pts.add(x, y, z, col, .82 + row * .09, (3.7 + .38 * row) * S.px);
-        if (row === 7) pts.add(x, y, z, C.white, 1.62, 11 * S.px);
+        pts.add(x, y, z, col, .72 + row * .033, 2.0 + row * .17);
+        if (row === 7) pts.add(x, y, z, C.white, 1.65, 5.2);
       }
     }
   }
@@ -503,10 +508,9 @@
       for (let j = 0; j < ARC; j++) {
         const l = (j * 9 + 4) * 13, r = l + 9 * 13;
         const fade = sm((j + .5) / 11);
-        S.lines.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, 1.55 * w * fade);
+        S.hot.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, Math.min(1, w * fade));
       }
-      pts.add(x, y, z, col, 1.42 * w, 15 * S.px);
-      pts.add(x, y, z, col, 3.3 * w, 42 * S.px * w);
+      if (w > .5) pts.add(x, y, z, col, 1.65, 5.8);
     }
   }
 
@@ -573,7 +577,7 @@
       const gfx = PP.gfx;
       const o = aim(S, S.zoom * 3, 0, 0, 0, S.lead, false, 30);
       S.px = Math.min(1, gfx.cssW / 550);
-      S.lines.clear(); S.pts.clear();
+      S.lines.clear(); S.grid.clear(); S.hot.clear(); S.pts.clear();
       for (let f = 0; f < 4; f++) fan(o, f);
       S.built = S.sep;
       o.time = drift; o.material = MATERIAL.petal; o.energy = .86;
@@ -584,7 +588,9 @@
       const pa = pairs();
       mark(o, pa, 1 - S.pw, 0);
       mark(o, S.pb, S.pw, 1);
-      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 1; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
+      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 2.0; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const t = project(o, bpos(pa.y, 0), bpos(pa.y, 1), bpos(pa.y, 2), S.tmp);
       gfx.drawTetherNDC(t.ndcX, t.ndcY, C.floss, .55);
@@ -796,7 +802,7 @@
   const S = {
     P: null, sel: NS - 1, gat: 1, ext: 0, foc: 0, aln: 0, rec: 0, userYaw: 0, userPitch: 0,
     drag: false, key: '', P3: new Float32Array(NS * 3), near: new Uint8Array(NS), nearAngle: 0, nearCount: 0,
-    lines: new LineBuf(6000), pts: new PtBuf(NS * 2 + 120), tmp: {}, spec: null, specKey: ''
+    lines: new LineBuf(1200), grid: new LineBuf(6000), hot: new LineBuf(400), pts: new PtBuf(NS + 120), tmp: {}, spec: null, specKey: ''
   };
   // Neighbours in the normalised configuration: angles are ≥ 60° exactly.
   function neighbours(sel) {
@@ -851,15 +857,15 @@
       S.rec = rush(t, 9.9, .6) - rush(t, 12.2, .7);
       S.pitch = DEG * (14 + arc(t, [[1.5, 1, 10], [3.6, .8, -22], [6.3, 1.4, 20], [9.1, 1.1, -12], [11.4, 1, 4]]));
       S.roll = DEG * (-5 + 10 * bank(t, 3.7, 1.2) - 10 * bank(t, 6.5, 1.7) + 8 * bank(t, 10, 1.4));
-      S.zoom = .66 + .14 * (S.foc * S.aln) + .04 * bank(t, 1.8, 1.4) - .03 * bank(t, 10.5, 1.3);
+      S.zoom = .76 + .14 * (S.foc * S.aln) + .04 * bank(t, 1.8, 1.4) - .03 * bank(t, 10.5, 1.3);
       S.lens = .2 + .1 * bank(t, 3.6, 1.2) + .1 * bank(t, 5.6, 1.5);
       S.energy = .95 + .1 * S.foc + .08 * S.rec;
       S.lead = .05;
     });
 
   function compose(o, drift, focus) {
-    const L = S.lines, pts = S.pts, p = S.P3, size = Math.min(1, G.cssW / 570);
-    L.clear(); pts.clear();
+    const L = S.lines, G2 = S.grid, H = S.hot, pts = S.pts, p = S.P3;
+    L.clear(); G2.clear(); H.clear(); pts.clear();
     for (let i = 0; i < NS; i++) {
       const w = i === NS - 1 ? S.ext : .24 + .76 * sm((S.gat * (NS - 1) - i) / 24 + .5);
       if (!w) continue;
@@ -868,26 +874,24 @@
       const col = sel ? C.floss : near ? (i & 1 ? C.pink : C.mint) : i % 3 ? C.sky : C.ice;
       const glint = .5 + .5 * Math.cos(TAU * (x - y + .25 * drift));
       const al = w * (sel ? 1 : (near ? .97 : .76) * (1 - .46 * focus));
-      L.seg(.48*x, .48*y, .48*z, x, y, z, col, al * (near ? .86 : .4));
-      L.a[(L.n - 2)*7 + 6] = 0;
-      pts.add(x, y, z, col, 1.38 * al, size * (sel ? 14 : near ? 9 : 4 + 2 * glint));
-      if (near || sel || i % 8 === 0) pts.add(x, y, z, col, 2.1 * w, size * w * (sel ? 32 : (9 + glint * 10) * (1 - .34 * focus)));
+      G2.seg(.48*x, .48*y, .48*z, x, y, z, col, al * (near ? .86 : .4));
+      G2.a[(G2.n - 2)*7 + 6] = 0;
+      if (sel) pts.add(x, y, z, col, 1.85, 5.5);
+      else pts.add(x, y, z, col, Math.max(.65, Math.min(.9, al * .95)), near ? 2.8 : 1.8 + .6 * glint);
       fit(o, x, y, z, .055);
     }
     // Crystal ribs follow the actual sphere mesh, not its projected outline.
     const v = S.heart, stride = 13 * (NV_S + 1);
     for (let i = 0; i <= NU_S; i++) for (let j = 0; j < NV_S; j++) {
       const l = i * stride + 13 * j;
-      if (i && !(j % 8)) L.seg(v[l-stride], v[l-stride+1], v[l-stride+2], v[l], v[l+1], v[l+2], C.sky, .44);
-      if (i && i < NU_S && !(i % 8)) L.seg(v[l], v[l+1], v[l+2], v[l+13], v[l+14], v[l+15], i === 32 ? C.pink : C.mint, i === 32 ? .88 : .43);
+      if (i && !(j % 8)) G2.seg(v[l-stride], v[l-stride+1], v[l-stride+2], v[l], v[l+1], v[l+2], C.sky, .6);
+      if (i && i < NU_S && !(i % 8)) (i === 32 ? L : G2).seg(v[l], v[l+1], v[l+2], v[l+13], v[l+14], v[l+15], i === 32 ? C.pink : C.mint, i === 32 ? 1 : .6);
     }
-    pts.add(0, 0, 0, C.mint, .36, 74 * size);
-    pts.add(0, 0, 0, C.ice, 2.2, 31 * size);
     if (S.rec > 0) {
       for (let j = 0; j < 49; j++) {
         const k = (j * 2 * (NV_L + 1) + NV_L) * 13, r = S.ring;
-        if (j < RANK_C) pts.add(r[k], r[k+1], r[k+2], C.ice, 1.5 * S.rec, size * 9);
-        else pts.add(r[k], r[k+1], r[k+2], C.pink, .28 * S.rec, 3);
+        if (j < RANK_C) pts.add(r[k], r[k+1], r[k+2], C.ice, .9 * S.rec, 2.8);
+        else pts.add(r[k], r[k+1], r[k+2], C.pink, .65 * S.rec, 2.2);
         const expand = .8 + .2 * sm(S.rec * 3);
         fit(o, expand*r[k], expand*r[k+1], expand*r[k+2], .04);
       }
@@ -901,12 +905,10 @@
       for (let i = 0; i <= 72; i++) {
         const a = TAU * i / 72, c = r * Math.cos(a), s = r * Math.sin(a);
         const tx = .5*x + c*bx + s*y*bz, ty = .5*y + s*h, tz = .5*z + c*bz - s*y*bx;
-        if (i) L.seg(px, py, pz, tx, ty, tz, n ? C.floss : C.white, focus * (n ? 1.25 : 2.45));
+        if (i) H.seg(px, py, pz, tx, ty, tz, n ? C.floss : C.white, Math.min(1, focus));
         px = tx; py = ty; pz = tz;
       }
     }
-    pts.add(.5*x, .5*y, .5*z, C.pink, .77 * focus, size * 58);
-    pts.add(.5*x, .5*y, .5*z, C.white, 4.6 * focus, size * 72 * focus);
   }
 
   P.registerPlate({
@@ -1001,7 +1003,9 @@
         o.material = MATERIAL.crown; o.energy = 1.4 * S.rec;
         gfx.drawSilkMesh(S.ring, S.lidx, S.lidx.length, o);
       }
-      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 1; gfx.drawLines(S.grid.a, S.grid.n, 'LINES', o);
+      o.lineWidth = 1.5; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 2.1; gfx.drawLines(S.hot.a, S.hot.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const t = project(o, p[sel * 3], p[sel * 3 + 1], p[sel * 3 + 2], S.tmp);
       gfx.drawTetherNDC(t.ndcX, t.ndcY, C.floss, .55 * Math.max(.3, S.ext));
@@ -1199,11 +1203,12 @@
   const C = P.COLORS;
   const L_ROD = 1.55, HM = .55, DATUM = -.22;
   const NU = 144, NV = 28, RU = 192, RV = 10;
-  const GOLD = [1, .88, .62], HERO = idxOf(-47);
+  const HERO = idxOf(-47);
   const S = {
     P: null, cut: 24, userYaw: 0, userPitch: 0, drag: false, dragR: 0, nR: 28,
     idx: null, rod: null, ribIdx: null, rib: null, knifeIdx: null, knife: null,
-    lines: new LineBuf(4 * N + 1200), pts: new PtBuf(N + 8 * sumCyc + 32),
+    lines: new LineBuf(4 * N + 1200), mean: new LineBuf(N + 64), ros: new LineBuf(5 * sumCyc + 64),
+    datum: new LineBuf(16), cutL: new LineBuf(16), pts: new PtBuf(N + 8 * sumCyc + 32),
     hd: new Float32Array(3), tmp: {}, spec: null, specKey: '', accent: 0
   };
   const cutInt = () => clamp(Math.round(S.cut), 1, N);
@@ -1220,7 +1225,7 @@
       S.yaw = .43 * Math.sin(S.yaw);
       S.pitch = DEG * (12 + arc(t, [[1.5, 1, 7], [3.6, .8, -16], [6.3, 1.5, 14], [9, 1.2, -10], [11.5, 1, 5]]));
       S.roll = DEG * (-3 + 8 * bank(t, 3.7, 1.2) - 9 * bank(t, 6.5, 1.6) + 6 * bank(t, 10, 1.3));
-      S.zoom = .72 + .05 * bank(t, 2, 1.5) + .06 * bank(t, 10, 2);
+      S.zoom = .79 + .015 * bank(t, 2, 1.5) + .015 * bank(t, 10, 2);
       S.lens = .18 + .1 * bank(t, 3.6, 1.2) + .08 * bank(t, 9.3, 1.5);
       S.energy = .95 + .08 * bank(t, 6.3, 2.5) + .08 * bank(t, 10.5, 1.8);
       S.lead = .05;
@@ -1262,20 +1267,20 @@
     o.section = -1.5 - .5 * Math.cos(PI * o.time * .5);
     G.drawSilkMesh(mesh, idx, idx.length, o);
     c[0] = c[2] = 0; c[1] = cy; o.scale = scale;
-    pts.add(x, y, z, GOLD, 1.49 * al, hero ? 16 : 7 * S.density);
-    pts.add(x, y, z, C.white, 2.5 * al, hero ? 37 : 15 * S.density);
+    // engraved diamond witness at each rosette heart
+    pts.add(x, y, z, C.white, 1.85, 5.2);
     if (r < .09) return;
     const stride = hero ? 13 * 13 : 5 * 13, steps = hero ? 24 : 8;
     for (let j = 0; j < 5; j++) {
       const k = (j + .5) * steps * stride + stride - 13;
       const tx = x + r * mesh[k], ty = y + r * mesh[k+1], tz = z + r * mesh[k+2];
-      pts.add(tx, ty, tz, col, 1.46 * al, hero ? 10 : 4);
-      S.lines.seg(x, y, z, tx, ty, tz, col, .68 * al);
+      pts.add(tx, ty, tz, col, .72 + .2 * Math.min(1, al), hero ? 2.8 : 2.2);
+      S.ros.seg(x, y, z, tx, ty, tz, col, Math.max(.3, .9 * Math.min(1, al)));
     }
   }
   function compose(o) {
     const L = S.lines, pts = S.pts, nR = S.nR, cut = cutInt();
-    L.clear(); pts.clear();
+    L.clear(); pts.clear(); S.mean.clear(); S.ros.clear(); S.datum.clear(); S.cutL.clear();
     const density = S.density = Math.min(1, Math.sqrt(95 / nR));
     const compact = Math.min(1, G.cssW / 590), silk = Math.min(1, 55 / nR) ** .36;
     const last = Math.min(N, Math.floor(nR)), shrink = Math.min(1, 32 / nR);
@@ -1283,10 +1288,10 @@
     for (let i = 0; i < last; i++) {
       const x = xOfN(i + .5), y = bowY(x / L_ROD), on = i < cut ? 1 : .16;
       const mean = meanY(i + 1);
-      if (i) L.seg(prev, prevY, 0, x, mean, 0, C.foam, i < cut ? 1.7 : .21);
+      if (i) S.mean.seg(prev, prevY, 0, x, mean, 0, C.mint, i < cut ? 1 : .24);
       prev = x; prevY = mean;
       L.seg(x, y, 0, x, mean, 0, NCYC[i] ? C.floss : C.sky, on * silk * silk * (NCYC[i] ? .86 : .46));
-      pts.add(x, y, 0, C.ice, 1.14 * on * density * density, (3 + density * 3) * compact);
+      pts.add(x, y, 0, C.ice, i < cut ? .92 : .72, 2 + .8 * density * compact);
       for (let j = 0; j < NCYC[i]; j++) {
         const hero = i === HERO, a = ordinal++ * 2.399963;
         const radius = hero ? .105 + .48 * shrink : (.18 + .075 * Math.cos(a)) * density;
@@ -1296,12 +1301,11 @@
       }
     }
     const kx = xOfN(cut - .5), ky = meanY(cut);
-    L.seg(-L_ROD, DATUM, 0, L_ROD, DATUM, 0, C.white, 1.56);
-    L.seg(kx, ky - .24, 0, kx, bowY(kx/L_ROD) + .13, 0, C.white, 1.85);
+    S.datum.seg(-L_ROD, DATUM, 0, L_ROD, DATUM, 0, C.white, 1);
+    S.cutL.seg(kx, ky - .24, 0, kx, bowY(kx/L_ROD) + .13, 0, C.white, 1);
     S.hd[0] = kx; S.hd[1] = ky; S.hd[2] = 0;
-    pts.add(kx, ky, 0, C.mint, 1.36, 16);
-    pts.add(kx, ky, 0, C.mint, 3.2, 38);
-    pts.add(kx, DATUM, 0, C.white, 1.48, 9);
+    pts.add(kx, ky, 0, C.mint, 1.85, 5.2);
+    pts.add(kx, DATUM, 0, C.white, .92, 2.8);
   }
 
   const dstr = (d) => '−' + (-d).toLocaleString('en-US');
@@ -1393,7 +1397,11 @@
       gfx.fillGridVerts(12, 3, knifeFn, S.knife, false, true);
       o.material = MATERIAL.glass; o.energy = 1.01;
       gfx.drawSilkMesh(S.knife, S.knifeIdx, S.knifeIdx.length, o);
-      gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = .95; gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
+      o.lineWidth = 1.6; gfx.drawLines(S.ros.a, S.ros.n, 'LINES', o);
+      o.lineWidth = 1.4; gfx.drawLines(S.datum.a, S.datum.n, 'LINES', o);
+      o.lineWidth = 2.1; gfx.drawLines(S.mean.a, S.mean.n, 'LINES', o);
+      o.lineWidth = 2.3; gfx.drawLines(S.cutL.a, S.cutL.n, 'LINES', o);
       gfx.drawPoints(S.pts.a, S.pts.n, o);
       const pr = project(o, S.hd[0], S.hd[1], S.hd[2], S.tmp);
       gfx.drawTetherNDC(pr.ndcX, pr.ndcY, C.mint, .55);

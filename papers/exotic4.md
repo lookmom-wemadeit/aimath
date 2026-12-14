@@ -11,6 +11,12 @@ date_2: "2026-12-06"
 lab: "OpenAI · Anthropic"
 lab_code: "OPENAI · ANTHROPIC"
 system: "openai/math · Claude / Alpöge"
+ai_role: "OpenAI released the Khovanov route. Independently, Levent Alpöge used an internal Claude model for the gauge-theory manuscripts and Lean development posted by Ciprian Manolescu."
+releases:
+  - {"date":"2026-12-04","event":"OpenAI Math release, family 381"}
+  - {"date":"2026-12-06","event":"Independent gauge-theoretic outline dated"}
+  - {"date":"2026-12-07","event":"Independent repository posted"}
+  - {"date":"2026-12-08","event":"Independent Lean audit updated"}
 authors:
   - "OpenAI"
   - "Levent Alpöge"
@@ -43,6 +49,13 @@ Route A = OpenAI (Khovanov homology / skein lasagna modules; companion on polyno
 | Lab / system | OpenAI (openai/math) and Anthropic (Claude, with Levent Alpöge) |
 | Peer review | None; all manuscripts unrefereed |
 | A1 paper (177 pp.) | https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/main.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/381.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
+| Full text · route B outline (PDF) | https://raw.githubusercontent.com/manolesc/ExoticFourSphere/main/outline.pdf |
+| Full text · route B manuscript (PDF) | https://raw.githubusercontent.com/manolesc/ExoticFourSphere/main/exotic4sphere.pdf |
 | A2 companion (57 pp.) | https://github.com/openai/math/blob/main/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf |
 | A3 Yamabe companion [E] | https://github.com/openai/math/blob/main/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/paper.pdf |
 | A Lean scope | https://github.com/openai/math/blob/main/lean/docs/381.md ; release history https://github.com/openai/math/blob/main/history.md |

@@ -1,7 +1,8 @@
-// Agent-discovery Link headers and Accept: text/markdown negotiation for the plate index.
-import { LLMS_TXT } from './_data.js';
+// Agent-discovery Link headers and Accept negotiation (HTML default, Markdown, JSON) for the site root.
+import { PAPER_INDEX, LLMS_TXT } from './_data.js';
 
 const LINKS = [
+  '</api/papers.json>; rel="alternate"; type="application/json"',
   '</llms.txt>; rel="describedby"; type="text/plain"',
   '</mcp>; rel="service"; type="application/json"',
   '</api/plates.json>; rel="alternate"; type="application/json"',
@@ -32,16 +33,21 @@ export async function onRequest(context) {
 
   if (isRoot && readOnly) {
     const accept = request.headers.get('Accept') || '';
+    const html = explicitQ(accept, 'text/html');
     const md = explicitQ(accept, 'text/markdown');
-    if (md > 0 && md > explicitQ(accept, 'text/html')) {
+    const js = explicitQ(accept, 'application/json');
+    const best = Math.max(md, js);
+    if (best > 0 && best > html) {
+      const useMd = md >= js; // equal preference keeps the Markdown behaviour
       const headers = new Headers({
-        'Content-Type': 'text/markdown; charset=utf-8',
+        'Content-Type': useMd ? 'text/markdown; charset=utf-8' : 'application/json; charset=utf-8',
         'Vary': 'Accept',
         'Cache-Control': 'public, max-age=300',
         'Access-Control-Allow-Origin': '*',
       });
       for (const l of LINKS) headers.append('Link', l);
-      return new Response(request.method === 'HEAD' ? null : LLMS_TXT, { status: 200, headers });
+      const body = request.method === 'HEAD' ? null : useMd ? LLMS_TXT : JSON.stringify(PAPER_INDEX);
+      return new Response(body, { status: 200, headers });
     }
   }
 

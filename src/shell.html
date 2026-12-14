@@ -24,6 +24,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="text/markdown" title="llms.txt — AI Agent Index" href="llms.txt">
 <link rel="alternate" type="application/json" title="Plates JSON API" href="api/plates.json">
+<link rel="alternate" type="application/json" title="Research papers JSON API: results, releases, sources" href="api/papers.json">
+<link rel="alternate" type="text/plain" title="Full dossier corpus" href="llms-full.txt">
 <link rel="service" type="application/json" title="MCP Server Discovery" href=".well-known/mcp.json">
 __JSONLD__
 <style>
@@ -287,12 +289,21 @@ a:hover{color:var(--active)}
   --rule-gap:6px;
 }
 
-/* Square 1:1 stage stacking WebGL2 silk (#gl) and crisp 2D datum overlay (#cv) */
+/* Square 1:1 stage stacking WebGL2 engraving canvas (#gl) and crisp 2D datum overlay (#cv) */
 .stage{
   position:relative;
   width:var(--stage-width);
   margin-inline:auto;
   aspect-ratio:1/1;
+  background:var(--bg);
+}
+.stage:fullscreen,.stage:-webkit-full-screen{
+  width:100vw;
+  height:100vh;
+  max-width:none;
+  max-height:none;
+  aspect-ratio:auto;
+  margin:0;
   background:var(--bg);
 }
 .stage.s3d #gl{
@@ -777,8 +788,8 @@ a:hover{color:var(--active)}
   background:#151617;
   border:1px solid var(--rule);
   color:var(--ink);
-  overflow-x:auto;
-  white-space:nowrap;
+  overflow-wrap:anywhere;
+  white-space:normal;
 }
 .mcp-status{
   margin:8px 0 0;
@@ -794,12 +805,25 @@ a:hover{color:var(--active)}
 }
 .mcp-papers-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));
   gap:6px 14px;
   margin:8px 0 0;
   padding:0;
   list-style:none;
 }
+.paper-provenance{
+  margin:10px 0 14px;
+  color:var(--muted);
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.paper-provenance a{color:var(--body)}
+.paper-provenance a:hover,.paper-provenance a:focus-visible{color:var(--active)}
+.mcp-start .mcp-url{min-width:0;padding-inline:5px}
+.mcp-start .mcp-code{white-space:pre-wrap;overflow-wrap:anywhere}
+.mcp-start-note{margin:2px 0 0;color:var(--muted)}
+.mcp-papers-grid li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.mcp-papers-grid .mcp-json-link{color:var(--muted);font-size:.85em}
 .mcp-papers-grid a{
   color:var(--body);
   text-decoration:none;
@@ -1060,7 +1084,10 @@ a:hover{color:var(--active)}
         <div class="extras">
           <button id="notesBtn" type="button" class="notes-btn mono" aria-expanded="false" aria-controls="notesSection">Notes<span> &amp; paper ↓</span></button>
           <span id="coordName" aria-live="polite" aria-atomic="true"></span>
-          <button id="soundBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle harmonic sound (S)">SOUND OFF</button>
+          <div style="display:flex;align-items:center;gap:12px">
+            <button id="fsBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle fullscreen stage (F)">FULLSCREEN</button>
+            <button id="soundBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle harmonic sound (S)">SOUND OFF</button>
+          </div>
         </div>
 
       </div>
@@ -1072,21 +1099,25 @@ a:hover{color:var(--active)}
 <section id="notesSection" class="notes-below" aria-labelledby="notesHeading">
   <div class="notes-below-inner">
     <div class="notes-below-head">
-      <h2 id="notesHeading" class="notes-below-title">01 · Forty-Seven Products — Notes &amp; Hosted Paper</h2>
+      <h2 id="notesHeading" class="notes-below-title">01 · Forty-Seven Products — Research dossier</h2>
       <button id="backToVizBtn" type="button" class="notes-top-btn">↑ BACK TO PLATE</button>
     </div>
 
     <div class="agent-bar" role="group" aria-label="Agent-friendly paper actions">
       <span class="agent-bar-label" id="paperMcpUri">AGENT PAPER · aimath://paper/alphatensor</span>
       <a id="paperMdLink" class="ag-btn" href="papers/alphatensor.md" target="_blank" rel="noopener">RAW .MD ↗</a>
+      <button id="copyPaperUrlBtn" type="button" class="ag-btn">COPY MD URL</button>
+      <a id="paperJsonLink" class="ag-btn" href="api/papers/alphatensor.json" target="_blank" rel="noopener">JSON ↗</a>
       <button id="copyPaperMdBtn" type="button" class="ag-btn">COPY FOR AGENT</button>
       <button id="togglePaperViewBtn" type="button" class="ag-btn" aria-pressed="false">RAW MARKDOWN</button>
       <button id="copyBibBtn" type="button" class="ag-btn">COPY BIBTEX</button>
+      <a class="ag-btn" href="llms.txt" target="_blank" rel="noopener">ALL PAPERS ↗</a>
       <button id="openMcpFromNotes" type="button" class="ag-btn">CONNECT MCP ↗</button>
     </div>
 
     <article class="paper-host" aria-label="Hosted agent-friendly paper dossier">
       <div id="paperMetaGrid" class="paper-meta-grid"></div>
+      <p id="paperProvenance" class="paper-provenance"></p>
       <div id="hostedPaperRendered" class="paper-md-rendered"></div>
       <pre id="hostedPaperRaw" class="paper-raw-pre" hidden></pre>
     </article>
@@ -1095,7 +1126,7 @@ a:hover{color:var(--active)}
       <p id="notesLead" class="notes-lead"></p>
       <div id="plateNotes"></div>
 
-      <div class="mono">← → plates · Space play/pause · S sound · R reset · N notes &amp; paper · M MCP connect · drag the stage to turn it</div>
+      <div class="mono">← → plates · Space play/pause · S sound · F fullscreen · R reset · N notes &amp; paper · M MCP connect · drag the stage to turn it</div>
       <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Index: wheel or ← →</div>
 
       <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
@@ -1137,8 +1168,36 @@ __AGENT_CATALOG_HTML__
   </div>
   <div class="sheet-body">
     <div class="sheet-inner">
+      <div class="mcp-block mcp-start" id="mcpResearchAccess">
+        <p class="notes-lead">Give your agent the index URL. It can read the results, release history and verification limits without an MCP client. Each dossier links to the original manuscripts.</p>
+        <div class="mcp-row-head"><span class="mcp-row-title">Agent index (llms.txt)</span></div>
+        <div class="mcp-endpoint-line">
+          <code class="mcp-url" id="agentIndexUrl">__SITE_URL__/llms.txt</code>
+          <button type="button" class="ag-btn" id="copyAgentIndexBtn" data-copy-target="agentIndexUrl">COPY URL</button>
+        </div>
+        <div class="mcp-row-head"><span class="mcp-row-title">Research access: results, releases, sources (JSON)</span></div>
+        <div class="mcp-endpoint-line">
+          <code class="mcp-url" id="papersApiUrl">__SITE_URL__/api/papers.json</code>
+          <button type="button" class="ag-btn" id="copyPapersApiBtn" data-copy-target="papersApiUrl">COPY URL</button>
+        </div>
+        <div class="mcp-row-head"><span class="mcp-row-title">Full dossier corpus (all 13, Markdown)</span></div>
+        <div class="mcp-endpoint-line">
+          <code class="mcp-url" id="corpusUrl">__SITE_URL__/llms-full.txt</code>
+          <button type="button" class="ag-btn" id="copyCorpusBtn" data-copy-target="corpusUrl">COPY URL</button>
+        </div>
+        <div class="mcp-row-head">
+          <span class="mcp-row-title">Example: Schanuel’s conjecture</span>
+          <button type="button" class="ag-btn" id="copyResearchExampleBtn" data-copy-target="snipResearch">COPY</button>
+        </div>
+        <pre class="mcp-code" id="snipResearch">curl -s __SITE_URL__/api/papers/schanuel.json |
+  jq '{paper_title, result, ai_role, releases,
+       peer_reviewed, formalization, sources}'</pre>
+        <p class="mcp-start-note">One paper: <code>__SITE_URL__/api/papers/{id}.json</code> (adds BibTeX and each dossier section) or <code>__SITE_URL__/papers/{id}.md</code>.</p>
+      </div>
+
       <div class="mcp-block">
-        <p class="notes-lead">Connect any Model Context Protocol agent directly to the thirteen AI mathematics papers, formal statements, witness specifications, and BibTeX records. Streamable HTTP (JSON-RPC 2.0), read-only, zero authentication, CORS open.</p>
+        <div class="mcp-row-head"><span class="mcp-row-title">MCP setup</span></div>
+        <p class="notes-lead">Connect any Model Context Protocol agent to the same data. Streamable HTTP (JSON-RPC 2.0), read-only, zero authentication, CORS open.</p>
         <div class="mcp-endpoint-line">
           <code class="mcp-url" id="mcpEndpointUrl">__SITE_URL__/mcp</code>
           <button type="button" class="ag-btn" data-copy-target="mcpEndpointUrl">COPY URL</button>
@@ -1184,13 +1243,14 @@ curl -s -X POST __SITE_URL__/mcp \
       </div>
 
       <div class="mcp-block">
-        <div class="mcp-row-head"><span class="mcp-row-title">MCP Tools (6)</span></div>
+        <div class="mcp-row-head"><span class="mcp-row-title">MCP Tools (7)</span></div>
         <table class="mcp-table">
           <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
           <tbody>
             <tr><td><code>list_plates</code></td><td><code>lab?</code>, <code>year?</code>, <code>peer_reviewed?</code>, <code>formalized?</code></td><td>Chronological metadata for matching plates</td></tr>
+            <tr><td><code>list_papers</code></td><td><code>lab?</code>, <code>year?</code>, <code>peer_reviewed?</code>, <code>formalized?</code></td><td>Research index: result, AI role, releases, sources, JSON URL</td></tr>
             <tr><td><code>get_plate</code></td><td><code>id</code> or <code>plate</code> (1–13)</td><td>Structured record, witness spec, audio school, BibTeX</td></tr>
-            <tr><td><code>get_paper</code></td><td><code>id</code> or <code>plate</code>, <code>section?</code></td><td>Full or section-scoped Markdown paper dossier</td></tr>
+            <tr><td><code>get_paper</code></td><td><code>id</code> or <code>plate</code>, <code>section?</code>, <code>format?</code></td><td>Markdown dossier (full or one section); <code>format:'json'</code> for the structured record</td></tr>
             <tr><td><code>search_papers</code></td><td><code>query</code>, <code>limit?</code>, <code>lab?</code></td><td>Ranked excerpts and matched sections across all 13 papers</td></tr>
             <tr><td><code>compare_plates</code></td><td><code>ids?</code> or <code>lab?</code></td><td>Side-by-side matrix of dates, formalizations, domains</td></tr>
             <tr><td><code>get_citations</code></td><td><code>id?</code>, <code>format?</code></td><td>BibTeX, Markdown, or JSON citations (one or all 13)</td></tr>
@@ -1205,6 +1265,7 @@ curl -s -X POST __SITE_URL__/mcp \
           <tbody>
             <tr><td><code>aimath://index</code></td><td>Standard <code>llms.txt</code> directory of all 13 plates and endpoints</td></tr>
             <tr><td><code>aimath://plates</code></td><td>Structured JSON manifest (<code>/api/plates.json</code>)</td></tr>
+            <tr><td><code>aimath://papers</code></td><td>Research index JSON (<code>/api/papers.json</code>): results, releases, sources</td></tr>
             <tr><td><code>aimath://paper/{id}</code></td><td>Complete hosted Markdown dossier for plate <code>{id}</code></td></tr>
             <tr><td><code>brief_plate</code> · <code>compare_breakthroughs</code> · <code>verify_witness</code></td><td>Reusable MCP prompt templates preloaded with verified dossiers</td></tr>
           </tbody>
@@ -1213,9 +1274,11 @@ curl -s -X POST __SITE_URL__/mcp \
 
       <div class="mcp-block">
         <div class="mcp-row-head"><span class="mcp-row-title">Direct Static Endpoints (No MCP Required)</span></div>
+        <p class="mcp-start-note">Dossiers by paper title (Markdown · JSON). Each is an analysis for this site, not the original publication.</p>
         <div class="mcp-links">
           <a href="llms.txt" target="_blank" rel="noopener">llms.txt ↗</a>
-          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 13 papers) ↗</a>
+          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 13 dossiers) ↗</a>
+          <a href="api/papers.json" target="_blank" rel="noopener">api/papers.json ↗</a>
           <a href="api/plates.json" target="_blank" rel="noopener">api/plates.json ↗</a>
           <a href=".well-known/mcp.json" target="_blank" rel="noopener">.well-known/mcp.json ↗</a>
         </div>
@@ -1458,20 +1521,25 @@ curl -s -X POST __SITE_URL__/mcp \
   const PT_RANGE = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64];
   const MAX_PT_SIZE = Math.max(16, Math.min(PT_RANGE[1] || 64, 256));
 
-  // Shared projection, identical to P.gfx.project3D
+  // Shared aspect-preserving projection + consistent clip-space depth, identical to P.gfx.project3D
   const GLSL_PROJ = `
   uniform mat3  u_rot;
   uniform vec3  u_center;
   uniform float u_scale;
   uniform vec2  u_cNdc;
+  uniform vec2  u_aspect;
   uniform float u_perspective;
   vec3 projectPos(vec3 pos) {
     vec3 p = u_rot * ((pos - u_center) * u_scale);
     float denom = max(0.25, 1.0 - p.z * u_perspective);
-    return vec3(p.xy / denom + u_cNdc, p.z);
+    return vec3((p.xy / denom) * u_aspect + u_cNdc, p.z);
+  }
+  float depthNdc(float pz) {
+    // Positive camera-space pz is nearer; WebGL NDC z = -1 near, +1 far
+    return clamp(-pz * 0.14, -0.96, 0.96);
   }`;
 
-  const VS_SILK = `#version 300 es
+  const VS_CARBON = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec3  a_tU;
@@ -1481,7 +1549,7 @@ curl -s -X POST __SITE_URL__/mcp \
   layout(location = 5) in float a_role;
   out vec2 v_uv;
   out vec3 v_normal;
-  out float v_face;
+  out vec3 v_view;
   out float v_depth;
   out float v_alpha;
   flat out float v_role;
@@ -1490,237 +1558,406 @@ curl -s -X POST __SITE_URL__/mcp \
     vec3 p = u_rot * ((a_pos - u_center) * u_scale);
     vec3 n = u_rot * cross(a_tU, a_tV);
     v_normal = n;
-    v_face = dot(n, normalize(vec3(0.,0.,1.) - u_perspective*p));
+    v_view = vec3(0.0, 0.0, 1.0) - u_perspective * p;
     v_uv = a_uv;
     v_depth = p.z;
     v_alpha = a_alpha;
     v_role = a_role;
-    gl_Position = vec4(p.xy / (1.0 - p.z*u_perspective) + u_cNdc, 0., 1.);
+    float denom = max(0.25, 1.0 - p.z * u_perspective);
+    gl_Position = vec4((p.xy / denom) * u_aspect + u_cNdc, depthNdc(p.z), 1.0);
   }`;
 
   const MATERIAL = { glass:0, cone:1, sphere:2, tube:3, petal:4, crown:5, sail:6 };
-  const FS_SILK = `#version 300 es
+  const FS_CARBON = `#version 300 es
   precision highp float;
   in vec2 v_uv;
   in vec3 v_normal;
-  in float v_face;
+  in vec3 v_view;
   in float v_depth;
   in float v_alpha;
   flat in float v_role;
   uniform float u_time;
   uniform float u_energy;
-  uniform int u_material;
+  uniform int   u_material;
   uniform float u_section;
-  uniform float u_hdrScale;
-  out vec4 o_rad;
+  uniform float u_dpr;
+  uniform float u_openWork;
+  out vec4 o_col;
 
-  // Filter the fibres before they become subpixel. Never divide by projected area:
-  // a plane seen edge-on should resolve to a thread, not a white polygon.
-  float silk(float turns) {
-    float f = 0.5 + 0.5*cos(6.2831853*turns);
-    return f*f*f*f * (1. - smoothstep(.16,.66,fwidth(turns)));
+  // Printing inks in linear light (sRGB^2.2) — zero glass, zero specular
+  const vec3 L_SKY   = vec3(0.056, 0.604, 1.000); // #45CBFF
+  const vec3 L_PINK  = vec3(1.000, 0.076, 0.402); // #FF4FA8
+  const vec3 L_MINT  = vec3(0.024, 0.815, 0.591); // #2BE8C9
+  const vec3 L_ICE   = vec3(0.471, 0.799, 1.000); // #B5E6FF
+  const vec3 L_FLOSS = vec3(1.000, 0.456, 0.665); // #FFB3D4
+  const vec3 L_FOAM  = vec3(0.399, 0.896, 0.739); // #A8F3DE
+  const vec3 L_IVORY = vec3(0.858, 0.824, 0.778); // #EEEAE4
+  const vec3 CARBON_DARK  = vec3(0.0085, 0.0102, 0.0118); // ~#181B1D
+  const vec3 CARBON_LIGHT = vec3(0.0290, 0.0338, 0.0385); // ~#303437
+
+  // Analytically anti-aliased, Nyquist band-limited copperplate ruling (zero shimmer/crawl)
+  float ruling(float q, float widthPx) {
+    float fp = max(length(vec2(dFdx(q), dFdy(q))), 1e-5);
+    float distPx = abs(fract(q + 0.5) - 0.5) / fp;
+    float w = max(0.75, widthPx);
+    float cover = 1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx);
+    return cover * (1.0 - smoothstep(0.20, 0.36, fp));
   }
-  float hair(float d) {
-    return 1. - smoothstep(0., max(.0001,1.25*fwidth(d)),abs(d));
+  float boundaryStroke(float coord, float widthPx) {
+    float fp = max(length(vec2(dFdx(coord), dFdy(coord))), 1e-5);
+    float distPx = abs(coord) / fp;
+    float w = max(0.85, widthPx);
+    return (1.0 - smoothstep(0.5 * w - 0.55, 0.5 * w + 0.55, distPx)) * (1.0 - smoothstep(0.38, 0.65, fp));
   }
+
   void main() {
+    float visAlpha = clamp(v_alpha * clamp(u_energy, 0.0, 1.8), 0.0, 1.0);
+    if (visAlpha < 0.015) discard;
+
     float u = v_uv.x, v = v_uv.y;
-    vec3 sky   = vec3(0.271, 0.796, 1.000); // #45CBFF
-    vec3 pink  = vec3(1.000, 0.310, 0.659); // #FF4FA8
-    vec3 mint  = vec3(0.169, 0.910, 0.788); // #2BE8C9
-    vec3 ice   = vec3(0.710, 0.902, 1.000); // #B5E6FF
-    vec3 floss = vec3(1.000, 0.702, 0.831); // #FFB3D4
-    vec3 foam  = vec3(0.659, 0.953, 0.871); // #A8F3DE
-    int role = int(v_role + .5);
-    vec3 dye  = role==1 ? pink  : role==2 ? mint : role==4 ? ice : role==5 ? floss : sky;
-    vec3 tint = role==1 ? floss : role==2 ? foam : role==4 ? vec3(0.90, 0.96, 1.0) : role==5 ? vec3(1.0, 0.89, 0.94) : ice;
-    float grazing = 1.-min(1.,abs(v_face));
-    float rim = pow(grazing, 4.);
-    float caustic = pow(grazing, 14.);
-    float key = dot(v_normal,vec3(.51,.81,.29));
-    float gleam = pow(min(1.,abs(key)),24.);
-    float front = smoothstep(-.06,.06,v_face);
-    float drift = .5+.5*cos(12.56637*v + 6.2831853*u - u_time*1.5707963);
-    float hem = hair(v)+hair(1.-v);
-    float tip = hair(u)+hair(1.-u);
-    float light, white;
-    if (u_material == 0) {
-      if (role==0) {
-        float mw = .68*smoothstep(.42,.98,drift);
-        dye  = mix(mix(pink, sky, front), mint, mw);
-        tint = mix(mix(floss, ice, front), foam, mw);
-      }
-      // u counts turns of unwrapped arg F plus axial travel.
-      float flow = u-.5*u_time;
-      float thread = silk(8.*u+.32*sin(6.283*v)-u_time)+silk(69.*v+flow);
-      float wave = silk(flow+1.5*v);
-      light = .10+.14*thread+.30*wave+.75*rim+1.26*caustic+.56*gleam+.50*hem;
-      white = .48*caustic+.23*gleam;
-    } else if (u_material == 1) {
-      float r=abs(2.*u-1.);
-      float thread = silk(84.*v)+.35*silk(29.*r-u_time)+1.4*silk(4.*r-.5*u_time);
-      light = (.082+.13*thread+.79*rim+.65*caustic+.26*gleam)*(.6+.4*r)+.86*tip;
-      white = .15*caustic;
+    float nLen = length(v_normal);
+    vec3 N = nLen > 1e-6 ? v_normal / nLen : vec3(0.0, 0.0, 1.0);
+    vec3 V = normalize(v_view);
+    float signedNdv = dot(N, V);
+    float frontFace = smoothstep(-0.04, 0.04, signedNdv);
+    N = signedNdv < 0.0 ? -N : N;
+
+    // One broad fixed diffuse key — zero specular, zero environment reflections
+    vec3 L = normalize(vec3(-0.46, 0.72, 0.51));
+    float ndl = dot(N, L);
+    float diffuse = clamp(0.34 + 0.66 * max(ndl, 0.0), 0.0, 1.0);
+    float depthTone = mix(0.66, 1.06, smoothstep(-0.85, 0.85, v_depth));
+
+    int role = int(v_role + 0.5);
+    vec3 ink  = role == 1 ? L_PINK  : role == 2 ? L_MINT : role == 4 ? L_ICE : role == 5 ? L_FLOSS : L_SKY;
+    vec3 pale = role == 1 ? L_FLOSS : role == 2 ? L_FOAM : role == 4 ? L_IVORY : role == 5 ? L_IVORY : L_ICE;
+    if (u_material == 0 && role == 0) {
+      ink = mix(L_PINK, L_SKY, frontFace);
+      pale = mix(L_FLOSS, L_ICE, frontFace);
     } else if (u_material == 2) {
-      // The signed sphere has polar coordinate u measured from the steering axis.
-      float gw = exp(-u_section*(1.-cos(3.14159265*u)));
-      dye  = mix(ice, mint, gw);
-      tint = mix(vec3(0.90, 0.97, 1.0), foam, gw);
-      light = .027+.28*rim+1.96*caustic+.065*silk(18.*u)+.18*gleam;
-      white = .47*caustic;
-    } else if (u_material == 3) {
-      float helix = silk(2.*v+u_section*u-u_time*.5) + .65*silk(3.*v-u_section*u-u_time*.75);
-      float cane = silk(16.*v+.25*sin(12.56637*u)) + .35*silk(41.*v)+2.8*helix;
-      float band = pow(max(0.,1.-abs(abs(key)-.54)),38.);
-      light = .085+.11*cane+.42*rim+1.28*caustic+.48*band+.93*gleam;
-      white = .38*caustic+.62*gleam+.29*band;
-      if (role==3) { dye = mix(sky, ice, .42); tint = vec3(0.88, 0.96, 1.0); }
-    } else if (u_material == 4) {
-      float ribs = silk(15.*v+1.5*u)+.48*silk(39.*v-2.*u);
-      // Negative sections encode a returning light on a completed path.
-      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,u);
-      float d = u-(u_section<0. ? -1.-u_section : u_section);
-      float pulse = exp(-1100.*d*d);
-      light = (.22+.33*ribs+.65*rim+.58*gleam+1.05*hem+.42*drift*drift)*(.10+.90*traced)+1.75*pulse;
-      white = .29*gleam+.12*hem+.44*pulse;
-    } else {
-      // Woven ruled surfaces: the brightest threads follow the generators.
-      bool crown = u_material==5;
-      float shuttle = silk(5.*v-.5*u_time+(crown ? u : -u));
-      float weave = silk(36.*u)+.38*silk(81.*u)+shuttle;
-      float reflection = pow(.5+.5*cos(6.283185*(u+.18*v+key*.56)),8.);
-      float section = hair(1.-v)+exp(-22.*(1.-v))*silk(7.*u-u_time);
-      light = .062+.21*weave+.14*reflection+.46*tip+.29*hem+.15*rim;
-      if (!crown) light += .076+.14*weave;
-      light += section * (crown ? 1.2 : .94);
-      white = .09*reflection+.26*section;
+      float gw = exp(-u_section * (1.0 - cos(3.14159265 * u)));
+      ink = mix(L_SKY, L_MINT, gw);
+      pale = mix(L_ICE, L_FOAM, gw);
+    } else if (u_material == 3 && role == 3) {
+      ink = L_SKY; pale = L_ICE;
     }
-    vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
-    vec3 col = mix(body, vec3(1.), white);
-    float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
-    o_rad = vec4(col * (light * v_alpha * depth * u_energy * u_hdrScale),1.);
+
+    // Screen-space derivative silhouette contour (exact pixel width, never a glossy rim)
+    float ndvGrad = max(length(vec2(dFdx(signedNdv), dFdy(signedNdv))), 1e-4);
+    float silDistPx = abs(signedNdv) / ndvGrad;
+    float dpr = max(u_dpr, 1.0);
+    float silW = 1.65 * dpr;
+    float silLine = 1.0 - smoothstep(silW * 0.5 - 0.55, silW * 0.5 + 0.55, silDistPx);
+    // Clean narrow dark carbon separation band immediately inside silhouette
+    float silGuard = smoothstep(silW * 0.5 + 0.4, silW * 0.5 + 2.4 * dpr, silDistPx);
+
+    // Explicit mesh boundary ink cuts
+    float hemStroke = max(boundaryStroke(v, 1.35 * dpr), boundaryStroke(1.0 - v, 1.35 * dpr));
+    float tipStroke = max(boundaryStroke(u, 1.35 * dpr), boundaryStroke(1.0 - u, 1.35 * dpr));
+
+    // Material-specific object-locked copperplate engraving rulings (zero animated moire)
+    float majCut = 0.0, minCut = 0.0, crossCut = 0.0, hatchCut = 0.0, markCut = 0.0;
+    float wMaj = 1.15 * dpr, wMin = 0.85 * dpr, wCross = 0.80 * dpr;
+
+    if (u_material == 0) {
+      // Engraved sheet / pleated fan / curved manifold
+      majCut   = ruling(v * 8.0,  wMaj);
+      minCut   = ruling(v * 48.0, wMin);
+      crossCut = ruling(u * 18.0, wCross);
+      hatchCut = ruling((u * 26.0 + v * 26.0), 0.78 * dpr) * smoothstep(0.56, 0.14, diffuse);
+      markCut  = max(hemStroke, tipStroke * 0.85);
+    } else if (u_material == 1) {
+      // Conical section cage: crisp generators + measured cross-rings
+      float r = abs(2.0 * u - 1.0);
+      majCut   = ruling(v * 12.0, wMaj * 1.05);
+      minCut   = ruling(v * 48.0, wMin);
+      crossCut = ruling(r * 14.0, wMaj * 0.95);
+      markCut  = tipStroke;
+    } else if (u_material == 2) {
+      // Engraved mathematical sphere: latitude hatches + sparse crisp meridians
+      majCut   = ruling(u * 12.0, wMaj);
+      minCut   = ruling(u * 48.0, wMin);
+      crossCut = ruling(v * 16.0, wCross);
+      hatchCut = ruling((u * 32.0 - v * 16.0), 0.78 * dpr) * smoothstep(0.52, 0.12, diffuse);
+      markCut  = 0.0;
+    } else if (u_material == 3) {
+      // Solid matte enamel track / ring / tube with crisp longitudinal ink bands + section rings
+      majCut   = ruling(v * 4.0, wMaj * 1.15);
+      minCut   = ruling(v * 16.0, wMin);
+      crossCut = ruling(u * max(12.0, abs(u_section) * 1.5), wCross);
+      hatchCut = ruling((u * 24.0 + v * 8.0), 0.78 * dpr) * smoothstep(0.50, 0.10, diffuse);
+      markCut  = tipStroke * 0.8;
+    } else if (u_material == 4) {
+      // Sculpted vane / ribbon / rosette petal with crisp mathematical section cut
+      float traced = u_section < 0.0 ? 1.0 : 1.0 - smoothstep(u_section, u_section + 0.008, u);
+      float secDist = abs(u - (u_section < 0.0 ? -1.0 - u_section : u_section));
+      float secLine = boundaryStroke(secDist, 1.85 * dpr);
+      majCut   = ruling(v * 6.0,  wMaj) * (0.35 + 0.65 * traced);
+      minCut   = ruling(v * 30.0, wMin) * (0.28 + 0.72 * traced);
+      crossCut = ruling(u * 18.0, wCross) * (0.25 + 0.75 * traced);
+      markCut  = max(hemStroke * (0.45 + 0.55 * traced), secLine * 1.15);
+    } else {
+      // Crown (5) and tension sails (6): ruled architectural contour surfaces
+      bool crown = (u_material == 5);
+      majCut   = ruling(u * 8.0,  wMaj);
+      minCut   = ruling(u * 40.0, wMin);
+      crossCut = ruling(v * (crown ? 16.0 : 12.0), wCross);
+      hatchCut = ruling((u * 22.0 + v * 22.0), 0.78 * dpr) * smoothstep(0.54, 0.12, diffuse);
+      markCut  = max(max(hemStroke, tipStroke), boundaryStroke(1.0 - v, 1.8 * dpr));
+    }
+
+    // Open-work perforated architectural mode: real physical cut openings between engraved contours (ZERO milky glass!)
+    if (u_openWork > 0.5) {
+      float inkMask = max(max(majCut * 0.92, crossCut * 0.88), max(minCut * 0.42, max(markCut, silLine * 0.95)));
+      float alpha = clamp(inkMask * clamp(visAlpha * 1.15, 0.0, 1.0), 0.0, 1.0);
+      if (alpha < 0.03) discard;
+      vec3 lineCol = mix(ink, pale, clamp(max(markCut, silLine) * 0.72 + majCut * 0.28, 0.0, 1.0)) * depthTone;
+      o_col = vec4(lineCol * alpha, alpha);
+      return;
+    }
+
+    // Matte black carbon relief body with subtle printing ink undertone
+    vec3 body = mix(CARBON_DARK, CARBON_LIGHT, diffuse);
+    body = mix(body, ink * 0.24, 0.04 + 0.08 * diffuse);
+    body *= depthTone;
+
+    // Layer engraved strokes via bounded mix (NEVER additive white-hot knots!)
+    float inside = silGuard;
+    vec3 col = body;
+    col = mix(col, ink * (0.28 * depthTone), hatchCut * 0.55 * inside);
+    col = mix(col, ink * (0.44 * depthTone), crossCut * 0.58 * inside);
+    col = mix(col, ink * (0.58 * depthTone), minCut   * 0.62 * inside);
+    col = mix(col, mix(ink, pale, 0.36) * (0.86 * depthTone), majCut * 0.82 * inside);
+    col = mix(col, mix(pale, L_IVORY, 0.35) * depthTone, clamp(markCut * 0.92, 0.0, 1.0));
+    // Crisp continuous pale silhouette edge ink (outer contour)
+    vec3 silCol = mix(pale, L_IVORY, 0.28) * depthTone;
+    col = mix(col, silCol, clamp(silLine * 0.95, 0.0, 1.0));
+
+    // Modulate cleanly if plate dims a secondary surface
+    float dim = smoothstep(0.02, 0.38, visAlpha);
+    col = mix(CARBON_DARK * 0.7, col, dim);
+    o_col = vec4(col, 1.0);
   }`;
 
-  const VS_LINE = `#version 300 es
+  // Analytically anti-aliased signed-distance ink segment shader (eliminates 100% of raw aliased GL_LINES!)
+  const VS_INK_SEG = `#version 300 es
   precision highp float;
-  layout(location = 0) in vec3 a_pos;
-  layout(location = 1) in vec4 a_col;
-  out vec4 v_col;
+  layout(location = 0) in vec3 a_p0;
+  layout(location = 1) in vec4 a_c0;
+  layout(location = 2) in vec3 a_p1;
+  layout(location = 3) in vec4 a_c1;
+  uniform vec2  u_res;
+  uniform float u_widthPx;
+  out vec4  v_col;
+  out vec2  v_local;
+  out float v_len;
+  out float v_halfW;
   out float v_depth;
   ${GLSL_PROJ}
   void main() {
-    v_col = a_col;
-    vec3 pr = projectPos(a_pos);
+    vec3 pr0 = projectPos(a_p0);
+    vec3 pr1 = projectPos(a_p1);
+    float end  = float(gl_VertexID & 1);
+    float side = float((gl_VertexID >> 1) & 1) * 2.0 - 1.0;
+    vec2 s0 = (pr0.xy * 0.5 + 0.5) * u_res;
+    vec2 s1 = (pr1.xy * 0.5 + 0.5) * u_res;
+    vec2 d = s1 - s0;
+    float len = length(d);
+    vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
+    vec2 perp = vec2(-dir.y, dir.x);
+    float halfW = max(0.55, u_widthPx * 0.5);
+    float pad = halfW + 1.15;
+    vec2 scr = mix(s0 - dir * pad, s1 + dir * pad, end) + perp * (side * pad);
+    vec2 ndc = (scr / u_res) * 2.0 - 1.0;
+    vec3 pr = mix(pr0, pr1, end);
+    v_col = mix(a_c0, a_c1, end);
+    v_local = vec2(mix(-pad, len + pad, end), side * pad);
+    v_len = len;
+    v_halfW = halfW;
     v_depth = pr.z;
-    gl_Position = vec4(pr.xy, 0.0, 1.0);
+    // Slight coplanar depth bias so engraved surface seams sit crisply on front carbon faces while back faces occlude
+    gl_Position = vec4(ndc, clamp(depthNdc(pr.z) - 0.0022, -0.99, 0.99), 1.0);
   }`;
-  const FS_LINE = `#version 300 es
+  const FS_INK_SEG = `#version 300 es
   precision highp float;
-  in vec4 v_col;
+  in vec4  v_col;
+  in vec2  v_local;
+  in float v_len;
+  in float v_halfW;
   in float v_depth;
-  uniform float u_hdrScale;
-  out vec4 o_rad;
+  out vec4 o_col;
   void main() {
-    float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    o_rad = vec4(v_col.rgb * v_col.a * atmo * u_hdrScale, 1.0);
+    float cx = clamp(v_local.x, 0.0, v_len);
+    float dist = length(v_local - vec2(cx, 0.0));
+    float cov = 1.0 - smoothstep(v_halfW - 0.55, v_halfW + 0.55, dist);
+    if (cov <= 0.004) discard;
+    float depthTone = mix(0.62, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
+    float a = clamp(v_col.a, 0.0, 1.0) * cov;
+    o_col = vec4(lin * a, a);
   }`;
 
-  const VS_POINT = `#version 300 es
+  // Resting printed ink particles (NO halos, NO glow, NO bloom — razor-sharp printed dots & witness diamonds)
+  const VS_INK_POINT = `#version 300 es
   precision highp float;
   layout(location = 0) in vec3  a_pos;
   layout(location = 1) in vec4  a_col;
   layout(location = 2) in float a_size;
   uniform float u_pxScale;
   uniform float u_maxPt;
-  uniform int   u_callId;
-  uniform vec4  u_twinkle[4];
-  out vec4 v_col;
+  out vec4  v_col;
   out float v_depth;
   out float v_pxSize;
-  out float v_twinkle;
+  out float v_isWitness;
   ${GLSL_PROJ}
   void main() {
     v_col = a_col;
     vec3 pr = projectPos(a_pos);
     v_depth = pr.z;
-    // Exact 1-to-1 particle-to-note lock: only the single plucked (callId, gl_VertexID) brightens
-    float tw = 0.0;
-    for (int k = 0; k < 4; k++) {
-      float e = u_twinkle[k].z;
-      if (e > 0.004 && u_callId == int(u_twinkle[k].x + 0.5) && gl_VertexID == int(u_twinkle[k].y + 0.5)) {
-        tw = max(tw, e);
-      }
+    float witness = a_col.a > 1.25 ? 1.0 : 0.0;
+    v_isWitness = witness;
+    // Semantic crisp printed ink diameters (CSS px): dust/samples 1.6-3.2px, witnesses 3.6-5.6px (never fuzzy blobs)
+    float cssDiam = witness > 0.5
+      ? clamp(3.4 + a_size * 0.14, 3.6, 5.8)
+      : clamp(1.35 + a_size * 0.28, 1.6, 3.4);
+    float pxDiam = cssDiam * u_pxScale;
+    float totalPx = clamp(pxDiam + (witness > 0.5 ? 4.5 * u_pxScale : 2.5), 3.0, u_maxPt);
+    gl_PointSize = totalPx;
+    v_pxSize = totalPx;
+    gl_Position = vec4(pr.xy, clamp(depthNdc(pr.z) - 0.0032, -0.99, 0.99), 1.0);
+  }`;
+  const FS_INK_POINT = `#version 300 es
+  precision highp float;
+  in vec4  v_col;
+  in float v_depth;
+  in float v_pxSize;
+  in float v_isWitness;
+  uniform float u_pxScale;
+  out vec4 o_col;
+  void main() {
+    vec2 p = (gl_PointCoord - 0.5) * v_pxSize;
+    float depthTone = mix(0.64, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2)) * depthTone;
+    if (v_isWitness > 0.5) {
+      // Crisp solid diamond witness + thin 1px engraved registration ring (zero glow/blur)
+      float coreR = max(1.6, (v_pxSize - 4.5 * u_pxScale) * 0.5);
+      float dDiam = (abs(p.x) + abs(p.y)) * 0.70710678 - coreR;
+      float coreCov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
+      float ringR = coreR + 1.85 * u_pxScale;
+      float ringCov = 1.0 - smoothstep(0.45 * u_pxScale - 0.5, 0.45 * u_pxScale + 0.5, abs(length(p) - ringR));
+      float cov = max(coreCov, ringCov * 0.72);
+      if (cov <= 0.004) discard;
+      vec3 ivory = vec3(0.858, 0.824, 0.778);
+      vec3 col = mix(lin, ivory, coreCov * 0.48);
+      o_col = vec4(col * cov, cov);
+      return;
     }
-    v_twinkle = tw;
-    float denom = max(0.25, 1.0 - pr.z * u_perspective);
-    float baseSz = max(a_size * (1.0 + 2.35 * tw), 6.8 * tw);
-    float sz = clamp(baseSz * u_pxScale * clamp(1.0 / denom, 0.72, 1.38), 1.35, u_maxPt);
+    float rPx = max(0.75, (v_pxSize - 2.5) * 0.5);
+    float d = length(p) - rPx;
+    float cov = 1.0 - smoothstep(-0.55, 0.55, d);
+    if (cov <= 0.004) discard;
+    float a = clamp(v_col.a, 0.0, 1.0) * cov;
+    o_col = vec4(lin * a, a);
+  }`;
+
+  // Note-ONLY emission shader: invoked EXCLUSIVELY for actively sounding high-register melody/arp vertices!
+  const VS_NOTE_EMIT = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3  a_pos;
+  layout(location = 1) in vec4  a_col;
+  layout(location = 2) in float a_size;
+  uniform float u_pxScale;
+  uniform float u_maxPt;
+  uniform float u_env;
+  out vec4  v_col;
+  out float v_pxSize;
+  out float v_env;
+  ${GLSL_PROJ}
+  void main() {
+    v_col = a_col;
+    v_env = clamp(u_env, 0.0, 1.0);
+    vec3 pr = projectPos(a_pos);
+    float sz = clamp((10.5 + 8.5 * v_env) * u_pxScale, 10.0, u_maxPt);
     gl_PointSize = sz;
     v_pxSize = sz;
     gl_Position = vec4(pr.xy, 0.0, 1.0);
   }`;
-  const FS_POINT = `#version 300 es
+  const FS_NOTE_EMIT = `#version 300 es
   precision highp float;
-  in vec4 v_col;
-  in float v_depth;
+  in vec4  v_col;
   in float v_pxSize;
-  in float v_twinkle;
+  in float v_env;
+  uniform float u_pxScale;
   uniform float u_hdrScale;
-  out vec4 o_rad;
+  out vec4 o_emit;
   void main() {
-    float atmo = mix(0.46, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    vec2 p = gl_PointCoord * 2.0 - 1.0;
-    vec2 xy = abs(p);
-    float d = length(xy);
-    if (d > 1.0) discard;
-    float aa = clamp(2.0 / max(v_pxSize, 1.5), 0.04, 0.32);
-    float fade = 1.0 - smoothstep(1.0 - aa - 0.14, 1.0, d);
-    // High-resolution optical Airy-core + silky Gaussian veil for crisp jewel particles
-    float core = exp(-d * d * 12.5);
-    float halo = exp(-d * d * 3.1);
-    float g = 0.82 * core + 0.68 * halo;
-    vec3 hot = vec3(0.26 * core * smoothstep(2.6, 10.5, v_pxSize) * min(v_col.a, 1.0));
-    if (v_col.a > 1.5) {
-      float diamond = xy.x + xy.y;
-      vec2 diag = abs(vec2(p.x + p.y, p.x - p.y)) * 0.70710678;
-      float primary = exp(-min(xy.x, xy.y) * 56.0 - d * 3.0);
-      float secondary = exp(-min(diag.x, diag.y) * 64.0 - d * 4.4);
-      g = 0.34 * exp(-d * 4.2) + 1.24 * primary + 0.42 * secondary;
-      hot = vec3(3.35) * (1.0 - smoothstep(0.065, 0.155, diamond));
-    }
-    if (v_twinkle > 0.01) {
-      float spike = exp(-min(xy.x, xy.y) * 44.0 - d * 2.6);
-      float diagSpike = exp(-min(abs(p.x + p.y), abs(p.x - p.y)) * 0.70710678 * 54.0 - d * 3.8);
-      g += v_twinkle * (2.35 * core + 1.85 * spike + 0.55 * diagSpike);
-      hot += vec3(2.85 * v_twinkle) * (core + 0.68 * spike);
-    }
-    o_rad = vec4((hot + v_col.rgb * v_col.a * g) * fade * atmo * u_hdrScale, 1.0);
+    if (v_env <= 0.01) discard;
+    vec2 p = (gl_PointCoord - 0.5) * v_pxSize;
+    float s = max(u_pxScale, 1.0);
+    float r = length(p) / s;
+    vec2 ap = abs(p) / s;
+    float maxR = (v_pxSize * 0.5) / s;
+    float edgeFade = smoothstep(maxR, maxR * 0.55, r);
+    // Razor-sharp jewel-like white-hot pinprick core + delicate 4-point optical diffraction cross + tight halo
+    float core = exp(-r * r * 0.52);
+    float halo = exp(-r * r * 0.13) * 0.36;
+    float crossGlint = (exp(-ap.y * 3.4) * exp(-ap.x * 0.42) + exp(-ap.x * 3.4) * exp(-ap.y * 0.42)) * 0.55;
+    float intensity = (core * 1.25 + crossGlint + halo) * edgeFade * v_env;
+    if (intensity <= 0.003) discard;
+    vec3 lin = pow(max(v_col.rgb, 0.0), vec3(2.2));
+    vec3 ivory = vec3(0.96, 0.94, 0.91);
+    vec3 energy = mix(lin, ivory, clamp(0.76 * core + 0.14, 0.0, 0.92));
+    o_emit = vec4(energy * (2.65 * intensity) * u_hdrScale, 1.0);
   }`;
 
-  const VS_TETHER = `#version 300 es
+  // Analytically anti-aliased NDC tether ink ribbon (no glow, crisp ink line connecting seed orb to sculpture)
+  const VS_TETHER_QUAD = `#version 300 es
   precision highp float;
   layout(location = 0) in float a_t;
-  uniform vec2 u_src;
-  uniform vec2 u_dst;
+  uniform vec2  u_src;
+  uniform vec2  u_dst;
+  uniform vec2  u_res;
+  uniform float u_widthPx;
   out float v_t;
-  void main() {
+  out float v_across;
+  vec2 bez(float s) {
     vec2 ctrl = mix(u_src, u_dst, 0.46) + vec2(0.0, 0.06);
+    float u = 1.0 - s;
+    return u * u * u_src + 2.0 * u * s * ctrl + s * s * u_dst;
+  }
+  void main() {
     float s = a_t;
-    vec2 p = (1.0 - s) * (1.0 - s) * u_src + 2.0 * (1.0 - s) * s * ctrl + s * s * u_dst;
-    v_t = a_t;
-    gl_Position = vec4(p, 0.0, 1.0);
+    float side = float(gl_VertexID & 1) * 2.0 - 1.0;
+    vec2 p0 = (bez(max(0.0, s - 0.01)) * 0.5 + 0.5) * u_res;
+    vec2 p1 = (bez(min(1.0, s + 0.01)) * 0.5 + 0.5) * u_res;
+    vec2 pc = (bez(s) * 0.5 + 0.5) * u_res;
+    vec2 d = p1 - p0;
+    float len = length(d);
+    vec2 dir = len > 1e-4 ? d / len : vec2(1.0, 0.0);
+    vec2 perp = vec2(-dir.y, dir.x);
+    float pad = max(0.6, u_widthPx * 0.5) + 1.0;
+    vec2 scr = pc + perp * (side * pad);
+    v_t = s;
+    v_across = side * pad;
+    gl_Position = vec4((scr / u_res) * 2.0 - 1.0, 0.0, 1.0);
   }`;
-  const FS_TETHER = `#version 300 es
+  const FS_TETHER_QUAD = `#version 300 es
   precision highp float;
   in float v_t;
+  in float v_across;
   uniform vec3  u_rgb;
   uniform float u_alpha;
-  uniform float u_hdrScale;
-  out vec4 o_rad;
+  uniform float u_widthPx;
+  out vec4 o_col;
   void main() {
+    float halfW = max(0.55, u_widthPx * 0.5);
+    float cov = 1.0 - smoothstep(halfW - 0.55, halfW + 0.55, abs(v_across));
+    if (cov <= 0.004) discard;
     float fade = sin(3.14159265 * clamp(v_t, 0.0, 1.0));
     float tip = smoothstep(0.0, 0.14, v_t) * (1.0 - smoothstep(0.86, 1.0, v_t));
-    o_rad = vec4(u_rgb * u_alpha * (0.28 + 0.72 * fade * tip) * u_hdrScale, 1.0);
+    vec3 lin = pow(max(u_rgb, 0.0), vec3(2.2));
+    float a = clamp(u_alpha * (0.28 + 0.72 * fade * tip), 0.0, 1.0) * cov;
+    o_col = vec4(lin * a, a);
   }`;
 
   const VS_QUAD = `#version 300 es
@@ -1732,40 +1969,56 @@ curl -s -X POST __SITE_URL__/mcp \
     gl_Position = vec4(p, 0.0, 1.0);
   }`;
 
-  const FS_TRAIL = `#version 300 es
+  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active note emission (never fed full scene!)
+  const FS_KAWASE_DOWN = `#version 300 es
   precision highp float;
   in vec2 v_uv;
-  uniform sampler2D u_curr;
-  uniform sampler2D u_prev;
-  uniform vec2  u_res;
-  uniform float u_dpr;
-  uniform float u_decay;
+  uniform sampler2D u_src;
+  uniform vec2 u_texel;
   out vec4 o_rad;
   void main() {
-    vec2 px = (0.72 * u_dpr) / u_res;
-    vec2 dg = px * 0.70710678;
-    vec3 p = texture(u_prev, v_uv).rgb * 0.56
-           + (texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb
-            + texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb
-            + texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb
-            + texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb) * 0.08
-           + (texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb
-            + texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb
-            + texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb
-            + texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb) * 0.03;
-    vec3 c = texture(u_curr, v_uv).rgb;
-    o_rad = vec4(p * u_decay + c * (1.0 - u_decay), 1.0);
+    vec2 o = u_texel;
+    vec3 c = texture(u_src, v_uv).rgb * 4.0
+           + texture(u_src, v_uv + vec2(-o.x, -o.y)).rgb
+           + texture(u_src, v_uv + vec2( o.x, -o.y)).rgb
+           + texture(u_src, v_uv + vec2(-o.x,  o.y)).rgb
+           + texture(u_src, v_uv + vec2( o.x,  o.y)).rgb;
+    o_rad = vec4(c * 0.125, 1.0);
   }`;
 
+  const FS_KAWASE_UP = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  uniform sampler2D u_lo;
+  uniform sampler2D u_hi;
+  uniform vec2 u_texel;
+  uniform float u_wLo;
+  uniform float u_wHi;
+  out vec4 o_rad;
+  void main() {
+    vec2 o = u_texel;
+    vec3 lo = (texture(u_lo, v_uv + vec2(-o.x * 2.0,  0.0)).rgb
+             + texture(u_lo, v_uv + vec2( o.x * 2.0,  0.0)).rgb
+             + texture(u_lo, v_uv + vec2( 0.0, -o.y * 2.0)).rgb
+             + texture(u_lo, v_uv + vec2( 0.0,  o.y * 2.0)).rgb
+             + (texture(u_lo, v_uv + vec2(-o.x, -o.y)).rgb
+              + texture(u_lo, v_uv + vec2( o.x, -o.y)).rgb
+              + texture(u_lo, v_uv + vec2(-o.x,  o.y)).rgb
+              + texture(u_lo, v_uv + vec2( o.x,  o.y)).rgb) * 2.0) / 12.0;
+    vec3 hi = texture(u_hi, v_uv).rgb;
+    o_rad = vec4(lo * u_wLo + hi * u_wHi, 1.0);
+  }`;
+
+  // Final resolve: crisp 4x MSAA carbon+ink over exact #101112 + note-only emission/bloom (0 when silent)
   const FS_RESOLVE = `#version 300 es
   precision highp float;
   in vec2 v_uv;
-  uniform sampler2D u_hdr;
-  uniform sampler2D u_trail;
-  uniform vec2  u_res;
-  uniform float u_dpr;
+  uniform sampler2D u_carbon;
+  uniform sampler2D u_emit;
+  uniform sampler2D u_bloom;
   uniform float u_invHdrScale;
-  uniform float u_dissolve, u_bridge;
+  uniform float u_hasEmit;
+  uniform float u_dissolve;
   out vec4 o_col;
 
   float hash12(vec2 p) {
@@ -1775,63 +2028,43 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   void main() {
-    const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
+    const vec3 PLATE_SRGB = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
+    const vec3 PLATE_LIN  = pow(PLATE_SRGB, vec3(2.2));
 
-    vec3 curr = texture(u_hdr, v_uv).rgb * u_invHdrScale;
-    vec3 tr   = texture(u_trail, v_uv).rgb * u_invHdrScale;
-    // Carry the outgoing exposure through the splice in the existing trail.
-    vec3 rad  = curr * (0.74 - 0.65*u_bridge) + tr * 0.32;
+    vec4 carb = texture(u_carbon, v_uv);
+    float d = clamp(u_dissolve, 0.0, 1.0);
 
-    // DPR-calibrated 8-tap isotropic 2-ring optical bloom
-    vec2 p1 = (0.95 * u_dpr) / u_res;
-    vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
-    vec3 h1 = max(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale - 0.48, 0.0);
-    vec3 h2 = max(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale - 0.48, 0.0);
-    rad += (h1 * 0.026 + h2 * 0.017) * (1.0 - u_bridge);
+    // Premultiplied carbon+ink over exact #101112 matte
+    vec3 lin = carb.rgb * d + PLATE_LIN * (1.0 - carb.a * d);
 
-    vec3 mapped = vec3(1.0) - exp(-rad * 1.28);
-    float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
-    mapped = mix(vec3(lum), mapped, 1.058);
-    mapped = mix(mapped, vec3(lum), smoothstep(0.76, 1.0, lum) * 0.40);
-    mapped *= u_dissolve;
-
-    // Sparse microscopic stationary stars in empty darkness above the floor datum (DPR-invariant)
-    vec2 cssFrag = gl_FragCoord.xy / max(u_dpr, 1.0);
-    vec2 cell = floor(cssFrag / 142.0);
-    vec2 fpos = fract(cssFrag / 142.0);
-    float rnd = hash12(cell + 19.7);
-    float star = 0.0;
-    if (rnd > 0.68 && v_uv.y > 0.11) {
-      vec2 sp = vec2(hash12(cell + 3.1), hash12(cell + 9.7)) * 0.76 + 0.12;
-      float d = length((fpos - sp) * 142.0);
-      float bright = 0.24 + 0.50 * fract(rnd * 37.0);
-      star = exp(-d * d * 2.8) * bright * (1.0 - smoothstep(0.02, 0.16, lum));
+    // Strictly note-triggered light (when muted or between notes, u_hasEmit == 0.0 -> zero light added)
+    if (u_hasEmit > 0.5) {
+      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.52) * u_invHdrScale * d;
+      lin += em;
+      // Soft knee highlight compression strictly above 1.0 so bright note cores stay jewel-clean
+      float p = max(lin.r, max(lin.g, lin.b));
+      if (p > 0.92) {
+        float c = 0.92 + (p - 0.92) / (1.0 + (p - 0.92) * 1.15);
+        lin *= c / p;
+        float whiteLift = smoothstep(1.35, 3.8, p) * 0.55;
+        lin = mix(lin, vec3(c), whiteLift);
+      }
     }
-    star *= u_dissolve;
 
-    vec3 starTint = mix(vec3(0.71, 0.90, 1.00), vec3(1.00, 0.78, 0.88), fract(rnd * 13.7));
-    vec3 finalCol = PLATE + mapped * (vec3(1.0) - PLATE) + starTint * star * 0.60;
-
-    // Roll the brightest channels toward 254, leaving one code for dither.
-    vec3 hot = max(finalCol - 250.0 / 255.0, 0.0);
-    finalCol -= hot * hot / (hot + 4.0 / 255.0);
+    vec3 disp = pow(max(lin, 0.0), vec3(1.0 / 2.2));
     float dith = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
-    o_col = vec4(clamp(finalCol + dith, 0.0, 1.0), 1.0);
+    o_col = vec4(clamp(disp + dith, 0.0, 1.0), 1.0);
   }`;
 
-  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_hdrScale', 'u_perspective'];
-  const progSilk    = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
-  const progLine    = createProgram(VS_LINE, FS_LINE, PROJ_U);
-  const progPoint   = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_callId', 'u_twinkle']);
-  const progTether  = createProgram(VS_TETHER, FS_TETHER, ['u_src', 'u_dst', 'u_rgb', 'u_alpha', 'u_hdrScale']);
-  const progTrail   = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
-  const progResolve = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_dissolve', 'u_bridge']);
+  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_perspective'];
+  const progCarbon     = createProgram(VS_CARBON, FS_CARBON, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section', 'u_dpr', 'u_openWork']);
+  const progInkSeg     = createProgram(VS_INK_SEG, FS_INK_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
+  const progInkPoint   = createProgram(VS_INK_POINT, FS_INK_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
+  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env', 'u_hdrScale']);
+  const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha']);
+  const progKawaseDown = createProgram(VS_QUAD, FS_KAWASE_DOWN, ['u_src', 'u_texel']);
+  const progKawaseUp   = createProgram(VS_QUAD, FS_KAWASE_UP, ['u_lo', 'u_hi', 'u_texel', 'u_wLo', 'u_wHi']);
+  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_carbon', 'u_emit', 'u_bloom', 'u_invHdrScale', 'u_hasEmit', 'u_dissolve']);
 
   // Reusable GPU buffers: grown only when a larger payload arrives
   function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
@@ -1874,11 +2107,19 @@ curl -s -X POST __SITE_URL__/mcp \
   }
 
   const lineVbo = makeDynBuffer();
-  const lineVao = gl.createVertexArray();
-  gl.bindVertexArray(lineVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo.buf);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+  // Instanced analytically anti-aliased ink segment VAOs for BOTH LINES (stride 56) and LINE_STRIP (stride 28)
+  function makeSegVao(stride) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo.buf);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);  gl.vertexAttribDivisor(0, 1);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, stride, 12); gl.vertexAttribDivisor(1, 1);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 28); gl.vertexAttribDivisor(2, 1);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 40); gl.vertexAttribDivisor(3, 1);
+    return vao;
+  }
+  const segLinesVao = makeSegVao(56);
+  const segStripVao = makeSegVao(28);
 
   const pointVbo = makeDynBuffer();
   const pointVao = gl.createVertexArray();
@@ -1894,8 +2135,11 @@ curl -s -X POST __SITE_URL__/mcp \
   gl.bindVertexArray(tetherVao);
   gl.bindBuffer(gl.ARRAY_BUFFER, tetherVbo);
   {
-    const tv = new Float32Array(TETHER_N);
-    for (let i = 0; i < TETHER_N; i++) tv[i] = i / (TETHER_N - 1);
+    const tv = new Float32Array(TETHER_N * 2);
+    for (let i = 0; i < TETHER_N; i++) {
+      const s = i / (TETHER_N - 1);
+      tv[i * 2] = s; tv[i * 2 + 1] = s;
+    }
     gl.bufferData(gl.ARRAY_BUFFER, tv, gl.STATIC_DRAW);
   }
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 4, 0);
@@ -1903,63 +2147,116 @@ curl -s -X POST __SITE_URL__/mcp \
 
   const vaoQuad = gl.createVertexArray();
 
+  const MSAA_MAX = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
   const G = {
     VSTRIDE: 13,
     dpr: 1, cssW: 1, cssH: 1, fbW: 2, fbH: 2,
-    useFloat: useFloatFBO
+    aspectX: 1, aspectY: 1,
+    useFloat: useFloatFBO, msaaSamples: 0
   };
-  let hdrTex = null, hdrFbo = null;
-  let trailTex = [null, null], trailFbo = [null, null], trailIdx = 0, trailPrimed = false;
+  let msaaFbo = null, msaaColorRb = null, msaaDepthRb = null;
+  let carbonFbo = null, carbonTex = null;
+  let emitFbo = null, emitTex = null;
+  let bloomDown = [], bloomUp = null;
+  let frameEmitCount = 0, trailPrimed = false;
   const IDENT3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
-  function makeHdrTarget(w, h) {
+  function makeColorTex(w, h, forceEight = false) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (useFloatFBO) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    if (useFloatFBO && !forceEight) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return tex;
+  }
+
+  function makeHdrTarget(w, h, forceEight = false) {
+    const tex = makeColorTex(w, h, forceEight);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    return { tex, fbo };
+    return { tex, fbo, w, h };
   }
 
-  G.clearTrails = function () {
-    trailPrimed = false;
-    if (!trailFbo[0]) return;
-    gl.clearColor(0, 0, 0, 1);
-    for (let i = 0; i < 2; i++) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[i]);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  };
+  function destroyTargets() {
+    if (!carbonFbo) return;
+    if (msaaFbo) { gl.deleteFramebuffer(msaaFbo); gl.deleteRenderbuffer(msaaColorRb); gl.deleteRenderbuffer(msaaDepthRb); }
+    gl.deleteFramebuffer(carbonFbo); gl.deleteTexture(carbonTex);
+    gl.deleteFramebuffer(emitFbo);   gl.deleteTexture(emitTex);
+    for (const b of bloomDown) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
+    if (bloomUp) { gl.deleteFramebuffer(bloomUp.fbo); gl.deleteTexture(bloomUp.tex); }
+    msaaFbo = msaaColorRb = msaaDepthRb = carbonFbo = carbonTex = emitFbo = emitTex = bloomUp = null;
+    bloomDown = [];
+  }
+
+  G.clearTrails = function () { trailPrimed = false; };
 
   G.resize = function () {
     const r = glCanvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    const targetDpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.25, 2), 3);
-    const w = Math.max(2, Math.min(MAX_TEX_DIM, Math.round(r.width * targetDpr)));
-    const h = Math.max(2, Math.min(MAX_TEX_DIM, Math.round(r.height * targetDpr)));
+    // Full native Retina / 4K resolution support (up to 3840px) for razor-sharp fullscreen & square playback
+    const maxDim = Math.min(MAX_TEX_DIM, 3840);
+    const targetDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5);
+    const w = Math.max(2, Math.min(maxDim, Math.round(r.width * targetDpr)));
+    const h = Math.max(2, Math.min(maxDim, Math.round(r.height * targetDpr)));
     G.dpr = w / r.width; G.cssW = r.width; G.cssH = r.height;
-    if (w === G.fbW && h === G.fbH && hdrFbo) return false;
+    G.aspectX = Math.min(1, r.height / r.width);
+    G.aspectY = Math.min(1, r.width / r.height);
+    if (w === G.fbW && h === G.fbH && carbonFbo) return false;
     G.fbW = w; G.fbH = h;
     glCanvas.width = w; glCanvas.height = h;
     cvCanvas.width = w; cvCanvas.height = h;
-    if (hdrFbo) {
-      gl.deleteFramebuffer(hdrFbo); gl.deleteTexture(hdrTex);
-      for (let i = 0; i < 2; i++) { gl.deleteFramebuffer(trailFbo[i]); gl.deleteTexture(trailTex[i]); }
+    destroyTargets();
+
+    // 1. Hardware 4x MSAA Carbon + Ink framebuffer (zero triangle/line jaggies; probes RGBA16F -> RGBA8 safely)
+    let useEightCarbon = !useFloatFBO;
+    if (MSAA_MAX >= 2) {
+      const tryFormats = useFloatFBO ? [[gl.RGBA16F, false], [gl.RGBA8, true]] : [[gl.RGBA8, true]];
+      for (const [fmt, isEight] of tryFormats) {
+        const fbo = gl.createFramebuffer();
+        const cRb = gl.createRenderbuffer();
+        const dRb = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, cRb);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, fmt, w, h);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, dRb);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSAA_MAX, gl.DEPTH_COMPONENT24, w, h);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, cRb);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, dRb);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+          msaaFbo = fbo; msaaColorRb = cRb; msaaDepthRb = dRb;
+          G.msaaSamples = MSAA_MAX; useEightCarbon = isEight;
+          break;
+        }
+        gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(cRb); gl.deleteRenderbuffer(dRb);
+      }
     }
-    const h0 = makeHdrTarget(w, h); hdrTex = h0.tex; hdrFbo = h0.fbo;
-    const t0 = makeHdrTarget(w, h); trailTex[0] = t0.tex; trailFbo[0] = t0.fbo;
-    const t1 = makeHdrTarget(w, h); trailTex[1] = t1.tex; trailFbo[1] = t1.fbo;
+
+    // Resolve target for Carbon + Ink (attach depth renderbuffer if MSAA unavailable)
+    const c0 = makeHdrTarget(w, h, useEightCarbon);
+    carbonTex = c0.tex; carbonFbo = c0.fbo;
+    if (!msaaFbo) {
+      G.msaaSamples = 0;
+      msaaDepthRb = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, msaaDepthRb);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, carbonFbo);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, msaaDepthRb);
+    }
+
+    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4 ONLY)
+    const e0 = makeHdrTarget(w, h); emitTex = e0.tex; emitFbo = e0.fbo;
+    const bw1 = Math.max(2, w >> 1), bh1 = Math.max(2, h >> 1);
+    const bw2 = Math.max(2, w >> 2), bh2 = Math.max(2, h >> 2);
+    bloomDown = [makeHdrTarget(bw1, bh1), makeHdrTarget(bw2, bh2)];
+    bloomUp = makeHdrTarget(bw1, bh1);
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    trailIdx = 0; trailPrimed = false;
     return true;
   };
 
@@ -1988,13 +2285,12 @@ curl -s -X POST __SITE_URL__/mcp \
     v.scale = scale;
     // Point sprites stay measured in CSS pixels, even on a small stage.
     const pad = 1.38*beadSize+4;
-    // Reserve the caption and the two drafting margins in the same
-    // frustum used for picking. The plan has no elevation to clear.
-    const gutter = G.cssW<=640 ? Math.min(.29*G.cssW,82) : 113;
-    const side = mix(.93,1-2*gutter/G.cssW,S.track ?? 1);
-    v.side = 1/Math.min(side,1-pad/G.cssW);
-    v.top = 1/(Math.min(.94,1-Math.max(132,pad)/G.cssH)-cy);
-    v.bottom = 1/(-P.WALL_Y_NDC - 2*Math.min(38/G.cssH,.1) + cy);
+    // Reserve only the caption and active drafting margin; respect widescreen fullscreen aspect cleanly
+    const gutter = G.cssW<=640 ? Math.min(.26*G.cssW,74) : 96;
+    const side = mix(.955,1-2*gutter/G.cssW,S.track ?? 1);
+    v.side = G.aspectX / Math.min(side,1-pad/G.cssW);
+    v.top = G.aspectY / (Math.min(.95,1-Math.max(112,pad)/G.cssH)-cy);
+    v.bottom = G.aspectY / (-P.WALL_Y_NDC - 2*Math.min(34/G.cssH,.09) + cy);
     return v;
   }
   function fit(v, x, y, z, radius = 0) {
@@ -2016,8 +2312,8 @@ curl -s -X POST __SITE_URL__/mcp \
     const ry = m[1] * px + m[4] * py + m[7] * pz;
     const rz = m[2] * px + m[5] * py + m[8] * pz;
     const denom = Math.max(0.25, 1.0 - rz * G.perspective);
-    const ndcX = rx / denom + cxNdc;
-    const ndcY = ry / denom + cyNdc;
+    const ndcX = (rx / denom) * G.aspectX + cxNdc;
+    const ndcY = (ry / denom) * G.aspectY + cyNdc;
     out.ndcX=ndcX; out.ndcY=ndcY; out.rz=rz;
     out.cssX=(ndcX*.5+.5)*G.cssW; out.cssY=(.5-ndcY*.5)*G.cssH;
     return out;
@@ -2087,48 +2383,79 @@ curl -s -X POST __SITE_URL__/mcp \
     gl.uniform3f(prog.u.u_center, c[0], c[1], c[2]);
     gl.uniform1f(prog.u.u_scale, opts.scale === undefined ? 1 : opts.scale);
     gl.uniform2f(prog.u.u_cNdc, opts.cxNdc === undefined ? 0.0 : opts.cxNdc, opts.cyNdc === undefined ? 0.08 : opts.cyNdc);
-    gl.uniform1f(prog.u.u_hdrScale, HDR_SCALE);
+    gl.uniform2f(prog.u.u_aspect, G.aspectX, G.aspectY);
+    if (prog.u.u_hdrScale) gl.uniform1f(prog.u.u_hdrScale, HDR_SCALE);
   }
 
   G.beginFrame = function () {
     drawPointCallId = 0;
     arpCandN = 0;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, hdrFbo);
+    frameEmitCount = 0;
     gl.viewport(0, 0, G.fbW, G.fbH);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+
+    // Clear 4x MSAA Carbon + Ink framebuffer (transparent so Resolve composites cleanly over exact #101112)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.depthMask(true);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clearDepth(1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   };
 
   G.drawSilkMesh = function (verts, indices, indexCount, opts) {
-    const e = silkVaoFor(verts,indices);
+    const e = silkVaoFor(verts, indices);
     if (e.dirty) {
-      uploadDyn(e.vbo,verts);
-      e.dirty=false;
+      uploadDyn(e.vbo, verts);
+      e.dirty = false;
     }
-    gl.useProgram(progSilk.p);
-    setProj(progSilk, opts);
-    gl.uniform1i(progSilk.u.u_material, opts.material ?? MATERIAL.glass);
-    gl.uniform1f(progSilk.u.u_time, opts.time || 0.0);
-    gl.uniform1f(progSilk.u.u_energy, (opts.energy ?? 1) * G.energy);
-    gl.uniform1f(progSilk.u.u_section, opts.section ?? 0);
+    const mat = opts.material ?? MATERIAL.glass;
+    const energy = (opts.energy ?? 1) * G.energy;
+    if (energy <= 0.002) return;
+    const openWork = !!(opts.openWork || mat === MATERIAL.cone || mat === MATERIAL.sail);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.enable(gl.DEPTH_TEST);
+    if (openWork) {
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      gl.depthFunc(gl.LESS);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+    gl.useProgram(progCarbon.p);
+    setProj(progCarbon, opts);
+    gl.uniform1i(progCarbon.u.u_material, mat);
+    gl.uniform1f(progCarbon.u.u_time, opts.time || 0.0);
+    gl.uniform1f(progCarbon.u.u_energy, energy);
+    gl.uniform1f(progCarbon.u.u_section, opts.section ?? 0);
+    gl.uniform1f(progCarbon.u.u_dpr, G.dpr);
+    gl.uniform1f(progCarbon.u.u_openWork, openWork ? 1.0 : 0.0);
     gl.bindVertexArray(e.vao);
     gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
-    // Cold allocations can split additive HDR layers into different render
-    // passes. Use fixed pass boundaries for stills; batch playback normally.
-    if (G.still) gl.flush();
   };
 
   G.drawLines = function (lineVerts, vertCount, mode, opts) {
     if (vertCount < 2) return;
+    const isStrip = mode === 'LINE_STRIP';
+    const segCount = isStrip ? (vertCount - 1) : ((vertCount / 2) | 0);
+    if (segCount < 1) return;
     uploadDyn(lineVbo, lineVerts.subarray(0, vertCount * 7));
-    gl.useProgram(progLine.p);
-    setProj(progLine, opts);
-    gl.bindVertexArray(lineVao);
-    gl.drawArrays(mode === 'LINE_STRIP' ? gl.LINE_STRIP : gl.LINES, 0, vertCount);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progInkSeg.p);
+    setProj(progInkSeg, opts);
+    gl.uniform2f(progInkSeg.u.u_res, G.fbW, G.fbH);
+    const cssW = (opts && opts.lineWidth) || 1.25;
+    gl.uniform1f(progInkSeg.u.u_widthPx, Math.max(0.95, cssW * G.dpr));
+    gl.bindVertexArray(isStrip ? segStripVao : segLinesVao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segCount);
   };
 
   // Zero-allocation live particle pool & 1-to-1 vertex-locked 4-slot twinkle buffer shared with the arp
@@ -2617,7 +2944,7 @@ curl -s -X POST __SITE_URL__/mcp \
         }
       }
       // Sample live visible particles with exact (callId, vertexId) for 1-to-1 note-to-particle brightening
-      if (arpCandN < ARP_CAND_CAP) {
+      if (!(opts && opts.noArp) && arpCandN < ARP_CAND_CAP) {
         const stride = Math.max(1, (ptCount / 14) | 0);
         const offset = (arpPlucks * 5 + cid * 3) % stride;
         for (let i = offset; i < ptCount && arpCandN < ARP_CAND_CAP; i += stride) {
@@ -2638,64 +2965,115 @@ curl -s -X POST __SITE_URL__/mcp \
       }
     }
     uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
-    gl.useProgram(progPoint.p);
-    setProj(progPoint, opts);
-    gl.uniform1f(progPoint.u.u_pxScale, G.fbW / Math.max(1, G.cssW));
-    gl.uniform1f(progPoint.u.u_maxPt, MAX_PT_SIZE);
-    gl.uniform1i(progPoint.u.u_callId, cid);
-    gl.uniform4fv(progPoint.u.u_twinkle, twinkleBuf);
+    const pxScale = G.fbW / Math.max(1, G.cssW);
+
+    // 1. Resting printed ink dots & witness diamonds -> 4x MSAA Carbon+Ink buffer (NEVER bloomed, ZERO glow!)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progInkPoint.p);
+    setProj(progInkPoint, opts);
+    gl.uniform1f(progInkPoint.u.u_pxScale, pxScale);
+    gl.uniform1f(progInkPoint.u.u_maxPt, MAX_PT_SIZE);
     gl.bindVertexArray(pointVao);
     gl.drawArrays(gl.POINTS, 0, ptCount);
+
+    // 2. STRICT NOTE-ONLY EMISSION: redraw ONLY actively sounded high-register melody/arp vertices into emitFbo
+    for (let k = 0; k < ARP_SLOTS; k++) {
+      const env = twinkleBuf[k * 4 + 2];
+      if (env > 0.01 && twinkleCall[k] === cid && twinkleVert[k] >= 0 && twinkleVert[k] < ptCount) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, emitFbo);
+        if (frameEmitCount === 0) {
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+        frameEmitCount++;
+        gl.disable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.useProgram(progNoteEmit.p);
+        setProj(progNoteEmit, opts);
+        gl.uniform1f(progNoteEmit.u.u_pxScale, pxScale);
+        gl.uniform1f(progNoteEmit.u.u_maxPt, MAX_PT_SIZE);
+        gl.uniform1f(progNoteEmit.u.u_env, env);
+        gl.bindVertexArray(pointVao);
+        gl.drawArrays(gl.POINTS, twinkleVert[k], 1);
+      }
+    }
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
-    gl.useProgram(progTether.p);
-    gl.uniform2f(progTether.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
-    gl.uniform2f(progTether.u.u_dst, dstX, dstY);
-    gl.uniform3f(progTether.u.u_rgb, rgb[0], rgb[1], rgb[2]);
-    gl.uniform1f(progTether.u.u_alpha, alpha);
-    gl.uniform1f(progTether.u.u_hdrScale, HDR_SCALE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFbo || carbonFbo);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progTetherQuad.p);
+    gl.uniform2f(progTetherQuad.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
+    gl.uniform2f(progTetherQuad.u.u_dst, dstX, dstY);
+    gl.uniform2f(progTetherQuad.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progTetherQuad.u.u_widthPx, Math.max(1.0, 1.35 * G.dpr));
+    gl.uniform3f(progTetherQuad.u.u_rgb, rgb[0], rgb[1], rgb[2]);
+    gl.uniform1f(progTetherQuad.u.u_alpha, alpha);
     gl.bindVertexArray(tetherVao);
-    gl.drawArrays(gl.LINE_STRIP, 0, TETHER_N);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, TETHER_N * 2);
   };
 
   G.endFrame = function (dissolve, dt) {
-    const readIdx = trailIdx;
-    const writeIdx = 1 - trailIdx;
-    const tau = plate().film.trail;
-    const decay = !trailPrimed || !tau ? 0 : Math.exp(-Math.max(.001,dt)/tau);
     gl.disable(gl.BLEND);
-    gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
 
-    // Ping-pong HDR feedback trail pass (gentle 1.25 px diffusion + exponential persistence)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
-    gl.useProgram(progTrail.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
-    gl.uniform1i(progTrail.u.u_curr, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[readIdx]);
-    gl.uniform1i(progTrail.u.u_prev, 1);
-    gl.uniform2f(progTrail.u.u_res, G.fbW, G.fbH);
-    gl.uniform1f(progTrail.u.u_dpr, G.dpr);
-    gl.uniform1f(progTrail.u.u_decay, decay);
+    // 1. Resolve 4x MSAA Carbon + Ink buffer -> carbonTex
+    if (msaaFbo) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFbo);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, carbonFbo);
+      gl.blitFramebuffer(0, 0, G.fbW, G.fbH, 0, 0, G.fbW, G.fbH, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
+
     gl.bindVertexArray(vaoQuad);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    trailIdx = writeIdx;
-    trailPrimed = true;
 
-    // Resolve crisp current HDR + diffused trail envelope onto the #101112 plate
+    // 2. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
+    if (frameEmitCount > 0) {
+      const b0 = bloomDown[0], b1 = bloomDown[1];
+      gl.useProgram(progKawaseDown.p);
+      gl.viewport(0, 0, b0.w, b0.h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b0.fbo);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, emitTex); gl.uniform1i(progKawaseDown.u.u_src, 0);
+      gl.uniform2f(progKawaseDown.u.u_texel, 1 / G.fbW, 1 / G.fbH);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      gl.viewport(0, 0, b1.w, b1.h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b1.fbo);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b0.tex); gl.uniform1i(progKawaseDown.u.u_src, 0);
+      gl.uniform2f(progKawaseDown.u.u_texel, 1 / b0.w, 1 / b0.h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      gl.useProgram(progKawaseUp.p);
+      gl.viewport(0, 0, bloomUp.w, bloomUp.h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomUp.fbo);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b1.tex); gl.uniform1i(progKawaseUp.u.u_lo, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b0.tex); gl.uniform1i(progKawaseUp.u.u_hi, 1);
+      gl.uniform2f(progKawaseUp.u.u_texel, 1 / b1.w, 1 / b1.h);
+      gl.uniform1f(progKawaseUp.u.u_wLo, 0.28);
+      gl.uniform1f(progKawaseUp.u.u_wHi, 0.72);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    // 3. Final display resolve: sharp 4x MSAA carbon+ink over exact #101112 + note-only glow
+    gl.viewport(0, 0, G.fbW, G.fbH);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(progResolve.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
-    gl.uniform1i(progResolve.u.u_hdr, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[trailIdx]);
-    gl.uniform1i(progResolve.u.u_trail, 1);
-    gl.uniform2f(progResolve.u.u_res, G.fbW, G.fbH);
-    gl.uniform1f(progResolve.u.u_dpr, G.dpr);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, carbonTex);   gl.uniform1i(progResolve.u.u_carbon, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, emitTex);     gl.uniform1i(progResolve.u.u_emit, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex); gl.uniform1i(progResolve.u.u_bloom, 2);
     gl.uniform1f(progResolve.u.u_invHdrScale, 1 / HDR_SCALE);
-    const bridge = P.REDUCED_MOTION ? 0 : ui.bridge;
-    gl.uniform1f(progResolve.u.u_dissolve, dissolve + .58*bridge);
-    gl.uniform1f(progResolve.u.u_bridge, bridge);
-    gl.bindVertexArray(vaoQuad);
+    gl.uniform1f(progResolve.u.u_hasEmit, frameEmitCount > 0 ? 1.0 : 0.0);
+    gl.uniform1f(progResolve.u.u_dissolve, dissolve);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindVertexArray(null);
   };
@@ -3825,7 +4203,9 @@ curl -s -X POST __SITE_URL__/mcp \
     const pr = arpProfileFor(pl);
     const hasTubes = !!(pr.tubeDriven && typeof pl.getTubeMotion === 'function');
     const manualScrub = hasTubes && pl.getTubeMotion().manual;
-    const canFire = (ui.playing || manualScrub) && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
+    const soundAllowed = !!(ui.captureMode || (audible && audioRunning));
+    const canFire = soundAllowed && (ui.playing || manualScrub) && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
+    if (!soundAllowed) { twinkleBuf.fill(0); }
     if (canFire && (arpCandN > 0 || hasTubes)) {
       buildArpScale(spec, pl);
       const N = arpScaleN;
@@ -3896,7 +4276,7 @@ curl -s -X POST __SITE_URL__/mcp \
       const o = k * 4;
       const age = outSec - twinkleT0[k];
       let env = 0;
-      if (twinkleT0[k] > 0 && twinkleCall[k] >= 0 && age >= 0 && age < 3.0 && !document.hidden && !A.bgSuspended) {
+      if (soundAllowed && twinkleT0[k] > 0 && twinkleCall[k] >= 0 && age >= 0 && age < 3.0 && !document.hidden && !A.bgSuspended) {
         env = evalArpEnv(age, twinkleAtk[k], twinkleHold[k], twinkleTau[k], twinkleV0[k]);
       }
       twinkleBuf[o] = twinkleCall[k];
@@ -4338,6 +4718,11 @@ curl -s -X POST __SITE_URL__/mcp \
   const mcpTestBtn = $('mcpTestBtn'), mcpTestOut = $('mcpTestOut'), mcpPapersListEl = $('mcpPapersList');
   const paperMcpUriEl = $('paperMcpUri'), paperMdLinkEl = $('paperMdLink'), copyPaperMdBtn = $('copyPaperMdBtn');
   const togglePaperViewBtn = $('togglePaperViewBtn'), copyBibBtn = $('copyBibBtn'), openMcpFromNotes = $('openMcpFromNotes');
+  const copyPaperUrlBtn = $('copyPaperUrlBtn'), paperJsonLinkEl = $('paperJsonLink'), paperProvenanceEl = $('paperProvenance');
+  const SITE_TOKEN = '__SITE' + '_URL__';
+  const canonAttr = (document.querySelector('link[rel="canonical"]') || {getAttribute: () => ''}).getAttribute('href') || '';
+  const SITE_BASE = (canonAttr.indexOf(SITE_TOKEN) === 0 || !canonAttr ? 'https://aimath.lookmom.art' : canonAttr).replace(/\/$/, '');
+  const absUrl = (path) => SITE_BASE + '/' + path.replace(/^\//, '');
   const paperMetaGridEl = $('paperMetaGrid'), hostedPaperRenderedEl = $('hostedPaperRendered'), hostedPaperRawEl = $('hostedPaperRaw');
   const PAPERS_BY_ID = new Map();
   try {
@@ -4352,7 +4737,7 @@ curl -s -X POST __SITE_URL__/mcp \
   const metaDateEl = $('metaDate'), metaLabEl = $('metaLab'), metaSysEl = $('metaSys'), suiteNotesLine = $('suiteNotesLine');
   const rsHeadEl = $('rsHead'), rsProdEl = $('rsProd'), rsTapeEl = $('rsTape'), rsMarkEl = $('rsMark');
   const ticksEl = $('ticks'), detentsEl = $('detents'), playheadEl = $('playhead'), ruleEl = $('rule');
-  const playBtn = $('playBtn'), soundBtn = $('soundBtn'), coordNameEl = $('coordName');
+  const playBtn = $('playBtn'), soundBtn = $('soundBtn'), fsBtn = $('fsBtn'), coordNameEl = $('coordName');
   const startBtn = $('startBtn'), startCaption = startBtn.querySelector('.start-s'), startSummaryEl = $('startSummary');
   startBtn.prepend(playBtn.querySelector('.play-icon').cloneNode(true));
   const stageEl = $('stage'), notesEl = $('plateNotes');
@@ -4573,6 +4958,8 @@ curl -s -X POST __SITE_URL__/mcp \
     const mdHref = 'papers/' + pl.id + '.md';
     if (paperMdLinkEl) paperMdLinkEl.href = mdHref;
     if (paperMcpUriEl) paperMcpUriEl.textContent = 'AGENT PAPER · aimath://paper/' + pl.id;
+    if (paperJsonLinkEl) paperJsonLinkEl.href = 'api/papers/' + pl.id + '.json';
+    if (paperProvenanceEl) paperProvenanceEl.textContent = '';
     if (!rec) {
       if (paperMetaGridEl) paperMetaGridEl.textContent = '';
       if (hostedPaperRenderedEl) hostedPaperRenderedEl.innerHTML = '<p>Hosted Markdown paper dossier: <a href="' + mdHref + '">' + mdHref + '</a></p>';
@@ -4582,8 +4969,9 @@ curl -s -X POST __SITE_URL__/mcp \
     if (paperMetaGridEl) {
       const cells = [
         ['PAPER', rec.paper_title],
-        ['DATE · LAB', (rec.date_2 ? rec.date + ' / ' + rec.date_2 : rec.date) + ' · ' + rec.lab],
-        ['SYSTEM', rec.system],
+        ['LAB · SYSTEM', rec.lab + ' · ' + rec.system],
+        ['AI CONTRIBUTION', rec.ai_role],
+        ['RELEASE HISTORY', rec.releases.map(r => r.date + ' · ' + r.event).join(' / ')],
         ['STATUS', rec.status],
         ['FORMALIZATION', rec.formalization],
         ['DOMAIN', rec.domain],
@@ -4591,6 +4979,11 @@ curl -s -X POST __SITE_URL__/mcp \
       paperMetaGridEl.innerHTML = cells.map(([k, v]) =>
         '<div class="pm-cell"><span class="pm-k">' + escHtml(k) + '</span><span class="pm-v">' + escHtml(v || '') + '</span></div>'
       ).join('');
+    }
+    if (paperProvenanceEl) {
+      const links = rec.full_text.map(({label, url}) =>
+        '<a href="' + escHtml(url) + '" target="_blank" rel="noopener">' + escHtml(label) + ' ↗</a>');
+      paperProvenanceEl.innerHTML = 'Independent research summary. Read the originals: ' + links.join(' · ');
     }
     if (hostedPaperRenderedEl) hostedPaperRenderedEl.innerHTML = renderMarkdown(rec.markdown);
     if (hostedPaperRawEl) hostedPaperRawEl.textContent = rec.markdown;
@@ -4607,14 +5000,20 @@ curl -s -X POST __SITE_URL__/mcp \
   function populateMcpPapersList() {
     if (!mcpPapersListEl) return;
     mcpPapersListEl.textContent = '';
-    for (const pl of P.PLATES) {
+    for (const rec of PAPERS_BY_ID.values()) {
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = 'papers/' + pl.id + '.md';
+      a.href = rec.dossier_path;
       a.target = '_blank';
       a.rel = 'noopener';
-      a.textContent = pad2(P.PLATES.indexOf(pl) + 1) + ' · ' + pl.id + '.md ↗';
-      li.appendChild(a);
+      a.textContent = pad2(rec.plate) + ' · ' + rec.paper_title + ' ↗';
+      const j = document.createElement('a');
+      j.href = 'api/papers/' + rec.id + '.json';
+      j.target = '_blank';
+      j.rel = 'noopener';
+      j.className = 'mcp-json-link';
+      j.textContent = 'JSON ↗';
+      li.append(a, j);
       mcpPapersListEl.appendChild(li);
     }
   }
@@ -4664,9 +5063,13 @@ curl -s -X POST __SITE_URL__/mcp \
     const rec = PAPERS_BY_ID.get(plate().id);
     if (rec) copyText(rec.markdown, copyPaperMdBtn);
   });
+  if (copyPaperUrlBtn) copyPaperUrlBtn.addEventListener('click', () => copyText(absUrl('papers/' + plate().id + '.md'), copyPaperUrlBtn));
   if (copyBibBtn) copyBibBtn.addEventListener('click', () => {
     const rec = PAPERS_BY_ID.get(plate().id);
     if (rec && rec.bibtex) copyText(rec.bibtex, copyBibBtn);
+  });
+  mcpOverlay.querySelectorAll('code,pre').forEach((el) => {
+    if (el.textContent.indexOf(SITE_TOKEN) >= 0) el.textContent = el.textContent.split(SITE_TOKEN).join(SITE_BASE);
   });
   document.querySelectorAll('[data-copy-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -4826,7 +5229,7 @@ curl -s -X POST __SITE_URL__/mcp \
     notesLeadEl.textContent = pl.subtitle;
     plateCounterEl.textContent = pad2(idx + 1) + ' / ' + pad2(P.PLATES.length);
     stageEl.setAttribute('aria-label', pl.title + ' — ' + pl.subtitle);
-    notesHeading.textContent = pad2(idx + 1) + ' · ' + pl.title + ' — Notes & Hosted Paper';
+    notesHeading.textContent = pad2(idx + 1) + ' · ' + pl.title + ' — Research dossier';
     document.title = 'What AI Math Looks Like · ' + pl.title;
     syncIndexActive(idx);
     buildRuler(pl);
@@ -4950,9 +5353,31 @@ curl -s -X POST __SITE_URL__/mcp \
   function toggleSound(force) {
     const next = typeof force === 'boolean' ? force : !ui.soundOn;
     ui.userMuted = !next;
+    if (!next) resetArp();
     setSound(next);
     syncButtons();
   }
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function toggleFullscreen() {
+    if (isFullscreen()) {
+      (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+    } else if (stageEl) {
+      const req = stageEl.requestFullscreen || stageEl.webkitRequestFullscreen;
+      if (req) req.call(stageEl).catch?.(() => {});
+    }
+  }
+  function syncFsButton() {
+    if (!fsBtn) return;
+    const on = isFullscreen();
+    fsBtn.setAttribute('aria-pressed', String(on));
+    fsBtn.textContent = on ? 'EXIT FULL' : 'FULLSCREEN';
+    resizeDirty = true;
+    lastDrawn = null;
+  }
+  document.addEventListener('fullscreenchange', syncFsButton);
+  document.addEventListener('webkitfullscreenchange', syncFsButton);
   function syncButtons() {
     const mini = ui.started && !ui.playing;
     const count = P.PLATES.length;
@@ -5021,6 +5446,7 @@ curl -s -X POST __SITE_URL__/mcp \
   startBtn.addEventListener('click', () => togglePlay(true));
   playBtn.addEventListener('click', () => togglePlay());
   soundBtn.addEventListener('click', () => toggleSound());
+  if (fsBtn) fsBtn.addEventListener('click', () => toggleFullscreen());
   const stepPlate = (dir) => {
     const n = P.PLATES.length;
     const base = ui.trans.active ? ui.trans.target : ui.idx;
@@ -5068,6 +5494,9 @@ curl -s -X POST __SITE_URL__/mcp \
       if (!e.repeat) togglePlay();
     } else if (e.key === 's' || e.key === 'S') {
       toggleSound();
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
     } else if (e.key === 'r' || e.key === 'R') {
       resetPlate();
     } else if (e.key === 'm' || e.key === 'M') {
@@ -5235,8 +5664,12 @@ curl -s -X POST __SITE_URL__/mcp \
       c.fillText(out,x,Math.round(Math.max(25,Math.min(this.bottom,y))));
     },
     caption(formula,comment,color,fade=1) {
-      this.label(formula,this.left,33,ink);
-      this.label(comment,this.left,33+this.step,color,.62+.38*fade);
+      const c=this.ctx, baseFont=c.font;
+      c.font=(this.small ? 11 : 12.5)+face;
+      this.label(formula,this.left,31,ink,0.96,false,this.right-this.left);
+      c.font=(this.small ? 9.5 : 10.5)+face;
+      this.label(comment,this.left,31+(this.small ? 15 : 17),color,.72+.28*fade,false,this.right-this.left);
+      c.font=baseFont;
     },
     at(v,points,i) {
       return project(v,points[i],points[i+1],points[i+2],this.point);
@@ -5466,7 +5899,7 @@ curl -s -X POST __SITE_URL__/mcp \
       draw(pl,0);
       return pl.getDebugMetrics();
     },
-    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false) {
+    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false, scoredAudio = true) {
       if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
       const pl = plate();
       pl.film.seek(seconds);
@@ -5476,12 +5909,14 @@ curl -s -X POST __SITE_URL__/mcp \
       preview = false;
       lensBlend = 1;
       if (clearTrails) { resetArp(); G.clearTrails(); }
-      const wasPlaying = ui.playing, wasTrans = ui.trans.active;
+      const wasPlaying = ui.playing, wasTrans = ui.trans.active, wasCap = ui.captureMode;
       ui.playing = true;
       ui.trans.active = dissolve < 1;
+      ui.captureMode = !!scoredAudio;
       draw(pl, dt, seconds * 1000);
       ui.playing = wasPlaying;
       ui.trans.active = wasTrans;
+      ui.captureMode = wasCap;
     },
     setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
     getScopeState: () => Object.assign({}, lastScope),

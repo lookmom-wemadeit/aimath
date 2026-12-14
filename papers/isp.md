@@ -11,6 +11,10 @@ date_2: null
 lab: "Anthropic"
 lab_code: "ANTHROPIC"
 system: "Research Claude"
+ai_role: "Anthropic credits an internal Claude research model with the proof and write-up. The release documents differences between the manuscript and its Lean development."
+releases:
+  - {"date":"2026-11-14","event":"Proof produced according to the AI-use statement"}
+  - {"date":"2026-12-02","event":"Public release of manuscript and Lean development"}
 authors:
   - "Claude (Anthropic)"
 venue: "Preprint and Lean 4 formalization in the repository anthropics/formal-math, folder isp-hilbert-spaces (PR 72); unrefereed"
@@ -41,6 +45,8 @@ One-line result: a contraction T on l^2(N, C) (||T|| <= 1) whose only closed inv
 | Plate date | 2026-12-02 |
 | Venue | anthropics/formal-math, folder isp-hilbert-spaces (Apache-2.0) |
 | Paper (5 pp.) | https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf |
+| Full text · PDF | https://raw.githubusercontent.com/anthropics/formal-math/main/isp-hilbert-spaces/paper.pdf |
+| Full text · TeX | https://raw.githubusercontent.com/anthropics/formal-math/main/isp-hilbert-spaces/paper.tex |
 | LaTeX source | https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.tex |
 | Deviations audit | https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/DEVIATIONS.md |
 | Lean statement | https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/Statement.lean |

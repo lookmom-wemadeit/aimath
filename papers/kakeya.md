@@ -11,6 +11,10 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F079"
+ai_role: "OpenAI attributes the result to an unnamed internal model. The repository separately supplies six Lean targets."
+releases:
+  - {"date":"2026-10-25","event":"Manuscript date"}
+  - {"date":"2026-10-26","event":"OpenAI Math release, family 079"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 079); manuscript dated 2026-10-25, released 2026-10-26; unrefereed"
@@ -41,6 +45,11 @@ One-line result: for the half-wave propagator on $\mathbb{R}^n$ ($n \ge 2$) the 
 | Author | `OpenAI` (unnamed internal model; no individual human authors listed) |
 | Preprint directory | `preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/` (contains `README.md`, `paper.pdf`, `build/paper.tex`, `build/sections/*.tex`, `build/bibliography.bib`, `build/figures/`) |
 | Preprint URL | https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026 |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/build/paper.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/079.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Companion preprint (same family) | *Critical local smoothing for the three-dimensional wave equation* (2026-09-24) |
 | Lean statements | `lean/ComparatorChallenges/LocalSmoothing.lean` (143 lines, 6 targets); prose summary in `lean/docs/079.md` |
 | Release record | `history.md`, 2026-10-26 |

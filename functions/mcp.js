@@ -1,5 +1,5 @@
 // Stateless Streamable HTTP MCP server for aimath.lookmom.art (Cloudflare Pages Function, no dependencies).
-import { SITE_URL, PLATES, PAPERS, LLMS_TXT } from './_data.js';
+import { SITE_URL, PLATES, PAPERS, PAPER_INDEX, SECTIONS, LLMS_TXT } from './_data.js';
 
 const SERVER_INFO = { name: 'aimath-lookmom', version: '1.0.0' };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -14,25 +14,15 @@ const CORS = {
   'Access-Control-Max-Age': '86400',
 };
 
-const SECTIONS = {
-  metadata: 'Metadata & Primary Sources',
-  abstract: 'Abstract & Main Result',
-  theorems: 'Formal Mathematical Statements',
-  proof: 'Proof & Construction Architecture',
-  formalization: 'Formalization & Verification Status',
-  witness: 'In-Browser Witness & Illustration',
-  caveats: 'Caveats & Scope Boundaries',
-  bibtex: 'BibTeX',
-};
-
 const INSTRUCTIONS =
-  'aimath.lookmom.art presents 13 plates of AI-assisted mathematics, in chronological order: ' +
-  PLATES.map((p) => `${p.plate}. ${p.id} (${p.date}, ${p.lab_code})`).join('; ') + '. ' +
-  'Each plate has a structured record (get_plate) and a Markdown dossier (get_paper) with sections: ' +
+  'aimath.lookmom.art is a research index of 13 AI-assisted mathematics results, in chronological order; the plates are only illustrations of them. ' +
+  'Start with list_papers (or resource aimath://papers): it gives each real paper title, dated release events, one-line result, AI role and primary sources (including original full text). ' +
+  'Treat results as reported claims, not conclusions of the illustrations. Cite original manuscripts and distinguish dates of publication, revisions and proof releases. ' +
+  'Each paper has JSON (get_paper with format "json", or /api/papers/{id}.json) and a Markdown dossier (get_paper) with sections: ' +
   Object.keys(SECTIONS).join(', ') + '. ' +
-  'Tools: list_plates (filter by lab/year/peer_reviewed/formalized), get_plate, get_paper, search_papers (ranked full-text), ' +
-  'compare_plates (side-by-side), get_citations (bibtex/markdown/json). Resources: aimath://index, aimath://plates, aimath://paper/{id}. ' +
-  'Prompts: brief_plate, compare_breakthroughs, verify_witness. Check each plate\'s peer_reviewed and formalization fields before treating a result as established.';
+  'Tools: list_papers and list_plates (filter by lab/year/peer_reviewed/formalized), get_paper, get_plate, search_papers (ranked full-text over results, releases, sources and dossiers), ' +
+  'compare_plates (side-by-side), get_citations (bibtex/markdown/json). Resources: aimath://papers, aimath://index, aimath://plates, aimath://paper/{id}. ' +
+  'Prompts: brief_plate, compare_breakthroughs, verify_witness. Check each paper\'s peer_reviewed and formalization fields and caveats section before treating a result as established.';
 
 // ---------- helpers ----------
 function json(body, status = 200, extra = {}) {
@@ -69,14 +59,15 @@ function isFormalized(p) {
   return !!p.formalization && !/^\s*(none|no\b|not\b|n\/a)/i.test(p.formalization);
 }
 
-function filterPlates(args) {
-  let out = PLATES;
+function filterPlates(args, records = PLATES) {
+  let out = records;
   if (args.lab) {
     const l = String(args.lab).toLowerCase();
     out = out.filter((p) => p.lab_code.toLowerCase().includes(l) || p.lab.toLowerCase().includes(l));
   }
   if (args.year !== undefined && args.year !== null && args.year !== '') {
-    out = out.filter((p) => p.date.startsWith(String(args.year)) || (p.date_2 && p.date_2.startsWith(String(args.year))));
+    const year = String(args.year);
+    out = out.filter((p) => p.releases.some((r) => r.date.slice(0, 4) === year));
   }
   if (typeof args.peer_reviewed === 'boolean') out = out.filter((p) => p.peer_reviewed === args.peer_reviewed);
   if (typeof args.formalized === 'boolean') out = out.filter((p) => isFormalized(p) === args.formalized);
@@ -84,9 +75,9 @@ function filterPlates(args) {
 }
 
 const summary = (p) => ({
-  id: p.id, plate: p.plate, title: p.title, date: p.date, lab: p.lab, lab_code: p.lab_code, system: p.system,
-  domain: p.domain, status: p.status, peer_reviewed: p.peer_reviewed, formalization: p.formalization,
-  paper_url: p.paper_url, plate_url: p.plate_url, dossier_url: p.dossier_url, mcp_resource: p.mcp_resource,
+  id: p.id, plate: p.plate, title: p.title, paper_title: p.paper_title, date: p.date, lab: p.lab, lab_code: p.lab_code, system: p.system,
+  result: p.result, ai_role: p.ai_role, domain: p.domain, status: p.status, peer_reviewed: p.peer_reviewed, formalization: p.formalization,
+  paper_url: p.paper_url, plate_url: p.plate_url, dossier_url: p.dossier_url, paper_json_url: p.paper_json_url, mcp_resource: p.mcp_resource,
 });
 
 // Splits a dossier into { frontmatter, sections: [{ heading, body }] } on H2 headings.
@@ -111,6 +102,23 @@ function dossier(id) {
   return (parsed[id] ||= parseDossier(PAPERS[id] || ''));
 }
 
+const record = (p) => PAPER_INDEX.papers[p.plate - 1];
+
+// Single-paper JSON: index record + bibtex + section bodies (from the already-parsed dossier), optionally one section only.
+function paperJson(p, only) {
+  const d = dossier(p.id);
+  const sections = {};
+  for (const [key, heading] of Object.entries(SECTIONS)) {
+    if (!only || key === only) sections[key] = d.sections.find((s) => s.heading === heading).body;
+  }
+  return { ...record(p), bibtex: p.bibtex, sections };
+}
+
+// The dossier already contains AI attribution, dated events and all source links.
+function evidence(p) {
+  return p.paper_title + ' — ' + p.status + '\nSource: ' + p.paper_url;
+}
+
 const text = (t, structured) => ({ content: [{ type: 'text', text: t }], ...(structured !== undefined ? { structuredContent: structured } : {}) });
 const jsonText = (o) => JSON.stringify(o, null, 2);
 
@@ -120,23 +128,37 @@ const plateRef = {
   plate: { type: 'integer', minimum: 1, maximum: 13, description: 'Chronological plate number 1..13 (alternative to id).' },
 };
 
+const filters = {
+  type: 'object',
+  properties: {
+    lab: { type: 'string', description: 'Lab name or code, e.g. deepmind, openai, anthropic.' },
+    year: { type: ['integer', 'string'], description: 'Year of any recorded release event, including revisions.' },
+    peer_reviewed: { type: 'boolean' },
+    formalized: { type: 'boolean', description: 'Some formalization is reported; read formalization for coverage and exceptions.' },
+  },
+};
+
 const TOOLS = [
   {
-    name: 'list_plates',
-    description: 'List the 13 plates in chronological order with key facts; optionally filter by lab, year, peer-review status or formalization.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        lab: { type: 'string', description: 'Lab name or code substring, e.g. "deepmind", "openai", "anthropic".' },
-        year: { type: ['integer', 'string'], description: 'Publication year, e.g. 2026.' },
-        peer_reviewed: { type: 'boolean' },
-        formalized: { type: 'boolean', description: 'True: only plates with some machine-checked formalization.' },
-      },
+    name: 'list_papers',
+    description: 'Start here for papers and releases: titles, claims, AI roles, dated events, verification status and links to the original texts. Filter by lab, year, peer review or formalization.',
+    inputSchema: filters,
+    annotations: { readOnlyHint: true },
+    run(args) {
+      const papers = filterPlates(args, PAPER_INDEX.papers);
+      const out = { count: papers.length, papers };
+      return text(jsonText(out), out);
     },
+  },
+  {
+    name: 'list_plates',
+    description: 'List the chronological visual plates and corresponding research, with optional filters.',
+    inputSchema: filters,
     annotations: { readOnlyHint: true },
     run(args) {
       const plates = filterPlates(args).map(summary);
-      return text(jsonText({ count: plates.length, plates }), { count: plates.length, plates });
+      const out = { count: plates.length, plates };
+      return text(jsonText(out), out);
     },
   },
   {
@@ -151,7 +173,7 @@ const TOOLS = [
   },
   {
     name: 'get_paper',
-    description: 'Get the agent-friendly Markdown dossier of a plate, whole or one section.',
+    description: 'Get the agent-friendly Markdown dossier of a paper, whole or one section; format "json" returns the paper record with bibtex and section bodies instead.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -161,6 +183,7 @@ const TOOLS = [
           enum: ['full', ...Object.keys(SECTIONS)],
           description: 'full (default) | metadata | abstract | theorems | proof | formalization | witness | caveats | bibtex',
         },
+        format: { type: 'string', enum: ['markdown', 'json'], default: 'markdown', description: 'json: same record as /api/papers/{id}.json (with only the requested section when section is not full).' },
       },
     },
     annotations: { readOnlyHint: true },
@@ -169,9 +192,15 @@ const TOOLS = [
       const md = PAPERS[p.id];
       if (!md) throw new ToolError(`No dossier available for "${p.id}".`);
       const sec = args.section ? String(args.section).toLowerCase() : 'full';
+      const fmt = args.format ? String(args.format).toLowerCase() : 'markdown';
+      if (fmt !== 'markdown' && fmt !== 'json') throw new ToolError('Unknown format. Use markdown or json.');
+      if (sec !== 'full' && !Object.hasOwn(SECTIONS, sec)) throw new ToolError(`Unknown section "${args.section}". Use one of: full, ${Object.keys(SECTIONS).join(', ')}.`);
+      if (fmt === 'json') {
+        const o = paperJson(p, sec === 'full' ? null : sec);
+        return text(jsonText(o), o);
+      }
       if (sec === 'full') return text(md);
       const heading = SECTIONS[sec];
-      if (!heading) throw new ToolError(`Unknown section "${args.section}". Use one of: full, ${Object.keys(SECTIONS).join(', ')}.`);
       const d = dossier(p.id);
       const s = d.sections.find((x) => x.heading === heading);
       if (!s) throw new ToolError(`Section "${heading}" not found in dossier "${p.id}".`);
@@ -181,7 +210,7 @@ const TOOLS = [
   },
   {
     name: 'search_papers',
-    description: 'Case-insensitive multi-term full-text search across all dossiers; returns ranked plates with matched sections and context snippets.',
+    description: 'Search papers and releases. Exact titles and ids come first, then coverage of distinct query terms and relevance of matching sections.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -193,46 +222,57 @@ const TOOLS = [
     },
     annotations: { readOnlyHint: true },
     run(args) {
-      const terms = [...new Set(String(args.query || '').toLowerCase().split(/[\s,;]+/).filter((t) => t.length > 0))];
+      const normalize = (value) => value.toLowerCase().replace(/[’‘]/g, "'").trim();
+      const query = normalize(String(args.query || ''));
+      const terms = [...new Set(query.split(/[\s,;]+/).filter(Boolean))];
       if (!terms.length) throw new ToolError('"query" must contain at least one term.');
       const limit = Math.min(Math.max(parseInt(args.limit, 10) || 5, 1), PLATES.length);
       const results = [];
       for (const p of filterPlates({ lab: args.lab })) {
         const d = dossier(p.id);
-        const units = [{ heading: 'Frontmatter', body: d.front }, ...d.sections];
+        const units = [
+          { heading: 'Result', body: p.result + '\n' + p.ai_role },
+          { heading: 'Releases', body: p.releases.map((r) => r.date + ': ' + r.event).join('\n') },
+          { heading: 'Frontmatter', body: d.front },
+          ...d.sections,
+        ];
         const matched = [];
-        let score = 0;
-        const titleHay = `${p.id} ${p.title} ${p.system} ${p.domain}`.toLowerCase();
-        for (const t of terms) if (titleHay.includes(t)) score += 10;
+        const title = normalize(p.paper_title), companion = normalize(p.paper_title_2 || '');
+        const exact = query === p.id || query === title || query === companion;
         const seen = new Set();
+        let score = 0;
+        const titleHay = [p.id, title, companion, normalize(p.title), normalize(p.system), normalize(p.domain)].join(' ');
+        for (const term of terms) {
+          if (titleHay.includes(term)) { score += 10; seen.add(term); }
+        }
         for (const u of units) {
           const lines = u.body.split('\n');
           let secScore = 0;
           const snippets = [];
           for (const line of lines) {
-            const low = line.toLowerCase();
+            const low = normalize(line);
             let ls = 0;
             for (const t of terms) {
-              let i = low.indexOf(t);
-              while (i !== -1) { ls++; i = low.indexOf(t, i + t.length); }
+              if (low.includes(t)) { ls++; seen.add(t); }
             }
             if (!ls) continue;
-            for (const t of terms) if (low.includes(t)) seen.add(t);
-            secScore += ls + (u.heading === 'Abstract & Main Result' ? 0.5 * ls : 0);
-            if (snippets.length < 2) snippets.push({ ls, text: snippet(line, terms) });
+            secScore += ls + (u.heading === 'Abstract & Main Result' || u.heading === 'Result' ? 0.5 * ls : 0);
+            if (snippets.length < 2) snippets.push(snippet(line, terms));
           }
-          if (secScore > 0) { matched.push({ section: u.heading, score: secScore, snippets: snippets.map((s) => s.text) }); score += secScore; }
+          if (secScore > 0) { matched.push({ section: u.heading, score: secScore, snippets }); score += secScore; }
         }
         if (!matched.length && score === 0) continue;
-        score += seen.size * 20; // reward covering more distinct terms
         matched.sort((a, b) => b.score - a.score);
         results.push({
-          id: p.id, plate: p.plate, title: p.title, lab_code: p.lab_code, dossier_url: p.dossier_url,
+          id: p.id, plate: p.plate, title: p.title, paper_title: p.paper_title, date: p.date, lab_code: p.lab_code, result: p.result,
+          exact_match: exact, status: p.status, peer_reviewed: p.peer_reviewed,
+          dossier_url: p.dossier_url, paper_json_url: p.paper_json_url,
           score: Math.round(score * 10) / 10, terms_matched: [...seen], best_section: matched[0] ? matched[0].section : null,
           matches: matched.slice(0, 3).map((m) => ({ section: m.section, snippets: m.snippets })),
         });
       }
-      results.sort((a, b) => b.score - a.score || a.plate - b.plate);
+      results.sort((a, b) => b.exact_match - a.exact_match || b.terms_matched.length - a.terms_matched.length ||
+        b.score - a.score || a.plate - b.plate);
       const top = results.slice(0, limit);
       const out = { query: args.query, total_matches: results.length, results: top };
       return text(jsonText(out), out);
@@ -253,8 +293,9 @@ const TOOLS = [
       const plates = resolveSet(args);
       const rows = plates.map((p) => ({
         id: p.id, plate: p.plate, date: p.date, date_2: p.date_2, lab: p.lab, system: p.system, domain: p.domain,
+        paper_title: p.paper_title, result: p.result, ai_role: p.ai_role, releases: p.releases,
         venue: p.venue, peer_reviewed: p.peer_reviewed, formalization: p.formalization, status: p.status,
-        paper_url: p.paper_url, paper_url_2: p.paper_url_2, doi: p.doi, arxiv: p.arxiv,
+        paper_url: p.paper_url, paper_url_2: p.paper_url_2, doi: p.doi, arxiv: p.arxiv, paper_json_url: p.paper_json_url,
       }));
       const esc = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
       const table = [
@@ -284,6 +325,7 @@ const TOOLS = [
       const cites = plates.map((p) => ({
         id: p.id, plate: p.plate, title: p.paper_title, authors: p.authors, venue: p.venue, date: p.date, url: p.paper_url,
         doi: p.doi, arxiv: p.arxiv, second_title: p.paper_title_2, second_url: p.paper_url_2, second_date: p.date_2,
+        result: p.result, releases: p.releases, sources: p.sources, paper_json_url: p.paper_json_url,
       }));
       if (format === 'json') return text(jsonText({ count: cites.length, citations: cites }), { count: cites.length, citations: cites });
       if (format === 'markdown') {
@@ -324,16 +366,18 @@ function resolveSet(args) {
 // ---------- resources ----------
 function listResources() {
   return [
+    { uri: 'aimath://papers', name: 'AI-Math paper index', description: 'Research entry point: all 13 papers with titles, dated releases, results, AI role and sources (same as /api/papers.json).', mimeType: 'application/json' },
     { uri: 'aimath://index', name: 'AI-Math index (llms.txt)', description: 'Site overview for agents.', mimeType: 'text/markdown' },
     { uri: 'aimath://plates', name: 'All plates', description: 'Structured records of all 13 plates.', mimeType: 'application/json' },
     ...PLATES.map((p) => ({
-      uri: p.mcp_resource, name: `Plate ${p.plate}: ${p.title}`,
-      description: `${p.lab_code}, ${p.date}, ${p.system}. Markdown dossier.`, mimeType: 'text/markdown',
+      uri: p.mcp_resource, name: p.paper_title,
+      description: `"${p.paper_title}" (${p.lab_code}, ${p.date}, ${p.system}): ${p.result} Markdown dossier.`, mimeType: 'text/markdown',
     })),
   ];
 }
 
 function readResource(uri) {
+  if (uri === 'aimath://papers') return { uri, mimeType: 'application/json', text: JSON.stringify(PAPER_INDEX, null, 2) };
   if (uri === 'aimath://index') return { uri, mimeType: 'text/markdown', text: LLMS_TXT };
   if (uri === 'aimath://plates') return { uri, mimeType: 'application/json', text: JSON.stringify(PLATES, null, 2) };
   const m = /^aimath:\/\/paper\/([^/?#]+)$/.exec(uri || '');
@@ -349,7 +393,7 @@ const PROMPTS = [
     arguments: [{ name: 'id', description: 'Plate id, e.g. "kakeya".', required: true }],
     build(a) {
       const p = findPlate({ id: a.id });
-      return [`Write a concise, mathematically precise briefing on plate ${p.plate} (${p.title}). Cover the exact claim, who proved it with what system, peer-review and formalization status, and the scope limits. Use only the dossier below.\n\n${PAPERS[p.id]}`];
+      return [`Brief a researcher on the paper below. Distinguish the claim, human and AI contributions, release history, proof method, verification scope and peer review. Cite the original sources and flag unresolved issues. Do not treat the illustration as proof.\n\n${PAPERS[p.id]}`];
     },
   },
   {
@@ -362,7 +406,7 @@ const PROMPTS = [
     build(a) {
       const ids = a.ids ? String(a.ids).split(',').map((s) => s.trim()).filter(Boolean) : [];
       const plates = resolveSet({ ids, lab: a.lab });
-      const body = plates.map((p) => `# Plate ${p.plate}: ${p.id}\n${PAPERS[p.id]}`).join('\n\n---\n\n');
+      const body = plates.map((p) => `# Plate ${p.plate}: ${p.id}\n${evidence(p)}\n\n${PAPERS[p.id]}`).join('\n\n---\n\n');
       return [`Compare these ${plates.length} results: type of mathematics, role of the AI system, strength of evidence (peer review, formalization), and what remains unverified. End with a ranked table of verification strength. Use only the dossiers below.\n\n${body}`];
     },
   },
@@ -374,7 +418,7 @@ const PROMPTS = [
       const p = findPlate({ id: a.id });
       const d = dossier(p.id);
       const pick = (h) => (d.sections.find((s) => s.heading === h) || { body: '' }).body;
-      return [`Design a step-by-step procedure to independently verify the witness for plate ${p.plate} (${p.title}). State which claim the witness actually certifies, what it does not, and how to reproduce the check outside the browser.\n\n## ${SECTIONS.theorems}\n${pick(SECTIONS.theorems)}\n\n## ${SECTIONS.witness}\n${pick(SECTIONS.witness)}\n\n## ${SECTIONS.formalization}\n${pick(SECTIONS.formalization)}\n\n## ${SECTIONS.caveats}\n${pick(SECTIONS.caveats)}`];
+      return [`Design a step-by-step procedure to independently verify the witness for plate ${p.plate} (${p.title}). State which claim the witness actually certifies, what it does not, and how to reproduce the check outside the browser.\n\n${evidence(p)}\n\n## ${SECTIONS.theorems}\n${pick(SECTIONS.theorems)}\n\n## ${SECTIONS.witness}\n${pick(SECTIONS.witness)}\n\n## ${SECTIONS.formalization}\n${pick(SECTIONS.formalization)}\n\n## ${SECTIONS.caveats}\n${pick(SECTIONS.caveats)}`];
     },
   },
 ];
@@ -455,7 +499,7 @@ function card() {
   return {
     name: SERVER_INFO.name,
     version: SERVER_INFO.version,
-    description: 'Read-only MCP server for the 13 plates of AI-assisted mathematics at aimath.lookmom.art.',
+    description: 'Read-only MCP server for the research behind 13 AI-assisted mathematics results at aimath.lookmom.art. Start with list_papers or aimath://papers; the plates are illustrations.',
     endpoint: ENDPOINT,
     transport: 'streamable-http (stateless, JSON responses)',
     protocolVersions: PROTOCOLS,
@@ -464,10 +508,11 @@ function card() {
     resources: listResources().map((r) => r.uri),
     resource_templates: ['aimath://paper/{id}'],
     prompts: PROMPTS.map((p) => ({ name: p.name, description: p.description })),
-    docs: { llms_txt: SITE_URL + '/llms.txt', plates_json: SITE_URL + '/api/plates.json' },
+    papers: PLATES.map((p) => ({ id: p.id, paper_title: p.paper_title, date: p.date, result: p.result, paper_json_url: p.paper_json_url })),
+    docs: { papers_json: SITE_URL + '/api/papers.json', paper_json: SITE_URL + '/api/papers/{id}.json', llms_txt: SITE_URL + '/llms.txt', plates_json: SITE_URL + '/api/plates.json' },
     client_examples: {
       curl_initialize: `curl -s ${ENDPOINT} -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'`,
-      curl_tool: `curl -s ${ENDPOINT} -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_papers","arguments":{"query":"kakeya sets","limit":3}}}'`,
+      curl_tool: `curl -s ${ENDPOINT} -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_papers","arguments":{}}}'`,
       claude_code: `claude mcp add --transport http aimath ${ENDPOINT}`,
       generic_client_config: { mcpServers: { aimath: { type: 'http', url: ENDPOINT } } },
     },

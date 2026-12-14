@@ -11,6 +11,10 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F383"
+ai_role: "OpenAI attributes the argument to an unnamed internal model. Independent checks of the four abc challenges report different outcomes for the kernel and Comparator."
+releases:
+  - {"date":"2026-12-11","event":"Manuscript date"}
+  - {"date":"2026-12-12","event":"OpenAI Math release, family 383; independent audit updated"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 383); manuscript dated 2026-12-11, released 2026-12-12; unrefereed"
@@ -41,6 +45,11 @@ One-line result: an effective abc inequality $c \le \max\{\operatorname{tow}_6(1
 | Author | `OpenAI` (unnamed internal model) |
 | Preprint directory | `preprints/The-abc-conjecture-December-11-2026/` (`README.md`, `paper.pdf`, `build/main.tex`, 7,129 lines) |
 | Preprint URL | https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026 |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/The-abc-conjecture-December-11-2026/build/main.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/The-abc-conjecture-December-11-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/383.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Same family | *Vojta's conjecture and strong Bombieri-Lang*; *Effective Zilber-Pink for mixed Shimura varieties* |
 | Lean documentation | `lean/docs/383.md` (14 Comparator links for the family, 4 for abc) |
 | Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/abc/ , updated 2026-12-12 21:39 UTC |

@@ -11,6 +11,11 @@ date_2: "2025-05-14"
 lab: "Google DeepMind"
 lab_code: "DEEPMIND"
 system: "AlphaEvolve (Gemini)"
+ai_role: "Gemini models proposed program edits. AlphaEvolve evaluated them and evolved the search programs for both constructions."
+releases:
+  - {"date":"2025-05-14","event":"Launch announcement, technical report and results repository"}
+  - {"date":"2025-06-16","event":"arXiv v1 of the technical report"}
+  - {"date":"2025-11-03","event":"Separate companion study, arXiv v1"}
 authors:
   - "Alexander Novikov"
   - "Ngan Vu"
@@ -59,6 +64,8 @@ One-line result: a Gemini-driven evolutionary coding agent produced a kissing co
 | Title on arXiv and in the PDF | AlphaEvolve: A coding agent for scientific and algorithmic discovery |
 | Title on the launch blog post and the plate | AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms |
 | Paper | https://arxiv.org/abs/2506.13131 |
+| Full text · PDF | https://arxiv.org/pdf/2506.13131 |
+| Companion preprint | https://arxiv.org/abs/2511.02864 |
 | Blog | https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/ |
 | Witness repository | https://github.com/google-deepmind/alphaevolve_results (Apache-2.0 code, CC-BY-4.0 data), notebook `mathematical_results.ipynb` |
 | Companion study | Georgiev, Gomez-Serrano, Tao, Wagner, "Mathematical exploration and discovery at scale", arXiv:2511.02864 (v1 2025-11-03; PNAS 2026, doi 10.1073/pnas.2536158123); problem repository https://github.com/google-deepmind/alphaevolve_repository_of_problems |

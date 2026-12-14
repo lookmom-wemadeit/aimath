@@ -11,6 +11,11 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F382"
+ai_role: "OpenAI attributes the result to an unnamed internal model. The independent Lean audit covers specific statements and excludes the decidability consequence."
+releases:
+  - {"date":"2026-12-09","event":"Manuscript date"}
+  - {"date":"2026-12-11","event":"Preprint edition"}
+  - {"date":"2026-12-12","event":"OpenAI Math release, family 382; independent audit updated"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 382); manuscript dated 2026-12-09, edition 2026-12-11, released 2026-12-12; unrefereed"
@@ -41,6 +46,11 @@ One-line result: for every $z \in \mathbb{C}^m$, $\operatorname{trdeg}_\mathbb{Q
 | Author | `OpenAI` (unnamed internal model) |
 | Preprint directory | `preprints/Schanuels-conjecture-December-11-2026/` (`README.md`, `paper.pdf`, `build/main.tex`, 1,877 lines) |
 | Preprint URL | https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026 |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/Schanuels-conjecture-December-11-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/Schanuels-conjecture-December-11-2026/build/main.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/Schanuels-conjecture-December-11-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/382.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Dependencies | Family 382: *Monodromy and algebraic relations among periods*, *Adelic comparison for tensors and Hodge filtrations*, *Arithmetic tensor geometry* |
 | Lean documentation | `lean/docs/382.md` |
 | Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/schanuel/ , updated 2026-12-12 22:01 UTC |

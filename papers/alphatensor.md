@@ -11,6 +11,10 @@ date_2: null
 lab: "Google DeepMind"
 lab_code: "DEEPMIND"
 system: "AlphaTensor"
+ai_role: "AlphaTensor used deep reinforcement learning to search for tensor decompositions. The team checked each proposed algorithm by contraction."
+releases:
+  - {"date":"2022-10-05","event":"Nature online publication"}
+  - {"date":"2022-10-06","event":"Nature print issue"}
 authors:
   - "Alhussein Fawzi"
   - "Matej Balog"
@@ -55,6 +59,7 @@ One-line result: a deep reinforcement-learning agent found a decomposition of th
 | PubMed / PMC | 36198780 / PMC9534758 |
 | Peer review | Yes (Nature; named reviewers include G. Ballard, J. Ellenberg, L.-H. Lim, M. Littman) |
 | Paper | https://www.nature.com/articles/s41586-022-05172-4 |
+| Full text · HTML | https://pmc.ncbi.nlm.nih.gov/articles/PMC9534758/ |
 | Code and witnesses | https://github.com/google-deepmind/alphatensor (Apache-2.0 code, CC-BY-4.0 data) |
 
 Repository layout relevant to verification: `algorithms/factorizations_f2.npz`, `algorithms/factorizations_r.npz`, `algorithms/explore_factorizations.ipynb`, `nonequivalence/alphatensor_14236_factorizations.npz`, `benchmarking/`, `recombination/`.

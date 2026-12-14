@@ -11,6 +11,11 @@ date_2: null
 lab: "Google DeepMind"
 lab_code: "DEEPMIND"
 system: "Gemini 4 / Aletheia 2 (with the Cogentic harness)"
+ai_role: "Pagano reports that Gemini 4 in Cogentic developed the core argument and formalized it in Lean. Aletheia 2 helped generalize the ideas and revise the exposition."
+releases:
+  - {"date":"2026-12-02","event":"Research index listing"}
+  - {"date":"2026-12-03","event":"Dated manuscript and initial repository release"}
+  - {"date":"2026-12-12","event":"Lean archives released"}
 authors:
   - "Carlo Pagano"
 venue: "Preprint and Lean 4 release, google-deepmind/superhuman (cohen_lenstra); 191-page PDF dated 2026-12-03"
@@ -41,6 +46,9 @@ One-line result: the average size of the 5-torsion subgroup Cl(K)[5] over imagin
 | Peer review | No (unrefereed preprint). The plate states: the release is awaiting peer review |
 | DOI / arXiv | none assigned as of 2026-12-13 (the paper states a planned arXiv upload after exposition polish) |
 | Paper (191-page PDF) | https://github.com/google-deepmind/superhuman/blob/main/cohen_lenstra/average_5_torsion.pdf |
+| Full text · PDF | https://raw.githubusercontent.com/google-deepmind/superhuman/main/cohen_lenstra/average_5_torsion.pdf |
+| Release notes | https://raw.githubusercontent.com/google-deepmind/superhuman/main/cohen_lenstra/README.md |
+| Companion · second moment of 3-torsion | https://raw.githubusercontent.com/google-deepmind/superhuman/main/cohen_lenstra/second_moment_3_torsion.pdf |
 | Release directory | https://github.com/google-deepmind/superhuman/tree/main/cohen_lenstra |
 | Index entry | https://github.com/google-research/google-research/blob/master/cogentic_research_papers/README.md |
 | Companion PDF | `second_moment_3_torsion.pdf` in the same directory: the second moment of the 3-torsion in class groups of quadratic fields is bounded |

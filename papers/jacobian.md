@@ -11,6 +11,12 @@ date_2: "2026-07-20"
 lab: "Anthropic"
 lab_code: "ANTHROPIC"
 system: "Claude Fable 5"
+ai_role: "The announcement credits Claude Fable 5 with finding the map in response to a question from Akhil Mathew. The formal verifications are separate works."
+releases:
+  - {"date":"2026-07-19","event":"Discovery date used in the atlas"}
+  - {"date":"2026-07-20","event":"Announcement citation date, Isabelle AFP entry and Lean submission"}
+  - {"date":"2026-07-26","event":"Lean contribution merged"}
+  - {"date":"2026-07-31","event":"Gao follow-up"}
 authors:
   - "Levent Alpöge"
 venue: "Announcement on X (19-20 July 2026); formal verification in the Archive of Formal Proofs (Isabelle/HOL), entry Jacobian_Counterexample, 20 July 2026"
@@ -41,7 +47,7 @@ One-line result: an explicit polynomial map F : Q^3 -> Q^3 of degrees (7, 6, 4) 
 | Announcement URL | https://x.com/__alpoge__/status/2079028340955197566 |
 | Isabelle/HOL entry | Archive of Formal Proofs, Jacobian_Counterexample (BSD licence), authors Arthur Freitas Ramos, David Barros Hulak, Ruy Jose Guerra Barretto de Queiroz |
 | AFP entry URL | https://isa-afp.org/entries/Jacobian_Counterexample.html |
-| AFP PDF | https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf (19 pp.) |
+| Full text · AFP proof (PDF) | https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf (19 pp.) |
 | Peer review | None formal; elementary identity checked by exact algebra and by multiple proof assistants |
 | Exposition | https://terrytao.wordpress.com/2026/07/21/a-digestion-of-the-jacobian-conjecture-counterexample/ (Terence Tao, 2026-07-21); interactive: https://teorth.github.io/tao-web/apps/jacobian.html |
 | Lean 4 (DeepMind) | https://github.com/google-deepmind/formal-conjectures/pull/4474 (opened 2026-07-20, merged 2026-07-26) |

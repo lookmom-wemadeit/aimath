@@ -11,6 +11,11 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F382"
+ai_role: "OpenAI attributes the work to an unnamed internal model. The Lean targets for other papers in the family do not cover these general tensor bounds."
+releases:
+  - {"date":"2026-12-09","event":"Manuscript date"}
+  - {"date":"2026-12-11","event":"Preprint edition"}
+  - {"date":"2026-12-12","event":"OpenAI Math release, family 382"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 382); manuscript dated 2026-12-09, edition 2026-12-11, released 2026-12-12; unrefereed"
@@ -41,6 +46,11 @@ One-line result: a geometric (planar) spectral cost $w(Y) = \sum_\nu\Delta(I_\nu
 | Author | `OpenAI` (unnamed internal model) |
 | Preprint directory | `preprints/Arithmetic-tensor-geometry-December-11-2026/` (`README.md`, `paper.pdf`, `build/main.tex`, 8,156 lines) |
 | Preprint URL | https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026 |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/382.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Role in the batch | Foundational manuscript feeding *Adelic comparison for tensors and Hodge filtrations*, *Monodromy and algebraic relations among periods*, *Schanuel's conjecture*, *The abc conjecture* and *The extended Riemann hypothesis for Dedekind zeta functions*. Extends *Euclidean geometry in the asymptotic spectrum of tensors* (Family 379, 2026-11-24) |
 | Lean documentation | `lean/docs/382.md` (no standalone Comparator target for this paper's general bounds) |
 | Independent audit | None specific to this paper. The MIT pages (Andrew Sutherland) cover Schanuel, abc and ERH challenge statements, not this paper's tensor theorems |

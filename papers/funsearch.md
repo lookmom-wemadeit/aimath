@@ -11,6 +11,10 @@ date_2: null
 lab: "Google DeepMind"
 lab_code: "DEEPMIND"
 system: "FunSearch"
+ai_role: "A code language model proposed priority functions inside a human-written program. A deterministic evaluator selected cap-set constructions."
+releases:
+  - {"date":"2023-12-14","event":"Nature online publication"}
+  - {"date":"2024-01-18","event":"Nature print issue"}
 authors:
   - "Bernardino Romera-Paredes"
   - "Mohammadamin Barekatain"
@@ -54,6 +58,7 @@ One-line result: evolving short Python priority functions with a frozen code lan
 | PMC | PMC10794145 |
 | Peer review | Yes (Nature; reviewers named in the review file) |
 | Paper | https://www.nature.com/articles/s41586-023-06924-6 |
+| Full text · HTML | https://pmc.ncbi.nlm.nih.gov/articles/PMC10794145/ |
 | Code and witnesses | https://github.com/google-deepmind/funsearch (Apache-2.0 code, CC-BY-4.0 data) |
 
 Repository notebooks: `cap_set/cap_set.ipynb` (contains `build_512_cap()`), `admissible_set/admissible_set.ipynb`, `bin_packing/bin_packing.ipynb`, `cyclic_graphs/cyclic_graphs.ipynb`, `corner_free_sets/`, plus `implementation/` (the search loop skeleton).

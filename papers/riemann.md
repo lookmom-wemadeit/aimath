@@ -11,6 +11,10 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F384"
+ai_role: "OpenAI attributes the result to an unnamed internal model. The independent checks cover specified Lean statements, not peer review of the manuscript."
+releases:
+  - {"date":"2026-12-11","event":"Preprint edition"}
+  - {"date":"2026-12-12","event":"OpenAI Math release, family 384; independent audit updated"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 384); edition dated 2026-12-11, released 2026-12-12; unrefereed"
@@ -41,6 +45,11 @@ One-line result: for every number field $K$, every zero of the Dedekind zeta fun
 | Author | `OpenAI` (unnamed internal model) |
 | Preprint directory | `preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/` (`README.md`, `paper.pdf`, `build/main.tex`, 11,823 lines; `\date{}` empty, edition date from directory and README) |
 | Preprint URL | https://github.com/openai/math/tree/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026 |
+| Full text · PDF | https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf |
+| TeX entry point | https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex |
+| Release notes | https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/README.md |
+| Formalization scope | https://raw.githubusercontent.com/openai/math/main/lean/docs/384.md |
+| Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Lean documentation | `lean/docs/384.md`; challenge files `lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean` and `lean/ComparatorChallenges/HeckeArtin.lean` |
 | Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/erh/ , updated 2026-12-12 21:00 UTC |
 | Related earlier OpenAI preprint | `QuasiRH` (2026-09-30): zero-free region $\operatorname{Re}s > 7/8$ for Dirichlet and finite-order Hecke $L$-functions over $\mathbb{Q}(\sqrt{-3})$ |

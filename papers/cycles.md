@@ -11,6 +11,10 @@ date_2: null
 lab: "Anthropic"
 lab_code: "ANTHROPIC"
 system: "Claude Opus 4.6"
+ai_role: "Filip Stappers prompted Claude Opus 4.6 to find the rule and tested it on finite cases. Donald Knuth proved the odd-order construction."
+releases:
+  - {"date":"2026-02-28","event":"Original technical note"}
+  - {"date":"2026-04-14","event":"Revised note with postscripts on even orders, simpler rules and Lean"}
 authors:
   - "Donald E. Knuth"
 venue: "Stanford Computer Science Department technical note (unrefereed, 6 pp.); revised 2026-04-14"
@@ -40,7 +44,7 @@ One-line result: Claude Opus 4.6 found an explicit local rule that splits the 3m
 | Revision | 2026-04-14 (adds Postscript and Postpostscript: even m, simpler odd rules, Lean citation) |
 | Venue | Stanford CS technical note, intended for a future TAOCP fascicle (draft: fasc8a) |
 | Peer review | None (unrefereed note); independent human proof plus machine checks |
-| Paper | https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf |
+| Full text · PDF | https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf |
 | Fascicle draft | https://cs.stanford.edu/~knuth/fasc8a.ps.gz |
 | Lean 4 proof | https://github.com/kim-em/KnuthClaudeLean |
 | Formal statement | https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Paper/ClaudesCycles.lean |

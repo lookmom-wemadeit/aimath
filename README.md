@@ -4,7 +4,29 @@
 
 Thirteen interactive WebGL2 plates, in chronological order from 2022 to 2026, give a face to mathematics found or checked with AI at Google DeepMind, Anthropic and OpenAI. Each plate is drawn in blown glass beside a live 2D drafting commentary, and is scored in pure just intonation across thirteen distinct Web Audio synthesiser architectures. The page computes the exact finite witness in your browser and labels what is only illustration.
 
-[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 1200×1200 square viewfinder · 45.5 s ·  [X sharing pack](docs/x-pack.md)  ·  [Agent index (`llms.txt`)](https://aimath.lookmom.art/llms.txt)  ·  [MCP endpoint](https://aimath.lookmom.art/mcp)
+[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 1200×1200 square viewfinder · 45.5 s ·  [X sharing pack](docs/x-pack.md)  ·  [Agent index (`llms.txt`)](https://aimath.lookmom.art/llms.txt)  ·  [Research JSON](https://aimath.lookmom.art/api/papers.json)  ·  [MCP endpoint](https://aimath.lookmom.art/mcp)
+
+## For AI agents and researchers
+
+Each of the thirteen results is documented independently of the art: the result, the AI’s role, dated releases, primary manuscripts, and what is and is not verified. The hosted dossiers are our own analysis written for this site, not the authors’ texts; each links to the original publication.
+
+| Need | URL |
+| --- | --- |
+| Agent index | [`llms.txt`](https://aimath.lookmom.art/llms.txt) |
+| All papers: results, releases, sources (JSON) | [`/api/papers.json`](https://aimath.lookmom.art/api/papers.json) |
+| One paper (JSON, with BibTeX and sections) | `/api/papers/{id}.json`, e.g. [`tensors`](https://aimath.lookmom.art/api/papers/tensors.json) |
+| One dossier (Markdown) | `/papers/{id}.md`, e.g. [`tensors`](https://aimath.lookmom.art/papers/tensors.md) |
+| Full dossier corpus | [`llms-full.txt`](https://aimath.lookmom.art/llms-full.txt) |
+| MCP endpoint (7 tools, resources `aimath://index`, `aimath://plates`, `aimath://papers`, `aimath://paper/{id}`) | [`/mcp`](https://aimath.lookmom.art/mcp) |
+
+Example: list every result with its date, AI role, releases and primary sources.
+
+```sh
+curl -s https://aimath.lookmom.art/api/papers.json \
+  | jq '.papers[] | {id, date, system, result, ai_role, releases, sources}'
+```
+
+MCP tools: `list_papers` and `list_plates` (filter by `lab`, `year`, `peer_reviewed`, `formalized`), `get_plate`, `get_paper` (Markdown, or `format: "json"`), `search_papers`, `compare_plates` and `get_citations`.
 
 ## The film
 
@@ -134,7 +156,7 @@ Dec 2026  ·  OpenAI  ·  openai/math F382  ·  [Paper](https://github.com/opena
 
 [![Sketch of plate 13: a shared diagonal Y and the Coppersmith–Winograd U on the unit triangle](docs/plates/13-tensors.jpg)](https://aimath.lookmom.art/#tensors)
 
-The triangle, supports, cut ranks and w(Y) are exact. B_U bounds P(U) from above, so the displayed gap is a lower bound, and the 3D extrusion is a visual encoding on a common scale. The finite ranks of plates 01 and 03 are not the asymptotic cost studied here. Voice: hybrid East/West modular finale (DPO fold, Rings modal and Mimeophon) in A Dorian. A preprint with partial Lean.
+The triangle, supports, cut ranks and w(Y) are exact. B_U bounds P(U) from above, so the displayed gap is a lower bound, and the 3D extrusion is a visual encoding on a common scale. The finite ranks of plates 01 and 03 are not the asymptotic cost studied here. Voice: hybrid East/West modular finale (DPO fold, Rings modal and Mimeophon) in A Dorian. A preprint with no Lean coverage of its general tensor bounds, per the dossier.
 
 ## Sound and glass
 

@@ -1,40 +1,5 @@
 {
-// Roll the edge of a silk grid in its own tangent frame. The source row is
-// the measured curve, not a second approximation of the underlying path.
 const facets = 12;
-const rimCos = Float64Array.from({length:facets+1}, (_,i)=>Math.cos(TAU*i/facets));
-const rimSin = Float64Array.from({length:facets+1}, (_,i)=>Math.sin(TAU*i/facets));
-function rolledEdge(n, idx) {
-  const verts = new Float32Array((n+1)*(facets+1)*13);
-  let source, start, stride, width, row, x, y, z, nx, ny, nz, bx, by, bz;
-  function edge(u,v,o) {
-    const j = Math.round(v*facets);
-    if (!j) {
-      row = 13*(start+Math.round(u*n)*stride);
-      x=source[row]; y=source[row+1]; z=source[row+2];
-      const a=row+(stride===1 ? 6 : 3), b=row+(stride===1 ? 3 : 6);
-      const tx=source[a], ty=source[a+1], tz=source[a+2];
-      nx=ty*source[b+2]-tz*source[b+1];
-      ny=tz*source[b]-tx*source[b+2];
-      nz=tx*source[b+1]-ty*source[b];
-      const w=typeof width==='number' ? width : width(source,row,u);
-      const r=w/Math.sqrt(Math.max(1e-12,nx*nx+ny*ny+nz*nz));
-      nx*=r; ny*=r; nz*=r;
-      const f=1/Math.sqrt(Math.max(1e-12,tx*tx+ty*ty+tz*tz));
-      bx=(ty*nz-tz*ny)*f; by=(tz*nx-tx*nz)*f; bz=(tx*ny-ty*nx)*f;
-    }
-    const c=rimCos[j], s=rimSin[j];
-    o.x=x+c*nx+s*bx; o.y=y+c*ny+s*by; o.z=z+c*nz+s*bz;
-    o.role=source[row+12]; o.alpha=source[row+11];
-  }
-  return {
-    fill(grid,first,step,radius,loop=false) {
-      source=grid; start=first; stride=step; width=radius;
-      G.fillGridVerts(n,facets,edge,verts,loop,true);
-    },
-    draw(view) { G.drawSilkMesh(verts,idx,idx.length,view); }
-  };
-}
 function hairline(L,grid,first,step,n,col,light) {
   const d=step*13;
   for(let i=0,a=first*13;i<n;i++,a+=d) {
@@ -49,12 +14,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
 /* ───────── Plate 01 · Two Kinds of Zero (Family 384) ───────── */
 {
   const colors = [P.COLORS.ice,P.COLORS.sky,P.COLORS.pink];
-  const ribs = new LineBuf(18000), sparks = new LineBuf(1400), dust = new PtBuf(3100);
-  const cores = [], hems = [], cuffs=[];
-  let cuffIdx;
+  const ribs = new LineBuf(18000), edges = new LineBuf(2000), sparks = new LineBuf(1400), dust = new PtBuf(3100);
+  const cores = [];
   const bore = 32;
   let boreIdx;
-  const hemWidth = (v,i)=>Math.min(.008,.095*Math.hypot(v[i],v[i+2]));
   const TWO_PI = 2 * Math.PI;
   const COEF = [1 / 12, -1 / 720, 1 / 30240, -1 / 1209600];
   const LN3 = Math.log(3);
@@ -206,7 +169,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     const Fs = voices, Bs = widths, WIN = S.win;
     // Keep the same ordinate rows as σ leaves and rejoins the critical line.
     // Only the heights are pinned; evaluate each radius at the actual σ.
-    ribs.clear();
+    ribs.clear(); edges.clear();
     for (let i = 0; i <= NU; i++) heights[i] = t + (2*i/NU-1)*WIN;
     for (const z of windowZeros) {
       const i = Math.round((1+(z.t-t)/WIN)*NU/2);
@@ -247,8 +210,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       for(let j=0;j<=NV;j+=k ? 16 : 8) {
         if(j===NV/2) continue;
         const edge=j===0 || j===NV;
-        if(edge) hems[2*k+(j ? 1 : 0)].fill(verts,j,NV+1,hemWidth);
-        hairline(ribs,verts,j,NV+1,NU,color,edge ? 1.02 : .38);
+        hairline(edge ? edges : ribs,verts,j,NV+1,NU,color,edge ? 1.02 : .38);
       }
     }
     // active beads at tau = t
@@ -263,14 +225,6 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         arc[b] = r*Math.cos(angle); arc[b+1] = 0; arc[b+2] = r*Math.sin(angle);
         arc.set(colors[k], b+3); arc[b+6] = 1.65;
       }
-      // The surviving section is evaluated at t, not the nearest pinned row.
-      const roll=.009*sm(r/.08);
-      if(roll) gfx.fillGridVerts(NV,facets,(u,v,o)=>{
-        const j=7*Math.round(u*NV), h=Math.round(v*facets);
-        const t=1+roll*rimCos[h]/r;
-        o.x=arc[j]*t; o.y=roll*rimSin[h]; o.z=arc[j+2]*t;
-        o.role=k===1 ? 3 : 1; o.alpha=sm(r/.08);
-      },cuffs[k-1],false,true);
     }
     S.cacheT = t; S.cacheS = sg; S.cacheW = WIN;
   }
@@ -288,17 +242,17 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const al=grid[a+11]*sm(S.R[k][row]/.075);
         if(!al) continue;
         dust.add(mix(grid[a],grid[b],f),mix(grid[a+1],grid[b+1],f),mix(grid[a+2],grid[b+2],f),
-          k ? colors[k] : (j<NV/2 ? P.COLORS.mint : P.COLORS.sky),al*(.26+1.14*flare),size*(2.3+2.7*flare));
+          k ? colors[k] : (j<NV/2 ? P.COLORS.mint : P.COLORS.sky),Math.min(.9,al*(.3+.62*flare)),size*(1.8+.8*flare));
       }
     }
     for(const z of windowZeros) {
       const y=(z.t-S.t)/S.win, fade=sm((1-Math.abs(y))*6);
       if(!fade) continue;
       const c=colors[z.kind==='L' ? 2 : 1], near=Math.exp(-y*y*110);
-      dust.add(0,y,0,c,fade*(.44+lock*(1.62+.48*near)),size*(5+lock*(11+5*near)));
+      dust.add(0,y,0,c,Math.min(.92,fade*.82),size*2.4);
+      dust.add(0,y,0,c,fade*(1.6+.3*lock*near),5.2);
       if(!lock) continue;
       const r=(.052+.035*near)*(1.75-.75*lock), al=fade*lock;
-      dust.add(0,y,0,c,.19*al,size*(30+12*near));
       let x=r, zz=0;
       for(let i=1;i<=48;i++) {
         const a=TAU*i/48, xx=r*Math.cos(a), next=r*Math.sin(a);
@@ -306,7 +260,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         if(i%12===0) {
           sparks.seg(xx,y,next,0,y+r*.5,0,c,.76*al);
           sparks.seg(xx,y,next,0,y-r*.5,0,c,.76*al);
-          dust.add(xx,y,next,c,1.64*al,6.2*size);
+          dust.add(xx,y,next,c,1.6*al,5.2);
         }
         x=xx; zz=next;
       }
@@ -343,14 +297,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.P = PP;
       const nv = (NU + 1) * (NV + 1);
       S.verts = [0, 1, 2].map(() => new Float32Array(nv * 13));
-      const edgeIdx=G.buildGridIndices(NU,facets);
       boreIdx=G.buildGridIndices(NU,bore);
-      cuffIdx=G.buildGridIndices(NV,facets);
-      for(let j=0;j<2;j++) cuffs.push(new Float32Array(13*(NV+1)*(facets+1)));
-      for(let k=0;k<3;k++) {
-        cores.push(new Float32Array(NF*(bore+1)*13));
-        hems.push(rolledEdge(NU,edgeIdx),rolledEdge(NU,edgeIdx));
-      }
+      for(let k=0;k<3;k++) cores.push(new Float32Array(NF*(bore+1)*13));
       S.idx = PP.gfx.buildGridIndices(NU, NV);
       S.R = [0, 1, 2].map(() => new Float64Array(NU + 1));
       S.A = [0, 1, 2].map(() => new Float64Array(NU + 1));
@@ -406,29 +354,34 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         gfx.drawSilkMesh(S.verts[k],S.idx,n,base);
         base.energy=k ? .31 : .21;
         gfx.drawSilkMesh(cores[k],boreIdx,boreIdx.length,base);
-        base.energy=k ? .86 : .65;
-        hems[k*2].draw(base); hems[k*2+1].draw(base);
       }
       phaseDust(now);
+      base.lineWidth=1.0;
       gfx.drawLines(ribs.a,ribs.n,'LINES',base);
+      base.lineWidth=2.0;
+      gfx.drawLines(edges.a,edges.n,'LINES',base);
+      base.lineWidth=1.1;
       gfx.drawLines(sparks.a,sparks.n,'LINES',base);
       gfx.drawPoints(dust.a,dust.n,base);
+      base.lineWidth=1.2;
       gfx.drawLines(S.axis, 2, 'LINES', base);
+      base.lineWidth=1.7;
       gfx.drawLines(S.fil[1], NF, 'LINE_STRIP', base);
       gfx.drawLines(S.fil[2], NF, 'LINE_STRIP', base);
+      base.lineWidth=2.2;
       gfx.drawLines(S.fil[0], NF, 'LINE_STRIP', base);
       base.material=MATERIAL.tube; base.energy=.95; base.section=1;
       for(let k=0;k<2;k++) {
         const arc=sections[k];
         if(Math.hypot(arc[0],arc[2])<.001) continue;
-        gfx.drawSilkMesh(cuffs[k],cuffIdx,cuffIdx.length,base);
         gfx.drawLines(arc,NV+1,'LINE_STRIP',base);
       }
+      base.lineWidth=1.35;
       const p=S.pts;
       for(let k=0;k<3;k++) {
         const i=k*3, o=k*8;
         p[o]=S.bead[i]; p[o+1]=0; p[o+2]=S.bead[i+2]; p.set(colors[k],o+3);
-        p[o+6]=sm(Math.hypot(p[o],p[o+2])/.035); p[o+7]=(k ? 7 : 11)*jewelScale();
+        p[o+6]=1.9*sm(Math.hypot(p[o],p[o+2])/.035); p[o+7]=5.2;
       }
       gfx.drawPoints(p,3,base);
       const pr = draft.at(base,S.bead,0);
@@ -556,8 +509,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     mist.set(P.COLORS.foam,i*8+3);
   }
   const sphere = new Float32Array((NU+1)*(NV+1)*13);
-  const lining=new Float32Array(sphere.length), lips=[];
-  const flutes=new LineBuf(18000), cuts=new PtBuf(3*NV), star=new LineBuf(48), glints=new PtBuf(48);
+  const lining=new Float32Array(sphere.length);
+  const flutes=new LineBuf(18000), rim=new LineBuf(1024), cuts=new PtBuf(3*NV), star=new LineBuf(48), glints=new PtBuf(48);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const QS = [0.5, 1.5, 3.0];
   const levels=['e⁻⁰·⁵','e⁻¹·⁵','e⁻³'];
@@ -571,7 +524,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   const S = {
     P: null, T: T_MIN, ell: ELL_MIN, az: 0, el: 0, userYaw: 0, userPitch: 0,
     drag: null, gx: 0, gy: 0, cache: '', specKey: '',
-    shells: null, idx: null, rays: null, rings: null, pts: null, spec: null,
+    shells: null, idx: null, rays: null, hot: null, hotN: 0, rings: null, pts: null, spec: null,
     front: {}, w: new Float64Array(3), u1: new Float64Array(3), u2: new Float64Array(3)
   };
   // 96 Fibonacci-sphere unit directions
@@ -636,7 +589,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.pitch = DEG*(-22+57*cast-63*hunt+78*lock-34*focus-30*rush(t,7.12,1.55)+63*out-71*back);
       S.roll = DEG*(11-36*bank(t,1,1)+15*bank(t,2.75,1.28)-34*bank(t,5.18,1.3)
                    -27*(rush(t,7.17,1.66)-out)-17*bank(t,9.24,1.08)+16*bank(t,11.33,1.15));
-      S.zoom = .54+.15*(cast-hunt)+.30*(focus-out)+.17*bank(t,10.3,1.42);
+      S.zoom = .80+.11*(cast-hunt)+.20*(focus-out)+.12*bank(t,10.3,1.42);
       S.lens = .18-.06*(cast-lock)+.12*(focus-out);
       S.energy = .91+.20*(focus-out)+.08*(out-back);
       S.lead = .075+.035*(hunt-focus)-.035*(out-back);
@@ -654,7 +607,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   let apertureKey = '';
   function buildAperture(gfx,w,u1,u2) {
     omegaOf(S.az, S.el, w); buildFrame(w, u1, u2);
-    flutes.clear();
+    flutes.clear(); rim.clear();
     // three G = e^{-q} double-cone shells
     for (let m = 0; m < 3; m++) {
       const al = alphaOfQ(QS[m]), ca = Math.cos(al), sa = Math.sin(al), sh = SHELL[m];
@@ -668,12 +621,11 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         o.alpha=(.62+.34*flute**3)*(.18+.82*sm(Math.abs(r)/.19)); o.role=sh.role;
       },S.shells[m],false,true);
       const grid=S.shells[m];
-      for(let j=0;j<NV;j+=8) hairline(flutes,grid,j,NV+1,NU,sh.col,.54);
+      for(let j=0;j<NV;j+=8) hairline(flutes,grid,j,NV+1,NU,sh.col,.8);
       for(let i=0;i<=NU;i+=6) {
         if(i===NU/2) continue;
-        const edge=i===0 || i===NU;
-        if(edge) lips[2*m+(i ? 1 : 0)].fill(grid,i*(NV+1),1,.009+.005*sa,true);
-        hairline(flutes,grid,i*(NV+1),1,NV,sh.col,edge ? 1.4 : .36);
+        if(i===0 || i===NU) hairline(rim,grid,i*(NV+1),1,NV,sh.col,1.4);
+        else hairline(flutes,grid,i*(NV+1),1,NV,sh.col,.55);
       }
     }
     // Equal solid-angle samples over q in [0,4], weighted by the directional filter.
@@ -712,8 +664,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       // At the waist thousands of samples share a few pixels. Transfer
       // their highlight to one resolved star as the projected cap shrinks.
       const spread=sm(d/(.052+.068*waist));
-      mist[k+6]=.58*filter[i]*sm((1-d)/.12)*(.55+.36*phaseLight[i]+.20*light)*spread;
-      mist[k+7]=1.6+1.05*d+1.35*phaseLight[i]+.54*light;
+      const raw=.58*filter[i]*sm((1-d)/.12)*(.55+.36*phaseLight[i]+.20*light)*spread;
+      if (raw<.16) { mist[k+6]=mist[k+7]=0; continue; }
+      mist[k+6]=.55+.4*Math.min(1,raw/.7);
+      mist[k+7]=1.8+1.4*Math.min(1,.5*d+.6*phaseLight[i]+.25*light);
     }
   }
   function front(u,v,o) {
@@ -744,9 +698,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const b=r*j/3, h=r*(j-1)/3;
         const hue=i%2 ? P.COLORS.pink : P.COLORS.sky;
         star.seg(dx*h,dy*h,dz*h,dx*b,dy*b,dz*b,hue,(4-j)*1.05*light);
-        glints.add(dx*b,dy*b,dz*b,hue,(4-j)*.48*light,(6-j)*jewelScale());
+        glints.add(dx*b,dy*b,dz*b,hue,j===3 ? 1.85*light : .8*light,j===3 ? 5.2 : 2.4);
       }
     }
+    view.lineWidth=1.85;
     G.drawLines(star.a,star.n,'LINES',view);
     G.drawPoints(glints.a,glints.n,view);
   }
@@ -770,6 +725,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     }
     // Dots, cut rings and tether sample the same signed displacement.
     const R = S.rays, p = S.pts;
+    S.hotN = 0;
     for (let j = 0; j < NR; j++) {
       const nx = FIB[j * 3], ny = FIB[j * 3 + 1], nz = FIB[j * 3 + 2];
       const g = Math.exp(-S.ell * N * (1 - (nx * w[0] + ny * w[1] + nz * w[2])));
@@ -779,13 +735,17 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       for (let k = 0; k < 4; k++) {
         const q=o+k*7, r=k===0 ? -1 : k===3 ? 1 : 0;
         R[q] = r * nx; R[q + 1] = r * ny; R[q + 2] = r * nz;
-        R[q+3]=cr; R[q+4]=cg; R[q+5]=cb; R[q+6]=al*(r ? .46 : .12);
+        R[q+3]=cr; R[q+4]=cg; R[q+5]=cb; R[q+6]=Math.min(1,al*(r ? .8 : .3));
+      }
+      if (g > .35) {
+        S.hot.set(R.subarray(o, o + 28), S.hotN * 7); S.hotN += 4;
+        for (let k = 0; k < 4; k++) R[o + k * 7 + 6] = 0;
       }
       const d = j * 8;
       const r = radius(nx,ny,nz);
       p[d] = r * nx; p[d + 1] = r * ny; p[d + 2] = r * nz;
       p[d + 3] = 0.78 + 0.22 * g; p[d + 4] = 0.95; p[d + 5] = 0.95 + 0.05 * g;
-      p[d+6]=(.39+.85*g)*resolve; p[d+7]=2.8+2.8*g;
+      p[d+6]=(.72+.2*g)*resolve; p[d+7]=2+g;
     }
     for (let m = 0; m < 3; m++) {
       const al=alphaOfQ(QS[m]), ca=Math.cos(al), sa=Math.sin(al), sh=SHELL[m], ring=S.rings[m];
@@ -800,14 +760,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     // beads: focus, steering, aperture handle
     let o = NR * 8;
     const g = Math.exp(-Math.pow(dT / 0.07, 2));
-    p[o]=p[o+1]=p[o+2]=0; p.set(P.COLORS.sky,o+3); p[o+6]=1.58+.82*g; p[o+7]=9+10*g;
+    p[o]=p[o+1]=p[o+2]=0; p.set(P.COLORS.sky,o+3); p[o+6]=1.85; p[o+7]=5.2;
     o += 8;
     p[o] = 0.85 * w[0]; p[o + 1] = 0.85 * w[1]; p[o + 2] = 0.85 * w[2];
-    p[o + 3] = 0.169; p[o + 4] = 0.910; p[o + 5] = 0.788; p[o + 6] = 1; p[o + 7] = 12;
+    p[o + 3] = 0.169; p[o + 4] = 0.910; p[o + 5] = 0.788; p[o + 6] = 1.85; p[o + 7] = 5.2;
     o += 8;
     const a3 = alphaOfQ(3), c3 = Math.cos(a3), s3 = Math.sin(a3);
     p[o] = 0.85 * (c3 * w[0] + s3 * u1[0]); p[o + 1] = 0.85 * (c3 * w[1] + s3 * u1[1]); p[o + 2] = 0.85 * (c3 * w[2] + s3 * u1[2]);
-    p[o + 3] = 1; p[o + 4] = 0.31; p[o + 5] = 0.659; p[o + 6] = 1; p[o + 7] = 8;
+    p[o + 3] = 1; p[o + 4] = 0.31; p[o + 5] = 0.659; p[o + 6] = 1.85; p[o + 7] = 5.2;
     S.cache = key();
   }
 
@@ -848,9 +808,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       S.shells = [0, 1, 2].map(() => new Float32Array(nv * 13));
       S.idx = PP.gfx.buildGridIndices(NU, NV);
       S.rays = new Float32Array(NR * 4 * 7);
+      S.hot = new Float32Array(NR * 4 * 7);
       S.rings=[0,1,2].map(()=>new Float32Array((NV+1)*7));
-      const edgeIdx=G.buildGridIndices(NV,facets);
-      for(let i=0;i<6;i++) lips.push(rolledEdge(NV,edgeIdx));
       S.pts = new Float32Array((NR + 3) * 8);
       S.spec = { c: new Float32Array(11), s: new Float32Array(11), accent: 'pink',
         voices:[tone('coherence',REF),tone('focal octave',8*F0)], air:{ q:0, gain:0 } };
@@ -902,19 +861,23 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       if (S.cache !== key()) rebuild();
       const base = camera();
       const n = NU * NV * 6;
-      base.material = MATERIAL.cone; base.time = now;
+      base.material = MATERIAL.cone; base.openWork = true; base.time = now;
       for (let m = 2; m >= 0; m--) {
         base.energy = SHELL[m].energy;
         gfx.drawSilkMesh(S.shells[m], S.idx, n, base);
       }
-      base.material=MATERIAL.tube; base.section=2; base.energy=1.14;
-      for(const lip of lips) lip.draw(base);
+      base.openWork = false; base.energy = 1;
+      base.lineWidth=1.05;
       gfx.drawLines(flutes.a,flutes.n,'LINES',base);
       gfx.drawLines(S.rays, NR * 4, 'LINES', base);
+      base.lineWidth=2.2;
+      gfx.drawLines(rim.a,rim.n,'LINES',base);
+      base.lineWidth=1.85;
+      gfx.drawLines(S.hot, S.hotN, 'LINES', base);
       gfx.drawPoints(mist,MIST,base);
       const dT = S.T - 1.5, w = S.w;
       if (dT !== 0) {
-        const resolve=sm(Math.abs(dT)/.062), size=jewelScale();
+        const resolve=sm(Math.abs(dT)/.062);
         base.material=MATERIAL.sphere; base.energy=.93*resolve; base.section=S.ell*N;
         gfx.drawSilkMesh(sphere,S.idx,n,base);
         base.energy=.56*resolve;
@@ -922,10 +885,11 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         cuts.clear();
         for(let m=0;m<3;m++) {
           const ring=S.rings[m], weight=sm(Math.abs(dT)*Math.sin(alphaOfQ(QS[m]))/.11);
+          base.lineWidth=2.3;
           gfx.drawLines(ring,NV+1,'LINE_STRIP',base);
           for(let j=0;j<NV;j++) {
             const k=7*j, flash=(.5+.5*Math.cos(TAU*(j*7/NV-now*.25+m/3)))**12;
-            cuts.add(ring[k],ring[k+1],ring[k+2],SHELL[m].col,weight*(.22+1.6*flash),size*(2+4*flash));
+            cuts.add(ring[k],ring[k+1],ring[k+2],SHELL[m].col,weight*(.72+.2*flash),2+flash);
           }
         }
         gfx.drawPoints(cuts.a,cuts.n,base);
@@ -1109,10 +1073,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.theta = PI/4 + .455*Math.sin(2*ph);
         S.beta = PI/2 + .88*Math.sin(ph);
         S.turn = ph;
-        S.pitch = DEG*(-18-25*skim+90*crane-73*strip+32*rush(t,7.27,1.73)+32*bloom-56*back);
-        S.roll = DEG*(7+19*bank(t,.86,.86)-31*bank(t,2.71,1.26)+20*bank(t,5.28,1.11)
+        S.pitch = DEG*(-6-25*skim+90*crane-73*strip+32*rush(t,7.27,1.73)+32*bloom-56*back);
+        S.roll = DEG*(15+19*bank(t,.86,.86)-31*bank(t,2.71,1.26)+20*bank(t,5.28,1.11)
                      -13*S.mu-28*bank(t,9.33,1.34)+19*bank(t,11.38,1.12));
-        S.zoom = .51+.19*(skim-crane)+.30*S.mu+.13*bank(t,10.76,1.63);
+        S.zoom = .55+.19*(skim-crane)+.30*S.mu+.13*bank(t,10.76,1.63);
         S.lens = .18+.09*(skim-crane)+.12*S.mu-.06*(bloom-back);
         S.energy = .97+.15*S.mu+.10*bank(t,9.45,1.1);
         S.lead = .08*(skim-crane)-.06*(bloom-back);
@@ -1203,7 +1167,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const radius=ringRadii[m]+.009+grain*.037+peel*(.095+.075*grain);
           caneAt(r,u,angle,radius,canePoint);
           const al=(1-peel)*(1-tail)*Math.min(1,3/Math.sqrt(copies));
-          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],al*(j ? .8+grain : 2.1),size*(j ? 2.9+2.3*grain : 9));
+          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],al*(j ? .8 : 1.85),j ? 2+grain : 5.2);
         }
       }
     }
@@ -1220,7 +1184,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         caneAt(r,u,0,0,canePoint);
         if(Math.hypot(canePoint.x-d.x,canePoint.y-d.y,canePoint.z)>d.radius) continue;
         caneAt(r,u,2*S.turn,ringRadii[m],canePoint);
-        jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],1.74+.22*Math.sin(3*S.turn+m),12*jewelScale());
+        jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],1.85,5.2);
         break;
       }
     }
@@ -1337,8 +1301,15 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         }
         multiplicity(1,F.bp[0][1]-1); multiplicity(2,F.e-1);
         for(let m=0;m<3;m++) linkGlint(m);
+        // Crisp ink samples ride every ring's outer stratum at all μ.
+        for(let m=0;m<3;m++) for(let k=0;k<14;k++) {
+          caneAt(S.rings[m],film.progress+k/14+m/3,2*S.turn+TAU*k/14,ringRadii[m],canePoint);
+          jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],.8,2+.5*(k%3)/2);
+        }
+        o.lineWidth=1.7;
         gfx.drawLines(canes.a,canes.n,'LINES',o);
         gfx.drawPoints(jewels.a,jewels.n,o);
+        o.lineWidth=2.1;
         for (let m = 0; m < 3; m++) gfx.drawLines(S.strips[m], NU + 1, 'LINE_STRIP', o);
         // contact nodes ride their rings once per loop
         const q = S.pts, ph = film.progress;
@@ -1347,7 +1318,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const pos = ringAt(m, ph + m / 3), k = m * 8;
           q[k] = pos[0]; q[k + 1] = pos[1]; q[k + 2] = pos[2];
           const big = m === 2;
-          q[k + 3] = big ? 1 : RGB[m][0]; q[k + 4] = big ? 1 : RGB[m][1]; q[k + 5] = big ? 1 : RGB[m][2]; q[k + 6] = 1; q[k + 7] = big ? 12 : 8;
+          q[k + 3] = big ? 1 : RGB[m][0]; q[k + 4] = big ? 1 : RGB[m][1]; q[k + 5] = big ? 1 : RGB[m][2]; q[k + 6] = 1.85; q[k + 7] = 5.2;
           if (big) cNode = pos;
         }
         gfx.drawPoints(q, 3, o);
@@ -1449,7 +1420,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   /* ═════════════════════════ Plate 04 · Five Paths, One Period ═════════════════════════ */
   {
     const NU=256, NV=36, NS=NU;
-    const rims=[], cups=[], waveDust=new PtBuf(2700);
+    const cups=[], waveDust=new PtBuf(2700);
     const R1=.34*Math.log(2), ringSteps=128, cupSteps=40;
     const hp=new Float64Array(3), p0=new Float64Array(3);
     let ringIdx, cupIdx;
@@ -1475,7 +1446,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     const S = {
       P: null, s: 0, sel: 4, ks: PATHS.map((p) => p.defK), userYaw: 0, userPitch: 0,
       drag: -1, dragY0: 0, dragK0: 0, idx: null, verts: null,
-      lines: new LineBuf(6144), pts: new Float32Array(16 * 8),
+      lines: new LineBuf(6144), seam: new LineBuf(1500), edge: new LineBuf(1500), thread: new LineBuf(1500), spine: new LineBuf(4), cuts: new LineBuf(160), ring: new LineBuf(300), pts: new Float32Array(16 * 8),
       cj: 0, builtK: [], stagger: 0,
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'sky', voices }, specKey: ''
     };
@@ -1509,7 +1480,6 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       o.y=hgt(angle)+width*((.44+.042*flute)*arch+slope*v);
       o.role=PATHS[S.cj].role; o.alpha=.79+.21*flute;
     }
-    function seamWidth(grid,i,u) { return .005+.007*Math.sin(PI*u); }
     function baseGlass(n,R,w,role) {
       const mesh=new Float32Array((n+1)*(facets+1)*13);
       G.fillGridVerts(n,facets,(u,v,o)=>{
@@ -1535,7 +1505,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const shine=(.5+.5*Math.cos(TAU*(grain+4*t-8*S.cycle)))**6;
         const al=(1-tail)*sm(t*18)*(pulse ? S.flash : .66);
         waveDust.add(mix(grid[a],grid[b],f),mix(grid[a+1],grid[b+1],f),mix(grid[a+2],grid[b+2],f),
-          path.rgb,al*(.56+1.96*shine),size*(2.8+4.6*shine));
+          path.rgb,Math.min(.92,al*(.62+.4*shine)),2.2+.8*shine);
       }
     }
     /* exact harmonic pair of path j at (s, k) */
@@ -1566,7 +1536,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.pitch = DEG*(-24+58*bud-54*lift+25*tips+85*plan-105*dive-9*fold);
         S.roll = DEG*(14-39*bank(t,1.27,1.27)+13*bank(t,3,1.23)-14*plan
                      -28*bank(t,5.7,.93)+24*bank(t,9.59,.94)+14*fold);
-        S.zoom = 1.04-.43*tips+.34*(plan-dive)+.43*fold;
+        S.zoom = 1.08-.43*tips+.34*(plan-dive)+.43*fold;
         S.lens = .27*(bud-lift)+.13*(lift-tips)+.24*(dive-fold);
         S.energy = .99+.1*(plan-dive)+.1*(1-S.s);
         S.track = 1-plan+dive;
@@ -1591,11 +1561,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.P = PP;
         S.idx = PP.gfx.buildGridIndices(NU, NV);
         S.verts = PATHS.map(() => new Float32Array((NU + 1) * (NV + 1) * 13));
-        const edgeIdx=G.buildGridIndices(NU,facets);
         ringIdx=G.buildGridIndices(ringSteps,facets); cupIdx=G.buildGridIndices(cupSteps,facets);
         S.unit=baseGlass(ringSteps,R1,.012,2);
         for(let j=0;j<5;j++) {
-          rims.push(rolledEdge(NU,edgeIdx));
           cups.push(baseGlass(cupSteps,.029+.006*j,.006,PATHS[j].role));
         }
         this.reset();
@@ -1658,7 +1626,6 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           if (S.builtCycle!==S.cycle || S.builtK[j] !== S.ks[j]) {
             S.cj=j; S.builtK[j]=S.ks[j];
             gfx.fillGridVerts(NU,NV,evalPetal,S.verts[j],false,false);
-            rims[j].fill(S.verts[j],0,NV+1,seamWidth);
           }
           // Fit the curled strips and the plane below them, also after
           // winding edits. Every vertical drop lies between these bounds.
@@ -1672,14 +1639,16 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const pale=j>=3;
           o.energy=(j===S.sel ? .88 : .79)*(pale ? .67 : 1);
           gfx.drawSilkMesh(S.verts[j],S.idx,NU*NV*6,o);
-          o.energy=pale ? .38 : .56; rims[j].draw(o);
           integrationWave(j,pulse ? S.pulse : tip(j),pulse);
         }
-        const L = S.lines; L.clear();
+        const L = S.lines, seam = S.seam, edge = S.edge, thread = S.thread, spine = S.spine, cuts = S.cuts, ring = S.ring;
+        L.clear(); seam.clear(); edge.clear(); thread.clear(); spine.clear(); cuts.clear(); ring.clear();
         for (let j = 0; j < 5; j++) {
           const blade=S.verts[j], stride=NV+1, traced=Math.floor(tip(j)*NU);
           for(let i=8;i<=traced;i+=8) hairline(L,blade,i*stride,1,NV,PATHS[j].rgb,.68);
-          for(let v=6;v<=NV;v+=6) hairline(L,blade,v,stride,traced,PATHS[j].rgb,v===NV ? .92 : .38);
+          for(let v=6;v<NV;v+=6) hairline(L,blade,v,stride,traced,PATHS[j].rgb,.38);
+          hairline(edge,blade,0,stride,traced,PATHS[j].rgb,1);
+          hairline(edge,blade,NV,stride,traced,PATHS[j].rgb,.92);
           const rgb = PATHS[j].rgb, sel = j === S.sel;
           // k = 0 sky reference
           let px = rad(j, 0), py = 0, pz = 0;
@@ -1696,13 +1665,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for (let i = 1; i <= n; i++) {
             const t = s * i / n;
             lifted(j, t, hp);
-            L.seg(p0[0], p0[1], p0[2], hp[0], hp[1], hp[2], rgb, sel ? 1.65 : 1.15);
-            L.seg(sx, 0, sz, hp[0], 0, hp[2], rgb, 0.22);
+            seam.seg(p0[0], p0[1], p0[2], hp[0], hp[1], hp[2], rgb, sel ? 1.65 : 1.15);
+            thread.seg(sx, 0, sz, hp[0], 0, hp[2], rgb, 0.22);
+            if(i%Math.max(1,Math.floor(n/8))===0) waveDust.add(hp[0],hp[1],hp[2],rgb,.8,2.6);
             p0[0] = hp[0]; p0[1] = hp[1]; p0[2] = hp[2]; sx = hp[0]; sz = hp[2];
           }
           // vertical drop filament
           lifted(j, s, hp);
-          L.seg(hp[0], hp[1], hp[2], hp[0], 0, hp[2], rgb, sel ? 1.85 : 1.38);
+          thread.seg(hp[0], hp[1], hp[2], hp[0], 0, hp[2], rgb, sel ? 1.85 : 1.38);
         }
         // mint unit-period circle |γ| = 1
         o.material=MATERIAL.tube; o.section=3; o.energy=1.26;
@@ -1710,9 +1680,22 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         gfx.drawPoints(waveDust.a,waveDust.n,o);
         for (let i = 0; i < NS; i++) {
           const a0 = TAU * i / NS, a1 = TAU * (i + 1) / NS;
-          L.seg(R1 * Math.cos(a0), 0, R1 * Math.sin(a0), R1 * Math.cos(a1), 0, R1 * Math.sin(a1), MINT, 1.72);
+          ring.seg(R1 * Math.cos(a0), 0, R1 * Math.sin(a0), R1 * Math.cos(a1), 0, R1 * Math.sin(a1), MINT, 1.72);
         }
-        gfx.drawLines(L.a, L.n, 'LINES', o);
+        // Period spine and one 2πi floor cut per winding level.
+        const top=Math.max(2,S.ks[1]+.5)*S.pitchHeight, pale=P.COLORS.ice;
+        spine.seg(0,-2*S.pitchHeight,0,0,top,0,pale,1.1);
+        for(let k=-2;k<=2;k++) for(let i=0;i<24;i++) {
+          const a0=TAU*i/24, a1=TAU*(i+1)/24, y=k*S.pitchHeight;
+          cuts.seg(.07*Math.cos(a0),y,.07*Math.sin(a0),.07*Math.cos(a1),y,.07*Math.sin(a1),pale,.5);
+        }
+        o.lineWidth=1.2; gfx.drawLines(thread.a, thread.n, 'LINES', o);
+        o.lineWidth=1.0; gfx.drawLines(L.a, L.n, 'LINES', o);
+        o.lineWidth=1.3; gfx.drawLines(cuts.a, cuts.n, 'LINES', o);
+        o.lineWidth=1.5; gfx.drawLines(edge.a, edge.n, 'LINES', o);
+        o.lineWidth=2.0; gfx.drawLines(seam.a, seam.n, 'LINES', o);
+        o.lineWidth=2.0; gfx.drawLines(ring.a, ring.n, 'LINES', o);
+        o.lineWidth=2.2; gfx.drawLines(spine.a, spine.n, 'LINES', o);
 
         // beads
         const q = S.pts;
@@ -1720,9 +1703,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           lifted(j, tip(j), hp);
           const rgb = PATHS[j].rgb, sel = j === S.sel, k = j * 8, k2 = (5 + j) * 8;
           q[k] = hp[0]; q[k + 1] = hp[1]; q[k + 2] = hp[2];
-          q[k + 3] = sel ? 1 : rgb[0]; q[k + 4] = sel ? 1 : rgb[1]; q[k + 5] = sel ? 1 : rgb[2]; q[k + 6] = 1; q[k + 7] = sel ? 12 : 7.5;
+          q[k + 3] = sel ? 1 : rgb[0]; q[k + 4] = sel ? 1 : rgb[1]; q[k + 5] = sel ? 1 : rgb[2]; q[k + 6] = 1.8; q[k + 7] = 5.0;
           q[k2] = hp[0]; q[k2 + 1] = 0; q[k2 + 2] = hp[2];
-          q.set(rgb,k2+3); q[k2+6]=1.65; q[k2+7]=jewelScale()*(10+(pulse ? 6*S.flash*sm((S.pulse-.94)/.06) : 0));
+          q.set(rgb,k2+3); q[k2+6]=.9; q[k2+7]=3.0;
           const x=o.center[0], z=o.center[2];
           o.center[0]=x-hp[0]; o.center[2]=z-hp[2]; o.energy=.84*sm(tip(j)/.12);
           gfx.drawSilkMesh(cups[j],cupIdx,cupIdx.length,o);
@@ -1731,10 +1714,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
             lifted(j,S.pulse,hp);
             const b=88+k;
             q[b]=hp[0]; q[b+1]=hp[1]; q[b+2]=hp[2]; q.set(rgb,b+3);
-            q[b+6]=2.04*S.flash*sm(S.pulse/.07); q[b+7]=17*jewelScale();
+            q[b+6]=1.8*S.flash*sm(S.pulse/.07); q[b+7]=5.0;
           }
         }
-        q[80] = 0; q[81] = 0; q[82] = 0; q[83] = 1; q[84] = 1; q[85] = 1; q[86] = 0.7; q[87] = 6;
+        q[80] = 0; q[81] = 0; q[82] = 0; q[83] = 1; q[84] = 1; q[85] = 1; q[86] = 0.8; q[87] = 3.0;
         gfx.drawPoints(q, pulse ? 16 : 11, o);
 
         lifted(S.sel, tip(S.sel), hp);
@@ -1861,8 +1844,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   {
     const TRI_SC = 1.62, RT = 1 / Math.sqrt(3), H_SC = .073;
     const NU=60, NV=56;
-    const bevels=[], foundation=[], borders=[], witnesses=new PtBuf(2048);
-    const crownWidth=.013, sailWidth=(grid,i,h)=>.012*sm(h*8);
+    const foundation=[], witnesses=new PtBuf(2048);
+    const MINT = P.COLORS.mint;
     const insetSteps=14;
     let baseIdx;
     const V = [0, 1, 2].map((k) => [TRI_SC * RT * Math.cos(TAU * k / 3 + PI / 6), TRI_SC * RT * Math.sin(TAU * k / 3 + PI / 6)]);
@@ -1877,7 +1860,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       P: null, m: 8, h: 0, voiceMix: 1, userYaw: 0, userPitch: 0,
       drag: false,
       idx: null, panels: [], builtM: 0, panel: 0, zT: 0, zB: 0,
-      lines: new LineBuf(1024), pts: new Float32Array(14*8),
+      lines: new LineBuf(1024), wires: new LineBuf(512), struts: new LineBuf(512), edges: new LineBuf(1024), cutBuf: new LineBuf(128), gap: new LineBuf(4), pts: new Float32Array(14*8),
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'mint' },
       specM: 0, specJ: 0, specMix: 0
     };
@@ -1894,7 +1877,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.pitch = DEG*(18+34*crown-106*dive+54*level+18*up);
         S.roll = DEG*(-12+34*bank(t,1.38,1.38)+12*climb-27*bank(t,5.1,.99)
                      +21*bank(t,7.7,1.05)-12*up);
-        S.zoom = .65+.25*crown+.07*dive-.32*level;
+        S.zoom = .74+.25*crown+.07*dive-.32*level;
         S.lens = .24*(crown-dive)+.29*(dive-rush(t,9.23,.48));
         S.energy = .94+.09*(climb-up)+.08*(level-up);
         S.gauge = rush(t,10.12,.4)-rush(t,12.21,.51);
@@ -1955,7 +1938,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       },face,false,false);
       return face;
     }
-    function weaveWires(L,k,light) {
+    function weaveWires(L,k,light,J) {
       for(let wire=0;wire<3;wire++) {
         const phase=TAU*(wire/3-S.shuttle);
         sail(k,.5+.42*Math.sin(phase),0,p);
@@ -1973,7 +1956,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const h=S.cut*i/NV, u=1-(1-h)/(h*(.60-bow(h)));
         if(u<0) { joined=false; continue; }
         sail(k,u,h,q);
-        if(joined) L.seg(p.x,p.y,p.z,q.x,q.y,q.z,FLOSS,1.73*light);
+        if(joined) J.seg(p.x,p.y,p.z,q.x,q.y,q.z,FLOSS,1.73*light);
         p.x=q.x; p.y=q.y; p.z=q.z; joined=true;
       }
     }
@@ -1984,7 +1967,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const a=i%3, A=V[a], B=V[(a+1)%3];
         const phase=fract(i*.618033989+S.shuttle/3), shine=(.5+.5*Math.cos(TAU*(3*phase+i*.19)))**7;
         const u=.5-.5*Math.cos(TAU*phase), r=t*Math.sqrt(fract((i+.5)*.754877666));
-        const al=gain*(.48+1.35*shine), w=size*(2.6+3.4*shine);
+        const al=(.5+.42*shine)*(.4+.6*gain), w=2.2+.8*shine;
         witnesses.add(r*mix(A[0],B[0],u),r*mix(A[1],B[1],u),g.hj*S.zT,P.COLORS.mint,al*(.24+.76*y),w);
         sail(a,u,g.hj,p);
         witnesses.add(p.x,p.y,p.z,PINK,al*(1-.76*y),w);
@@ -2018,13 +2001,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         S.idx = PP.gfx.buildGridIndices(NU,NV);
         for (let i=0;i<9;i++) S.panels.push(new Float32Array((NU+1)*(NV+1)*13));
         baseIdx=G.buildGridIndices(NU,insetSteps);
-        const edgeIdx=G.buildGridIndices(NV,facets), borderIdx=G.buildGridIndices(NU,facets);
-        for(let k=0;k<3;k++) {
-          const face=triangleFace(k), border=rolledEdge(NU,borderIdx);
-          border.fill(face,0,insetSteps+1,.018);
-          foundation.push(face); borders.push(border);
-        }
-        for(let i=0;i<9;i++) bevels.push(rolledEdge(NV,edgeIdx));
+        for(let k=0;k<3;k++) foundation.push(triangleFace(k));
         this.reset();
       },
       reset() {
@@ -2069,11 +2046,6 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for (let i=0;i<9;i++) {
             S.panel=i;
             gfx.fillGridVerts(NU,NV,panel,S.panels[i],false,false);
-            if(i<3) bevels[i].fill(S.panels[i],0,1,crownWidth);
-            if(i>=6) {
-              bevels[i-3].fill(S.panels[i],0,1,sailWidth);
-              bevels[i].fill(S.panels[i],NU*(NV+1),1,sailWidth);
-            }
           }
         }
         const follow = .16*S.h*S.voiceMix*(S.voiceMix>0 ? S.zT : -S.zB);
@@ -2094,12 +2066,18 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         }
         o.time = S.shuttle*2;
         const y=(1+S.voiceMix)/2, upper=.22+.78*Math.min(1,2*y), lower=.22+.78*Math.min(1,2-2*y);
-        const L=S.lines; L.clear();
+        const L=S.lines, W=S.wires, T=S.struts, E=S.edges, K=S.cutBuf, GP=S.gap;
+        L.clear(); W.clear(); T.clear(); E.clear(); K.clear(); GP.clear();
         for(let i=0;i<9;i++) {
           const crown=i<6, light=crown ? upper : lower;
           o.material=crown ? MATERIAL.crown : MATERIAL.sail;
           o.energy=(i<3 ? 1.03 : crown ? .48 : 1.21)*light;
           gfx.drawSilkMesh(S.panels[i],S.idx,NU*NV*6,o);
+          if(i<3) hairline(E,S.panels[i],0,1,NV,ICE,upper);
+          else if(i>=6) {
+            hairline(E,S.panels[i],0,1,NV,PINK,lower);
+            hairline(E,S.panels[i],NU*(NV+1),1,NV,PINK,lower);
+          }
           if(i>=3 && crown) continue;
           for(let j=5;j<NU;j+=5) hairline(L,S.panels[i],j*(NV+1),1,NV,crown ? ICE : PINK,.52*light);
         }
@@ -2108,13 +2086,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           gfx.drawSilkMesh(foundation[k],baseIdx,baseIdx.length,o);
           hairline(L,foundation[k],2,insetSteps+1,NU,FOAM,.96);
           hairline(L,foundation[k],0,1,insetSteps,FOAM,.66);
-          o.material=MATERIAL.tube; o.section=2; o.energy=1.18;
-          borders[k].draw(o);
-          o.energy=upper; bevels[k].draw(o);
-          o.energy=lower; bevels[k+3].draw(o); bevels[k+6].draw(o);
-          weaveWires(L,k,lower);
+          hairline(E,foundation[k],0,insetSteps+1,NU,FOAM,1.1);
+          weaveWires(W,k,lower,E);
         }
         cutLights(g,y);
+        for(let i=1;i<=g.m;i++) {
+          const h=i/g.m, th=taper(h);
+          for(let a=0;a<3;a++) witnesses.add(th*V[a][0],th*V[a][1],h*S.zT,ICE,h>g.hj ? .55 : .8,2.4);
+        }
         gfx.drawPoints(witnesses.a,witnesses.n,o);
         upperTri(L,0,g.CY,FOAM,1.58);
         for(let i=1;i<=g.m;i++) {
@@ -2122,7 +2101,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           upperTri(L,h,g.CY,FOAM,h>g.hj ? .12 : .5);
           for(let a=0;a<3;a++) crossbar(L,a,h,h>g.hj ? .11 : .32);
         }
-        upperTri(L,g.hj,g.CY,ICE,2.2);
+        upperTri(K,g.hj,g.CY,ICE,2.2);
         let n=0;
         const bead=(x,y,z,color,size,strength)=>{
           const k=n++*8, pts=S.pts;
@@ -2131,25 +2110,33 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const t=taper(g.hj);
         for(let a=0;a<3;a++) {
           const A=V[a];
-          bead(A[0],A[1],0,FOAM,15*jewelScale(),1.87);
-          bead(t*A[0],t*A[1],g.hj*S.zT,ICE,14,1.45);
-          crossbar(L,a,g.hj,2.15);
-          bead(p.x,p.y,p.z,PINK,12,1.5);
-          bead(q.x,q.y,q.z,PINK,12,1.5);
+          bead(A[0],A[1],0,FOAM,5.2,1.85);
+          bead(t*A[0],t*A[1],g.hj*S.zT,ICE,5.2,1.85);
+          crossbar(K,a,g.hj,2.15);
+          bead(p.x,p.y,p.z,PINK,5.2,1.85);
+          bead(q.x,q.y,q.z,PINK,5.2,1.85);
           // Only the faint edge threads extend past the active rank.
           for(let i=0;i<NV;i++) {
             const lo=i/NV, hi=(i+1)/NV, t0=taper(lo), t1=taper(hi);
-            L.seg(t0*A[0],t0*A[1],lo*S.zT,t1*A[0],t1*A[1],hi*S.zT,ICE,hi>g.hj ? .15 : .7);
+            T.seg(t0*A[0],t0*A[1],lo*S.zT,t1*A[0],t1*A[1],hi*S.zT,ICE,hi>g.hj ? .15 : .7);
             for(let j=0;j<=1;j++) {
               sail(a,j,lo,p); sail(a,j,hi,q);
-              L.seg(p.x,p.y,p.z,q.x,q.y,q.z,PINK,hi>g.hj ? .15 : .86);
+              T.seg(p.x,p.y,p.z,q.x,q.y,q.z,PINK,hi>g.hj ? .15 : .86);
             }
           }
         }
-        L.seg(0,0,S.zB,0,0,S.zT,WHITE,.62);
-        bead(0,0,g.hj*S.zT,ICE,17*jewelScale(),1.82);
-        bead(0,0,g.hj*S.zB,FLOSS,17*jewelScale(),1.82);
-        gfx.drawLines(L.a,L.n,'LINES',o);
+        T.seg(0,0,S.zB,0,0,S.zT,WHITE,.62);
+        bead(0,0,g.hj*S.zT,ICE,6.0,1.9);
+        bead(0,0,g.hj*S.zB,FLOSS,6.0,1.9);
+        // Certified gap: from the reflected U bound up to w(Y), on the common orthographic scale.
+        const gapA=G.perspective ? 0 : rolling() || preview ? S.gauge : 1;
+        if(gapA>0) GP.seg(0,0,-S.zB,0,0,S.zT,MINT,1.6*gapA);
+        o.lineWidth=1.0; gfx.drawLines(L.a,L.n,'LINES',o);
+        o.lineWidth=1.3; gfx.drawLines(W.a,W.n,'LINES',o);
+        o.lineWidth=1.6; gfx.drawLines(T.a,T.n,'LINES',o);
+        o.lineWidth=1.8; gfx.drawLines(E.a,E.n,'LINES',o);
+        o.lineWidth=2.4; gfx.drawLines(K.a,K.n,'LINES',o);
+        o.lineWidth=2.8; gfx.drawLines(GP.a,GP.n,'LINES',o);
         gfx.drawPoints(S.pts,n,o);
         if (y > 0) {
           const pr = project(o,0,0,g.hj*S.zT,draft.point);
