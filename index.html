@@ -5333,16 +5333,22 @@ a:hover{color:var(--active)}
       }
     }
   }
-  // Build the two bowed ribbons in the camera frame. Both hems terminate
-  // at the aperture, so neither silk nor crosshairs fill its centre.
+  // Empty central origin where the forbidden third word z = (−x − y) mod 3 never appears.
   const seat = new Float32Array(3);
+  // Build two tapered blown-glass silk ribbons sweeping from pearls x and y
+  // toward the hollow central void, narrowing and dissolving before they can meet.
   function chord(u, v, o) {
-    const m = S.view.rotMat, a = S.angle + S.bend * (1 - u) * (v - .22);
-    const r = mix(S.radius, S.length, u), x = r * Math.cos(a), y = r * Math.sin(a), z = u * S.depth + .16 * Math.sin(PI * u);
+    const m = S.view.rotMat, arch = Math.sin(PI * u);
+    const th = S.angle + S.bend * (.24 * arch + .14 * (1 - u) * (1 - u));
+    const r = mix(.058, S.length, u);
+    const ct = Math.cos(th), st = Math.sin(th), w = (.012 + .068 * arch) * (v - .5);
+    const x = r * ct - st * w, y = r * st + ct * w;
+    const z = u * S.depth + .15 * arch + .042 * arch * (v - .5);
     o.x = m[0]*x + m[1]*y + m[2]*z;
     o.y = m[3]*x + m[4]*y + m[5]*z;
     o.z = m[6]*x + m[7]*y + m[8]*z;
     o.role = S.role;
+    o.alpha = sm(u / .30) * (.22 + .78 * Math.sin(PI * v));
   }
   function mark(o, p, w, slot) {
     if (w < .001) return;
@@ -5358,8 +5364,9 @@ a:hover{color:var(--active)}
       o.material = MATERIAL.petal; o.section = -1.5 - .49 * Math.cos(PI * o.time); o.energy = .85 * w;
       G.drawSilkMesh(verts, S.sailIdx, S.sailIdx.length, o);
       for (let j = 0; j < ARC; j++) {
-        const l = j * 9 * 13, r = l + 9 * 13;
-        S.lines.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, 1.75 * w);
+        const l = (j * 9 + 4) * 13, r = l + 9 * 13;
+        const fade = sm((j + .5) / 11);
+        S.lines.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, 1.55 * w * fade);
       }
       pts.add(x, y, z, col, 1.42 * w, 15 * S.px);
       pts.add(x, y, z, col, 3.3 * w, 42 * S.px * w);
@@ -5438,7 +5445,6 @@ a:hover{color:var(--active)}
         gfx.drawSilkMesh(S.env[f], S.idx, S.idx.length, o);
       }
       const pa = pairs();
-      S.radius = .164;
       mark(o, pa, 1 - S.pw, 0);
       mark(o, S.pb, S.pw, 1);
       gfx.drawLines(S.lines.a, S.lines.n, 'LINES', o);
@@ -5464,29 +5470,13 @@ a:hover{color:var(--active)}
       d.tick(yOf(pa.x), ink, 6); d.tick(yOf(pa.y), floss, 6);
       d.label('pair ' + pairRank(pa.x, pa.y).toLocaleString('en-US'), d.right, top + span + d.step, ink, 1, true);
       d.label('hits ' + forbiddenHits, d.right, top + span + 2 * d.step, foam, 1, true);
-      const v = S.view, c = d.at(v, seat, 0), cx = c.cssX, cy = c.cssY, r = S.radius * v.scale * d.w * .5;
-      const ctx = d.ctx;
-      ctx.save(); ctx.globalAlpha = d.opacity; ctx.strokeStyle = floss;
-      ctx.shadowColor = pink; ctx.shadowBlur = 5 * d.scale;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.strokeStyle = ink;
-      ctx.beginPath(); ctx.arc(cx, cy, .7 * r, 0, TAU); ctx.stroke();
-      ctx.restore();
-      for (let k = 0; k < 4; k++) {
-        const x = Math.cos(k * PI / 2), y = Math.sin(k * PI / 2);
-        d.line(cx + x*r*.52, cy + y*r*.52, cx + x*(r+6), cy + y*(r+6), ink, 1);
-      }
+      const v = S.view, c = d.at(v, seat, 0);
       if (!d.small) {
-        c.cssX -= r;
-        d.row(cy - 4, 'z', floss, c, 1, 'empty');
+        d.row(c.cssY - 4, 'z', floss, c, 1, 'empty');
         const a = d.at(v, S.cur, pa.x * 3); d.row(a.cssY - 30, 'x', ink, a, 1, 'bead');
         const b = d.at(v, S.cur, pa.y * 3); d.row(b.cssY + 30, 'y', floss, b, 1, 'bead');
         d.flush(d.left + 63, 38);
       }
-      // Keep the aperture open even when a drafting leader or the floor
-      // tether projects across it during a turn.
-      ctx.save(); ctx.globalAlpha = d.opacity; ctx.fillStyle = '#101112';
-      ctx.beginPath(); ctx.arc(cx, cy, .51 * r, 0, TAU); ctx.fill(); ctx.restore();
     },
 
     getSpectrum() {
