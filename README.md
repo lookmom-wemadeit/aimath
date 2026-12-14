@@ -4,7 +4,7 @@
 
 Thirteen interactive WebGL2 plates, in chronological order from 2022 to 2026, give a face to mathematics found or checked with AI at Google DeepMind, Anthropic and OpenAI. Each plate is drawn in blown glass beside a live 2D drafting commentary, and is scored in pure just intonation across thirteen distinct Web Audio synthesiser architectures. The page computes the exact finite witness in your browser and labels what is only illustration.
 
-[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 46 s · 9.3 MB  ·  [X sharing pack](docs/x-pack.md)
+[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 1200×1200 square viewfinder · 45.5 s ·  [X sharing pack](docs/x-pack.md)  ·  [Agent index (`llms.txt`)](https://aimath.lookmom.art/llms.txt)  ·  [MCP endpoint](https://aimath.lookmom.art/mcp)
 
 ## The film
 

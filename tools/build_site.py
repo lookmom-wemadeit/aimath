@@ -1,13 +1,55 @@
 #!/usr/bin/env python3
-"""Assembles and builds the static Cloudflare Pages site for aimath.lookmom.art. Standard library only."""
+"""Assembles and builds the AI-first static + MCP Cloudflare Pages site for aimath.lookmom.art. Standard library only."""
 import argparse
+import html as html_lib
+import json
 import os
+import re
 import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_TOKEN = '__SITE_URL__'
+JSONLD_TOKEN = '__JSONLD__'
+AGENT_CATALOG_TOKEN = '__AGENT_CATALOG_HTML__'
+PAPERS_INLINE_TOKEN = '__PAPERS_INLINE_JSON__'
+
 STATIC_FILES = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'social-card.jpg']
+MANIFEST = [
+    'alphatensor', 'funsearch', 'alphaevolve', 'cycles', 'jacobian',
+    'kakeya', 'cohenlenstra', 'isp', 'exotic4',
+    'riemann', 'abc', 'schanuel', 'tensors',
+]
+AUDIO_SCHOOLS = {
+    'alphatensor': ('Yamaha DX7 4-op FM tine (A major)', 12.0),
+    'funsearch': ('Mutable Instruments Rings modal wood resonator (D minor)', 12.0),
+    'alphaevolve': ('Glass harmonica beating modals + shimmer (E Lydian)', 13.0),
+    'cycles': ('Three-voice Karplus-Strong capillary harp canon (B Dorian)', 12.5),
+    'jacobian': ('Buchla 259 wavefolder + 292 vactrol lowpass gate (F# minor)', 13.5),
+    'kakeya': ('Roland Juno-106 DCO + dual BBD stereo chorus (G major 9)', 12.5),
+    'cohenlenstra': ('Make Noise DPO + Optomix + Mimeophon ping-pong (C major)', 13.0),
+    'isp': ('Reel-to-reel tape ambient synth with wow & flutter (C# aeolian)', 11.5),
+    'exotic4': ('Chowning antipodal FM bell (D Lydian)', 12.5),
+    'riemann': ('Bowed cello + alto vowel formant choir (A minor)', 13.5),
+    'abc': ('East Coast Moog 24 dB resonant ladder (E minor 9)', 12.5),
+    'schanuel': ('Sequential Prophet-5 brass + Dimension-D chorus (B major 9)', 13.0),
+    'tensors': ('Hybrid East/West modular finale (A Dorian)', 13.5),
+}
+SUBTITLES = {
+    'alphatensor': 'Multiplying four-by-four matrices with fewer products.',
+    'funsearch': 'A 512-point cap set in eight ternary dimensions, found by searching programs.',
+    'alphaevolve': 'An eleven-dimensional kissing configuration, and a rank-48 complex <4,4,4> algorithm.',
+    'cycles': 'Three Hamiltonian circuits share every vertex of (Z/mZ)^3 and no directed edge.',
+    'jacobian': 'A polynomial map with constant Jacobian -2 sends three distinct points to one.',
+    'kakeya': 'Imaginary light-ray translation filters directions into a Gaussian cone.',
+    'cohenlenstra': 'Counting classes killed by five across imaginary quadratic fields.',
+    'isp': 'A finite nilpotent block leaks the plane that every finite block must keep somewhere.',
+    'exotic4': 'Two existence proofs, one local torus picture: same topology, different smooth structure.',
+    'riemann': 'A Dedekind zeta product pinches whenever either factor vanishes.',
+    'abc': 'Three marked points of XY(X+Y), and the extremal family 1 + (3^(2^j) - 1) = 3^(2^j).',
+    'schanuel': 'Five lifts to e, -1, e^pi, pi and pi^e. One turn adds 2*pi*i.',
+    'tensors': 'Shared diagonal Y and little Coppersmith-Winograd U on the unit triangle.',
+}
 SRC_PARTS = [
     os.path.join('src', 'shell.html'),
     os.path.join('src', 'plates_deepmind.js'),
@@ -20,8 +62,8 @@ NOTICES = (
     'What AI Math Looks Like (aimath.lookmom.art)\n'
     'Copyright (c) 2026 lookmom — MIT License.\n\n'
     'This site ships zero third-party JavaScript, CSS, or font libraries.\n'
-    'All WebGL2 shaders, numerical routines, 2D drafting overlays, and Web Audio\n'
-    'synthesizers are self-contained inside index.html.\n\n'
+    'All WebGL2 shaders, numerical routines, 2D drafting overlays, Web Audio\n'
+    'synthesizers, and Cloudflare Pages MCP endpoints are self-contained.\n\n'
     'Embedded mathematical witness data and upstream attributions:\n'
     '- AlphaTensor 4x4x4 F2 rank-47 factorization (Plate 01): derived from\n'
     '  google-deepmind/alphatensor (Apache License 2.0).\n'
@@ -30,11 +72,312 @@ NOTICES = (
     '- AlphaEvolve 593 kissing spheres in R^11 and rank-48 complex <4,4,4>\n'
     '  decomposition (Plate 03): derived from google-deepmind/alphaevolve_results\n'
     '  (Apache License 2.0).\n'
-    '- Other plates implement published mathematical formulas and explicit\n'
-    '  constructions cited in each plate\'s Notes panel.\n'
+    '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
+    '  technical summaries and bibliographic records linking to each primary\n'
+    '  publication, repository, and formalization.\n'
     'Independent artistic and mathematical study; not affiliated with or\n'
     'endorsed by Google DeepMind, Anthropic, or OpenAI.\n'
 )
+
+MCP_TOOLS_SUMMARY = [
+    {'name': 'list_plates', 'description': 'List all 13 chronological AI math plates with optional lab, year, peer-review, or formalization filters.'},
+    {'name': 'get_plate', 'description': 'Return structured metadata, witness summary, audio architecture, primary links, and BibTeX for one plate.'},
+    {'name': 'get_paper', 'description': 'Return the hosted agent-friendly Markdown paper dossier (full or by section) for one plate.'},
+    {'name': 'search_papers', 'description': 'Full-text ranked search across all 13 paper dossiers returning matched sections and snippets.'},
+    {'name': 'compare_plates', 'description': 'Side-by-side comparison across selected plates or a specific frontier lab.'},
+    {'name': 'get_citations', 'description': 'Return BibTeX, Markdown, or JSON citations for one plate or the full 13-plate corpus.'},
+]
+
+
+def parse_yaml_scalar(val):
+    val = val.strip()
+    if val in ('null', '~', ''):
+        return None
+    if val == 'true':
+        return True
+    if val == 'false':
+        return False
+    if re.fullmatch(r'-?\d+', val):
+        return int(val)
+    if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+        if val.startswith('"'):
+            return json.loads(val)
+        return val[1:-1].replace("''", "'")
+    return val
+
+
+def parse_paper_md(path):
+    raw = open(path, encoding='utf-8').read()
+    m = re.match(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$', raw)
+    if not m:
+        sys.exit(f'build_site: missing YAML frontmatter in {path}')
+    fm_text, body = m.group(1), m.group(2).strip()
+    meta = {}
+    cur_list = None
+    for line in fm_text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        lm = re.match(r'^\s+-\s+(.*)$', line)
+        if lm and cur_list is not None:
+            meta[cur_list].append(parse_yaml_scalar(lm.group(1)))
+            continue
+        km = re.match(r'^([A-Za-z0-9_]+):\s*(.*)$', line)
+        if not km:
+            sys.exit(f'build_site: unparseable frontmatter line in {path}: {line}')
+        k, v = km.group(1), km.group(2).strip()
+        if v == '':
+            meta[k] = []
+            cur_list = k
+        else:
+            meta[k] = parse_yaml_scalar(v)
+            cur_list = None
+    bib_blocks = re.findall(r'```bibtex\s*\n([\s\S]*?)```', body)
+    bibtex = '\n\n'.join(b.strip() for b in bib_blocks).strip()
+    return meta, raw, body, bibtex
+
+
+def load_papers(site_url):
+    papers_dir = os.path.join(ROOT, 'papers')
+    if not os.path.isdir(papers_dir):
+        return [], {}
+    plates, papers_map = [], {}
+    for idx, pid in enumerate(MANIFEST, 1):
+        p = os.path.join(papers_dir, f'{pid}.md')
+        if not os.path.isfile(p):
+            sys.exit(f'build_site: missing hosted paper dossier papers/{pid}.md')
+        meta, raw, body, bibtex = parse_paper_md(p)
+        audio_school, dur = AUDIO_SCHOOLS[pid]
+        rec = {
+            'id': pid,
+            'plate': int(meta.get('plate') or idx),
+            'title': meta['title'],
+            'subtitle': SUBTITLES.get(pid, ''),
+            'paper_title': meta['paper_title'],
+            'paper_url': meta['paper_url'],
+            'paper_title_2': meta.get('paper_title_2'),
+            'paper_url_2': meta.get('paper_url_2'),
+            'date': str(meta['date']),
+            'date_2': str(meta['date_2']) if meta.get('date_2') else None,
+            'lab': meta['lab'],
+            'lab_code': meta['lab_code'],
+            'system': meta['system'],
+            'authors': meta.get('authors') or [],
+            'venue': meta.get('venue') or '',
+            'doi': meta.get('doi'),
+            'arxiv': meta.get('arxiv'),
+            'peer_reviewed': bool(meta.get('peer_reviewed', False)),
+            'formalization': meta.get('formalization') or '',
+            'status': meta.get('status') or '',
+            'domain': meta.get('domain') or '',
+            'plate_url': f'{site_url}/#{pid}',
+            'dossier_url': f'{site_url}/papers/{pid}.md',
+            'mcp_resource': f'aimath://paper/{pid}',
+            'audio_school': audio_school,
+            'duration_sec': dur,
+            'bibtex': bibtex,
+        }
+        plates.append(rec)
+        # Normalize site URLs inside dossier when building for a custom --site-url
+        papers_map[pid] = raw.replace('https://aimath.lookmom.art', site_url)
+    return plates, papers_map
+
+
+def build_llms_txt(site_url, plates):
+    lines = [
+        '# What AI Math Looks Like (aimath.lookmom.art)',
+        '',
+        '> Chronological AI-first mathematical atlas (2022-2026) of thirteen published AI mathematics',
+        '> breakthroughs across Google DeepMind, Anthropic, and OpenAI. Every plate pairs an exact',
+        '> in-browser finite witness with a structured Markdown paper dossier, JSON API, and live MCP server.',
+        '',
+        '## Agent & MCP Access',
+        '',
+        f'- MCP Server (Streamable HTTP, JSON-RPC 2.0, no auth): {site_url}/mcp',
+        f'- MCP Discovery Card: {site_url}/.well-known/mcp.json',
+        f'- Structured Plates API (JSON): {site_url}/api/plates.json',
+        f'- Full Single-File Corpus (all 13 papers): {site_url}/llms-full.txt',
+        f'- Content Negotiation: send `Accept: text/markdown` to {site_url}/ to receive this index.',
+        '',
+        '### Quick Connect (MCP)',
+        '',
+        f'- Claude Code: `claude mcp add --transport http aimath {site_url}/mcp`',
+        f'- Cursor / Claude Desktop (`mcp.json`): `{{"mcpServers":{{"aimath":{{"url":"{site_url}/mcp"}}}}}}`',
+        f'- Codex CLI: `codex mcp add aimath --url {site_url}/mcp`',
+        '',
+        '### MCP Tools',
+        '',
+    ]
+    for t in MCP_TOOLS_SUMMARY:
+        lines.append(f"- `{t['name']}`: {t['description']}")
+    lines += [
+        '',
+        '### MCP Resources',
+        '',
+        '- `aimath://index` — this llms.txt directory',
+        '- `aimath://plates` — full JSON metadata for all 13 plates',
+        '- `aimath://paper/{id}` — complete agent-friendly Markdown paper dossier for plate `{id}`',
+        '',
+        '## Hosted Paper Dossiers (Chronological, 01-13)',
+        '',
+    ]
+    for pl in plates:
+        date_s = f"{pl['date']} / {pl['date_2']}" if pl['date_2'] else pl['date']
+        lines.append(
+            f"- [{pl['plate']:02d} · {pl['title']} — {pl['paper_title']}]({pl['dossier_url']}): "
+            f"{date_s} · {pl['lab']} ({pl['system']}) · {pl['status']} · "
+            f"Primary: {pl['paper_url']} · Plate: {pl['plate_url']} · MCP: `{pl['mcp_resource']}`"
+        )
+    lines += [
+        '',
+        '## Attribution & Independence',
+        '',
+        'Independent artistic and mathematical study by lookmom (lookmom@lookmom.art).',
+        'Not affiliated with or endorsed by Google DeepMind, Anthropic, or OpenAI.',
+        'Code and original dossiers are MIT licensed; upstream witness attributions are in THIRD-PARTY-NOTICES.txt.',
+        '',
+    ]
+    return '\n'.join(lines)
+
+
+def build_llms_full_txt(llms_txt, plates, papers_map):
+    parts = [llms_txt.strip(), '', '=' * 78, '# FULL CORPUS — THIRTEEN HOSTED PAPER DOSSIERS', '=' * 78, '']
+    for pl in plates:
+        parts.append(papers_map[pl['id']].strip())
+        parts.append('\n' + '-' * 78 + '\n')
+    return '\n'.join(parts).strip() + '\n'
+
+
+def build_mcp_manifest(site_url, plates):
+    return {
+        'name': 'aimath-lookmom',
+        'title': 'What AI Math Looks Like — MCP Server',
+        'version': '1.0.0',
+        'description': 'Streamable HTTP Model Context Protocol server providing structured metadata, agent-friendly Markdown paper dossiers, full-text search, cross-lab comparison, and BibTeX citations for 13 chronological AI math breakthroughs (2022-2026).',
+        'endpoint': f'{site_url}/mcp',
+        'transport': 'streamable-http',
+        'authentication': 'none',
+        'protocolVersions': ['2025-06-18', '2025-03-26', '2024-11-05'],
+        'llmsTxt': f'{site_url}/llms.txt',
+        'llmsFullTxt': f'{site_url}/llms-full.txt',
+        'apiPlates': f'{site_url}/api/plates.json',
+        'plateCount': len(plates),
+        'tools': MCP_TOOLS_SUMMARY,
+        'resources': [
+            {'uri': 'aimath://index', 'mimeType': 'text/markdown'},
+            {'uri': 'aimath://plates', 'mimeType': 'application/json'},
+            {'uriTemplate': 'aimath://paper/{id}', 'mimeType': 'text/markdown'},
+        ],
+        'prompts': ['brief_plate', 'compare_breakthroughs', 'verify_witness'],
+        'clients': {
+            'claudeCode': f'claude mcp add --transport http aimath {site_url}/mcp',
+            'codexCli': f'codex mcp add aimath --url {site_url}/mcp',
+            'mcpJson': {'mcpServers': {'aimath': {'url': f'{site_url}/mcp'}}},
+        },
+    }
+
+
+def build_jsonld(site_url, plates):
+    graph = {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        'name': 'What AI Math Looks Like',
+        'url': f'{site_url}/',
+        'description': 'Thirteen chronological interactive WebGL2 and Web Audio mathematical plates (2022-2026) with hosted agent-friendly Markdown paper dossiers and a Streamable HTTP MCP server.',
+        'isAccessibleForFree': True,
+        'publisher': {'@type': 'Organization', 'name': 'lookmom', 'url': 'https://lookmom.art'},
+        'mainEntity': {
+            '@type': 'ItemList',
+            'numberOfItems': len(plates),
+            'itemListElement': [
+                {
+                    '@type': 'ListItem',
+                    'position': pl['plate'],
+                    'item': {
+                        '@type': 'ScholarlyArticle',
+                        'name': pl['paper_title'],
+                        'alternateName': pl['title'],
+                        'datePublished': pl['date'],
+                        'author': [{'@type': 'Person', 'name': a} for a in pl['authors'][:12]],
+                        'url': pl['dossier_url'],
+                        'sameAs': pl['paper_url'],
+                        'about': pl['domain'],
+                    },
+                }
+                for pl in plates
+            ],
+        },
+    }
+    raw = json.dumps(graph, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def build_static_agent_catalog(site_url, plates):
+    items = []
+    for pl in plates:
+        e = html_lib.escape
+        items.append(
+            f'<li><a href="papers/{e(pl["id"])}.md">{pl["plate"]:02d} · {e(pl["title"])} — {e(pl["paper_title"])}</a> '
+            f'({e(pl["date"])} · {e(pl["lab"])} · {e(pl["status"])}) · '
+            f'<a href="{e(pl["paper_url"])}" rel="noopener">Primary source</a></li>'
+        )
+    return (
+        '<section class="agent-static-index" aria-label="Hosted agent-friendly papers directory" hidden>'
+        '<h2>Agent-First Corpus &amp; MCP Endpoints</h2>'
+        f'<p>MCP endpoint: <a href="{html_lib.escape(site_url)}/mcp">{html_lib.escape(site_url)}/mcp</a> · '
+        '<a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · '
+        '<a href="api/plates.json">api/plates.json</a> · <a href=".well-known/mcp.json">.well-known/mcp.json</a></p>'
+        '<ol>' + ''.join(items) + '</ol></section>'
+    )
+
+
+def build_inline_papers_js(plates, papers_map):
+    payload = {
+        'plates': [
+            {
+                'id': pl['id'],
+                'plate': pl['plate'],
+                'title': pl['title'],
+                'paper_title': pl['paper_title'],
+                'paper_url': pl['paper_url'],
+                'paper_title_2': pl['paper_title_2'],
+                'paper_url_2': pl['paper_url_2'],
+                'date': pl['date'],
+                'date_2': pl['date_2'],
+                'lab': pl['lab'],
+                'lab_code': pl['lab_code'],
+                'system': pl['system'],
+                'authors': pl['authors'],
+                'venue': pl['venue'],
+                'doi': pl['doi'],
+                'arxiv': pl['arxiv'],
+                'peer_reviewed': pl['peer_reviewed'],
+                'formalization': pl['formalization'],
+                'status': pl['status'],
+                'domain': pl['domain'],
+                'mcp_resource': pl['mcp_resource'],
+                'dossier_path': f'papers/{pl["id"]}.md',
+                'bibtex': pl['bibtex'],
+                'markdown': papers_map[pl['id']],
+            }
+            for pl in plates
+        ]
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+
+def write_functions_data(site_url, plates, papers_map, llms_txt, mcp_manifest):
+    fn_dir = os.path.join(ROOT, 'functions')
+    os.makedirs(fn_dir, exist_ok=True)
+    js = (
+        '// Auto-generated by tools/build_site.py from papers/*.md. Do not edit by hand.\n'
+        f'export const SITE_URL = {json.dumps(site_url, ensure_ascii=False)};\n'
+        f'export const PLATES = {json.dumps(plates, ensure_ascii=False)};\n'
+        f'export const PAPERS = {json.dumps(papers_map, ensure_ascii=False)};\n'
+        f'export const LLMS_TXT = {json.dumps(llms_txt, ensure_ascii=False)};\n'
+        f'export const MCP_MANIFEST = {json.dumps(mcp_manifest, ensure_ascii=False)};\n'
+    )
+    with open(os.path.join(fn_dir, '_data.js'), 'w', encoding='utf-8') as f:
+        f.write(js)
 
 
 def assemble_html():
@@ -60,8 +403,20 @@ def main():
     if not site_url.startswith(('https://', 'http://')):
         sys.exit(f'build_site: invalid --site-url: {site_url}')
 
+    plates, papers_map = load_papers(site_url)
+    llms_txt = build_llms_txt(site_url, plates) if plates else ''
+    llms_full_txt = build_llms_full_txt(llms_txt, plates, papers_map) if plates else ''
+    mcp_manifest = build_mcp_manifest(site_url, plates) if plates else {}
+
     if all(os.path.isfile(os.path.join(ROOT, rel)) for rel in SRC_PARTS):
         raw_html = assemble_html()
+        if plates:
+            raw_html = (
+                raw_html
+                .replace(JSONLD_TOKEN, build_jsonld(SITE_TOKEN, plates))
+                .replace(AGENT_CATALOG_TOKEN, build_static_agent_catalog(SITE_TOKEN, plates))
+                .replace(PAPERS_INLINE_TOKEN, build_inline_papers_js(plates, papers_map))
+            )
         if args.write_root_index:
             with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:
                 f.write(raw_html)
@@ -77,9 +432,9 @@ def main():
         shutil.rmtree(out_dir)
     os.makedirs(out_dir, exist_ok=True)
 
-    html = raw_html.replace(SITE_TOKEN, site_url)
+    html_out = raw_html.replace(SITE_TOKEN, site_url)
     with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(html)
+        f.write(html_out)
 
     for rel in STATIC_FILES:
         src = os.path.join(ROOT, rel)
@@ -90,7 +445,65 @@ def main():
     with open(os.path.join(out_dir, 'THIRD-PARTY-NOTICES.txt'), 'w', encoding='utf-8') as f:
         f.write(NOTICES)
 
-    print(f'build_site: built {out_dir} for {site_url} ({len(STATIC_FILES) + 2} files)')
+    file_count = len(STATIC_FILES) + 2
+    if plates:
+        os.makedirs(os.path.join(out_dir, 'papers'), exist_ok=True)
+        os.makedirs(os.path.join(out_dir, 'api'), exist_ok=True)
+        os.makedirs(os.path.join(out_dir, '.well-known'), exist_ok=True)
+
+        for pl in plates:
+            with open(os.path.join(out_dir, 'papers', f"{pl['id']}.md"), 'w', encoding='utf-8') as f:
+                f.write(papers_map[pl['id']])
+            file_count += 1
+
+        api_payload = {
+            'site_url': site_url,
+            'mcp_endpoint': f'{site_url}/mcp',
+            'mcp_discovery': f'{site_url}/.well-known/mcp.json',
+            'llms_txt': f'{site_url}/llms.txt',
+            'llms_full_txt': f'{site_url}/llms-full.txt',
+            'count': len(plates),
+            'plates': plates,
+        }
+        with open(os.path.join(out_dir, 'api', 'plates.json'), 'w', encoding='utf-8') as f:
+            json.dump(api_payload, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+
+        with open(os.path.join(out_dir, 'llms.txt'), 'w', encoding='utf-8') as f:
+            f.write(llms_txt)
+        with open(os.path.join(out_dir, 'llms-full.txt'), 'w', encoding='utf-8') as f:
+            f.write(llms_full_txt)
+        with open(os.path.join(out_dir, '.well-known', 'mcp.json'), 'w', encoding='utf-8') as f:
+            json.dump(mcp_manifest, f, ensure_ascii=False, indent=2)
+            f.write('\n')
+
+        headers_txt = (
+            '/\n'
+            '  Link: </llms.txt>; rel="describedby"; type="text/plain", </mcp>; rel="service"; type="application/json", </api/plates.json>; rel="alternate"; type="application/json"\n'
+            '  Vary: Accept\n\n'
+            '/papers/*\n'
+            '  Content-Type: text/markdown; charset=utf-8\n'
+            '  Access-Control-Allow-Origin: *\n\n'
+            '/api/*\n'
+            '  Content-Type: application/json; charset=utf-8\n'
+            '  Access-Control-Allow-Origin: *\n\n'
+            '/llms.txt\n'
+            '  Content-Type: text/plain; charset=utf-8\n'
+            '  Access-Control-Allow-Origin: *\n\n'
+            '/llms-full.txt\n'
+            '  Content-Type: text/plain; charset=utf-8\n'
+            '  Access-Control-Allow-Origin: *\n\n'
+            '/.well-known/mcp.json\n'
+            '  Content-Type: application/json; charset=utf-8\n'
+            '  Access-Control-Allow-Origin: *\n'
+        )
+        with open(os.path.join(out_dir, '_headers'), 'w', encoding='utf-8') as f:
+            f.write(headers_txt)
+
+        write_functions_data(site_url, plates, papers_map, llms_txt, mcp_manifest)
+        file_count += 5
+
+    print(f'build_site: built {out_dir} for {site_url} ({file_count} files)')
 
 
 if __name__ == '__main__':

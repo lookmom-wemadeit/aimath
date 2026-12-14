@@ -22,6 +22,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" title="llms.txt — AI Agent Index" href="llms.txt">
+<link rel="alternate" type="application/json" title="Plates JSON API" href="api/plates.json">
+<link rel="service" type="application/json" title="MCP Server Discovery" href=".well-known/mcp.json">
+__JSONLD__
 <style>
 :root{
   /* Strictly monochrome chrome outside the viewfinder; optical glass colors live in #stage */
@@ -42,16 +46,17 @@
 }
 *{box-sizing:border-box}
 html{
-  height:100dvh;
-  overflow:clip;
+  min-height:100dvh;
+  overflow-x:clip;
   background:var(--bg);
   color:var(--body);
   -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
 }
 body{
   margin:0;
-  height:100dvh;
-  overflow:clip;
+  min-height:100dvh;
+  overflow-x:clip;
   background:var(--bg);
   font:11px/1.5 var(--mono);
   font-variant-ligatures:none;
@@ -62,9 +67,39 @@ a{color:var(--ink);text-underline-offset:5px}
 a:hover{color:var(--active)}
 :focus-visible{outline:2px solid var(--active);outline-offset:6px}
 
-/* Centered single-column optical bench */
+/* Fixed top-right MCP connect button (monochrome KITT corner chrome) */
+.mcp-corner{
+  position:fixed;
+  top:16px;
+  right:24px;
+  z-index:20;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  background:var(--bg);
+  border:1px solid var(--rule);
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.mcp-corner:hover,.mcp-corner:focus-visible{
+  color:var(--active);
+  border-color:var(--hair);
+}
+.mcp-corner-dot{
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--muted);
+}
+.mcp-corner:hover .mcp-corner-dot{background:var(--active)}
+
+/* Centered single-column optical bench (fills first viewport cleanly above the fold) */
 .wrap{
-  height:100%;
+  min-height:100dvh;
   padding-inline:32px;
   display:grid;
   place-items:center;
@@ -522,7 +557,271 @@ a:hover{color:var(--active)}
 .rm-b[aria-pressed="true"]{color:var(--active)}
 .rm-b[aria-pressed="false"]{color:var(--muted)}
 
-/* Full-viewport flat #101112 Notes reading layer (never expands document height) */
+/* Inline per-plate Notes & Hosted Agent-Friendly Paper underneath the viz */
+.notes-below{
+  width:100%;
+  border-top:1px solid var(--rule);
+  padding:28px 32px 64px;
+  background:var(--bg);
+}
+.notes-below-inner{
+  max-width:680px;
+  margin-inline:auto;
+}
+.notes-below-head{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px 16px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--rule);
+}
+.notes-below-title{
+  margin:0;
+  text-transform:uppercase;
+  color:var(--ink);
+  letter-spacing:.03em;
+}
+.notes-top-btn{
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.notes-top-btn:hover{color:var(--active)}
+.agent-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 14px;
+  padding:12px 0;
+  border-bottom:1px solid var(--rule);
+}
+.agent-bar-label{
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-right:auto;
+}
+.ag-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 9px;
+  background:transparent;
+  border:1px solid var(--rule);
+  color:var(--ink);
+  text-decoration:none;
+  text-transform:uppercase;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.ag-btn:hover,.ag-btn[aria-pressed="true"]{
+  color:var(--active);
+  border-color:var(--active);
+}
+.paper-host{
+  margin-top:16px;
+}
+.paper-meta-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:8px 16px;
+  padding:12px 0;
+  border-bottom:1px solid var(--rule);
+  margin-bottom:16px;
+}
+.pm-cell{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.pm-k{
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.pm-v{
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.paper-md-rendered h1{
+  margin:18px 0 8px;
+  color:var(--ink);
+  text-transform:uppercase;
+}
+.paper-md-rendered h2{
+  margin:20px 0 6px;
+  padding-top:12px;
+  border-top:1px solid var(--rule);
+  color:var(--ink);
+  text-transform:uppercase;
+}
+.paper-md-rendered h3{
+  margin:14px 0 4px;
+  color:var(--ink);
+}
+.paper-md-rendered p{
+  margin:8px 0;
+  color:var(--body);
+  line-height:1.65;
+  text-wrap:pretty;
+}
+.paper-md-rendered ul,.paper-md-rendered ol{
+  margin:8px 0 10px;
+  padding-left:18px;
+  color:var(--body);
+  line-height:1.6;
+}
+.paper-md-rendered li{margin:4px 0}
+.paper-md-rendered code{
+  color:var(--ink);
+  background:var(--n15);
+  padding:1px 4px;
+}
+.paper-md-rendered pre,.paper-raw-pre,.mcp-code{
+  margin:10px 0;
+  padding:12px;
+  background:#151617;
+  border:1px solid var(--rule);
+  color:var(--ink);
+  overflow-x:auto;
+  line-height:1.55;
+  white-space:pre;
+  tab-size:2;
+}
+.paper-md-rendered pre code{
+  background:transparent;
+  padding:0;
+}
+.paper-md-rendered table,.mcp-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:10px 0 14px;
+}
+.paper-md-rendered th,.paper-md-rendered td,.mcp-table th,.mcp-table td{
+  text-align:left;
+  vertical-align:top;
+  padding:6px 8px 6px 0;
+  border-bottom:1px solid var(--rule);
+  color:var(--body);
+  overflow-wrap:anywhere;
+}
+.paper-md-rendered th,.mcp-table th{
+  color:var(--muted);
+  text-transform:uppercase;
+  font-weight:400;
+}
+.paper-raw-pre{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.paper-raw-pre[hidden],.paper-md-rendered[hidden]{display:none}
+
+.notes-below-inner .tg-rules{
+  margin-top:24px;
+  border-top:1px solid var(--rule);
+  padding-top:16px;
+}
+.notes-below-inner .tg-rules h3{
+  margin:16px 0 6px;
+  color:var(--ink);
+  text-transform:uppercase;
+}
+.notes-below-inner .tg-rules p{
+  margin:8px 0;
+  color:var(--body);
+  line-height:1.65;
+  text-wrap:pretty;
+}
+.notes-below-inner .tg-rules .mono{
+  margin:4px 0;
+  color:var(--muted);
+}
+
+/* MCP Connect Sheet blocks */
+.mcp-block{
+  margin:14px 0;
+  padding-top:12px;
+  border-top:1px solid var(--rule);
+}
+.mcp-block:first-child{
+  margin-top:0;
+  padding-top:0;
+  border-top:0;
+}
+.mcp-row-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+.mcp-row-title{
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.mcp-endpoint-line{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:8px 0;
+}
+.mcp-url{
+  flex:1;
+  min-width:200px;
+  padding:7px 10px;
+  background:#151617;
+  border:1px solid var(--rule);
+  color:var(--ink);
+  overflow-x:auto;
+  white-space:nowrap;
+}
+.mcp-status{
+  margin:8px 0 0;
+  color:var(--muted);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.mcp-links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+  margin:8px 0;
+}
+.mcp-papers-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:6px 14px;
+  margin:8px 0 0;
+  padding:0;
+  list-style:none;
+}
+.mcp-papers-grid a{
+  color:var(--body);
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.mcp-papers-grid a:hover{
+  color:var(--active);
+  border-bottom-color:var(--active);
+}
+.mcp-mob-btn{
+  min-height:44px;
+  padding:0 6px;
+  background:transparent;
+  border:0;
+  color:var(--muted);
+  text-transform:uppercase;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.mcp-mob-btn:hover{color:var(--active)}
+
+/* Full-viewport flat #101112 Index & MCP dialog layer */
 .sheet{
   position:fixed;
   inset:0;
@@ -633,9 +932,13 @@ a:hover{color:var(--active)}
 
 /* Mobile < 1000px (target 390×844): single column + horizontal dot rail + optional full-screen Index sheet */
 @media (max-width:999px){
+  .mcp-corner{display:none}
   .wrap{
     padding:max(8px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom));
   }
+  .notes-below{padding:22px 18px 48px}
+  .agent-bar{gap:6px 8px}
+  .agent-bar-label{width:100%;margin-bottom:2px}
   .instrument{
     --size:min(100%,calc(100dvh - 300px));
     width:var(--size);
@@ -683,12 +986,15 @@ a:hover{color:var(--active)}
 </style>
 </head>
 <body>
+<button id="mcpBtn" type="button" class="mcp-corner" aria-expanded="false" aria-controls="mcpOverlay" title="Connect AI agents via MCP (M)"><span class="mcp-corner-dot" aria-hidden="true"></span>MCP ↗</button>
+
 <div class="wrap" id="appWrap">
 
   <div class="instrument">
     <header class="intro">
       <div class="intro-mobile-bar">
         <button id="indexBtn" type="button" class="idx-trigger" aria-expanded="false" aria-controls="indexOverlay">INDEX 01 / 13 ↗</button>
+        <button id="mcpBtnMob" type="button" class="mcp-mob-btn" aria-expanded="false" aria-controls="mcpOverlay">MCP ↗</button>
         <nav class="plate-nav mono" aria-label="Plates">
           <button id="prevPlateMob" type="button" class="nav-btn" aria-label="Previous plate">←</button>
           <button id="nextPlateMob" type="button" class="nav-btn" aria-label="Next plate">→</button>
@@ -752,7 +1058,7 @@ a:hover{color:var(--active)}
         </section>
 
         <div class="extras">
-          <button id="notesBtn" type="button" class="notes-btn mono" aria-expanded="false" aria-controls="notesOverlay">Notes<span> &amp; math</span></button>
+          <button id="notesBtn" type="button" class="notes-btn mono" aria-expanded="false" aria-controls="notesSection">Notes<span> &amp; paper ↓</span></button>
           <span id="coordName" aria-live="polite" aria-atomic="true"></span>
           <button id="soundBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle harmonic sound (S)">SOUND OFF</button>
         </div>
@@ -762,6 +1068,55 @@ a:hover{color:var(--active)}
   </div>
 
 </div>
+
+<section id="notesSection" class="notes-below" aria-labelledby="notesHeading">
+  <div class="notes-below-inner">
+    <div class="notes-below-head">
+      <h2 id="notesHeading" class="notes-below-title">01 · Forty-Seven Products — Notes &amp; Hosted Paper</h2>
+      <button id="backToVizBtn" type="button" class="notes-top-btn">↑ BACK TO PLATE</button>
+    </div>
+
+    <div class="agent-bar" role="group" aria-label="Agent-friendly paper actions">
+      <span class="agent-bar-label" id="paperMcpUri">AGENT PAPER · aimath://paper/alphatensor</span>
+      <a id="paperMdLink" class="ag-btn" href="papers/alphatensor.md" target="_blank" rel="noopener">RAW .MD ↗</a>
+      <button id="copyPaperMdBtn" type="button" class="ag-btn">COPY FOR AGENT</button>
+      <button id="togglePaperViewBtn" type="button" class="ag-btn" aria-pressed="false">RAW MARKDOWN</button>
+      <button id="copyBibBtn" type="button" class="ag-btn">COPY BIBTEX</button>
+      <button id="openMcpFromNotes" type="button" class="ag-btn">CONNECT MCP ↗</button>
+    </div>
+
+    <article class="paper-host" aria-label="Hosted agent-friendly paper dossier">
+      <div id="paperMetaGrid" class="paper-meta-grid"></div>
+      <div id="hostedPaperRendered" class="paper-md-rendered"></div>
+      <pre id="hostedPaperRaw" class="paper-raw-pre" hidden></pre>
+    </article>
+
+    <section class="tg-rules" aria-label="In-browser witness, sound and controls">
+      <p id="notesLead" class="notes-lead"></p>
+      <div id="plateNotes"></div>
+
+      <div class="mono">← → plates · Space play/pause · S sound · R reset · N notes &amp; paper · M MCP connect · drag the stage to turn it</div>
+      <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Index: wheel or ← →</div>
+
+      <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
+      <p id="suiteNotesLine">The thirteen plates play in a 165-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.</p>
+      <p>Sound: each plate is its own short piece in pure just intonation (exact small-integer ratios from that plate’s key root, A = 440 Hz concert pitch, so chords and melody never beat) built from thirteen distinct synthesiser architectures at individual tempos (1.45–2.80 s per bar). The album moves through Yamaha DX7 4-op FM (A major), Mutable Instruments Rings modal resonator (D minor), Glass Harmonica beating modals + shimmer (E Lydian), Karplus–Strong plucked harp (B Dorian), Buchla 259 wavefolder + 292 vactrol lowpass gate (F♯ minor), Roland Juno-106 dual BBD chorus (G major 9), Make Noise DPO + Optomix + Mimeophon (C major), Reel-to-Reel tape wow/flutter ambient (C♯ aeolian), Chowning FM bell (D Lydian), Bowed Cello &amp; Alto formant choir (A minor), East Coast Moog 24 dB resonant ladder (E minor 9), Sequential Prophet-5 brass + Dimension-D chorus (B major 9), and a Hybrid East/West modular finale (A Dorian). A moving bass voice articulated per school anchors every four-bar progression, a dual-oscillator pad holds the harmony, and an upfront particle melody plays that plate’s own one-bar motif with rests, phrasing and an answering shift on alternate bars. A faint mathematical drone bed adds glass texture beneath, feeding six stereo FX buses (2.1 s glass-hall reverb never fed by bass, Mimeophon ping-pong, Juno BBD, Dimension-D, shimmer, and tape wow/flutter) into a soft-knee mastering limiter. Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live with the particle’s horizontal side; rests flash nothing. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
+      <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
+      <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
+
+      <div class="swatch-row mono" aria-label="Optical palette">
+        <span class="sw">CANDY PINK #FF4FA8</span>
+        <span class="sw">FLOSS #FFB3D4</span>
+        <span class="sw">CANDY MINT #2BE8C9</span>
+        <span class="sw">FOAM #A8F3DE</span>
+        <span class="sw">SKY #45CBFF</span>
+        <span class="sw">ICE #B5E6FF</span>
+      </div>
+    </section>
+  </div>
+</section>
+
+__AGENT_CATALOG_HTML__
 
 <section id="indexOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="indexHeading" hidden>
   <div class="sheet-head">
@@ -775,38 +1130,102 @@ a:hover{color:var(--active)}
   </div>
 </section>
 
-<section id="notesOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="notesHeading" hidden>
+<section id="mcpOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mcpHeading" hidden>
   <div class="sheet-head">
-    <h2 id="notesHeading" class="sheet-title">Notes &amp; Math</h2>
-    <button id="closeNotesBtn" type="button" class="sheet-close" aria-label="Close notes">← BACK</button>
+    <h2 id="mcpHeading" class="sheet-title">MCP · AI Agent Connection</h2>
+    <button id="closeMcpBtn" type="button" class="sheet-close" aria-label="Close MCP guide">← BACK</button>
   </div>
   <div class="sheet-body">
     <div class="sheet-inner">
-      <div class="mono">← → plates · Space play/pause · S sound · R reset · drag the stage to turn it</div>
-      <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Index: wheel or ← →</div>
-
-      <section class="tg-rules" aria-label="Mathematical notes">
-        <p id="notesLead" class="notes-lead"></p>
-        <div id="plateNotes"></div>
-
-        <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
-        <p id="suiteNotesLine">The thirteen plates play in a 165-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.</p>
-        <p>Sound: each plate is its own short piece in pure just intonation (exact small-integer ratios from that plate’s key root, A = 440 Hz concert pitch, so chords and melody never beat) built from thirteen distinct synthesiser architectures at individual tempos (1.45–2.80 s per bar). The album moves through Yamaha DX7 4-op FM (A major), Mutable Instruments Rings modal resonator (D minor), Glass Harmonica beating modals + shimmer (E Lydian), Karplus–Strong plucked harp (B Dorian), Buchla 259 wavefolder + 292 vactrol lowpass gate (F♯ minor), Roland Juno-106 dual BBD chorus (G major 9), Make Noise DPO + Optomix + Mimeophon (C major), Reel-to-Reel tape wow/flutter ambient (C♯ aeolian), Chowning FM bell (D Lydian), Bowed Cello &amp; Alto formant choir (A minor), East Coast Moog 24 dB resonant ladder (E minor 9), Sequential Prophet-5 brass + Dimension-D chorus (B major 9), and a Hybrid East/West modular finale (A Dorian). A moving bass voice articulated per school anchors every four-bar progression, a dual-oscillator pad holds the harmony, and an upfront particle melody plays that plate’s own one-bar motif with rests, phrasing and an answering shift on alternate bars. A faint mathematical drone bed adds glass texture beneath, feeding six stereo FX buses (2.1 s glass-hall reverb never fed by bass, Mimeophon ping-pong, Juno BBD, Dimension-D, shimmer, and tape wow/flutter) into a soft-knee mastering limiter. Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live with the particle’s horizontal side; rests flash nothing. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
-        <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
-        <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
-
-        <div class="swatch-row mono" aria-label="Optical palette">
-          <span class="sw">CANDY PINK #FF4FA8</span>
-          <span class="sw">FLOSS #FFB3D4</span>
-          <span class="sw">CANDY MINT #2BE8C9</span>
-          <span class="sw">FOAM #A8F3DE</span>
-          <span class="sw">SKY #45CBFF</span>
-          <span class="sw">ICE #B5E6FF</span>
+      <div class="mcp-block">
+        <p class="notes-lead">Connect any Model Context Protocol agent directly to the thirteen AI mathematics papers, formal statements, witness specifications, and BibTeX records. Streamable HTTP (JSON-RPC 2.0), read-only, zero authentication, CORS open.</p>
+        <div class="mcp-endpoint-line">
+          <code class="mcp-url" id="mcpEndpointUrl">__SITE_URL__/mcp</code>
+          <button type="button" class="ag-btn" data-copy-target="mcpEndpointUrl">COPY URL</button>
+          <button type="button" class="ag-btn" id="mcpTestBtn">TEST LIVE MCP</button>
         </div>
-      </section>
+        <div id="mcpTestOut" class="mcp-status" aria-live="polite"></div>
+      </div>
+
+      <div class="mcp-block">
+        <div class="mcp-row-head">
+          <span class="mcp-row-title">Claude Code</span>
+          <button type="button" class="ag-btn" data-copy-target="snipClaudeCode">COPY</button>
+        </div>
+        <pre class="mcp-code" id="snipClaudeCode">claude mcp add --transport http aimath __SITE_URL__/mcp</pre>
+
+        <div class="mcp-row-head">
+          <span class="mcp-row-title">Cursor / Claude Desktop / Windsurf (mcp.json)</span>
+          <button type="button" class="ag-btn" data-copy-target="snipMcpJson">COPY</button>
+        </div>
+        <pre class="mcp-code" id="snipMcpJson">{
+  "mcpServers": {
+    "aimath": {
+      "url": "__SITE_URL__/mcp"
+    }
+  }
+}</pre>
+
+        <div class="mcp-row-head">
+          <span class="mcp-row-title">OpenAI Codex CLI</span>
+          <button type="button" class="ag-btn" data-copy-target="snipCodex">COPY</button>
+        </div>
+        <pre class="mcp-code" id="snipCodex">codex mcp add aimath --url __SITE_URL__/mcp</pre>
+
+        <div class="mcp-row-head">
+          <span class="mcp-row-title">Direct HTTP / JSON-RPC &amp; Markdown Negotiation</span>
+          <button type="button" class="ag-btn" data-copy-target="snipCurl">COPY</button>
+        </div>
+        <pre class="mcp-code" id="snipCurl">curl -s -H "Accept: text/markdown" __SITE_URL__/
+curl -s -X POST __SITE_URL__/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+      </div>
+
+      <div class="mcp-block">
+        <div class="mcp-row-head"><span class="mcp-row-title">MCP Tools (6)</span></div>
+        <table class="mcp-table">
+          <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>list_plates</code></td><td><code>lab?</code>, <code>year?</code>, <code>peer_reviewed?</code>, <code>formalized?</code></td><td>Chronological metadata for matching plates</td></tr>
+            <tr><td><code>get_plate</code></td><td><code>id</code> or <code>plate</code> (1–13)</td><td>Structured record, witness spec, audio school, BibTeX</td></tr>
+            <tr><td><code>get_paper</code></td><td><code>id</code> or <code>plate</code>, <code>section?</code></td><td>Full or section-scoped Markdown paper dossier</td></tr>
+            <tr><td><code>search_papers</code></td><td><code>query</code>, <code>limit?</code>, <code>lab?</code></td><td>Ranked excerpts and matched sections across all 13 papers</td></tr>
+            <tr><td><code>compare_plates</code></td><td><code>ids?</code> or <code>lab?</code></td><td>Side-by-side matrix of dates, formalizations, domains</td></tr>
+            <tr><td><code>get_citations</code></td><td><code>id?</code>, <code>format?</code></td><td>BibTeX, Markdown, or JSON citations (one or all 13)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mcp-block">
+        <div class="mcp-row-head"><span class="mcp-row-title">MCP Resources &amp; Prompts</span></div>
+        <table class="mcp-table">
+          <thead><tr><th>URI / Prompt</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>aimath://index</code></td><td>Standard <code>llms.txt</code> directory of all 13 plates and endpoints</td></tr>
+            <tr><td><code>aimath://plates</code></td><td>Structured JSON manifest (<code>/api/plates.json</code>)</td></tr>
+            <tr><td><code>aimath://paper/{id}</code></td><td>Complete hosted Markdown dossier for plate <code>{id}</code></td></tr>
+            <tr><td><code>brief_plate</code> · <code>compare_breakthroughs</code> · <code>verify_witness</code></td><td>Reusable MCP prompt templates preloaded with verified dossiers</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mcp-block">
+        <div class="mcp-row-head"><span class="mcp-row-title">Direct Static Endpoints (No MCP Required)</span></div>
+        <div class="mcp-links">
+          <a href="llms.txt" target="_blank" rel="noopener">llms.txt ↗</a>
+          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 13 papers) ↗</a>
+          <a href="api/plates.json" target="_blank" rel="noopener">api/plates.json ↗</a>
+          <a href=".well-known/mcp.json" target="_blank" rel="noopener">.well-known/mcp.json ↗</a>
+        </div>
+        <ul id="mcpPapersList" class="mcp-papers-grid"></ul>
+      </div>
     </div>
   </div>
 </section>
+
+<script id="papersData" type="application/json">__PAPERS_INLINE_JSON__</script>
 
 <script>
 (() => {
@@ -3909,12 +4328,25 @@ a:hover{color:var(--active)}
     cyclesLeft: 1, hold: 0, carry: 0, arriving: false, bridge: 0, melody: 0,
     dissolve: 1, trans: { active: false, phase: 'out', target: 0, hash: true },
     orbiting: false, captured: false, lastX: 0, lastY: 0, scrub: false, lastFrame: 0,
-    indexOpen: false, notesOpen: false, totalDur: 165
+    indexOpen: false, notesOpen: false, mcpOpen: false, paperRaw: false, totalDur: 165
   };
   const appWrap = $('appWrap'), plateIndexEl = $('plateIndex'), plateIndexListEl = $('plateIndexList');
   const indexOverlay = $('indexOverlay'), indexSheetListEl = $('indexSheetList');
   const indexBtn = $('indexBtn'), closeIndexBtn = $('closeIndexBtn');
-  const notesBtn = $('notesBtn'), notesOverlay = $('notesOverlay'), closeNotesBtn = $('closeNotesBtn'), notesHeading = $('notesHeading');
+  const notesBtn = $('notesBtn'), notesSection = $('notesSection'), backToVizBtn = $('backToVizBtn'), notesHeading = $('notesHeading');
+  const mcpBtn = $('mcpBtn'), mcpBtnMob = $('mcpBtnMob'), mcpOverlay = $('mcpOverlay'), closeMcpBtn = $('closeMcpBtn');
+  const mcpTestBtn = $('mcpTestBtn'), mcpTestOut = $('mcpTestOut'), mcpPapersListEl = $('mcpPapersList');
+  const paperMcpUriEl = $('paperMcpUri'), paperMdLinkEl = $('paperMdLink'), copyPaperMdBtn = $('copyPaperMdBtn');
+  const togglePaperViewBtn = $('togglePaperViewBtn'), copyBibBtn = $('copyBibBtn'), openMcpFromNotes = $('openMcpFromNotes');
+  const paperMetaGridEl = $('paperMetaGrid'), hostedPaperRenderedEl = $('hostedPaperRendered'), hostedPaperRawEl = $('hostedPaperRaw');
+  const PAPERS_BY_ID = new Map();
+  try {
+    const rawJson = $('papersData') ? $('papersData').textContent.trim() : '';
+    if (rawJson && rawJson[0] === '{') {
+      const parsed = JSON.parse(rawJson);
+      for (const rec of parsed.plates || []) PAPERS_BY_ID.set(rec.id, rec);
+    }
+  } catch (_) { /* optional inline papers payload */ }
   const plateTitleEl = $('plateTitle'), plateLinkEl = $('plateLink'), plateLink2El = $('plateLink2'), dualSepEl = $('dualSep');
   const plateCounterEl = $('plateCounter'), notesLeadEl = $('notesLead');
   const metaDateEl = $('metaDate'), metaLabEl = $('metaLab'), metaSysEl = $('metaSys'), suiteNotesLine = $('suiteNotesLine');
@@ -4027,7 +4459,8 @@ a:hover{color:var(--active)}
     ui.indexOpen = !!open;
     indexOverlay.hidden = !ui.indexOpen;
     indexBtn.setAttribute('aria-expanded', String(ui.indexOpen));
-    appWrap.inert = ui.indexOpen;
+    appWrap.inert = ui.indexOpen || ui.mcpOpen;
+    if (notesSection) notesSection.inert = ui.indexOpen || ui.mcpOpen;
     if (ui.indexOpen) {
       syncIndexActive(ui.idx);
       const cur = sheetIndexLinks[ui.idx];
@@ -4037,24 +4470,234 @@ a:hover{color:var(--active)}
     }
   }
 
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function renderInlineMd(s) {
+    let out = escHtml(s);
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|papers\/[^\s)]+|[^\s)]+\.(?:md|txt|json))\)/g,
+      '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>');
+    return out;
+  }
+  function renderMarkdown(md) {
+    const body = String(md || '').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+    const lines = body.split(/\r?\n/);
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      const fence = line.match(/^```([A-Za-z0-9_-]*)\s*$/);
+      if (fence) {
+        const code = [];
+        i++;
+        while (i < lines.length && !/^```\s*$/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++;
+        out.push('<pre><code>' + escHtml(code.join('\n')) + '</code></pre>');
+        continue;
+      }
+      const hm = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hm) {
+        const lvl = hm[1].length;
+        if (lvl === 1) { i++; continue; } // Title already shown in section heading
+        out.push('<h' + lvl + '>' + renderInlineMd(hm[2]) + '</h' + lvl + '>');
+        i++;
+        continue;
+      }
+      if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) {
+        const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+        const head = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        out.push('<table><thead><tr>' + head.map((c) => '<th>' + renderInlineMd(c) + '</th>').join('') + '</tr></thead><tbody>' +
+          rows.map((r) => '<tr>' + r.map((c) => '<td>' + renderInlineMd(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+        continue;
+      }
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*[-*]\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<ul>' + items.join('') + '</ul>');
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push('<li>' + renderInlineMd(lines[i].replace(/^\s*\d+\.\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<ol>' + items.join('') + '</ol>');
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) {
+        if (lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) break;
+        para.push(lines[i].trim());
+        i++;
+      }
+      if (para.length) out.push('<p>' + renderInlineMd(para.join(' ')) + '</p>');
+    }
+    return out.join('');
+  }
+  function copyText(text, btn, doneLabel = 'COPIED') {
+    const prev = btn ? btn.textContent : '';
+    const finish = () => {
+      if (!btn) return;
+      btn.textContent = doneLabel;
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(finish).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); finish();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta); finish();
+    }
+  }
+  function renderHostedPaper(pl) {
+    const rec = PAPERS_BY_ID.get(pl.id);
+    const mdHref = 'papers/' + pl.id + '.md';
+    if (paperMdLinkEl) paperMdLinkEl.href = mdHref;
+    if (paperMcpUriEl) paperMcpUriEl.textContent = 'AGENT PAPER · aimath://paper/' + pl.id;
+    if (!rec) {
+      if (paperMetaGridEl) paperMetaGridEl.textContent = '';
+      if (hostedPaperRenderedEl) hostedPaperRenderedEl.innerHTML = '<p>Hosted Markdown paper dossier: <a href="' + mdHref + '">' + mdHref + '</a></p>';
+      if (hostedPaperRawEl) hostedPaperRawEl.textContent = '';
+      return;
+    }
+    if (paperMetaGridEl) {
+      const cells = [
+        ['PAPER', rec.paper_title],
+        ['DATE · LAB', (rec.date_2 ? rec.date + ' / ' + rec.date_2 : rec.date) + ' · ' + rec.lab],
+        ['SYSTEM', rec.system],
+        ['STATUS', rec.status],
+        ['FORMALIZATION', rec.formalization],
+        ['DOMAIN', rec.domain],
+      ];
+      paperMetaGridEl.innerHTML = cells.map(([k, v]) =>
+        '<div class="pm-cell"><span class="pm-k">' + escHtml(k) + '</span><span class="pm-v">' + escHtml(v || '') + '</span></div>'
+      ).join('');
+    }
+    if (hostedPaperRenderedEl) hostedPaperRenderedEl.innerHTML = renderMarkdown(rec.markdown);
+    if (hostedPaperRawEl) hostedPaperRawEl.textContent = rec.markdown;
+    syncPaperView();
+  }
+  function syncPaperView() {
+    if (hostedPaperRenderedEl) hostedPaperRenderedEl.hidden = ui.paperRaw;
+    if (hostedPaperRawEl) hostedPaperRawEl.hidden = !ui.paperRaw;
+    if (togglePaperViewBtn) {
+      togglePaperViewBtn.setAttribute('aria-pressed', String(ui.paperRaw));
+      togglePaperViewBtn.textContent = ui.paperRaw ? 'FORMATTED VIEW' : 'RAW MARKDOWN';
+    }
+  }
+  function populateMcpPapersList() {
+    if (!mcpPapersListEl) return;
+    mcpPapersListEl.textContent = '';
+    for (const pl of P.PLATES) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = 'papers/' + pl.id + '.md';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = pad2(P.PLATES.indexOf(pl) + 1) + ' · ' + pl.id + '.md ↗';
+      li.appendChild(a);
+      mcpPapersListEl.appendChild(li);
+    }
+  }
+
   function openNotes(open, restoreFocus = true) {
     ui.notesOpen = !!open;
-    notesOverlay.hidden = !ui.notesOpen;
     notesBtn.setAttribute('aria-expanded', String(ui.notesOpen));
-    appWrap.inert = ui.notesOpen;
     if (ui.notesOpen) {
-      const body = notesOverlay.querySelector('.sheet-body');
+      notesSection.scrollIntoView({ behavior: P.REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: P.REDUCED_MOTION ? 'auto' : 'smooth' });
+      if (restoreFocus) notesBtn.focus({ preventScroll: true });
+    }
+  }
+
+  let mcpReturnBtn = mcpBtn;
+  function openMcp(open, restoreFocus = true, trigger = null) {
+    if (open && trigger) mcpReturnBtn = trigger;
+    ui.mcpOpen = !!open;
+    mcpOverlay.hidden = !ui.mcpOpen;
+    if (mcpBtn) mcpBtn.setAttribute('aria-expanded', String(ui.mcpOpen));
+    if (mcpBtnMob) mcpBtnMob.setAttribute('aria-expanded', String(ui.mcpOpen));
+    appWrap.inert = ui.mcpOpen || ui.indexOpen;
+    if (notesSection) notesSection.inert = ui.mcpOpen || ui.indexOpen;
+    if (ui.mcpOpen) {
+      const body = mcpOverlay.querySelector('.sheet-body');
       if (body) body.scrollTop = 0;
-      closeNotesBtn.focus({ preventScroll: true });
-    } else if (restoreFocus) {
-      notesBtn.focus({ preventScroll: true });
+      closeMcpBtn.focus({ preventScroll: true });
+    } else if (restoreFocus && mcpReturnBtn) {
+      mcpReturnBtn.focus({ preventScroll: true });
     }
   }
 
   indexBtn.addEventListener('click', () => openIndex(true));
   closeIndexBtn.addEventListener('click', () => openIndex(false));
-  notesBtn.addEventListener('click', () => openNotes(true));
-  closeNotesBtn.addEventListener('click', () => openNotes(false));
+  notesBtn.addEventListener('click', () => {
+    const below = window.scrollY > window.innerHeight * 0.35;
+    openNotes(!below, below);
+  });
+  if (backToVizBtn) backToVizBtn.addEventListener('click', () => openNotes(false, true));
+  if (mcpBtn) mcpBtn.addEventListener('click', () => openMcp(true, true, mcpBtn));
+  if (mcpBtnMob) mcpBtnMob.addEventListener('click', () => openMcp(true, true, mcpBtnMob));
+  if (openMcpFromNotes) openMcpFromNotes.addEventListener('click', () => openMcp(true, true, openMcpFromNotes));
+  if (closeMcpBtn) closeMcpBtn.addEventListener('click', () => openMcp(false));
+  if (togglePaperViewBtn) togglePaperViewBtn.addEventListener('click', () => { ui.paperRaw = !ui.paperRaw; syncPaperView(); });
+  if (copyPaperMdBtn) copyPaperMdBtn.addEventListener('click', () => {
+    const rec = PAPERS_BY_ID.get(plate().id);
+    if (rec) copyText(rec.markdown, copyPaperMdBtn);
+  });
+  if (copyBibBtn) copyBibBtn.addEventListener('click', () => {
+    const rec = PAPERS_BY_ID.get(plate().id);
+    if (rec && rec.bibtex) copyText(rec.bibtex, copyBibBtn);
+  });
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const el = $(btn.getAttribute('data-copy-target'));
+      if (el) copyText(el.textContent.trim(), btn);
+    });
+  });
+  if (mcpTestBtn && mcpTestOut) {
+    mcpTestBtn.addEventListener('click', async () => {
+      mcpTestOut.textContent = 'POST /mcp -> tools/list …';
+      const t0 = performance.now();
+      try {
+        const res = await fetch('/mcp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('json')) {
+          mcpTestOut.textContent = 'HTTP ' + res.status + ' (live /mcp runs on Cloudflare Pages at https://aimath.lookmom.art/mcp; local static server serves static files only).';
+          return;
+        }
+        const data = await res.json();
+        const names = (data.result && data.result.tools || []).map((t) => t.name).join(', ');
+        mcpTestOut.textContent = 'OK (' + Math.round(performance.now() - t0) + ' ms) · ' +
+          ((data.result && data.result.tools || []).length) + ' tools live: ' + names;
+      } catch (err) {
+        mcpTestOut.textContent = 'Error: ' + (err && err.message || String(err));
+      }
+    });
+  }
 
   // Roving keyboard navigation within the horizontal chronological rail (←/→/Home/End/Enter/Space)
   plateIndexListEl.addEventListener('keydown', (e) => {
@@ -4183,11 +4826,12 @@ a:hover{color:var(--active)}
     notesLeadEl.textContent = pl.subtitle;
     plateCounterEl.textContent = pad2(idx + 1) + ' / ' + pad2(P.PLATES.length);
     stageEl.setAttribute('aria-label', pl.title + ' — ' + pl.subtitle);
-    notesHeading.textContent = pad2(idx + 1) + ' · ' + pl.title + ' — Notes & Math';
+    notesHeading.textContent = pad2(idx + 1) + ' · ' + pl.title + ' — Notes & Hosted Paper';
     document.title = 'What AI Math Looks Like · ' + pl.title;
     syncIndexActive(idx);
     buildRuler(pl);
     notesEl.innerHTML = pl.getNotesHTML();
+    renderHostedPaper(pl);
     for (const k in cache) cache[k] = '';
     cache.mark = -1;
     if (updateHash) {
@@ -4403,10 +5047,10 @@ a:hover{color:var(--active)}
   }
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (ui.notesOpen) { e.preventDefault(); openNotes(false); return; }
+      if (ui.mcpOpen) { e.preventDefault(); openMcp(false); return; }
       if (ui.indexOpen) { e.preventDefault(); openIndex(false); return; }
     }
-    if (ui.notesOpen || ui.indexOpen) return;
+    if (ui.mcpOpen || ui.indexOpen) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -4426,6 +5070,13 @@ a:hover{color:var(--active)}
       toggleSound();
     } else if (e.key === 'r' || e.key === 'R') {
       resetPlate();
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      openMcp(true, true, isMobileLayout() ? mcpBtnMob : mcpBtn);
+    } else if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      const below = window.scrollY > window.innerHeight * 0.35;
+      openNotes(!below, below);
     }
   });
   window.addEventListener('hashchange', () => {
@@ -4789,7 +5440,7 @@ a:hover{color:var(--active)}
       scrollHeight: document.documentElement.scrollHeight, innerHeight: window.innerHeight,
       scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth,
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
-      indexOpen: ui.indexOpen, notesOpen: ui.notesOpen, totalDur: ui.totalDur
+      indexOpen: ui.indexOpen, notesOpen: ui.notesOpen, mcpOpen: ui.mcpOpen, totalDur: ui.totalDur
     };
   }
 
@@ -4798,6 +5449,8 @@ a:hover{color:var(--active)}
     selectPlate,
     openIndex: (open) => { openIndex(open, false); return getState(); },
     openNotes: (open) => { openNotes(open, false); return getState(); },
+    openMcp: (open) => { openMcp(open, false); return getState(); },
+    getPaper: (id) => PAPERS_BY_ID.get(id || plate().id) || null,
     getManifest: () => P.PLATES.map((p, i) => ({
       index: i, id: p.id, date: p.date, date2: p.date2 || null, lab: p.lab, system: p.system,
       title: p.title, duration: p.film.duration, paperUrl: p.paperUrl, paperUrl2: p.paperUrl2 || null
@@ -4812,6 +5465,21 @@ a:hover{color:var(--active)}
       G.clearTrails();
       draw(pl,0);
       return pl.getDebugMetrics();
+    },
+    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false) {
+      if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
+      const pl = plate();
+      pl.film.seek(seconds);
+      ui.carry = 0;
+      ui.dissolve = dissolve;
+      ui.bridge = 0;
+      preview = false;
+      lensBlend = 1;
+      if (clearTrails) { resetArp(); G.clearTrails(); }
+      const wasPlaying = ui.playing;
+      ui.playing = true;
+      draw(pl, dt, seconds * 1000);
+      ui.playing = wasPlaying;
     },
     setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
     getScopeState: () => Object.assign({}, lastScope),
@@ -4855,6 +5523,7 @@ a:hover{color:var(--active)}
       suiteNotesLine.textContent = 'The ' + P.PLATES.length + ' plates play in a ' + ui.totalDur + '-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.';
     }
     buildChronologicalIndex();
+    populateMcpPapersList();
     syncButtons();
     const rawHash = location.hash.slice(1);
     const i = rawHash ? P.PLATES.findIndex((p) => p.id === rawHash) : -1;

@@ -2,7 +2,7 @@
 
 Studio: lookmom (lookmom@lookmom.art). Live: https://aimath.lookmom.art/
 
-Sketches are `docs/plates/NN-<id>.jpg` (1280×800); the contact sheet is `docs/plates.jpg`. Every post carries one deep link `https://aimath.lookmom.art/#<id>`.
+Sketches are `docs/plates/NN-<id>.jpg` (1280×800); the contact sheet is `docs/plates.jpg`; `docs/film.mp4` is a 1200×1200 square viewfinder-only showcase (30 fps H.264 High + 48 kHz AAC stereo, no page chrome or play bar). Every post carries one deep link `https://aimath.lookmom.art/#<id>`, and every plate's agent-friendly Markdown paper lives at `https://aimath.lookmom.art/papers/<id>.md` (plus MCP at `https://aimath.lookmom.art/mcp`).
 
 ## Post 0 — Main launch post
 

@@ -325,11 +325,11 @@ for root, _, names in os.walk(site):
     for n in names:
         p = os.path.join(root, n)
         files.append((os.path.relpath(p, site), n, p))
-        if n.endswith(('.html', '.js', '.css', '.json', '.txt')):
+        if n.endswith(('.html', '.js', '.css', '.json', '.txt', '.md')):
             with open(p, 'rb') as f:
                 blob.append(f.read())
 blob = b'\n'.join(blob)
-free = {'index.html', '404.html', 'THIRD-PARTY-NOTICES.txt'}
+free = {'index.html', '404.html', 'THIRD-PARTY-NOTICES.txt', '_headers'}
 bad = 0
 for rel, n, p in files:
     if rel in free:
@@ -342,7 +342,7 @@ for rel, n, p in files:
 sys.exit(bad)
 PY
 
-while IFS= read -r f; do report "development note: $f"; done < <(find "$site" -type f -iname '*.md')
+while IFS= read -r f; do report "development note: $f"; done < <(find "$site" -type f -iname '*.md' ! -path "$site/papers/*.md")
 while IFS= read -r d; do report "test directory: $d"; done < <(find "$site" -type d \( -name test -o -name tests \))
 while IFS= read -r f; do report "file over 25 MiB: $f ($(wc -c < "$f" | tr -d ' ') bytes)"; done \
   < <(find "$site" -type f -size +26214400c)
