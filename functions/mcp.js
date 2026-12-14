@@ -5,6 +5,11 @@ const SERVER_INFO = { name: 'aimath-lookmom', version: '1.0.0' };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const ENDPOINT = SITE_URL + '/mcp';
 const ALLOW = 'POST, GET, OPTIONS, DELETE';
+const COUNT = PLATES.length;
+const YEARS = (() => {
+  const ys = PLATES.flatMap((p) => [p.date, p.date_2, ...p.releases.map((r) => r.date)]).filter(Boolean).map((d) => String(d).slice(0, 4));
+  return ys.length ? `${ys.reduce((a, b) => (a < b ? a : b))}–${ys.reduce((a, b) => (a > b ? a : b))}` : '';
+})();
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -15,9 +20,9 @@ const CORS = {
 };
 
 const INSTRUCTIONS =
-  'aimath.lookmom.art is a research index of 13 AI-assisted mathematics results, in chronological order; the plates are only illustrations of them. ' +
+  `aimath.lookmom.art (What AI Math Looks Like) is a research index of ${COUNT} AI-assisted mathematics results (${YEARS}), in chronological order; each plate is an illustration of one of them, with a separate browser study written for this site. ` +
   'Start with list_papers (or resource aimath://papers): it gives each real paper title, dated release events, one-line result, AI role and primary sources (including original full text). ' +
-  'Treat results as reported claims, not conclusions of the illustrations. Cite original manuscripts and distinguish dates of publication, revisions and proof releases. ' +
+  'Treat results as reported claims, not conclusions of the illustrations or of the browser study. Cite original manuscripts, not the site\'s dossiers, and distinguish dates of publication, revisions and proof releases. ' +
   'Each paper has JSON (get_paper with format "json", or /api/papers/{id}.json) and a Markdown dossier (get_paper) with sections: ' +
   Object.keys(SECTIONS).join(', ') + '. ' +
   'Tools: list_papers and list_plates (filter by lab/year/peer_reviewed/formalized), get_paper, get_plate, search_papers (ranked full-text over results, releases, sources and dossiers), ' +
@@ -52,7 +57,7 @@ function findPlate(args) {
     if (!p) throw new ToolError(`Unknown plate number "${args.plate}". Valid plate numbers are 1..${PLATES.length}.`);
     return p;
   }
-  throw new ToolError('Provide "id" (e.g. "alphatensor") or "plate" (1..13).');
+  throw new ToolError(`Provide "id" (e.g. "${PLATES[0].id}") or "plate" (1..${COUNT}).`);
 }
 
 function isFormalized(p) {
@@ -102,7 +107,8 @@ function dossier(id) {
   return (parsed[id] ||= parseDossier(PAPERS[id] || ''));
 }
 
-const record = (p) => PAPER_INDEX.papers[p.plate - 1];
+const RECORDS = new Map(PAPER_INDEX.papers.map((r) => [r.id, r]));
+const record = (p) => RECORDS.get(p.id);
 
 // Single-paper JSON: index record + bibtex + section bodies (from the already-parsed dossier), optionally one section only.
 function paperJson(p, only) {
@@ -111,7 +117,7 @@ function paperJson(p, only) {
   for (const [key, heading] of Object.entries(SECTIONS)) {
     if (!only || key === only) sections[key] = d.sections.find((s) => s.heading === heading).body;
   }
-  return { ...record(p), bibtex: p.bibtex, sections };
+  return { ...record(p), bibtex: p.bibtex, browser_study: p.browser_study ?? null, sections };
 }
 
 // The dossier already contains AI attribution, dated events and all source links.
@@ -125,7 +131,7 @@ const jsonText = (o) => JSON.stringify(o, null, 2);
 // ---------- tools ----------
 const plateRef = {
   id: { type: 'string', description: 'Plate id, e.g. "alphatensor", "kakeya".' },
-  plate: { type: 'integer', minimum: 1, maximum: 13, description: 'Chronological plate number 1..13 (alternative to id).' },
+  plate: { type: 'integer', minimum: 1, maximum: COUNT, description: `Chronological plate number 1..${COUNT} (alternative to id).` },
 };
 
 const filters = {
@@ -163,7 +169,7 @@ const TOOLS = [
   },
   {
     name: 'get_plate',
-    description: 'Get the full structured record of one plate (sources, authors, venue, status, formalization, URLs, BibTeX).',
+    description: 'Get the full structured record of one plate (sources, authors, venue, status, formalization, URLs, BibTeX, browser study).',
     inputSchema: { type: 'object', properties: plateRef },
     annotations: { readOnlyHint: true },
     run(args) {
@@ -173,7 +179,7 @@ const TOOLS = [
   },
   {
     name: 'get_paper',
-    description: 'Get the agent-friendly Markdown dossier of a paper, whole or one section; format "json" returns the paper record with bibtex and section bodies instead.',
+    description: 'Get the agent-friendly Markdown dossier of a paper, whole or one section; format "json" returns the paper record with bibtex, browser_study (null where the plate has none) and section bodies instead.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -215,7 +221,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Whitespace-separated terms; all terms need not co-occur, more matches rank higher.' },
-        limit: { type: 'integer', minimum: 1, maximum: 13, default: 5 },
+        limit: { type: 'integer', minimum: 1, maximum: COUNT, default: 5 },
         lab: { type: 'string', description: 'Restrict to a lab name or code.' },
       },
       required: ['query'],
@@ -309,7 +315,7 @@ const TOOLS = [
   },
   {
     name: 'get_citations',
-    description: 'Citations for one plate (id) or all 13, as BibTeX, Markdown list or JSON.',
+    description: `Citations for one plate (id) or all ${COUNT}, as BibTeX, Markdown list or JSON.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -366,9 +372,9 @@ function resolveSet(args) {
 // ---------- resources ----------
 function listResources() {
   return [
-    { uri: 'aimath://papers', name: 'AI-Math paper index', description: 'Research entry point: all 13 papers with titles, dated releases, results, AI role and sources (same as /api/papers.json).', mimeType: 'application/json' },
+    { uri: 'aimath://papers', name: 'AI-Math paper index', description: `Research entry point: all ${COUNT} papers with titles, dated releases, results, AI role and sources (same as /api/papers.json).`, mimeType: 'application/json' },
     { uri: 'aimath://index', name: 'AI-Math index (llms.txt)', description: 'Site overview for agents.', mimeType: 'text/markdown' },
-    { uri: 'aimath://plates', name: 'All plates', description: 'Structured records of all 13 plates.', mimeType: 'application/json' },
+    { uri: 'aimath://plates', name: 'All plates', description: `Structured records of all ${COUNT} plates, including each browser study.`, mimeType: 'application/json' },
     ...PLATES.map((p) => ({
       uri: p.mcp_resource, name: p.paper_title,
       description: `"${p.paper_title}" (${p.lab_code}, ${p.date}, ${p.system}): ${p.result} Markdown dossier.`, mimeType: 'text/markdown',
@@ -499,7 +505,7 @@ function card() {
   return {
     name: SERVER_INFO.name,
     version: SERVER_INFO.version,
-    description: 'Read-only MCP server for the research behind 13 AI-assisted mathematics results at aimath.lookmom.art. Start with list_papers or aimath://papers; the plates are illustrations.',
+    description: `Read-only MCP server for the research behind ${COUNT} AI-assisted mathematics results (${YEARS}) at aimath.lookmom.art. Start with list_papers or aimath://papers; the plates are illustrations and the browser studies are separate from the sources.`,
     endpoint: ENDPOINT,
     transport: 'streamable-http (stateless, JSON responses)',
     protocolVersions: PROTOCOLS,
@@ -508,8 +514,9 @@ function card() {
     resources: listResources().map((r) => r.uri),
     resource_templates: ['aimath://paper/{id}'],
     prompts: PROMPTS.map((p) => ({ name: p.name, description: p.description })),
-    papers: PLATES.map((p) => ({ id: p.id, paper_title: p.paper_title, date: p.date, result: p.result, paper_json_url: p.paper_json_url })),
-    docs: { papers_json: SITE_URL + '/api/papers.json', paper_json: SITE_URL + '/api/papers/{id}.json', llms_txt: SITE_URL + '/llms.txt', plates_json: SITE_URL + '/api/plates.json' },
+    paper_count: COUNT,
+    papers: PLATES.map((p) => ({ id: p.id, paper_title: p.paper_title, date: p.date, result: p.result, paper_json_url: p.paper_json_url, mcp_resource: p.mcp_resource })),
+    docs: { papers_json: SITE_URL + '/api/papers.json', paper_json: SITE_URL + '/api/papers/{id}.json', llms_txt: SITE_URL + '/llms.txt', plates_json: SITE_URL + '/api/plates.json', discovery: SITE_URL + '/.well-known/mcp.json' },
     client_examples: {
       curl_initialize: `curl -s ${ENDPOINT} -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'`,
       curl_tool: `curl -s ${ENDPOINT} -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_papers","arguments":{}}}'`,

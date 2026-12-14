@@ -1,0 +1,913 @@
+#!/usr/bin/env python3
+"""Builder for the 65-plate aimath site. Standard library only.
+
+    python3 v2/build_v2.py --out dist-v2                                   isolated local preview
+    python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist [--write-root-index]   production
+
+Preview mode writes only inside an output directory named dist-v2* in the project root; it never writes to
+src, functions, papers, dist, tools or the root index.html. Production mode is entered only through
+tools/build_site.py: it writes into dist or dist-* (not dist-v2*) in the project root, regenerates
+functions/_data.js and, on request, writes the root index.html identical to the built index. Both modes
+need the output directory absent, empty, or holding only files of an earlier build; nothing is ever deleted.
+Neither mode runs a JavaScript runtime.
+Order, numbering and eras come from v2/catalog.json; research text comes from the Markdown records.
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+import argparse
+import html as html_lib
+import json
+import os
+import re
+import shutil
+import tempfile
+
+V2_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(V2_DIR)
+TOOLS_DIR = os.path.join(ROOT, 'tools')
+if TOOLS_DIR not in sys.path:
+    sys.path.insert(0, TOOLS_DIR)
+import build_site as bs  # noqa: E402  (shared dossier parser and constants)
+import paper_diagrams  # noqa: E402
+import paper_diagrams_v2  # noqa: E402
+import tex_mathml  # noqa: E402
+
+PRODUCTION_URL = 'https://aimath.lookmom.art'
+BATCHES = ['pre2026', 'jul_aug', 'sep_oct', 'nov', 'dec']
+NOTICE_TITLE = 'What AI Math Looks Like (aimath.lookmom.art)\n'
+# Earlier preview builds opened their notices with this title; they stay refreshable.
+OLD_NOTICE_TITLE = 'What AI Math Looks Like - v2 staging build\n'
+PROTECTED_TOP = {'src', 'functions', 'papers', 'dist', 'tools', 'v2', 'docs', '.git', '.github'}
+SITE_RE = re.compile(r'https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~\-]+)*')
+# Paths of the builder's machine must never reach an output file.
+PRIVATE_MARKERS = [p for p in {ROOT, os.path.expanduser('~')} if len(p) >= 3]
+
+TOKEN_RE = re.compile(r'__(SITE_URL|JSONLD|AGENT_CATALOG_HTML|PAPERS_INLINE_JSON|V2_CATALOG_JSON)__')
+STUDY_KEYS = ['label', 'min', 'max', 'step', 'start', 'duration', 'tempo', 'acts', 'witness', 'illustration']
+FM_RE = re.compile(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
+WITNESS_HEADING = '## ' + bs.SECTIONS['witness']
+BOUNDARY = ('> **Studio browser study, not paper content.** This section describes the interactive drawing '
+            'and the finite calculation that this site runs in the browser. It is not a figure, claim or '
+            'result of the cited paper.')
+
+WARNINGS = []
+
+
+def die(msg):
+    sys.exit('build_v2: ' + msg)
+
+
+def warn(msg):
+    WARNINGS.append(msg)
+
+
+def one_line(s):
+    return ' '.join(str(s).split())
+
+
+def safe_json(obj):
+    """JSON safe to embed inside an HTML script element or a JS literal."""
+    s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    return (s.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+            .replace('\u2028', '\\u2028').replace('\u2029', '\\u2029'))
+
+
+def esc(s):
+    return html_lib.escape(str(s), quote=True)
+
+
+def check_site_url(arg):
+    site = arg.rstrip('/')
+    if not SITE_RE.fullmatch(site):
+        die(f'invalid --site-url: {site}')
+    return site
+
+
+def check_private(what, content):
+    for marker in PRIVATE_MARKERS:
+        if marker.rstrip('/') + '/' in content:
+            die(f'{what} contains a path of the build machine; refusing to write it')
+
+
+def read_text(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def load_json(path, what):
+    if not os.path.isfile(path):
+        die(f'missing {what}: {os.path.relpath(path, ROOT)}')
+    try:
+        return json.loads(read_text(path))
+    except ValueError as e:
+        die(f'invalid JSON in {os.path.relpath(path, ROOT)}: {e}')
+
+
+# ------------------------------------------------------------------ catalog, art direction, studies
+def load_catalog():
+    cat = load_json(os.path.join(V2_DIR, 'catalog.json'), 'catalog')
+    if not isinstance(cat, list) or len(cat) != 65:
+        die('catalog.json must contain the 65 study records')
+    ids = [e.get('id') for e in cat]
+    if len(set(ids)) != len(ids) or not all(isinstance(i, str) and re.fullmatch(r'[a-z0-9_]+', i) for i in ids):
+        die('catalog ids must be unique lowercase [a-z0-9_] strings')
+    legacy = [e['id'] for e in cat if e.get('source') == 'v1']
+    if sorted(legacy) != sorted(bs.MANIFEST):
+        die('catalog source=v1 ids must be exactly the v1 manifest ids; difference: '
+            + ', '.join(sorted(set(legacy) ^ set(bs.MANIFEST))))
+    for e in cat:
+        if e.get('source') not in ('v1', 'wiki'):
+            die(f'catalog entry {e["id"]}: source must be v1 or wiki')
+        if not e.get('era'):
+            die(f'catalog entry {e["id"]}: missing era')
+        if e['source'] == 'wiki':
+            if e.get('batch') not in BATCHES:
+                die(f'catalog entry {e["id"]}: batch must be one of {BATCHES}')
+            if not e.get('domain'):
+                die(f'catalog entry {e["id"]}: missing domain')
+            ints = e.get('ints')
+            if not (isinstance(ints, list) and ints and all(type(v) is int for v in ints)):
+                die(f'catalog entry {e["id"]}: ints must be a list of integers')
+    dates = [e.get('date') for e in cat]
+    for a, b, e in zip(dates, dates[1:], cat[1:]):
+        if a and b and b < a:
+            die(f'catalog date order regresses at {e["id"]} ({a} then {b})')
+    return cat
+
+
+def load_art(cat):
+    art = load_json(os.path.join(V2_DIR, 'art_direction.json'), 'art direction')
+    wiki = [e['id'] for e in cat if e['source'] == 'wiki']
+    if sorted(art) != sorted(wiki):
+        die('art_direction.json keys must equal the catalog source=wiki ids; difference: '
+            + ', '.join(sorted(set(art) ^ set(wiki))))
+    for pid in wiki:
+        for k in ('title', 'subtitle', 'accent', 'family'):
+            if not isinstance(art[pid].get(k), str) or not art[pid][k].strip():
+                die(f'art_direction.json {pid}: missing {k}')
+    return art
+
+
+def check_study(pid, s):
+    if not isinstance(s, dict) or sorted(s) != sorted(STUDY_KEYS):
+        die(f'study {pid}: keys must be exactly {STUDY_KEYS}')
+    for k in ('label', 'witness', 'illustration'):
+        if not isinstance(s[k], str) or not s[k].strip():
+            die(f'study {pid}: {k} must be a non-empty string')
+    for k in ('min', 'max', 'step', 'start', 'duration', 'tempo'):
+        if isinstance(s[k], bool) or not isinstance(s[k], (int, float)):
+            die(f'study {pid}: {k} must be a number')
+    if not (s['min'] < s['max'] and s['min'] <= s['start'] <= s['max']):
+        die(f'study {pid}: need min < max and min <= start <= max')
+    if s['step'] < 0 or (s['step'] and s['step'] != int(s['step'])):
+        die(f'study {pid}: step must be 0 (continuous) or a positive integer')
+    if not (isinstance(s['acts'], list) and len(s['acts']) == 3 and all(isinstance(a, str) and a.strip() for a in s['acts'])):
+        die(f'study {pid}: acts must be three non-empty strings')
+    if any(len(a) > 20 for a in s['acts']):
+        warn(f'study {pid}: an act cue is longer than 20 characters')
+    if not 11 <= s['duration'] <= 14:
+        warn(f'study {pid}: duration {s["duration"]} outside about 11.5-13.5 s')
+    if not 1.45 <= s['tempo'] <= 2.8:
+        warn(f'study {pid}: tempo {s["tempo"]} outside 1.45-2.8 s per bar')
+    out = dict(s)
+    out['witness'] = one_line(s['witness'])
+    out['illustration'] = one_line(s['illustration'])
+    return out
+
+
+def load_studies(cat):
+    studies = {}
+    for batch in BATCHES:
+        ids = [e['id'] for e in cat if e['source'] == 'wiki' and e['batch'] == batch]
+        if not ids:
+            continue
+        jpath = os.path.join(V2_DIR, f'studies_{batch}.json')
+        data = load_json(jpath, f'studies_{batch}.json')
+        if sorted(data) != sorted(ids):
+            die(f'studies_{batch}.json keys must equal the batch ids; difference: '
+                + ', '.join(sorted(set(data) ^ set(ids))))
+        for pid in ids:
+            studies[pid] = check_study(pid, data[pid])
+    return studies
+
+
+def load_plate_scripts(cat):
+    """v2/plates_v2_<batch>.js in batch order; each batch must register exactly its ids."""
+    parts = []
+    for batch in BATCHES:
+        ids = [e['id'] for e in cat if e['source'] == 'wiki' and e['batch'] == batch]
+        if not ids:
+            continue
+        path = os.path.join(V2_DIR, f'plates_v2_{batch}.js')
+        text = read_text(path)
+        found = [m[1] for m in re.findall(r'makeStudy\(\s*([\'"])([a-z0-9_]+)\1', text)]
+        if sorted(found) != sorted(ids):
+            die(f'plates_v2_{batch}.js must register each batch id exactly once; missing or unexpected: '
+                + ', '.join(sorted(set(found) ^ set(ids))))
+        parts.append(text)
+    return parts
+
+
+# ------------------------------------------------------------------ source records
+
+
+def check_figure(pid, fig):
+    if (not fig.lstrip().startswith('<figure') or fig.count('<svg ') != 1
+            or re.search(r'<script|javascript:|<[^>]*\son[a-z]+\s*=', fig, re.I)):
+        die(f'figure for {pid} must be a script-free <figure> element')
+    return theme_figure(pid, fig)
+
+
+# Paint hex values emitted by tools/paper_diagrams.py, keyed to semantic theme tokens (shell_v2.html .study-svg).
+FIG_TOKENS = {'#131416': 'bg', '#303234': 'rule', '#4a4648': 'guide', '#a0a0a9': 'muted', '#eeeae4': 'ink'}
+FIG_SHAPE_RE = re.compile(r'<(?:text|line|circle|rect|path|polygon|polyline|ellipse)\b[^>]*>')
+FIG_PAINT_RE = re.compile(r'\s(fill|stroke)="(#[0-9a-fA-F]{3,8})"')
+
+
+def theme_figure(pid, fig):
+    """Tag each painted shape with fp-<token>/sp-<token> classes; hex attributes stay as the dark fallback."""
+    def shape(m):
+        tag, classes = m.group(0), []
+
+        def paint(pm):
+            tok = FIG_TOKENS.get(pm.group(2).lower())
+            if tok is None:
+                die(f'figure for {pid}: unmapped {pm.group(1)} colour {pm.group(2)}')
+            classes.append(('fp-' if pm.group(1) == 'fill' else 'sp-') + tok)
+            return pm.group(0)
+        FIG_PAINT_RE.sub(paint, tag)
+        if not classes:
+            return tag
+        if re.search(r'\sclass="', tag):
+            die(f'figure for {pid}: shape already carries a class')
+        return re.sub(r'^(<\w+)', r'\1 class="' + ' '.join(classes) + '"', tag)
+    return FIG_SHAPE_RE.sub(shape, fig)
+
+
+def record_path(pid, legacy):
+    return os.path.join(V2_DIR, 'papers_legacy' if legacy else 'papers', f'{pid}.md')
+
+
+# Reading page: the five narrative sections. Supplement: reference sections, in this order.
+READING_KEYS = ('abstract', 'theorems', 'proof', 'formalization', 'caveats')
+SUPPLEMENT_KEYS = ('metadata', 'bibtex')
+
+
+def split_reading_supplement(pid, md):
+    """Split normalized Markdown into (reading, supplement) Markdown by its level-2 sections.
+    The witness section belongs to neither. Every heading must be a known section."""
+    by_heading = {v: k for k, v in bs.SECTIONS.items()}
+    reading, parts, seen, cur = [], {}, [], None
+    for ln in md.replace('\r\n', '\n').split('\n'):
+        if ln.startswith('## '):
+            heading = ln[3:].strip()
+            if heading not in by_heading:
+                die(f'{pid}: unknown section "{heading}"; add it to the reading or supplement split')
+            cur = by_heading[heading]
+            if cur in seen:
+                die(f'{pid}: duplicate section "{heading}"')
+            seen.append(cur)
+            parts[cur] = []
+        if cur is None or cur in READING_KEYS:
+            reading.append(ln)
+        elif cur in SUPPLEMENT_KEYS:
+            parts[cur].append(ln)
+    missing = [k for k in READING_KEYS + SUPPLEMENT_KEYS if k not in seen]
+    if missing:
+        die(f'{pid}: missing sections: ' + ', '.join(missing))
+    supplement = []
+    for k in SUPPLEMENT_KEYS:
+        supplement += parts[k]
+    return '\n'.join(reading), '\n'.join(supplement)
+
+
+def normalize_markdown(pid, raw, n, total, title, legacy, refmap, num_of, site, study):
+    m = FM_RE.match(raw.replace('\r\n', '\n'))
+    if not m:
+        die(f'{pid}: missing YAML frontmatter')
+    fm, body = m.group(1).split('\n'), m.group(2)
+    seen = set()
+    out_fm = []
+    for ln in fm:
+        if ln.startswith('plate:'):
+            ln = f'plate: {n}'
+            seen.add('plate')
+        elif ln.startswith('title:') and not legacy:
+            ln = 'title: ' + json.dumps(title, ensure_ascii=False)
+            seen.add('title')
+        elif ln.startswith('plate_url:'):
+            ln = 'plate_url: ' + json.dumps(f'{site}/#{pid}')
+            seen.add('plate_url')
+        elif ln.startswith('dossier_url:'):
+            ln = 'dossier_url: ' + json.dumps(f'{site}/papers/{pid}.md')
+            seen.add('dossier_url')
+        elif ln.startswith('mcp_resource:'):
+            if 'mcp_resource' in seen:
+                continue
+            ln = 'mcp_resource: ' + json.dumps(f'aimath://paper/{pid}')
+            seen.add('mcp_resource')
+        out_fm.append(ln)
+    if 'mcp_resource' not in seen:
+        out_fm.append('mcp_resource: ' + json.dumps(f'aimath://paper/{pid}'))
+    need = {'plate', 'plate_url', 'dossier_url'} | (set() if legacy else {'title'})
+    if need - seen:
+        die(f'{pid}: frontmatter lacks ' + ', '.join(sorted(need - seen)))
+    if 'aimath.lookmom.art' in body:
+        warn(f'{pid}: body mentions the production host; left unchanged')
+
+    lines = body.split('\n')
+    h1_done = row_done = False
+    ref_re = re.compile(r'\b([Pp]late)\s+(\d+)\b(?!\s*/)')
+
+    def ref_sub(mm):
+        num = int(mm.group(2))
+        target = refmap.get(num)
+        if target in num_of:
+            return f'{mm.group(1)} {num_of[target]}'
+        warn(f'{pid}: cannot resolve "{mm.group(0)}" to a catalog plate; left unchanged')
+        return mm.group(0)
+
+    for i, ln in enumerate(lines):
+        if not h1_done and ln.startswith('# '):
+            h1_done = True
+            # Some research headings contain only the paper title. Never invent
+            # a plate reference in the authors' title when there isn't one.
+            ln = re.sub(r'\(Plate \d+(, "[^"]*")?',
+                        lambda mm: f'(Plate {n}' + (f', "{title}"' if not legacy else (mm.group(1) or '')), ln, 1)
+        elif ln.startswith('| Plate |') and not row_done:
+            mm = re.match(r'^\| Plate \| (\d+)(.*?)\s*\|\s*$', ln)
+            if not mm:
+                die(f'{pid}: unparseable Plate table row')
+            row_done = True
+            suf = re.sub(r'\bof\s+\d+', '', mm.group(2))
+            suf = re.sub(r'\s*\([^)]*(chronolog|v2)[^)]*\)', '', suf).strip()
+            ln = f'| Plate | {n} of {total}' + (f' {suf}' if suf else '') + ' |'
+        elif ln.startswith('| Plate title |') and not legacy:
+            ln = '| Plate title | ' + title.replace('|', '\\|') + ' |'
+        else:
+            ln = ref_re.sub(ref_sub, ln)
+        lines[i] = ln
+    if not h1_done or not row_done:
+        die(f'{pid}: heading or Plate table row not found')
+
+    # Boundary and (new ids) the study prose inside the witness section, heading unchanged.
+    idx = [i for i, ln in enumerate(lines) if ln.strip() == WITNESS_HEADING]
+    if len(idx) != 1:
+        die(f'{pid}: expected exactly one "{WITNESS_HEADING}" heading')
+    h = idx[0]
+    end = next((j for j in range(h + 1, len(lines)) if lines[j].startswith('## ')), len(lines))
+    section = lines[h + 1:end]
+    while section and not section[-1].strip():
+        section.pop()
+    while section and not section[0].strip():
+        section.pop(0)
+    new_section = ['', BOUNDARY, ''] + section
+    if study:
+        new_section += ['', '**Witness (what the browser computes):** ' + study['witness'], '',
+                        '**Illustration (how the marks encode it):** ' + study['illustration']]
+    new_section.append('')
+    lines = lines[:h + 1] + new_section + lines[end:]
+    return '---\n' + '\n'.join(out_fm) + '\n---\n' + '\n'.join(lines)
+
+
+def need_str(meta, key, pid, optional=False):
+    v = meta.get(key)
+    if v is None and optional:
+        return None
+    if not isinstance(v, str) or not v.strip():
+        die(f'{pid}: frontmatter {key} must be a non-empty string')
+    return v
+
+
+def check_source(pid, meta):
+    url, loc = meta.get('source_url'), meta.get('source_locator')
+    if not isinstance(url, str) or not re.fullmatch(r'https?://[^\s<>"\x00-\x1f]+', url):
+        die(f'{pid}: source_url must be an http(s) URL without spaces')
+    if not isinstance(loc, str) or not loc.strip() or len(loc) > 2000 or re.search(r'[\x00-\x08\x0b-\x1f]', loc):
+        die(f'{pid}: source_locator must be a short plain-text note')
+    return url, one_line(loc)
+
+
+def build_records(cat, art, studies, site):
+    total = len(cat)
+    num_of = {e['id']: i for i, e in enumerate(cat, 1)}
+    for i, e in enumerate(cat, 1):
+        if e['plateNum'] != i:
+            die(f'{e["id"]}: catalog plateNum {e["plateNum"]} differs from position {i}')
+    paths = {e['id']: record_path(e['id'], e['source'] == 'v1') for e in cat}
+    for pid, p in paths.items():
+        if not os.path.isfile(p):
+            die(f'missing research record {os.path.relpath(p, ROOT)}')
+    v1_num = {pid: i for i, pid in enumerate(bs.MANIFEST, 1)}
+    v1_ref = {i: pid for pid, i in v1_num.items()}
+    new_ref = {n: pid for pid, n in num_of.items()}
+
+    recs, texts, sections_by, htmls, figures = [], {}, {}, {}, {}
+    with tempfile.TemporaryDirectory(prefix='aimath-v2-') as tmp:
+        for e in cat:
+            pid, n, legacy = e['id'], num_of[e['id']], e['source'] == 'v1'
+            title = None if legacy else art[pid]['title']
+            study = studies.get(pid)
+            raw = read_text(paths[pid])
+            md = normalize_markdown(pid, raw, n, total, title, legacy, v1_ref if legacy else new_ref,
+                                    num_of, site, study)
+            tmp_path = os.path.join(tmp, f'{pid}.md')
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                f.write(md)
+            meta, md, sections, bibtex = bs.parse_paper_md(tmp_path)
+            if meta['id'] != pid or meta['plate'] != n:
+                die(f'{pid}: record id or plate mismatch after normalization')
+            if meta['date'] != e['date']:
+                die(f'{pid}: source date {meta["date"]} differs from timeline {e["date"]}')
+            if meta.get('mcp_resource') != f'aimath://paper/{pid}':
+                die(f'{pid}: mcp_resource must be aimath://paper/{pid}')
+            src_url, src_loc = check_source(pid, meta)
+            for k in ('paper_title', 'paper_url', 'date', 'lab', 'lab_code', 'system'):
+                need_str(meta, k, pid)
+            if not meta['paper_url'].startswith(('https://', 'http://')):
+                die(f'{pid}: paper_url must be http(s)')
+            audio_school, dur = (bs.AUDIO_SCHOOLS[pid] if legacy else (None, study['duration']))
+            rec = {
+                'id': pid, 'plate': n, 'era': e['era'],
+                'title': meta['title'] if legacy else title,
+                'subtitle': bs.SUBTITLES.get(pid, '') if legacy else art[pid]['subtitle'],
+                'paper_title': meta['paper_title'], 'paper_url': meta['paper_url'],
+                'paper_title_2': meta.get('paper_title_2'), 'paper_url_2': meta.get('paper_url_2'),
+                'date': str(meta['date']), 'date_2': str(meta['date_2']) if meta.get('date_2') else None,
+                'lab': meta['lab'], 'lab_code': meta['lab_code'], 'system': meta['system'],
+                'authors': meta.get('authors') or [], 'venue': meta.get('venue') or '',
+                'doi': meta.get('doi'), 'arxiv': meta.get('arxiv'),
+                'peer_reviewed': bool(meta.get('peer_reviewed', False)),
+                'formalization': meta.get('formalization') or '', 'status': meta.get('status') or '',
+                'domain': meta.get('domain') or '',
+                'plate_url': f'{site}/#{pid}', 'dossier_url': f'{site}/papers/{pid}.md',
+                'paper_json_url': f'{site}/api/papers/{pid}.json',
+                'mcp_resource': meta['mcp_resource'],
+                'result': meta['result'], 'ai_role': meta['ai_role'], 'releases': meta['releases'],
+                'sources': meta['sources'], 'source_url': src_url, 'source_locator': src_loc,
+                'audio_school': audio_school, 'duration_sec': dur, 'bibtex': bibtex,
+                'batch': 'v1' if legacy else e['batch'],
+                'browser_study': study,
+            }
+            if not legacy:
+                rec['accent'], rec['family'] = art[pid]['accent'], art[pid]['family']
+            # Research HTML never carries the studio figure or the witness section.
+            reading_md, supplement_md = split_reading_supplement(pid, md)
+            htmls[pid] = {'html': tex_mathml.render_paper_markdown(reading_md),
+                          'supplement_html': tex_mathml.render_paper_markdown(supplement_md)}
+            module = paper_diagrams if legacy else paper_diagrams_v2
+            fig = check_figure(pid, module.get_paper_diagram(pid))
+            figures[pid] = re.sub(r'PLATE \d{1,3} /', f'PLATE {n:02d} /', fig)
+            recs.append(rec)
+            texts[pid] = md
+            sections_by[pid] = sections
+    return recs, texts, sections_by, htmls, figures
+
+
+# ------------------------------------------------------------------ generated documents
+def v2_catalog(cat, art, studies):
+    out = []
+    for e in cat:
+        r = {'id': e['id'], 'era': e['era']}
+        if e['source'] == 'wiki':
+            a = art[e['id']]
+            r.update(title=a['title'], subtitle=a['subtitle'], accent=a['accent'], family=a['family'],
+                     domain=e['domain'], ints=e['ints'])
+            r.update(studies[e['id']])
+        out.append(r)
+    return out
+
+
+def inline_payload(recs, texts, htmls, figures):
+    plates = []
+    for r in recs:
+        pid = r['id']
+        plates.append({
+            'id': pid, 'plate': r['plate'], 'title': r['title'], 'subtitle': r['subtitle'], 'era': r['era'],
+            'paper_title': r['paper_title'], 'paper_url': r['paper_url'],
+            'paper_title_2': r['paper_title_2'], 'paper_url_2': r['paper_url_2'],
+            'date': r['date'], 'date_2': r['date_2'], 'lab': r['lab'], 'lab_code': r['lab_code'],
+            'system': r['system'], 'ai_role': r['ai_role'], 'releases': r['releases'],
+            'full_text': [s for s in r['sources'] if s['label'].startswith('Full text')],
+            'authors': r['authors'], 'venue': r['venue'], 'doi': r['doi'], 'arxiv': r['arxiv'],
+            'peer_reviewed': r['peer_reviewed'], 'formalization': r['formalization'],
+            'status': r['status'], 'domain': r['domain'], 'mcp_resource': r['mcp_resource'],
+            'dossier_path': f'papers/{pid}.md', 'bibtex': r['bibtex'],
+            'source_url': r['source_url'], 'source_locator': r['source_locator'],
+            'html': htmls[pid]['html'], 'supplement_html': htmls[pid]['supplement_html'], 'study_figure': figures[pid], 'markdown': texts[pid],
+        })
+    return {'plates': plates}
+
+
+def build_llms(site, recs):
+    lines = [
+        '# What AI Math Looks Like — papers and releases', '',
+        '> Research dossiers on AI-assisted mathematics. Each summarizes the original sources; none is a verbatim manuscript.',
+        '> Treat unrefereed results as claims. Check the scope of formalization separately from peer review.',
+        '> A finite browser demonstration is not a proof. Cite the linked originals for the research.', '',
+        f'- [All research records]({site}/api/papers.json) — results, authors, dated events, AI roles, verification status and full-text links.',
+        f'- [All dossiers in one read]({site}/llms-full.txt) — statements, proof methods, caveats and BibTeX.',
+        f'- No setup required. Request {site}/ with Accept: text/markdown or application/json.',
+        f'- {len(recs)} records, in plate order.', '',
+        '## Papers and releases', '',
+    ]
+    for r in recs:
+        originals = ' · '.join(f'[{s["label"]}]({s["url"]})' for s in r['sources'] if s['label'].startswith('Full text'))
+        lines += [
+            f'- {r["plate"]}. [{r["paper_title"]}]({r["dossier_url"]}) — {r["lab"]}, {r["system"]} ({r["date"]})',
+            f'  - Reported result: {r["result"]}',
+            f'  - Status: {r["status"]}',
+            f'  - [Structured dossier]({r["paper_json_url"]}) · [Primary source]({r["paper_url"]})'
+            + (f' · {originals}' if originals else '') + f' · `{r["mcp_resource"]}`',
+            f'  - Reading record source: {r["source_url"]} — {r["source_locator"]}',
+        ]
+        if r['paper_url_2']:
+            lines.append(f'  - [{r["paper_title_2"]}]({r["paper_url_2"]}) ({r["date_2"]})')
+    lines += [
+        '', '## Optional MCP access', '',
+        f'- MCP Server (Streamable HTTP, JSON-RPC 2.0, no auth): {site}/mcp',
+        f'- MCP Discovery Card: {site}/.well-known/mcp.json',
+        f'- Structured Plates API (JSON): {site}/api/plates.json', '',
+        '### Quick Connect (MCP)', '',
+        f'- Claude Code: `claude mcp add --transport http aimath {site}/mcp`',
+        f'- Cursor / Claude Desktop (`mcp.json`): `{{"mcpServers":{{"aimath":{{"url":"{site}/mcp"}}}}}}`',
+        f'- Codex CLI: `codex mcp add aimath --url {site}/mcp`', '',
+        '### MCP Tools', '',
+    ]
+    lines += [f"- `{t['name']}`: {t['description']}" for t in bs.MCP_TOOLS_SUMMARY]
+    lines += [
+        '', '### MCP Resources', '',
+        '- `aimath://index` — this llms.txt directory',
+        '- `aimath://papers` — research index with original sources and release events',
+        f'- `aimath://plates` — full JSON metadata for all {len(recs)} plates',
+        '- `aimath://paper/{id}` — complete agent-friendly Markdown paper dossier for plate `{id}`', '',
+        '## Attribution & Independence', '',
+        'Independent artistic and mathematical study by lookmom (lookmom@lookmom.art).',
+        'Not affiliated with or endorsed by any lab, company or author named in the records.',
+        'Code and original dossiers are MIT licensed; upstream witness attributions are in THIRD-PARTY-NOTICES.txt.', '',
+    ]
+    return '\n'.join(lines)
+
+
+def build_llms_full(llms, recs, texts):
+    parts = [llms.strip(), '', '=' * 78, f'# FULL CORPUS — {len(recs)} HOSTED PAPER DOSSIERS', '=' * 78, '']
+    for r in recs:
+        parts += [texts[r['id']].strip(), '\n' + '-' * 78 + '\n']
+    return '\n'.join(parts).strip() + '\n'
+
+
+def build_jsonld(site, recs):
+    items = []
+    for r in recs:
+        isb = {'@type': 'ScholarlyArticle', 'name': r['paper_title'], 'url': r['paper_url']}
+        items.append({
+            '@type': 'ListItem', 'position': r['plate'],
+            'item': {
+                '@type': 'Article', 'name': r['paper_title'],
+                'description': r['status'] + ' Reported result: ' + r['result'],
+                'url': r['dossier_url'], 'isBasedOn': isb,
+                'citation': [s['url'] for s in r['sources']],
+                'encoding': {'@type': 'MediaObject', 'contentUrl': r['paper_json_url'], 'encodingFormat': 'application/json'},
+                'about': r['domain'],
+            },
+        })
+    graph = {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'What AI Math Looks Like',
+        'url': f'{site}/',
+        'description': 'AI-assisted mathematics papers and releases, with original sources, reported results, proof methods and verification status.',
+        'isAccessibleForFree': True,
+        'publisher': {'@type': 'Organization', 'name': 'lookmom', 'url': 'https://lookmom.art'},
+        'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(recs), 'itemListElement': items},
+    }
+    return '<script type="application/ld+json">' + safe_json(graph) + '</script>'
+
+
+def build_agent_catalog(site, recs):
+    items = []
+    for r in recs:
+        items.append(
+            f'<li><a href="papers/{esc(r["id"])}.md">{esc(r["paper_title"])}</a> '
+            f'({esc(r["date"])} · {esc(r["lab"])} · {esc(r["status"])}) Reported result: {esc(r["result"])} · '
+            f'<a href="api/papers/{esc(r["id"])}.json">Research record</a> · '
+            f'<a href="{esc(r["paper_url"])}" rel="noopener">Primary source</a> · '
+            f'<a href="{esc(r["source_url"])}" rel="noopener">Reading source</a> ({esc(r["source_locator"])})</li>')
+    return ('<noscript><section class="notes-below" aria-label="Research directory">'
+            '<h2 class="notes-below-title">Papers and releases</h2>'
+            f'<p>MCP endpoint: <a href="{esc(site)}/mcp">{esc(site)}/mcp</a> · '
+            '<a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a> · '
+            '<a href="api/papers.json">Papers and releases (JSON)</a> · <a href="api/plates.json">api/plates.json</a>'
+            ' · <a href=".well-known/mcp.json">.well-known/mcp.json</a></p>'
+            '<ol>' + ''.join(items) + '</ol></section></noscript>')
+
+
+def licence_blocks():
+    """The project's MIT text (LICENSE) and the Apache-2.0 text (THIRD_PARTY.md), as Markdown literal blocks."""
+    mit = read_text(os.path.join(ROOT, 'LICENSE')).replace('\r\n', '\n').strip('\n')
+    md = read_text(os.path.join(ROOT, 'THIRD_PARTY.md')).replace('\r\n', '\n')
+    m = re.search(r'^## Apache License 2\.0\n\n```text\n([\s\S]*?)\n```[ \t]*$', md, re.M)
+    if not m or not m.group(1).strip():
+        die('THIRD_PARTY.md lacks the "## Apache License 2.0" section with its ```text block')
+    return ('\n## MIT License\n\n```text\n' + mit + '\n```\n\n'
+            '## Apache License 2.0\n\n```text\n' + m.group(1) + '\n```\n')
+
+
+def build_notices(recs):
+    num = {r['id']: r['plate'] for r in recs}
+
+    def plate(pid):
+        return f'Plate {num[pid]:02d}'
+
+    return (
+        NOTICE_TITLE + 'Copyright (c) 2026 lookmom — MIT License.\n\n'
+        'This site ships zero third-party JavaScript, CSS, or font libraries.\n'
+        'All WebGL2 shaders, numerical routines, 2D drafting overlays, Web Audio\n'
+        'synthesizers, and Cloudflare Pages MCP endpoints are self-contained.\n\n'
+        'Embedded mathematical witness data and upstream attributions:\n'
+        f'- AlphaTensor 4x4x4 F2 rank-47 factorization ({plate("alphatensor")}): derived from\n'
+        '  google-deepmind/alphatensor (Apache License 2.0).\n'
+        f'- FunSearch 512-point cap set generator in F_3^8 ({plate("funsearch")}): ported from\n'
+        '  google-deepmind/funsearch (Apache License 2.0).\n'
+        '- AlphaEvolve 593 kissing spheres in R^11 and rank-48 complex <4,4,4>\n'
+        f'  decomposition ({plate("alphaevolve")}): derived from google-deepmind/alphaevolve_results\n'
+        '  (Apache License 2.0).\n'
+        '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
+        '  technical summaries and bibliographic records linking to each primary\n'
+        '  publication, repository, and formalization.\n'
+        'Independent artistic and mathematical study; not affiliated with or\n'
+        'endorsed by Google DeepMind, Anthropic, or OpenAI.\n' + licence_blocks())
+
+
+NOT_FOUND = (
+    '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    '<title>Not found · What AI Math Looks Like</title>\n<meta name="robots" content="noindex">\n'
+    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n'
+    '<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">\n'
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n<style>\n'
+    'html{background:#101112;color:#c2c4c2;-webkit-text-size-adjust:100%}\n'
+    'body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 56px;'
+    'font:15px/1.6 Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace}\n'
+    '.e{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a0a0a9}\n'
+    'h1{margin:18px 0 12px;font-weight:700;font-size:clamp(32px,7vw,72px);line-height:1;letter-spacing:-.04em;color:#eeeae4}\n'
+    'a{color:#eeeae4;text-underline-offset:5px}\na:hover{color:#ffffff}\n'
+    'a:focus-visible{outline:2px solid #ffffff;outline-offset:6px}\n'
+    '@media(max-width:640px){body{padding:0 18px}}\n</style>\n</head>\n<body>\n'
+    '<p class="e">404</p>\n<h1>Nothing here.</h1>\n<p><a href="/">What AI Math Looks Like</a></p>\n</body>\n</html>\n')
+
+HEADERS = (
+    '/\n  Link: </llms.txt>; rel="describedby"; type="text/plain", </mcp>; rel="service"; type="application/json", '
+    '</api/papers.json>; rel="alternate"; type="application/json", '
+    '</api/plates.json>; rel="alternate"; type="application/json"\n  Vary: Accept\n\n'
+    '/papers/*\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n\n'
+    '/api/*\n  Content-Type: application/json; charset=utf-8\n  Access-Control-Allow-Origin: *\n\n'
+    '/llms.txt\n  Content-Type: text/plain; charset=utf-8\n  Access-Control-Allow-Origin: *\n\n'
+    '/llms-full.txt\n  Content-Type: text/plain; charset=utf-8\n  Access-Control-Allow-Origin: *\n\n'
+    '/.well-known/mcp.json\n  Content-Type: application/json; charset=utf-8\n  Access-Control-Allow-Origin: *\n')
+
+
+# ------------------------------------------------------------------ legacy source patches (staged text only)
+def patch_once(text, old, new, what):
+    if text.count(old) != 1:
+        die(f'patch landmark for {what} not found exactly once (found {text.count(old)}); source changed?')
+    return text.replace(old, new)
+
+
+def patch_deepmind(text):
+    """Funsearch accent and palette change (v2 only), confined to the funsearch block."""
+    start = text.find('const FCOL = [')
+    end = text.find("P.registerPlate({\n    id: 'alphaevolve'")
+    if start < 0 or end < 0 or end < start or text.count('const FCOL = [') != 1:
+        die('patch landmarks for the funsearch block not found; src/plates_deepmind.js changed?')
+    block = text[start:end]
+    if "id: 'funsearch'" not in block:
+        die('funsearch registration not inside the patched block; src/plates_deepmind.js changed?')
+    block = patch_once(block, 'const FCOL = [C.sky, C.pink, C.mint, C.ice], FROLE = [3, 1, 2, 4];',
+                       'const FCOL = [C.pink, C.sky, C.mint, C.floss], FROLE = [1, 3, 2, 5];', 'funsearch FCOL/FROLE')
+    block = patch_once(block, 'const fc = [sky, pink, mint, ice];', 'const fc = [pink, sky, mint, floss];',
+                       'funsearch overlay fc')
+    block = patch_once(block, 'S.bend = k ? -.78 : .78; S.role = k ? 5 : 4;',
+                       'S.bend = k ? -.78 : .78; S.role = k ? 5 : 1;', 'funsearch chord role')
+    block = patch_once(block, 'col = k ? C.floss : C.ice;', 'col = k ? C.floss : C.pink;', 'funsearch chord colour')
+    block = patch_once(block, "accent: 'sky', discrete: true,\n    paperTitle: 'Mathematical discoveries from program search",
+                       "accent: 'pink', discrete: true,\n    paperTitle: 'Mathematical discoveries from program search",
+                       'funsearch plate accent')
+    block = patch_once(block, "accent: 'sky',\n        voices: [tone('165 Hz",
+                       "accent: 'pink',\n        voices: [tone('165 Hz", 'funsearch spec accent')
+    return text[:start] + block + text[end:]
+
+
+def patch_existing(text):
+    """Anchor the three ruler lines to the real canvas width: draft.w is now the vertical span."""
+    old = 'd.line(.5*d.w,'
+    if text.count(old) != 3:
+        die(f'patch landmark "{old}" expected 3 times in src/plates_existing.js, found {text.count(old)}')
+    text = text.replace(old, 'd.line(.5*G.cssW,')
+    # Plate 02 overlay: the G(nu) profile is a pure continuous curve (not tied to vertices or tone), drawn
+    # with 48 chords, visibly polygonal on wide screens. Resample at 192 and route the stroke through the
+    # v2 palette mapper. The other 48-step loops are 12-fold ring symmetry and the meshes carry per-vertex
+    # tone and tests, so they stay as authored.
+    return patch_once(
+        text,
+        'c.strokeStyle=ice; c.globalAlpha=.83*d.opacity;\n'
+        '      c.beginPath(); c.moveTo(x-width,top);\n'
+        '      for(let i=1;i<=48;i++) {\n'
+        '        const u=i/48, g=Math.exp(',
+        'c.strokeStyle=d.paint(ice); c.globalAlpha=.83*d.opacity;\n'
+        '      c.beginPath(); c.moveTo(x-width,top);\n'
+        '      for(let i=1;i<=192;i++) {\n'
+        '        const u=i/192, g=Math.exp(',
+        'plate 02 G profile stroke')
+
+
+def assemble_html(plate_scripts):
+    pieces = [read_text(os.path.join(V2_DIR, 'shell_v2.html')),
+              read_text(os.path.join(ROOT, 'src', 'composer.js')),
+              read_text(os.path.join(V2_DIR, 'score.js'))]
+    for rel in bs.SRC_PARTS[2:]:
+        text = read_text(os.path.join(ROOT, rel))
+        if rel.endswith('plates_deepmind.js'):
+            text = patch_deepmind(text)
+        elif rel.endswith('plates_existing.js'):
+            text = patch_existing(text)
+        pieces.append(text)
+    pieces.append(read_text(os.path.join(V2_DIR, 'study.js')))
+    pieces += plate_scripts
+    return '\n'.join(pieces) + bs.FOOTER
+
+
+# ------------------------------------------------------------------ output
+def expected_paths(recs):
+    """Every file the build writes, as paths relative to the output directory."""
+    paths = set(bs.STATIC_FILES)
+    paths |= {'THIRD-PARTY-NOTICES.txt', '404.html', '_headers', 'llms.txt', 'llms-full.txt', 'index.html',
+              '.well-known/mcp.json', 'api/papers.json', 'api/plates.json'}
+    for r in recs:
+        paths |= {f'papers/{r["id"]}.md', f'api/papers/{r["id"]}.json'}
+    return paths
+
+
+def prepare_out(arg, production, expected):
+    """Named output directory directly inside the project root: dist or dist-* for production, dist-v2* for the
+    preview. It may be absent, empty, or hold an earlier build (recognized by its notices, containing only expected
+    files). Nothing is deleted and no symbolic link is followed."""
+    out = os.path.abspath(arg)
+    name = os.path.basename(out)
+    if production:
+        named = re.fullmatch(r'dist(-[A-Za-z0-9._-]+)?', name) and not name.startswith('dist-v2')
+        want = 'dist or a dist-* directory (not dist-v2*)'
+    else:
+        named = re.fullmatch(r'dist-v2[A-Za-z0-9._-]*', name)
+        want = 'a dist-v2* directory'
+    if not named or os.path.realpath(os.path.dirname(out)) != os.path.realpath(ROOT):
+        die(f'--out must be {want} directly inside the project root, got {arg}')
+    if os.path.islink(out):
+        die(f'--out {arg} is a symlink')
+    if not os.path.lexists(out):
+        os.makedirs(out)
+        return out
+    if not os.path.isdir(out):
+        die(f'--out {arg} exists and is not a directory')
+    if os.listdir(out):
+        notice = os.path.join(out, 'THIRD-PARTY-NOTICES.txt')
+        if (os.path.islink(notice) or not os.path.isfile(notice)
+                or not read_text(notice).startswith((NOTICE_TITLE, OLD_NOTICE_TITLE))):
+            die(f'--out {arg} is not empty and was not created by this builder; refusing to update it')
+        dirs_ok = {rel.rpartition('/')[0] for rel in expected}
+        dirs_ok |= {d.rpartition('/')[0] for d in dirs_ok if d}
+        for parent, dirs, files in os.walk(out):
+            for n in dirs + files:
+                path = os.path.join(parent, n)
+                rel = os.path.relpath(path, out).replace(os.sep, '/')
+                if os.path.islink(path):
+                    die(f'--out {arg} contains a symbolic link')
+                if rel == '.stage':
+                    continue
+                if rel not in (dirs_ok if os.path.isdir(path) else expected):
+                    die(f'--out {arg} contains {rel}, which this build does not write; refusing to update it')
+    return out
+
+
+class Writer:
+    def __init__(self, out, expected):
+        self.out, self.count, self.expected = out, 0, expected
+        self.staged = os.path.join(out, '.stage')
+
+    def replace(self, rel, write):
+        if rel not in self.expected:
+            die(f'unexpected output path {rel}')
+        path = os.path.join(self.out, *rel.split('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        # Prepare complete files off the served name; old readers finish on the old inode.
+        write(self.staged)
+        os.replace(self.staged, path)
+        self.count += 1
+
+    def text(self, rel, content):
+        check_private(rel, content)
+
+        def emit(path):
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(content)
+        self.replace(rel, emit)
+
+    def json(self, rel, obj):
+        self.text(rel, json.dumps(obj, ensure_ascii=False, indent=2) + '\n')
+
+    def copy(self, rel):
+        src = os.path.join(ROOT, rel)
+        if not os.path.isfile(src) or os.path.islink(src):
+            die(f'missing required static file {rel}')
+        self.replace(rel, lambda path: shutil.copyfile(src, path))
+
+    def finish(self):
+        if os.path.lexists(self.staged):
+            os.remove(self.staged)
+
+
+def write_site(w, site, recs, texts, sections, llms, manifest, index):
+    for rel in bs.STATIC_FILES:
+        w.copy(rel)
+    w.text('THIRD-PARTY-NOTICES.txt', build_notices(recs))
+    w.text('404.html', NOT_FOUND)
+    w.text('_headers', HEADERS)
+    w.text('llms.txt', llms)
+    w.text('llms-full.txt', build_llms_full(llms, recs, texts))
+    w.json('.well-known/mcp.json', manifest)
+
+    papers = []
+    for r in recs:
+        pid = r['id']
+        record = {k: r[k] for k in bs.PAPER_FIELDS}
+        papers.append(record)
+        w.text(f'papers/{pid}.md', texts[pid])
+        w.json(f'api/papers/{pid}.json', dict(record, bibtex=r['bibtex'], sections=sections[pid],
+                                              browser_study=r['browser_study']))
+    w.json('api/papers.json', {'count': len(papers), 'papers': papers})
+    w.json('api/plates.json', {
+        'site_url': site, 'mcp_endpoint': f'{site}/mcp', 'mcp_discovery': f'{site}/.well-known/mcp.json',
+        'llms_txt': f'{site}/llms.txt', 'llms_full_txt': f'{site}/llms-full.txt',
+        'papers_url': f'{site}/api/papers.json', 'count': len(recs), 'plates': recs,
+    })
+
+    # The page is self-contained. Switch to it only after all of its linked files exist.
+    w.text('index.html', index)
+
+
+def build(site, out_arg, production, write_root_index=False):
+    """Build the whole site. Production also regenerates functions/_data.js and may write the root index.html."""
+    cat = load_catalog()
+    art = load_art(cat)
+    studies = load_studies(cat)
+    plate_scripts = load_plate_scripts(cat)
+    recs, texts, sections, htmls, figures = build_records(cat, art, studies, site)
+    page = assemble_html(plate_scripts)
+    for tok in ('__SITE_URL__', '__PAPERS_INLINE_JSON__', '__V2_CATALOG_JSON__', '__JSONLD__', '__AGENT_CATALOG_HTML__'):
+        if tok not in page:
+            die(f'{tok} placeholder missing from shell_v2.html')
+    repl = {
+        'SITE_URL': site,
+        'JSONLD': build_jsonld(site, recs),
+        'AGENT_CATALOG_HTML': build_agent_catalog(site, recs),
+        'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures)),
+        'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies)),
+    }
+    index = TOKEN_RE.sub(lambda m: repl[m.group(1)], page)
+    llms = build_llms(site, recs)
+    manifest = bs.build_mcp_manifest(site, recs)
+    data_js = bs.functions_data_js(site, recs, texts, llms, manifest) if production else None
+    if production:
+        check_private('functions/_data.js', data_js)
+        check_private('index.html', index)
+
+    expected = expected_paths(recs)
+    root_targets = [os.path.join(ROOT, 'functions'), os.path.join(ROOT, 'functions', '_data.js'),
+                    os.path.join(ROOT, 'index.html')]
+    if production and any(os.path.islink(p) for p in root_targets):
+        die('functions, functions/_data.js and index.html must not be symbolic links')
+    out = prepare_out(out_arg, production, expected)
+    w = Writer(out, expected)
+    try:
+        write_site(w, site, recs, texts, sections, llms, manifest, index)
+    finally:
+        w.finish()
+    if production:
+        bs.write_text_atomic(os.path.join(ROOT, 'functions', '_data.js'), data_js)
+        if write_root_index:
+            bs.write_text_atomic(os.path.join(ROOT, 'index.html'), index)
+    for msg in WARNINGS:
+        print('build_v2: warning:', msg, file=sys.stderr)
+    print(f'build_v2: built {out} for {site} ({len(recs)} records, {w.count} files, {len(WARNINGS)} warnings)')
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Build the isolated 65-plate local preview (dist-v2*).')
+    ap.add_argument('--out', default='dist-v2', help='output directory (dist-v2* inside the project root)')
+    ap.add_argument('--site-url', default=PRODUCTION_URL, help='canonical site URL (no trailing slash)')
+    args = ap.parse_args()
+    build(check_site_url(args.site_url), args.out, production=False)
+
+
+if __name__ == '__main__':
+    main()

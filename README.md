@@ -2,22 +2,41 @@
 
 # What AI Math Looks Like
 
-Thirteen interactive WebGL2 plates, in chronological order from 2022 to 2026, give a face to mathematics found or checked with AI at Google DeepMind, Anthropic and OpenAI. Each plate is drawn in blown glass beside a live 2D drafting commentary, and is scored in pure just intonation across thirteen distinct Web Audio synthesiser architectures. The page computes the exact finite witness in your browser and labels what is only illustration.
+Sixty-five interactive WebGL2 plates, in chronological order from February 2021 to December 2026, give a face to mathematics found, checked or advanced with AI. Each plate is a drawing of one result in light or dark art, beside a live 2D drafting commentary, and is scored live with Web Audio. Where a plate shows a finite check, the page computes it in your browser and labels what is only illustration. A plate is not a proof of the theorem around it.
 
-[Play in the browser](https://aimath.lookmom.art/)  ·  [Download the film with sound](docs/film.mp4?raw=true)  ·  MP4 · 1200×1200 square viewfinder · 45.5 s ·  [X sharing pack](docs/x-pack.md)  ·  [Agent index (`llms.txt`)](https://aimath.lookmom.art/llms.txt)  ·  [Research JSON](https://aimath.lookmom.art/api/papers.json)  ·  [MCP endpoint](https://aimath.lookmom.art/mcp)
+[Play in the browser](https://aimath.lookmom.art/)  ·  [Read a summary directly, e.g. plate 63](https://aimath.lookmom.art/#schanuel/read)  ·  [Agent index (`llms.txt`)](https://aimath.lookmom.art/llms.txt)  ·  [Research JSON](https://aimath.lookmom.art/api/papers.json)  ·  [MCP endpoint](https://aimath.lookmom.art/mcp)  ·  [Original 13-plate edition](#original-13-plate-edition)
+
+## The 65-plate edition
+
+- **Light and dark.** Every plate has a dark and a light theme; the choice follows your system setting until you switch it, and is remembered.
+- **Index and search.** The index lists all 65 plates by era and lab, and can be searched by title, paper, author, topic or plate number.
+- **Reading jump.** Each plate has a link such as `#schanuel`, which opens the drawing, and `#schanuel/read`, which opens its research summary. Under the playback controls, one **Read summary** button (or <kbd>N</kbd>) moves between the drawing and the summary, which also links the original sources.
+- **Sound.** Audio is generated live with Web Audio and starts after your first gesture, so a browser that blocks autoplay needs one press of Play. Sound can be switched off at any time and pauses when the page is hidden.
+- **Requirements.** The viewer needs WebGL2.
+
+Controls: drag a plate to orbit it and scrub the timeline. <kbd>Space</kbd> plays or pauses, <kbd>←</kbd> and <kbd>→</kbd> change plates, <kbd>S</kbd> toggles sound, <kbd>F</kbd> is fullscreen, <kbd>R</kbd> resets, <kbd>I</kbd> opens the index, <kbd>N</kbd> reads the summary or returns to the plate, and <kbd>M</kbd> shows agent access. While reading, the arrow keys and <kbd>Space</kbd> scroll the page.
+
+### Limits and provenance
+
+- The hosted dossiers are the studio’s own summaries and bibliographic records, written for this site. They are not the authors’ texts and not verbatim manuscripts. Each links to the original publication, repository or source; cite those, not the dossiers.
+- The 65 entries begin from the public list of mathematical discoveries made with artificial intelligence, which this edition follows in date order, and add four plates from the original edition. Selection and order are ours, and the list is not an endorsement or a complete record.
+- Verification status (peer-reviewed, formalised, preprint) is copied from the cited sources as we read them at the time of writing. Preprints and posted formalisations are not peer review. A browser check of a finite witness does not establish a general theorem.
+- Drawings are illustrations: projections, representatives and display encodings are not part of the mathematics, and each plate says so.
 
 ## For AI agents and researchers
 
-Each of the thirteen results is documented independently of the art: the result, the AI’s role, dated releases, primary manuscripts, and what is and is not verified. The hosted dossiers are our own analysis written for this site, not the authors’ texts; each links to the original publication.
+All 65 results are documented independently of the art: the result, the AI’s role, dated releases, primary sources, and what is and is not verified. That is 65 Markdown dossiers and 65 JSON records, plus indexes.
 
 | Need | URL |
 | --- | --- |
 | Agent index | [`llms.txt`](https://aimath.lookmom.art/llms.txt) |
 | All papers: results, releases, sources (JSON) | [`/api/papers.json`](https://aimath.lookmom.art/api/papers.json) |
-| One paper (JSON, with BibTeX and sections) | `/api/papers/{id}.json`, e.g. [`tensors`](https://aimath.lookmom.art/api/papers/tensors.json) |
-| One dossier (Markdown) | `/papers/{id}.md`, e.g. [`tensors`](https://aimath.lookmom.art/papers/tensors.md) |
+| All plates (JSON) | [`/api/plates.json`](https://aimath.lookmom.art/api/plates.json) |
+| One paper (JSON, with BibTeX and sections) | `/api/papers/{id}.json`, e.g. [`schanuel`](https://aimath.lookmom.art/api/papers/schanuel.json) |
+| One dossier (Markdown) | `/papers/{id}.md`, e.g. [`schanuel`](https://aimath.lookmom.art/papers/schanuel.md) |
 | Full dossier corpus | [`llms-full.txt`](https://aimath.lookmom.art/llms-full.txt) |
-| MCP endpoint (7 tools, resources `aimath://index`, `aimath://plates`, `aimath://papers`, `aimath://paper/{id}`) | [`/mcp`](https://aimath.lookmom.art/mcp) |
+| MCP discovery card | [`/.well-known/mcp.json`](https://aimath.lookmom.art/.well-known/mcp.json) |
+| MCP endpoint (resources `aimath://index`, `aimath://plates`, `aimath://papers`, `aimath://paper/{id}`) | [`/mcp`](https://aimath.lookmom.art/mcp) |
 
 Example: list every result with its date, AI role, releases and primary sources.
 
@@ -28,7 +47,26 @@ curl -s https://aimath.lookmom.art/api/papers.json \
 
 MCP tools: `list_papers` and `list_plates` (filter by `lab`, `year`, `peer_reviewed`, `formalized`), `get_plate`, `get_paper` (Markdown, or `format: "json"`), `search_papers`, `compare_plates` and `get_citations`.
 
-## The film
+## Build and view
+
+The site is built with the standard library only. Production, and CI from a clean checkout, runs:
+
+```sh
+python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist --write-root-index
+.github/audit-site.sh dist
+```
+
+`--out` must be `dist` or a `dist-*` directory (not `dist-v2*`) directly in the repository, absent, empty or holding an earlier build; nothing is deleted, files are replaced one by one, and a directory with other files is refused, so build releases in a clean tree. `--write-root-index` also writes the production `index.html` to the repository root. The same command regenerates `functions/_data.js`, the data module that the Cloudflare Pages functions (`/mcp` and the middleware) import; do not edit it by hand.
+
+To view the page, point any static host at the output, for example `python3 -m http.server 8000 --directory dist`, and open <http://localhost:8000/>. A plain static host serves the page, dossiers, JSON and `llms.txt`; the `/mcp` endpoint needs Pages functions.
+
+## Original 13-plate edition
+
+The material below belongs to the original edition of thirteen plates, 2022–2026. Its numbers 01–13, stills, film and notes are not the current numbering and are not screenshots of the 65-plate edition. The plate links still open the same results, which now stand at these numbers: alphatensor 03, funsearch 04, alphaevolve 06, cycles 11, jacobian 17, kakeya 39, isp 56, cohenlenstra 57, exotic4 59, riemann 61, abc 62, schanuel 63, tensors 64.
+
+[Download the original film with sound](docs/film.mp4?raw=true)  ·  MP4 · 1200×1200 square viewfinder · 45.5 s  ·  [Original X sharing pack](docs/x-pack.md)
+
+### The original film
 
 <a href="https://aimath.lookmom.art/">
   <picture>
@@ -37,11 +75,9 @@ MCP tools: `list_papers` and `list_plates` (filter by `lab`, `year`, `peer_revie
   </picture>
 </a>
 
-A silent preview across all thirteen plates. The download above is the whole film with sound.
+A silent preview across all thirteen original plates. The download above is the whole original film with sound.
 
-Drag a plate to orbit it. Scrub the timeline to move through the film. Press <kbd>Space</kbd> to play or pause, <kbd>←</kbd> and <kbd>→</kbd> to change plates, <kbd>S</kbd> for sound and <kbd>R</kbd> to reset.
-
-## Thirteen plates
+### The original thirteen plates
 
 [![Thirteen chronological plates of AI mathematics, 2022–2026](docs/plates.jpg)](https://aimath.lookmom.art/)
 
@@ -50,9 +86,9 @@ Drag a plate to orbit it. Scrub the timeline to move through the film. Press <kb
 [09 Exotic Four-Spheres](https://aimath.lookmom.art/#exotic4) · [10 Two Kinds of Zero](https://aimath.lookmom.art/#riemann) · [11 The Three Marks](https://aimath.lookmom.art/#abc) · [12 Five Paths, One Period](https://aimath.lookmom.art/#schanuel)<br>
 [13 Same Rank, Different Cost](https://aimath.lookmom.art/#tensors)
 
-## Notes and sketches
+### Original notes and sketches
 
-Each note says what the page computes exactly in your browser, what is illustration, and which synthesiser architecture and key carry the plate. A plate shows a finite witness. It is not a proof of the theorem around it.
+These notes use the original numbering. Each note says what the page computes exactly in your browser, what is illustration, and which synthesiser architecture and key carry the plate. A plate shows a finite witness. It is not a proof of the theorem around it.
 
 ### 01 · AlphaTensor — Rank-47 4×4 Matrix Multiplication
 
@@ -158,36 +194,9 @@ Dec 2026  ·  OpenAI  ·  openai/math F382  ·  [Paper](https://github.com/opena
 
 The triangle, supports, cut ranks and w(Y) are exact. B_U bounds P(U) from above, so the displayed gap is a lower bound, and the 3D extrusion is a visual encoding on a common scale. The finite ranks of plates 01 and 03 are not the asymptotic cost studied here. Voice: hybrid East/West modular finale (DPO fold, Rings modal and Mimeophon) in A Dorian. A preprint with no Lean coverage of its general tensor bounds, per the dossier.
 
-## Sound and glass
-
-Each plate is blown-glass geometry in a WebGL2 shader with light trails, and a 2D drafting rail beside it narrates the same exact numbers. The score is pure just intonation tuned to each plate’s own key root (A = 440 Hz concert pitch): thirteen distinct synthesiser architectures at individual tempos (1.45–2.80 s per bar), moving bass lines, dual-oscillator four-bar chord pads, an upfront four-voice particle melody, and six stereo FX buses (2.1 s glass-hall reverb, Mimeophon ping-pong, Juno BBD, Dimension-D, shimmer, and tape wow/flutter) into a soft-knee limiter. Every particle is tied one to one to a note envelope and pans live with its screen side, so what you see strike is what you hear, and audio suspends automatically when the tab is backgrounded.
-
-<details>
-<summary>Playback and controls</summary>
-
-- The viewer needs WebGL2. Press Play if your browser blocks autoplay or you prefer reduced motion. Sound can be switched off at any time.
-- Drag to orbit. Scrub the timeline, or press <kbd>Space</kbd> to play and pause.
-- <kbd>←</kbd> and <kbd>→</kbd> change plates, <kbd>S</kbd> toggles sound and <kbd>R</kbd> resets the current plate. Each plate has a link in the address bar, such as `#alphatensor`.
-- Audio is generated live with Web Audio. It starts after the first gesture and pauses when the page is hidden.
-
-</details>
-
-<details>
-<summary>Run locally and build</summary>
-
-Run `python3 -m http.server 8000` from the repository root and open <http://localhost:8000/>. To make the single-file deployment directory:
-
-```sh
-python3 tools/build_site.py --site-url https://example.org --out dist --write-root-index
-```
-
-To check a plate’s score without a speaker, open the browser console and run `window.__plates.verifyAudioOffline(i)`, where `i` is the plate index from 0 to 12. It renders that plate offline and reports its audio levels, just-intonation tuning, stereo panning, and envelope sync.
-
-</details>
-
 ## Credits and licence
 
-Made by the studio lookmom (lookmom@lookmom.art). An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Anthropic or OpenAI. Third-party code and upstream attributions are listed in [THIRD_PARTY.md](THIRD_PARTY.md). To cite, see [CITATION.cff](CITATION.cff).
+Made by the studio lookmom (lookmom@lookmom.art). An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Anthropic, OpenAI or any author or lab named in the records. The research results, names and papers belong to their authors and publishers, and each dossier links to its source. Third-party code, witness data and upstream attributions are listed in [THIRD_PARTY.md](THIRD_PARTY.md). To cite, see [CITATION.cff](CITATION.cff).
 
 Code, pictures and sound made by the studio are under the [MIT licence](LICENSE).
 

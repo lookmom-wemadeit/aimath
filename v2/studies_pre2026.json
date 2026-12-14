@@ -1,0 +1,178 @@
+{
+ "ramanujan_machine": {
+  "label": "k",
+  "min": 3,
+  "max": 12,
+  "step": 1,
+  "start": 7,
+  "duration": 12.4,
+  "tempo": 1.9,
+  "acts": [
+   "Open three pleats",
+   "Ratchet long terms",
+   "Sight down the slit"
+  ],
+  "witness": "The ruler keeps the first k terms of the classical continued fraction e = [2; 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, ...]. The convergents follow p_n = a_n p_(n-1) + p_(n-2) and q_n = a_n q_(n-1) + q_(n-2). Counting terms from k = 1, odd k gives a fraction below e and even k one above it: 8/3 < 19/7 < e < 11/4. Each pleat is one convergent. Depth is its index and sideways offset is sign(error) / (1 + ln(1 + 1/|error|)). The readout gives the last fraction, its signed error in double precision, and the determinant |p_n q_(n-1) - p_(n-1) q_n|, which is always 1. This is a textbook example, not a formula proposed by the Ramanujan Machine.",
+  "illustration": "The two jaws are the below-e and above-e convergents, and the slit between them narrows because the offset shrinks with the error. The offset is a display compression, not the error itself. Grains sit along each crease and the newest pair is lit. Nothing drawn here says anything about any machine-generated conjecture."
+ },
+ "deepmind_knots": {
+  "label": "k",
+  "min": -3,
+  "max": 3,
+  "step": 1,
+  "start": 2,
+  "duration": 12.8,
+  "tempo": 2.3,
+  "acts": [
+   "Hold the overpass",
+   "Draw the push-off",
+   "Turn edge-on"
+  ],
+  "witness": "The page tubes the figure-eight curve ((2 + cos 2t) cos 3t, (2 + cos 2t) sin 3t, sin 4t) at 256 samples, builds a closed parallel-transport frame by spreading its holonomy evenly round the loop, and winds a seam k extra turns in that frame. It finds the crossings of the xy diagram and computes the linking number of the seam with the core curve as half the signed sum of their crossings in that diagram. Changing k by one shifts that number by one. The readout shows k, the linking number, its value at k = 0 and the frame holonomy. The turns of this frame are not the knot signature, and no slope or signature is computed here.",
+  "illustration": "The pink tube follows the knot. The pale seam is a nearby curve that winds around it. A transverse circle at the first overpass shows the seam radius rotating relative to the frame. The lit pairs are the seam samples nearest the four diagram crossings. This illustrates frame winding, not the paper’s knot data or the relation learned from them."
+ },
+ "meta_lyapunov": {
+  "label": "a",
+  "min": 0.05,
+  "max": 0.35,
+  "step": 0,
+  "start": 0.15,
+  "duration": 12.0,
+  "tempo": 2.0,
+  "acts": [
+   "Catch bead on lip",
+   "Descend two turns",
+   "Compare shadows"
+  ],
+  "witness": "The page integrates nothing: it uses the exact solution x = e^(-at) cos t, y = e^(-at) sin t / sqrt(2) of the linear system x' = -a x - sqrt(2) y, y' = x/sqrt(2) - a y. With V = x^2 + 2y^2 it computes V from the coordinates and dV/dt from the system, and both match V = e^(-2at) and dV/dt = -2aV. The bowl is the graph of V over the plane, drawn for t from 0 to 4 pi; the eight rings are the level sets V = e^(-2a t_j) at t_j = 4 pi j / 7, and the bead sits at t = 0, 4 pi or 3 pi according to the act. This is a linear toy with a known Lyapunov function, not a function found by a transformer.",
+  "illustration": "Height is V, the horizontal ellipse is the phase plane, and the plumb line drops the bead to its floor shadow. The short arrow is the tangent of the lifted path, so its downward part is dV/dt. Ring spacing in height follows the damping a. Lit ticks mark where the path crosses each ring. The picture is not evidence for any learned-model result."
+ },
+ "gauss_pnt": {
+  "label": "x",
+  "min": 10,
+  "max": 997,
+  "step": 1,
+  "start": 101,
+  "duration": 13.2,
+  "tempo": 1.65,
+  "acts": [
+   "Lay smooth edge",
+   "Zip up the treads",
+   "Lift the difference"
+  ],
+  "witness": "The page sieves the primes up to 997, which are 168 in all, and builds the exact staircase pi(x) with one vertical riser at each prime and flat treads between them. Beside it runs the smooth curve x / ln x, and below the floor a magnified residual pi(t) - t / ln t for 3 <= t <= x. The cursor x is an integer cutoff; the readout gives pi(x), x / ln x, their difference and ratio. This is a numerical staircase picture of prime counting. It is not the strong prime number theorem or the formalization of a bound on psi.",
+  "illustration": "The lit lip is the last prime at or below the cursor; primes beyond it stay dim so the whole stair remains in view. The silk web spans the gap between the stair and the smooth curve, and the residual uses its own scale (0.010 per unit against 0.0054 per prime count), so its height is not comparable with the stair. The artwork carries no part of any proof."
+ },
+ "rl_kissing15": {
+  "label": "n",
+  "min": 5,
+  "max": 7,
+  "step": 1,
+  "start": 6,
+  "duration": 11.8,
+  "tempo": 2.4,
+  "acts": [
+   "Set five neighbours",
+   "Seat the sixth",
+   "Ghost the seventh"
+  ],
+  "witness": "The page places a unit disk at the origin and n unit disks with centres on a circle of radius 2, equally spaced. Neighbouring outer centres are 4 sin(pi/n) apart, which exceeds the diameter 2 for n = 5 (2.351), equals it for n = 6 (exactly 2), and falls short for n = 7 (1.734), so the seventh forces an overlap. The readout reports the chord, the gap or overlap and the central angle 360/n. This is the planar picture, where the kissing number is 6. It is not a dimension 15 result and does not model the fifteen improved bounds reported in the source.",
+  "illustration": "Each disk is a shallow glass cap; lit rim sites are the ones nearest a contact. The white bar is the diameter and the pink bar the chord, so the gap or overlap reads as their difference. For n = 7 the last disk is drawn faint because it is an overlap, not a packing. Only the planar case is drawn."
+ },
+ "gemini_erdos700": {
+  "label": "i",
+  "min": 1,
+  "max": 700,
+  "step": 1,
+  "start": 347,
+  "duration": 13.0,
+  "tempo": 1.8,
+  "acts": [
+   "Show closed edge",
+   "Split into hundreds",
+   "Lift indexed slip"
+  ],
+  "witness": "The page lays out 70 leaves in seven banks of ten and gives each leaf ten slots, 700 positions in all. The ruler value i is an ordinal; with k = i - 1 the zero-based digits are bank b = floor(k / 100), leaf r = floor((k mod 100) / 10) and slot c = k mod 10, so i = 100b + 10r + c + 1. For i = 347 these are 3, 4 and 6, the fourth bank, fifth leaf and seventh slot. The readout recomposes the index from the digits. The ordinal is not an Erdos problem number, and the page does not say which problems are solved.",
+  "illustration": "The fan opens act by act: the closed fore-edge, the banks split apart, then the selected bank hinges out of the plane and its leaf lifts with ten slot sites. The arc marks the bank, the short tick the leaf, and the side leader the slot. The drawing encodes a numbering scheme only, not the status of any problem."
+ },
+ "gauss_viazovska": {
+  "label": "θ (deg)",
+  "min": 0,
+  "max": 90,
+  "step": 0,
+  "start": 32,
+  "duration": 12.6,
+  "tempo": 2.5,
+  "acts": [
+   "Reveal integer roots",
+   "Fill half-integers",
+   "Rotate in a fourth"
+  ],
+  "witness": "The page builds the 240 roots of E8: 112 vectors that permute (+-1, +-1, 0, 0, 0, 0, 0, 0) and 128 vectors (+-1/2)^8 with an even number of minus signs, all of squared length 2. It forms the Coxeter element from the eight Bourbaki simple reflections and takes two orthonormal pairs from the eigenplanes of eigenvalues e^(2 pi i m/30) with m = 1 and m = 7. The first pair and the first vector of the second give three orthonormal axes; the third rotates by theta into the second vector of the pair. The readout confirms that the squared projected lengths of all roots add up to 180 for every theta. Distances belong to the 8-dimensional source; the picture is a shadow. Dimension 24 is not drawn.",
+  "illustration": "Small points are integer roots and larger white ones are half-integer roots. The thin sails are half of the 756 triangles that contain the first root, each of three roots with mutual inner product 1, and the spokes join the root to its 56 neighbours. The shadow is illustrative: it shows no packing and no part of the Lean formalization."
+ },
+ "alphaevolve_ramsey": {
+  "label": "m",
+  "min": 0,
+  "max": 31,
+  "step": 1,
+  "start": 11,
+  "duration": 12.2,
+  "tempo": 2.1,
+  "acts": [
+   "Separate two cycles",
+   "Seat pin six",
+   "Trace the triangle"
+  ],
+  "witness": "The page colours the ten edges of K5 on pins 1 to 5 with the pentagon cycle in one colour (solid) and the five diagonals in the other (dashed); that 2-colouring has no monochromatic triangle. A sixth pin adds five spokes whose colours are the five bits of the mask m, with bit 1 meaning dashed. It checks all 20 triples, reports how many are monochromatic, and outlines the first one with the sixth pin. Because R(3,3) = 6, every mask yields at least one. This is the smallest classical Ramsey case, checked exhaustively in the browser; it is not one of the nine improved lower bounds from the source.",
+  "illustration": "The rim carries the cycle on a low ribbon and the diagonals arch above it as a pentagram. Solid and dashed lines carry the two colours, and the outlined triangle and its lit edges are the first monochromatic one found. The drawing uses five pins for clarity and does not depict any clique-free graph construction."
+ },
+ "deepmind_erdos_oeis": {
+  "label": "d",
+  "min": 2,
+  "max": 6,
+  "step": 1,
+  "start": 3,
+  "duration": 12.0,
+  "tempo": 2.2,
+  "acts": [
+   "Expose source terms",
+   "Subtract neighbours",
+   "Slide out constant"
+  ],
+  "witness": "The page takes the twenty terms a_i = i^d for i = 0 to 19 and forms eight rows of forward differences by subtracting neighbours. Row d of the table is constant and equal to d!, with 20 - d entries, and the next row is all zeros; the readout checks both statements entry by entry. For d = 3 the rows read 0, 1, 8, 27, 64 over 1, 7, 19, 37, then 6, 12, 18, then 6, 6. This is a sequence example about powers. It is not a proof technique from the source, and it does not decide any listed conjecture.",
+  "illustration": "Each row sits half a pitch to the right of the one above, so the triangle narrows by one tooth per tier; height is that row's terms scaled by its own maximum, so rows cannot be compared by height. The forks join each pair of parents to its difference. The constant row and the zero row are lit."
+ },
+ "openai_unit_distance": {
+  "label": "q",
+  "min": 0,
+  "max": 6,
+  "step": 1,
+  "start": 2,
+  "duration": 11.6,
+  "tempo": 2.6,
+  "acts": [
+   "Sweep the compass",
+   "Fill the directions",
+   "Slide to boundary"
+  ],
+  "witness": "The page lists the 127 points of the triangular lattice within hex distance 6, in axial coordinates (q, r), where two points are at unit distance exactly when their offset satisfies dq^2 + dq dr + dr^2 = 1. It counts all 342 unit pairs in the patch, and for the selected point (q, 0) counts the neighbours at unit distance inside the patch: 6 for q < 6 and 3 at the corner q = 6. This is a finite lattice count. It does not reproduce the construction or disproof in the source.",
+  "illustration": "The flat hexagon holds the lattice; the three corrugated strip families behind it run along its three lattice directions. The unit compass pivots at the selected point, and the circle through its neighbours shows the equal spans. The picture is a classroom triangular lattice, not the source's argument."
+ },
+ "borsuk_63": {
+  "label": "i",
+  "min": 1,
+  "max": 64,
+  "step": 1,
+  "start": 16,
+  "duration": 13.4,
+  "tempo": 1.7,
+  "acts": [
+   "Show the crown",
+   "Pick one vertex",
+   "Lift its whole star"
+  ],
+  "witness": "The page uses the 64 vertices e_i - (1/64)(1,...,1) of a regular simplex in R^64, lying in a 63-dimensional hyperplane. It computes the distance from the selected vertex to each of the other 63 in that source space; every one is sqrt(2), which is the diameter. The crown places vertex i at (cos(2 pi i/64), sin(2 pi i/64), (-1)^i / 4) and the readout also gives the range of distances in that projection. This is the simplex baseline for Borsuk's question, not a counterexample, and the picture does not reconstruct the source's construction.",
+  "illustration": "A pleated crown carries three pins under each tip. The selected star joins one tip to all 63 others, and the projected lengths vary though the source lengths are all equal. Distances belong to the 64-dimensional source, not to the drawing."
+ }
+}

@@ -1,0 +1,1250 @@
+{
+  "ramanujan_machine": {
+    "title": "Continued Fractions",
+    "subtitle": "Successive fractions bracket e from opposite sides.",
+    "accent": "sky",
+    "family": "fold",
+    "silhouette3s": "Two concertina jaws close around a hairline of light.",
+    "silkForm": "Pleat a strip at convergents of e = [2;1,2,1,1,4,1,1,6,…]. Set depth to index and lateral offset to sign(error)/(1+log(1+1/|error|)).",
+    "lineWork": "Connect odd and even tips separately; leave the central slit black.",
+    "crystalTargets": "Distribute 192 grains along the k visible creases; strike the newest pair.",
+    "threeActs": [
+      "Open the first three pleats",
+      "Ratchet the longer coefficients",
+      "Sight down the slit and unfold"
+    ],
+    "param": {
+      "label": "k",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 7,
+      "effect": "Keep the first k coefficients; show the last numerator and denominator."
+    },
+    "diagramBrief": "Number line with 8/3 < e < 11/4; magnify the interval to place 19/7."
+  },
+  "deepmind_knots": {
+    "title": "Slope & Signature",
+    "subtitle": "A push-off winds twice around a figure-eight knot.",
+    "accent": "pink",
+    "family": "braid",
+    "silhouette3s": "A sideways eight slips a finer thread through its waist.",
+    "silkForm": "Tube the curve ((2+cos 2t)cos 3t,(2+cos 2t)sin 3t,sin 4t); wind a seam k turns in a periodic normal frame.",
+    "lineWork": "Expose one transverse circle and its rotating radius. Frame twist is not knot signature.",
+    "crystalTargets": "256 seam samples, lit in pairs at the projected crossings.",
+    "threeActs": [
+      "Hold the overpass",
+      "Draw the push-off",
+      "Turn edge-on to separate strands"
+    ],
+    "param": {
+      "label": "k",
+      "min": -3,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "effect": "Signed extra turns relative to the frame."
+    },
+    "diagramBrief": "Unroll the tube into a rectangle; identify its ends and trace a (1,2) seam beside a crossing detail."
+  },
+  "meta_lyapunov": {
+    "title": "Global Descent",
+    "subtitle": "A spinning trajectory loses height on every lap.",
+    "accent": "mint",
+    "family": "relief",
+    "silhouette3s": "A glass bowl drains through a single off-centre moving bead.",
+    "silkForm": "Lift x=e^(−at)cos t, y=e^(−at)sin(t)/√2 onto V=x²+2y². Roll the lip along an elliptical level set.",
+    "lineWork": "Drop a plumb line to the floor and mark dV/dt=−2aV on the lifted path.",
+    "crystalTargets": "Eight contours × 24 ticks; wake the nearest tick at each crossing.",
+    "threeActs": [
+      "Catch the bead on the lip",
+      "Descend two turns",
+      "Compare nested shadows"
+    ],
+    "param": {
+      "label": "a",
+      "min": 0.05,
+      "max": 0.35,
+      "step": 0,
+      "default": 0.15,
+      "effect": "Damping; set y=e^(−at)sin(t)/√2 throughout."
+    },
+    "diagramBrief": "Section through two levels and time trace V=e^(−2at), with a tangent at t=0."
+  },
+  "gauss_pnt": {
+    "title": "The Prime Stair",
+    "subtitle": "Prime counts rise by ones against a smooth estimate.",
+    "accent": "floss",
+    "family": "comb",
+    "silhouette3s": "A sawtooth ramp unzips from a smooth ski.",
+    "silkForm": "Stand a translucent riser at each prime up to 997; bridge π(x) and x/log x with a narrow stepped web from x=3.",
+    "lineWork": "Horizontal treads, vertical jumps; magnify signed residuals on a separate scale.",
+    "crystalTargets": "168 prime lips; light the last jump before the cursor.",
+    "threeActs": [
+      "Lay down the smooth edge",
+      "Zip up the treads",
+      "Lift out the difference"
+    ],
+    "param": {
+      "label": "x",
+      "min": 10,
+      "max": 997,
+      "step": 1,
+      "default": 101,
+      "effect": "Integer cutoff; report count and estimate separately."
+    },
+    "diagramBrief": "Staircase from 10 to 31 with seven jumps, smooth estimate and vertical error at 29."
+  },
+  "rl_kissing15": {
+    "title": "The Contact Collar",
+    "subtitle": "How many equal disks can touch one disk without overlap?",
+    "accent": "pink",
+    "family": "shell",
+    "silhouette3s": "Six round lenses kiss a seventh; the last closes a precise gap.",
+    "silkForm": "Shallow convex caps on unit disks, outer centres at radius two, equally spaced. A seventh outer disk shows overlap, not packing.",
+    "lineWork": "Join neighbouring centres; compare chord 4 sin(π/n) with diameter 2.",
+    "crystalTargets": "24 sites per visible disk rim, including the centre disk; strike the closest arcs.",
+    "threeActs": [
+      "Set five neighbours",
+      "Seat the sixth",
+      "Ghost the seventh and retract"
+    ],
+    "param": {
+      "label": "n",
+      "min": 5,
+      "max": 7,
+      "step": 1,
+      "default": 6,
+      "effect": "Outer count in a planar analogue, not a dimension."
+    },
+    "diagramBrief": "Plan view of the equilateral contact triangle with 60° at centre; contrast a seven-way split."
+  },
+  "gemini_erdos700": {
+    "title": "Seven Hundred Problems",
+    "subtitle": "Seven hundred indexed slips open like a hand of cards.",
+    "accent": "foam",
+    "family": "fan",
+    "silhouette3s": "A thick paper wedge parts around a single raised leaf.",
+    "silkForm": "Seven banks of ten ruled leaves; ten punched slots per leaf. Hinge the selected bank out of plane.",
+    "lineWork": "A single leader decodes index 100b+10r+c+1 with zero-based digits; no invented solution statuses.",
+    "crystalTargets": "70 leaf spines × 3 pins plus ten punched sites on the lifted leaf.",
+    "threeActs": [
+      "Show the closed fore-edge",
+      "Split into hundreds",
+      "Lift the indexed slip"
+    ],
+    "param": {
+      "label": "i",
+      "min": 1,
+      "max": 700,
+      "step": 1,
+      "default": 347,
+      "effect": "Select an ordinal, not an Erdős problem number."
+    },
+    "diagramBrief": "Seven groups of 100, enlarge group four and mark its fifth leaf, seventh slot: 347."
+  },
+  "gauss_viazovska": {
+    "title": "Eight & Twenty-Four",
+    "subtitle": "The 240 shortest vectors of E₈ leave a many-pointed shadow.",
+    "accent": "ice",
+    "family": "cloud",
+    "silhouette3s": "A cut crystal turns until two sprays of points pull apart.",
+    "silkForm": "Project the 112 permutations of (±1,±1,0⁶) and 128 even-minus half-sign vectors onto three orthonormal axes. Fit thin facet sails to projected root triangles only.",
+    "lineWork": "Pick one root; join neighbours with inner product 1 before projection. Caption dimension 24 separately, not as this projection.",
+    "crystalTargets": "One site per root; distinguish integer and half-integer coordinates by pin size.",
+    "threeActs": [
+      "Reveal the integer roots",
+      "Fill half-integer gaps",
+      "Rotate one projection axis into a fourth"
+    ],
+    "param": {
+      "label": "θ",
+      "min": 0,
+      "max": 90,
+      "step": 0,
+      "default": 32,
+      "effect": "Projection angle in degrees; underlying lengths stay √2."
+    },
+    "diagramBrief": "Count 28×4 and 2⁷ in two rows; show one squared norm of 2 from each."
+  },
+  "alphaevolve_ramsey": {
+    "title": "Two Colours, Five Pins",
+    "subtitle": "A pentagon and its star avoid a single-colour triangle.",
+    "accent": "mint",
+    "family": "cage",
+    "silhouette3s": "A five-point star lifts out of its own rim.",
+    "silkForm": "Seat cycle edges on a low rim and diagonals on raised narrow ribs. Add a sixth pin with five independently coded spokes.",
+    "lineWork": "Solid versus dashed edges; enumerate triples and outline the first monochromatic one.",
+    "crystalTargets": "Ten permanent edges × 18 facets; brighten only the three selected edges.",
+    "threeActs": [
+      "Separate the two five-cycles",
+      "Seat pin six",
+      "Trace the forced triangle"
+    ],
+    "param": {
+      "label": "m",
+      "min": 0,
+      "max": 31,
+      "step": 1,
+      "default": 11,
+      "effect": "Five bits colour the extra spokes; display monochromatic triangle count."
+    },
+    "diagramBrief": "K₅ solid cycle and dashed complement; beside it highlight the sixth vertex and a triangle for mask 0."
+  },
+  "deepmind_erdos_oeis": {
+    "title": "Sequence & Proof",
+    "subtitle": "A difference table peels a sequence down to a constant.",
+    "accent": "mint",
+    "family": "ledger",
+    "silhouette3s": "A ragged stack of ruled strips sheds one tooth per tier.",
+    "silkForm": "For aᵢ=iᵈ, i=0…19, offset each forward-difference row half a pitch; fold the tiers into a triangular ledger.",
+    "lineWork": "Fork each selected pair into its signed difference. Scale each row independently and print exact terms.",
+    "crystalTargets": "First eight rows of 20−r terms; pulse the constant row, then zero.",
+    "threeActs": [
+      "Expose the source terms",
+      "Subtract neighbours",
+      "Slide out the constant strip"
+    ],
+    "param": {
+      "label": "d",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "effect": "Power; the dth differences equal d!. This is a sequence example, not an inferred law."
+    },
+    "diagramBrief": "Show 0,1,8,27,64 over 1,7,19,37 then 6,12,18 then 6,6."
+  },
+  "openai_unit_distance": {
+    "title": "One Unit Apart",
+    "subtitle": "A rigid compass picks out equal lengths in a triangular lattice.",
+    "accent": "sky",
+    "family": "weave",
+    "silhouette3s": "A six-sided patch stitches itself shut with one fixed span.",
+    "silkForm": "Corrugate three narrow directional strip families behind a flat radius-six hexagonal patch of the triangular lattice.",
+    "lineWork": "Use axial offsets with Δq²+ΔqΔr+Δr²=1; pivot a unit compass at the selected point.",
+    "crystalTargets": "127 lattice pins; strike the selected centre and its existing neighbours.",
+    "threeActs": [
+      "Sweep the compass",
+      "Fill the three directions",
+      "Slide to a boundary"
+    ],
+    "param": {
+      "label": "q",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 2,
+      "effect": "Move along r=0 from centre to corner and recount unit neighbours."
+    },
+    "diagramBrief": "One central unit circle through six sites; compare the three neighbours of a corner."
+  },
+  "borsuk_63": {
+    "title": "Sixty-Four Corners",
+    "subtitle": "A regular simplex in 63 dimensions has 64 mutually distant vertices.",
+    "accent": "floss",
+    "family": "fan",
+    "silhouette3s": "A pleated crown opens to reveal one spoke to every other tip.",
+    "silkForm": "Use eᵢ−1/64·𝟙 in R⁶⁴. Map eᵢ to (cos(2πi/64),sin(2πi/64),(−1)ⁱ/4); fold narrow pleats beneath the projected tips. Distances belong to source space.",
+    "lineWork": "Show only the selected star of the diameter graph. This is the simplex baseline, not a counterexample.",
+    "crystalTargets": "64 tips × 3 pins; brighten one hub and tick its 63 destinations.",
+    "threeActs": [
+      "Show the crown",
+      "Pick one vertex",
+      "Lift its whole star"
+    ],
+    "param": {
+      "label": "i",
+      "min": 1,
+      "max": 64,
+      "step": 1,
+      "default": 16,
+      "effect": "Choose a vertex; its distance to every other one is √2."
+    },
+    "diagramBrief": "Draw the analogous tetrahedron with all six equal edges; mark why a smaller-diameter part holds at most one vertex."
+  },
+  "cycle_double_cover": {
+    "title": "Every Edge Twice",
+    "subtitle": "Four triangular walks leave two tracks on every edge of a tetrahedron.",
+    "accent": "mint",
+    "family": "cage",
+    "silhouette3s": "A hollow tetrahedron acquires a double seam on all six struts.",
+    "silkForm": "Fold four open triangular collars just inside the faces of K₄. Leave the face centres empty.",
+    "lineWork": "Each face walk runs on its own side of an edge. Count incidences, not orientations.",
+    "crystalTargets": "12 half-edge runs × 16 grains; flash matching pairs across seams.",
+    "threeActs": [
+      "Seat the first loop",
+      "Fold up three neighbours",
+      "Part the six paired seams"
+    ],
+    "param": {
+      "label": "f",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "effect": "Number of included faces; tally edges at multiplicity 0, 1 and 2."
+    },
+    "diagramBrief": "Flatten the four faces into a net; match edge labels AB through CD twice each."
+  },
+  "dinitz_garg_goemans": {
+    "title": "One Demand, Two Routes",
+    "subtitle": "A cheap narrow path can take half a unit, but never the whole demand.",
+    "accent": "sky",
+    "family": "channel",
+    "silhouette3s": "A Y of glass splits a broad band into two unequal toll lanes.",
+    "silkForm": "Bow parallel source-to-sink routes apart. Cheap capacity ½ at cost 0; wide capacity 1 at unit cost 2. Width encodes load.",
+    "lineWork": "Rule the capacity stops; hatch any excess on the cheap side. Toy network, not the reported instance.",
+    "crystalTargets": "Two routes × 96 stations; strike the cheap throat at saturation.",
+    "threeActs": [
+      "Send all down the wide path",
+      "Divert half",
+      "Try both unsplit choices"
+    ],
+    "param": {
+      "label": "x",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.5,
+      "effect": "Cheap share x; cost 2(1−x), feasible only for x≤½."
+    },
+    "diagramBrief": "Parallel arcs with capacity and price; compare split cost 1 with feasible unsplit cost 2."
+  },
+  "crouzeix": {
+    "title": "Constant Two",
+    "subtitle": "A two-by-two nilpotent matrix has norm one and numerical radius one half.",
+    "accent": "floss",
+    "family": "lens",
+    "silhouette3s": "A round lens casts a needle exactly twice its radius.",
+    "silkForm": "For A=[[0,1],[0,0]], sweep x=(cos t,eⁱᶿ sin t). Spin x*Ax into a disk of radius ½ with a fine rolled rim.",
+    "lineWork": "Draw the current circular orbit and a fixed unit norm needle on the same scale; use p(z)=z.",
+    "crystalTargets": "Three concentric latitude tracks × 64; strike the moving circle at t=45°.",
+    "threeActs": [
+      "Raise the needle",
+      "Grow the circular orbit",
+      "Touch the rim and contract"
+    ],
+    "param": {
+      "label": "t",
+      "min": 0,
+      "max": 90,
+      "step": 0,
+      "default": 30,
+      "effect": "Mixing angle in degrees; orbit radius |sin(2t)|/2."
+    },
+    "diagramBrief": "Two concentric circles of radii ½ and 1; annotate numerical radius and operator norm."
+  },
+  "non_sofic": {
+    "title": "Closing a Word",
+    "subtitle": "A finite permutation closes a long walk that stays open on the integer line.",
+    "accent": "mint",
+    "family": "braid",
+    "silhouette3s": "A cut chain bends until its two ends clasp.",
+    "silkForm": "Curl n links of the integer shift into a cyclic permutation; float a straight reference strand below.",
+    "lineWork": "Mark local forward and inverse steps, and the first return after n. This approximates ℤ, not a non-sofic witness.",
+    "crystalTargets": "24 fixed reference links × 8 beads; couple congruent residues across the gap.",
+    "threeActs": [
+      "Walk forward and back",
+      "Clasp the finite chain",
+      "Follow n steps on both"
+    ],
+    "param": {
+      "label": "n",
+      "min": 5,
+      "max": 24,
+      "step": 1,
+      "default": 9,
+      "effect": "Cycle length of the finite shift; compare the word aⁿ on ℤ and ℤ/n."
+    },
+    "diagramBrief": "Align a five-cycle over a line with positions 0 and 5; match their residues but separate endpoints."
+  },
+  "ehrhart_volume": {
+    "title": "One Interior Point",
+    "subtitle": "A lattice triangle balances on its only interior lattice point.",
+    "accent": "pink",
+    "family": "fold",
+    "silhouette3s": "A triangular sail rocks on a pin, then snaps into a perfectly level plan.",
+    "silkForm": "Use vertices (−1,−1),(2,−1),(−1,2). Shear by (x,y)↦(x+ky,y) at integer stops; keep a thin folded edge.",
+    "lineWork": "Mark the nine boundary sites and three medians. Keep the centroid on the origin.",
+    "crystalTargets": "Three edges × 48 grains and one central bearing; flash lattice joins only at integer stops.",
+    "threeActs": [
+      "Reveal the perimeter",
+      "Balance the medians",
+      "Shear without changing area"
+    ],
+    "param": {
+      "label": "k",
+      "min": -2,
+      "max": 2,
+      "step": 1,
+      "default": 0,
+      "effect": "Unimodular shear; area stays 9/2. Only detents are lattice examples."
+    },
+    "diagramBrief": "Show nine boundary dots and one interior dot; Pick: 1+9/2−1=9/2, a planar example only."
+  },
+  "gap_cvp": {
+    "title": "Closest Vector",
+    "subtitle": "A wandering probe changes its nearest lattice point at a bisector.",
+    "accent": "ice",
+    "family": "weave",
+    "silhouette3s": "A taut guy wire jumps between pegs under a diamond of glass.",
+    "silkForm": "Use a 13×13 patch with basis (1,0),(½,1); stretch a low silk roof over the active Voronoi cell.",
+    "lineWork": "Compute distances before projecting; show closest and runner-up, both solid at ties.",
+    "crystalTargets": "169 peg heads; strike the new minimum and its bisector crossing.",
+    "threeActs": [
+      "Set the probe",
+      "Drag through a cell wall",
+      "Compare the two lengths"
+    ],
+    "param": {
+      "label": "x",
+      "min": -3,
+      "max": 3,
+      "step": 0,
+      "default": 0.5,
+      "effect": "Probe (x,0.35); solve the finite nearest-point query, not a hardness test."
+    },
+    "diagramBrief": "Two pegs at (0,0),(1,0), perpendicular bisector and equal radii to (½,0.35)."
+  },
+  "sendov": {
+    "title": "Critical Disks",
+    "subtitle": "Each outer zero of zⁿ−z faces a critical point just inside.",
+    "accent": "pink",
+    "family": "lens",
+    "silhouette3s": "A scalloped cluster of transparent disks closes around a smaller pinwheel.",
+    "silkForm": "Set zeros at 0 and the (n−1)st roots of unity. Raise a thin unit-radius membrane about one outer zero, with other rims dry.",
+    "lineWork": "Pair outer zeros radially to derivative roots at radius n^(−1/(n−1)); show the centre separately.",
+    "crystalTargets": "24 samples per outer rim plus a fixed 120 on the main circle; strike derivative tips.",
+    "threeActs": [
+      "Lay down the zeros",
+      "Draw the smaller orbit",
+      "Walk the inspection disk round"
+    ],
+    "param": {
+      "label": "n",
+      "min": 4,
+      "max": 11,
+      "step": 1,
+      "default": 7,
+      "effect": "Polynomial degree; recompute the two rings and their radial gap."
+    },
+    "diagramBrief": "For n=5 draw four spokes, centre zero and derivative radius 5^(−¼); mark one unit disk."
+  },
+  "zeta_6725": {
+    "title": "On the Critical Line",
+    "subtitle": "A reported lower bound of 67.25% cuts a strip into 269 of 400 divisions.",
+    "accent": "sky",
+    "family": "comb",
+    "silhouette3s": "A silver measuring tape stands upright; a bright edge stops just past two thirds.",
+    "silkForm": "Turn a 400-tooth scale beside a fine vertical filament at Re s=½. Keep the uncounted portion translucent, not off the line.",
+    "lineWork": "Engrave the ⅔ reference independently. Divisions are shares, never sampled zeros.",
+    "crystalTargets": "400 teeth; advance the lit frontier one division at a time.",
+    "threeActs": [
+      "Set the centre line",
+      "Fill two thirds",
+      "Move to the reported mark"
+    ],
+    "param": {
+      "label": "k",
+      "min": 0,
+      "max": 400,
+      "step": 1,
+      "default": 269,
+      "effect": "Illustrative share k/400; keep the reported benchmark fixed."
+    },
+    "diagramBrief": "A critical strip with centre rule, then an independent 400-unit scale: ≥269, remainder unspecified."
+  },
+  "hadamard_12": {
+    "title": "Hadamard Signs",
+    "subtitle": "Signed rows cancel in pairs in a small Hadamard matrix.",
+    "accent": "mint",
+    "family": "fold",
+    "silhouette3s": "A striped square flips alternate scales and becomes a perfectly flat seam.",
+    "silkForm": "Make a 16×16 louvred Sylvester sheet; hinge each tile by sign (−1)^popcount(i AND j).",
+    "lineWork": "Pull row 0 and row r forward; join columns to a running signed dot product. Not one of the twelve large matrices.",
+    "crystalTargets": "256 tile centres; illuminate equal and opposite pairs in alternating relief.",
+    "threeActs": [
+      "Tilt the sign field",
+      "Peel two rows",
+      "Fold their products to the total"
+    ],
+    "param": {
+      "label": "r",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "default": 5,
+      "effect": "Compare row r with row zero; sum is 16 for r=0 and 0 otherwise."
+    },
+    "diagramBrief": "Draw H₄ with opposite hatching for signs and its product H₄H₄ᵀ=4I."
+  },
+  "elliptic_rank31": {
+    "title": "Third Intersection",
+    "subtitle": "A chord meets an elliptic curve a third time. Reflection gives the sum.",
+    "accent": "floss",
+    "family": "joint",
+    "silhouette3s": "A tilting glass straightedge lands on a bent fork; a pin drops to its mirror.",
+    "silkForm": "Trace y²=x³−x+1 as twin rolled lips. Through P=(0,1) draw y=mx+1; the other abscissas solve x²−m²x−(1+2m)=0.",
+    "lineWork": "Name the positive root Q and negative root R. Drop R to −R. Clip the curve, never the three contacts.",
+    "crystalTargets": "Two branches × 128 samples; strike P,Q,R then −R. Real group law, not a rank computation.",
+    "threeActs": [
+      "Hinge the chord at P",
+      "Catch both roots",
+      "Reflect the left contact"
+    ],
+    "param": {
+      "label": "m",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.4,
+      "effect": "Real chord slope; compute both remaining intersections."
+    },
+    "diagramBrief": "At m=0 mark (−1,1),(0,1),(1,1) and reflect (−1,1) to (−1,−1)."
+  },
+  "sphere6_complex": {
+    "title": "Six Tangent Directions",
+    "subtitle": "Three quarter-turns pair the six directions in one tangent space.",
+    "accent": "sky",
+    "family": "fan",
+    "silhouette3s": "Three pairs of translucent vanes quarter-turn around a common rivet.",
+    "silkForm": "At a pole of S⁶ take tangent basis e₁…e₆. Explode three orthogonal coordinate planes into separate projected blades.",
+    "lineWork": "Arc from each odd basis vector to its even partner, then to the negative odd vector. Pointwise J²=−I does not imply integrability.",
+    "crystalTargets": "Six blade tips × 32 edge sites; strike opposite tips after two turns.",
+    "threeActs": [
+      "Spread the paired planes",
+      "Turn by J",
+      "Turn again to −I"
+    ],
+    "param": {
+      "label": "θ",
+      "min": 0,
+      "max": 180,
+      "step": 0,
+      "default": 90,
+      "effect": "Degrees of rotation in all three planes; J is the 90° stop."
+    },
+    "diagramBrief": "Three separate 2×2 quarter-turn blocks on a diagonal and one worked vector pair."
+  },
+  "erdos_rankin4": {
+    "title": "Wide Prime Gaps",
+    "subtitle": "Between 113 and 127, thirteen consecutive slots are composite.",
+    "accent": "mint",
+    "family": "comb",
+    "silhouette3s": "Two high cliffs separate as the teeth between them fall away.",
+    "silkForm": "Cut a vertical fin for every integer 100…140; recess composites by least prime factor, leaving prime edges level.",
+    "lineWork": "Grip the consecutive primes on either side of the current interval. No extrapolation to an infinite family.",
+    "crystalTargets": "41 fins × 5 pins; light the bounding pair and tick off intermediate composites.",
+    "threeActs": [
+      "Start on a short gap",
+      "Sink the composite row",
+      "Span the longest opening"
+    ],
+    "param": {
+      "label": "x",
+      "min": 101,
+      "max": 138,
+      "step": 1,
+      "default": 119,
+      "effect": "Select p≤x<q with consecutive primes p,q and display q−p."
+    },
+    "diagramBrief": "Span 113 to 127; mark one divisor on each intervening integer, including 11 under 121."
+  },
+  "dying_percolation": {
+    "title": "Last Open Bond",
+    "subtitle": "One closed edge can cut a whole branch away from the origin.",
+    "accent": "pink",
+    "family": "tree",
+    "silhouette3s": "A branching lace loses a limb at a single dark joint.",
+    "silkForm": "Fix seeded thresholds on bonds of a 17×17 square patch. Skin only the breadth-first tree from its centre; retain other open links as hairlines.",
+    "lineWork": "Distinguish reachable sites from open but detached components. Use a visible cut event in the sample, not a critical threshold claim.",
+    "crystalTargets": "289 vertex sites; extinguish newly detached sites from the cut outward.",
+    "threeActs": [
+      "Fill the patch",
+      "Lower the opening level",
+      "Freeze the largest local loss"
+    ],
+    "param": {
+      "label": "p",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.55,
+      "effect": "Open bonds with fixed threshold below p and recompute the centre component."
+    },
+    "diagramBrief": "Same small grid twice; cut a single bridge and hatch the disconnected branch, keeping its internal edges."
+  },
+  "openai_prime_gaps": {
+    "title": "Short Prime Clusters",
+    "subtitle": "Slide a fixed-width window to catch neighbouring primes.",
+    "accent": "ice",
+    "family": "frame",
+    "silhouette3s": "A pair of caliper jaws traps two bright teeth, then misses them by one.",
+    "silkForm": "Mount a narrow translating window over primes ≤1000 on a folded ruler. Use a local magnified inset for the current interval.",
+    "lineWork": "Show an inclusive span of six and bracket the smallest consecutive gap inside, if any. A sample is not a recurrence result.",
+    "crystalTargets": "168 prime studs; strike only studs entering the window.",
+    "threeActs": [
+      "Open on an empty span",
+      "Catch a pair",
+      "Track the closest gap"
+    ],
+    "param": {
+      "label": "x",
+      "min": 2,
+      "max": 994,
+      "step": 1,
+      "default": 101,
+      "effect": "Left end of [x,x+6]; report exact prime count."
+    },
+    "diagramBrief": "Compare [101,107] containing 101,103,107 with [114,120] containing none."
+  },
+  "flt_lean4": {
+    "title": "Fermat in Lean",
+    "subtitle": "A circle through (3,4) squares its shoulders as the exponent rises.",
+    "accent": "pink",
+    "family": "relief",
+    "silhouette3s": "A round sail tightens into a square, leaving daylight around a fixed pin.",
+    "silkForm": "Sweep xⁿ+yⁿ=5ⁿ for x,y≥0 using x=5 cos(t)^(2/n), y=5 sin(t)^(2/n). Stack sections at integer n.",
+    "lineWork": "Trace verticals over the positive lattice points below five. Ring exact hits by integer arithmetic.",
+    "crystalTargets": "Six profiles × 32 sites; strike (3,4) and (4,3) only at n=2.",
+    "threeActs": [
+      "Find the 3–4–5 contacts",
+      "Tighten the shoulder",
+      "Sight down the missed pins"
+    ],
+    "param": {
+      "label": "n",
+      "min": 2,
+      "max": 7,
+      "step": 1,
+      "default": 3,
+      "effect": "Exponent of the finite z=5 section, not a proof search."
+    },
+    "diagramBrief": "Overlap the n=2 and n=3 arcs; compare 9+16=25 with 27+64<125."
+  },
+  "kothe_disproof": {
+    "title": "The Non-Nil Sum",
+    "subtitle": "Two square-zero matrices can add to a matrix whose square is the identity.",
+    "accent": "mint",
+    "family": "channel",
+    "silhouette3s": "Two one-way elbows snap together into a circulating switch.",
+    "silkForm": "Route E₁₂ from port 2 to 1 and E₂₁ back. Parallel silk edges show successive matrix applications.",
+    "lineWork": "Place separate dead ends beside the alternating path. Nilpotent elements are not nil left ideals; this is not a Köthe counterexample.",
+    "crystalTargets": "Two elbows × 80 stations; advance the active port by parity.",
+    "threeActs": [
+      "Run each elbow twice",
+      "Join the switch",
+      "Alternate until the start returns"
+    ],
+    "param": {
+      "label": "k",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "effect": "Power of E₁₂+E₂₁; show its action on the first basis vector."
+    },
+    "diagramBrief": "Two square-zero diagrams beside the summed swap matrix; multiply it by itself to recover I."
+  },
+  "phi_mixing_clt": {
+    "title": "Dependent Steps",
+    "subtitle": "Persistence changes the shape of the sum of sixteen signs.",
+    "accent": "sky",
+    "family": "comb",
+    "silhouette3s": "A single hump of glass separates into two tall bookends.",
+    "silkForm": "Extrude the exact sum distribution of a symmetric two-state chain. Start with equal odds; carry mass by last sign and sum, staying with probability p.",
+    "lineWork": "Overlay the independent p=½ outline at fixed scale. A finite comparison, not a CLT counterexample.",
+    "crystalTargets": "17 bars × 12 lip sites; strike the highest bars, including ties.",
+    "threeActs": [
+      "Set independent steps",
+      "Raise persistence",
+      "Catch both extreme sums"
+    ],
+    "param": {
+      "label": "p",
+      "min": 0.5,
+      "max": 0.99,
+      "step": 0,
+      "default": 0.8,
+      "effect": "Probability the next sign repeats; recompute the 16-step law."
+    },
+    "diagramBrief": "Draw the two-state transitions p and 1−p; show P(sum=16)=p¹⁵/2."
+  },
+  "n_conjecture4": {
+    "title": "Four Terms to Zero",
+    "subtitle": "Three positive terms balance a fourth; repeated prime factors count only once.",
+    "accent": "floss",
+    "family": "joint",
+    "silhouette3s": "A long lower arm balances three unequal upper arms at one pin.",
+    "silkForm": "Set signed lengths 1,2,k,−(k+3) on a folded balance. Subdivide the long arm at cumulative positive lengths.",
+    "lineWork": "Lead factors of |2k(k+3)| to distinct prime notches; collapse repetitions. This primitive tuple is an example only.",
+    "crystalTargets": "Four ruled arms × 40 grains; light one site per distinct prime at the common rail.",
+    "threeActs": [
+      "Close the four-term sum",
+      "Separate prime factors",
+      "Merge repeated marks"
+    ],
+    "param": {
+      "label": "k",
+      "min": 3,
+      "max": 48,
+      "step": 1,
+      "default": 9,
+      "effect": "Vary the third term and recompute the radical of the product."
+    },
+    "diagramBrief": "At k=9 show 1+2+9−12=0 and 216=2³·3³ becoming rad=6."
+  },
+  "eternal_domination": {
+    "title": "Mobile Guards",
+    "subtitle": "One guard moves; every empty vertex must still have a neighbour on watch.",
+    "accent": "sky",
+    "family": "cage",
+    "silhouette3s": "Three short hoods change seats around a hexagon without leaving a gap.",
+    "silkForm": "Pair consecutive sites of C₆ into (0,1),(2,3),(4,5); place one guard in each pair. Fold a visor over each occupied closed neighbourhood.",
+    "lineWork": "Mark an empty request and the one edge used. Keep graph edges distinct from coverage arcs.",
+    "crystalTargets": "Six seats × 24 rim sites; strike the destination then its two neighbours.",
+    "threeActs": [
+      "Start on even seats",
+      "Toggle one pair",
+      "Reveal the new covered union"
+    ],
+    "param": {
+      "label": "k",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 2,
+      "effect": "Replay the first k requests of 1,3,5,0,2,4 from the initial layout."
+    },
+    "diagramBrief": "Two hexagons before and after 0→1; bracket the permanent matching and mark all covered vertices."
+  },
+  "dittert": {
+    "title": "The Dittert Peak",
+    "subtitle": "Subtracting the permanent leaves a smooth maximum on this matrix slice.",
+    "accent": "mint",
+    "family": "relief",
+    "silhouette3s": "A square pillow peaks over one perfectly balanced tile.",
+    "silkForm": "For rows (½+x,½−x),(½+y,½−y) over [−½,½]², plot row product plus column product minus permanent: 3/2−x²−y².",
+    "lineWork": "Cut the pillow by a vertical plane x=t. Carry its highest point down to the two row sliders.",
+    "crystalTargets": "17×17 surface knots; strike the section maximum, then the central knot.",
+    "threeActs": [
+      "Lift the row and column products",
+      "Subtract the permanent",
+      "Sweep across the summit"
+    ],
+    "param": {
+      "label": "t",
+      "min": -0.5,
+      "max": 0.5,
+      "step": 0,
+      "default": 0.2,
+      "effect": "Fix the first row offset; y=0 maximizes this section."
+    },
+    "diagramBrief": "Write the two rows, column sums 1±(x+y) and permanent ½−2xy beside a parabolic section."
+  },
+  "subquad_3sum_apsp": {
+    "title": "Thin Products",
+    "subtitle": "An output edge closes a triangle for every shared middle index.",
+    "accent": "pink",
+    "family": "weave",
+    "silhouette3s": "Two wide combs lace through a narrow three-eye shuttle.",
+    "silkForm": "Place eight left and eight right pegs around three middle pins. Use binary Aᵢₖ=[(i+k) mod 3≠0], Bₖⱼ=[(2j+k) mod 4<2], zero-based.",
+    "lineWork": "Query just the eight i→i output edges. For each active pair close one triangle per two-step path; label sparse triangle counting for 3SUM / APSP.",
+    "crystalTargets": "19 anchors × 8 bevel points; strike matching middle pins once per triangle.",
+    "threeActs": [
+      "Open the thin waist",
+      "Trace two-step paths",
+      "Close the queried edge"
+    ],
+    "param": {
+      "label": "i",
+      "min": 0,
+      "max": 7,
+      "step": 1,
+      "default": 3,
+      "effect": "Output index; sum AᵢₖBₖᵢ over k=0,1,2."
+    },
+    "diagramBrief": "8×3 by 3×8 outlines; expand entry (0,0) into three terms and mark the one closed triangle."
+  },
+  "openai_matmul_oct": {
+    "title": "October Upper Bound",
+    "subtitle": "A ceiling on matrix multiplication cost leaves the space below it open.",
+    "accent": "ice",
+    "family": "frame",
+    "silhouette3s": "A broad translucent roof lowers above a ruled but empty chamber.",
+    "silkForm": "On log₂ axes erect a roof along y=αx for n=2ˣ. Retain the cubic guide and the output-size line y=2x.",
+    "lineWork": "At fixed x connect the guides with a fine vertical ruler. Label α illustrative, omit any equality or claimed paper value.",
+    "crystalTargets": "32 crossbeams × 6 pins; strike the moving upper edge alone.",
+    "threeActs": [
+      "Establish cubic scale",
+      "Lower the model ceiling",
+      "Look through the open interval"
+    ],
+    "param": {
+      "label": "α",
+      "min": 2.25,
+      "max": 3,
+      "step": 0,
+      "default": 2.8,
+      "effect": "Illustrative upper exponent; read n^α on the ruler, not measured time."
+    },
+    "diagramBrief": "Log-log wedge with a dashed model upper ray and separate output guide. Use ≤ for the model exponent, never = for ω."
+  },
+  "local_smoothing": {
+    "title": "Local Smoothing",
+    "subtitle": "A wave packet crosses a fixed window; the window remembers its passage.",
+    "accent": "foam",
+    "family": "channel",
+    "silhouette3s": "A rippled silk belt slips through a square gate, leaving a raised footprint.",
+    "silkForm": "Use the travelling profile u(x,t)=exp(−(x−t)²)cos(6(x−t)). Extend across a narrow width; keep the gate |x|≤1 fixed.",
+    "lineWork": "Under the gate accumulate a separate trace of ∫|u(x,t)|² dx over the window. This 1D transport sketch is not a smoothing estimate.",
+    "crystalTargets": "192 profile samples; strike only crests inside the gate.",
+    "threeActs": [
+      "Approach from the left",
+      "Thread the window",
+      "Leave the local energy trace"
+    ],
+    "param": {
+      "label": "t",
+      "min": -3,
+      "max": 3,
+      "step": 0,
+      "default": -0.6,
+      "effect": "Packet centre; integrate the squared profile on [−1,1] at each time."
+    },
+    "diagramBrief": "Space-time diagonal x=t through a shaded vertical window; align three profile snapshots."
+  },
+  "eth_disproof": {
+    "title": "The Exponential Question",
+    "subtitle": "A decision tree and a slower growth curve share the same input scale.",
+    "accent": "pink",
+    "family": "tree",
+    "silhouette3s": "A broad branching shadow overtakes a short stem.",
+    "silkForm": "Fold a complete binary tree into eight tiers of ruled forks. To the side compare log₂ work n and √n, independent of the tree depth.",
+    "lineWork": "Mark seven binary decisions as an excerpt. The second curve is a growth example, not a SAT algorithm.",
+    "crystalTargets": "255 nodes of levels 0–7; sweep leaves by prefix.",
+    "threeActs": [
+      "Split one decision",
+      "Fill seven levels",
+      "Pull back to compare growth"
+    ],
+    "param": {
+      "label": "n",
+      "min": 7,
+      "max": 100,
+      "step": 1,
+      "default": 36,
+      "effect": "Input size for 2ⁿ versus 2^√n; keep only seven splits visible."
+    },
+    "diagramBrief": "Plot n and √n as log₂ work; at n=36 bracket 36 versus 6, no algorithm attribution."
+  },
+  "yang_mills": {
+    "title": "Around a Plaquette",
+    "subtitle": "Four directed transports return a frame to its starting point, turned.",
+    "accent": "mint",
+    "family": "joint",
+    "silhouette3s": "A hinged square closes but its little compass returns pointing sideways.",
+    "silkForm": "Raise four flat link straps around a square. Assign U=diag(eⁱᵗ,e⁻ⁱᵗ) on one edge and identity on three; invert on reversal.",
+    "lineWork": "Carry a phase vane around the loop and read half-trace cos t. A lattice illustration, not confinement or a mass gap.",
+    "crystalTargets": "Four links × 48 ticks; strike the shared corner when the frame returns.",
+    "threeActs": [
+      "Set the reference vane",
+      "Walk four links",
+      "Compare return and start"
+    ],
+    "param": {
+      "label": "t",
+      "min": 0,
+      "max": 180,
+      "step": 0,
+      "default": 60,
+      "effect": "Link angle in degrees; update the normalized trace of the product."
+    },
+    "diagramBrief": "Number the oriented links U₁…U₄ and show ½ tr(U₁U₂U₃U₄)=cos t."
+  },
+  "aaronson_ambainis": {
+    "title": "Influential Coordinate",
+    "subtitle": "Flip one of seven signs and measure how far a weighted sum moves.",
+    "accent": "sky",
+    "family": "cloud",
+    "silhouette3s": "Two flat swarms pull apart like the halves of a broken geode.",
+    "silkForm": "For signs x₁…x₇ use f=(4x₁+2x₂+x₃+…+x₇)/11. Split by the chosen sign, matching the six other bits on opposing 8×8 veils. Depth is f.",
+    "lineWork": "Join each pair across the slit. Mean squared half-difference is (wᵢ/11)²; keep the same vertical scale for each split.",
+    "crystalTargets": "128 sign vectors; light one matched pair at a time.",
+    "threeActs": [
+      "Separate the two halves",
+      "Flip the lightest sign",
+      "Pull the heavy halves apart"
+    ],
+    "param": {
+      "label": "i",
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "default": 1,
+      "effect": "Coordinate to flip; show its squared influence."
+    },
+    "diagramBrief": "Seven weight marks over a pair differing only in x₁. Label Δf=8/11 and influence 16/121."
+  },
+  "navier_stokes": {
+    "title": "Unforced Vortices",
+    "subtitle": "Four counter-rotating cells slow together in a viscous fluid.",
+    "accent": "pink",
+    "family": "relief",
+    "silhouette3s": "Four curled square sails unwind together without drifting apart.",
+    "silkForm": "Lift ψ=sin x sin y exp(−2νt) over [0,2π]², ν=⅛. Keep the alternating hills and hollows of this unforced 2D Taylor–Green example.",
+    "lineWork": "Engrave streamlines with direction ticks for (ψᵧ,−ψₓ); decay their height, not their plan. This is not the 3D result.",
+    "crystalTargets": "Four cells × three contours × 24 samples; strike in opposite orders across neighbours.",
+    "threeActs": [
+      "Look down into the cells",
+      "Tilt to reveal signed height",
+      "Watch the peaks subside"
+    ],
+    "param": {
+      "label": "t",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 2,
+      "effect": "Time; amplitude is exp(−t/4)."
+    },
+    "diagramBrief": "Four directed cells on a periodic square with nodal lines at π; inset amplitude at t=0 and 4."
+  },
+  "grh_anthropic": {
+    "title": "An L-Series in Profile",
+    "subtitle": "Alternating odd terms walk the complex plane at a point on the critical line.",
+    "accent": "ice",
+    "family": "braid",
+    "silhouette3s": "A crimped ribbon emerges from a ruler and doubles back, stitch by stitch.",
+    "silkForm": "Lay each partial sum of Σₖ₌₀⁶³(−1)ᵏ(2k+1)^(−½−it) at depth k; stretch a narrow ribbon between consecutive sums.",
+    "lineWork": "Drop the endpoint to its complex shadow. Separate this finite Dirichlet beta sum from the exact function; never label minima as zeros.",
+    "crystalTargets": "64 joints × 3 edge pins; strike the last pair of terms.",
+    "threeActs": [
+      "Cast the first long stitch",
+      "Thread the alternating tail",
+      "Turn the endpoint shadow"
+    ],
+    "param": {
+      "label": "t",
+      "min": 0,
+      "max": 16,
+      "step": 0,
+      "default": 5,
+      "effect": "Height on Re s=½; recompute the truncated sum."
+    },
+    "diagramBrief": "Odd denominators 1,3,5,7 with signs +−+−; draw the first four vectors head to tail at t=0."
+  },
+  "vp_neq_vnp": {
+    "title": "Determinant vs Permanent",
+    "subtitle": "The same six products add in the permanent and cancel by parity in the determinant.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "Six lanes enter a loom. Half turn over on the way out.",
+    "silkForm": "Thread all permutations of a real 3×3 matrix with diagonal d and off-diagonal 1. Give odd lanes a half-twist only on the determinant side.",
+    "lineWork": "Mark one entry per row and column; gather to d³+3d+2 versus d³−3d+2. No circuit lower bound follows.",
+    "crystalTargets": "Six permutation bands × 32 knots; flash the three transpositions together.",
+    "threeActs": [
+      "Weave all six products",
+      "Invert the odd lanes",
+      "Set d=1 and watch one total vanish"
+    ],
+    "param": {
+      "label": "d",
+      "min": 0,
+      "max": 3,
+      "step": 0,
+      "default": 1,
+      "effect": "Common diagonal value; recalculate the two totals."
+    },
+    "diagramBrief": "List the identity, two 3-cycles and three swaps; at d=1 compare permanent 6 to determinant 0."
+  },
+  "quantum_ip": {
+    "title": "Return Channel",
+    "subtitle": "A verifier sends a qubit and tests one rotated reply.",
+    "accent": "floss",
+    "family": "channel",
+    "silhouette3s": "An outbound blade returns at an angle, splitting across two narrow slots.",
+    "silkForm": "Send |0⟩ along a flat track; rotate to cos θ|0⟩+sin θ|1⟩ on the return. Present two output strips with widths cos²θ and sin²θ.",
+    "lineWork": "Show the two amplitude projections before squaring. One round illustrates measurement, not a complexity-class inclusion.",
+    "crystalTargets": "Two tracks × 80 bevel sites; light the return junction and the two output lips.",
+    "threeActs": [
+      "Send the vertical blade",
+      "Rotate the reply",
+      "Sort the squared projections"
+    ],
+    "param": {
+      "label": "θ",
+      "min": 0,
+      "max": 90,
+      "step": 0,
+      "default": 30,
+      "effect": "Reply angle in degrees; verifier accepts outcome 0 with probability cos²θ."
+    },
+    "diagramBrief": "One outgoing arrow and one returning arrow; show the two measurement probabilities adding to 1 at 30°."
+  },
+  "strassen_euclidean": {
+    "title": "Euclidean Spectrum",
+    "subtitle": "Two ways to flatten a tensor give a point with two measurable coordinates.",
+    "accent": "sky",
+    "family": "joint",
+    "silhouette3s": "Two pleated rulers meet at a right angle; the corner stretches along a diagonal.",
+    "silkForm": "Use T=Σᵢⱼ eᵢ⊗fⱼ⊗gᵢⱼ with i=1…a and j=1…3. Hinge its two matrix unfoldings at the origin; their first two mode ranks are a and 3.",
+    "lineWork": "Mark (log₂ a, log₂ 3) and its double for T⊗T. Join to zero by a Euclidean ruler; a coordinate sketch, not the full spectrum.",
+    "crystalTargets": "Two rulers × 72 marks and the two rank pins; strike the doubled endpoint.",
+    "threeActs": [
+      "Open the two unfoldings",
+      "Place the log-rank point",
+      "Double the vector by tensor square"
+    ],
+    "param": {
+      "label": "a",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "effect": "First mode size; show ranks a,3 and squared ranks a²,9."
+    },
+    "diagramBrief": "At a=4 show the first two ranks (4,3) becoming (16,9); draw the doubled log vector."
+  },
+  "omega_nine_fourths": {
+    "title": "Nine Fourths",
+    "subtitle": "Four doublings of the input meet nine doublings on a proposed cost scale.",
+    "accent": "pink",
+    "family": "comb",
+    "silhouette3s": "A four-tooth wheel brings a nine-step staircase exactly to its stop.",
+    "silkForm": "Cut nine bevelled steps across four equal horizontal units on log₂ axes. Span the steps with a taut slope-9/4 strip and repeat the module.",
+    "lineWork": "Add a dashed cubic comparator. Label n^(9/4) a model for a proposed exponent, not a runtime measurement or a settled optimum.",
+    "crystalTargets": "Four input teeth and nine risers × 12 catches each; strike on common stops.",
+    "threeActs": [
+      "Index four input ticks",
+      "Climb nine output ticks",
+      "Lock both scales at the corner"
+    ],
+    "param": {
+      "label": "k",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 4,
+      "effect": "Set n=2ᵏ; model log₂ cost is 9k/4."
+    },
+    "diagramBrief": "Show (0,0) to (4,9) against (4,12); annotate n=16 and model scale 512."
+  },
+  "polygon_vc6": {
+    "title": "Six Sightlines",
+    "subtitle": "A moving eye loses sight of six pins one by one behind a corner.",
+    "accent": "foam",
+    "family": "fan",
+    "silhouette3s": "A fan of light snaps shut against the inside corner of an L.",
+    "silkForm": "Use [0,8]×[0,2] ∪ [0,2]×[0,8]. Sweep the eye (x,1); fan narrow sails toward (1,j), j=3…8.",
+    "lineWork": "A target is visible when x−(x−1)/(j−1)≤2. Clip blocked rays at the wall. This sweep need not realize all 64 subsets.",
+    "crystalTargets": "Six rays × 32 grains; strike the re-entrant corner when a bit changes.",
+    "threeActs": [
+      "Open all six rays",
+      "Graze the corner",
+      "Close the last sightline"
+    ],
+    "param": {
+      "label": "x",
+      "min": 1,
+      "max": 7,
+      "step": 0,
+      "default": 2.3,
+      "effect": "Horizontal eye coordinate; show the six visibility bits ordered by height."
+    },
+    "diagramBrief": "Plan of the L, the grazing segment (3,1) to (1,3) through (2,2), and the clipped ray toward (1,6)."
+  },
+  "strongly_poly_lp": {
+    "title": "Supporting Line",
+    "subtitle": "Turn an objective and a different corner of a feasible region takes the load.",
+    "accent": "pink",
+    "family": "frame",
+    "silhouette3s": "A straight glass jaw rolls around a clipped square and lands flat on an edge.",
+    "silkForm": "Cut [0,4]² by x+y≤6. Sweep the supporting line normal to c=(cos θ,sin θ); lift the exposed face as a thin ribbon.",
+    "lineWork": "Evaluate c·v at the five corners. Mark the entire tied edge at an exact tie. This is geometry, not a proposed solver.",
+    "crystalTargets": "Five edges × 36 studs; strike both ends together at a tie.",
+    "threeActs": [
+      "Clip the square",
+      "Turn the objective",
+      "Settle flat at 45°"
+    ],
+    "param": {
+      "label": "θ",
+      "min": 0,
+      "max": 180,
+      "step": 0,
+      "default": 45,
+      "effect": "Objective angle in degrees; maximize over the fixed pentagon."
+    },
+    "diagramBrief": "Hatch the feasible pentagon; show x+y=6 touching (4,2) and (2,4) simultaneously."
+  },
+  "poly_hirsch_disproof": {
+    "title": "The Long Way Round",
+    "subtitle": "A shortest path between opposite prism corners must follow the edges.",
+    "accent": "sky",
+    "family": "cage",
+    "silhouette3s": "A long faceted drum lights in successive rings from one corner to its opposite.",
+    "silkForm": "Pull two regular n-gons slightly apart; bridge matching vertices. Fold a narrow skin along one shortest edge path from bottom 0 to top ⌊n/2⌋.",
+    "lineWork": "Recompute graph distances by levels. Keep the straight chord dashed; this family illustrates distance, not a disproof.",
+    "crystalTargets": "2n vertices × 10 pins; strike one distance level at a time.",
+    "threeActs": [
+      "Join matching corners",
+      "Send a wave from one",
+      "Lay the shortest path over the chord"
+    ],
+    "param": {
+      "label": "n",
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "default": 12,
+      "effect": "Polygon size; prism graph diameter is ⌊n/2⌋+1."
+    },
+    "diagramBrief": "Unroll the hexagonal prism as a ladder with wrap marks; highlight a four-edge path and label distance levels."
+  },
+  "hadwiger_cover_3d": {
+    "title": "Eight Smaller Cubes",
+    "subtitle": "Eight half-size copies fit the original cube corner to corner.",
+    "accent": "ice",
+    "family": "shell",
+    "silhouette3s": "A single clear block splits into eight bevelled cubes with a cross of air between them.",
+    "silkForm": "Anchor copies to all corners of [0,1]³. Each reaches inward a distance s along each axis. Keep the parent as a fine outline.",
+    "lineWork": "Draw a body diagonal through the central gap. Mark exact tiling at ½ and overlap above; one example only.",
+    "crystalTargets": "Eight copies × 24 edge midpoints in paired bevels; light the common centre at contact.",
+    "threeActs": [
+      "Expose eight corners",
+      "Close the cross of air",
+      "Pass through contact to overlap"
+    ],
+    "param": {
+      "label": "s",
+      "min": 0.3,
+      "max": 0.7,
+      "step": 0,
+      "default": 0.5,
+      "effect": "Side ratio of each copy; central uncovered diagonal length is √3·max(0,1−2s)."
+    },
+    "diagramBrief": "Separated axonometric octants and a 2×2 plan section at s=½, with all eight corner anchors keyed."
+  },
+  "google_factoring": {
+    "title": "Square Difference",
+    "subtitle": "A gap between two squares can split an odd number into factors.",
+    "accent": "floss",
+    "family": "fold",
+    "silhouette3s": "A square sheet loses a corner and swings into a long rectangle.",
+    "silkForm": "Fix N=221. Frame an a×a square, hatch the area a²−221 and cut a square of that area. At integral b=√(a²−221) turn the L into (a−b)×(a+b).",
+    "lineWork": "Keep fractional cuts ghosted. At a=15, b=2, engage the integer grid. An arithmetic example, not a claimed factoring method.",
+    "crystalTargets": "Sample a 15×15 field inside the trial square; at a=15 lift four sites out and sweep the 221 survivors.",
+    "threeActs": [
+      "Try a fractional cut",
+      "Snap to the 2×2 notch",
+      "Hinge into 13 by 17"
+    ],
+    "param": {
+      "label": "a",
+      "min": 15,
+      "max": 20,
+      "step": 1,
+      "default": 15,
+      "effect": "Trial outer side; report whether a²−221 is square."
+    },
+    "diagramBrief": "15²−2² as a notched square, cut and rotate its short leg to form 13×17."
+  },
+  "quantum_lattices": {
+    "title": "Reciprocal Grids",
+    "subtitle": "A sheared integer lattice and its dual tilt in opposite directions.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "Two woven squares part on hinges; perpendicular threads remain linked by a fine needle.",
+    "silkForm": "Stack paired 11×11 meshes for B with columns (2,0),(k,2) and B⁻ᵀ with columns (½,−k/4),(0,½). Use separate labelled magnifications.",
+    "lineWork": "Pin one primal vector to its two dual partners. Show BᵀB⁻ᵀ=I; this geometry alone makes no algorithmic claim.",
+    "crystalTargets": "121 intersections on each layer; strike matched basis directions.",
+    "threeActs": [
+      "Lay the primal mesh",
+      "Lift the reciprocal weave",
+      "Shear both against fixed axes"
+    ],
+    "param": {
+      "label": "k",
+      "min": -3,
+      "max": 3,
+      "step": 1,
+      "default": 1,
+      "effect": "Integer shear; update both bases and their four pairings."
+    },
+    "diagramBrief": "At k=1 draw both parallelograms and verify (1,2)·(½,−¼)=0."
+  },
+  "cohenlenstra3": {
+    "title": "Three-Torsion Second Moment",
+    "subtitle": "Squaring a count turns a row of classes into a square of ordered pairs.",
+    "accent": "floss",
+    "family": "ledger",
+    "silhouette3s": "A tiny one-cell tile unfolds into a three-by-three tray.",
+    "silkForm": "Set four shallow trays for fundamental discriminants −3, −4, −23, −31. Their class groups have orders 1,1,3,3, so their 3-torsion counts are 1,1,3,3.",
+    "lineWork": "Cross each selected row with itself; count ordered pairs. Report a sample second moment, never its limiting value.",
+    "crystalTargets": "20 cells × 8 edge pins; strike each newly included square row by row.",
+    "threeActs": [
+      "Lay out the four rows",
+      "Unfold each row against itself",
+      "Divide accumulated area by sample size"
+    ],
+    "param": {
+      "label": "m",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "effect": "Use the first m fields; display the mean of 1,1,9,9 over that prefix."
+    },
+    "diagramBrief": "List the four discriminants beside 1,1,3,3; draw the squares and label (1+1+9+9)/4=5."
+  },
+  "resolution_singularities": {
+    "title": "Blowing Up the Pinch",
+    "subtitle": "Two branches meet at a node. Their tangent directions separate them.",
+    "accent": "pink",
+    "family": "joint",
+    "silhouette3s": "A crossed ribbon lifts at the puncture and snaps onto two different pins.",
+    "silkForm": "Use (x,y)=(t²−1,t(t²−1)) for −1.6≤t≤1.6. Raise a thin hem to height h·t. At h=1 the strict transform in the y=xt chart has x=t²−1.",
+    "lineWork": "Show the exceptional direction axis over (0,0); mark the two limits t=±1. A real plane node, not a general resolution argument.",
+    "crystalTargets": "Two branches × 121 samples including t=±1 explicitly; alternate the two coincident source pins.",
+    "threeActs": [
+      "Hold the crossing in plan",
+      "Lift by slope",
+      "Turn to show the two landings"
+    ],
+    "param": {
+      "label": "h",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.85,
+      "effect": "Display lift only; 0 shows the nodal projection and 1 the separated graph."
+    },
+    "diagramBrief": "Draw y²=x²(1+x), then t²=1+x in the blow-up chart. Mark (0,−1) and (0,1) in (x,t)."
+  },
+  "vaught_disproof": {
+    "title": "Same Structure, New Labels",
+    "subtitle": "Sixty-four labelled graphs on four vertices sort into eleven shapes.",
+    "accent": "pink",
+    "family": "tree",
+    "silhouette3s": "A branching comb of fine threads knots itself into eleven distinct handles.",
+    "silkForm": "Branch on the six possible edges of a simple graph on four vertices in lexicographic order. Gather the 64 leaves into narrow loops by minimum six-bit mask over all 24 relabellings.",
+    "lineWork": "Trace the selected path and its orbit. Show a four-pin graph beside the handle. Finite isomorphism classes illustrate counting, not Vaught’s conjecture.",
+    "crystalTargets": "127 tree nodes and 11 clasps; light all leaves in the selected orbit.",
+    "threeActs": [
+      "Fork six times",
+      "Pull equivalent leaves together",
+      "Fold one handle edge-on into the first pleat"
+    ],
+    "param": {
+      "label": "m",
+      "min": 0,
+      "max": 63,
+      "step": 1,
+      "default": 13,
+      "effect": "Labelled edge mask; display its canonical mask and number of distinct labellings."
+    },
+    "diagramBrief": "Draw two differently labelled paths on four vertices and one star. Group the paths, then show 64 labelled → 11 unlabelled."
+  }
+}

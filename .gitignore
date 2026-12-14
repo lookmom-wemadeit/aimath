@@ -1,4 +1,7 @@
 dist/
+dist-v2*/
+v2/HANDOVER.md
+v2/art_direction.md
 .DS_Store
 __pycache__/
 *.pyc
