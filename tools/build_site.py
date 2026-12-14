@@ -7,7 +7,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE_TOKEN = '__SITE_URL__'
-STATIC_FILES = ['favicon.svg', 'social-card.jpg']
+STATIC_FILES = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'social-card.jpg']
 SRC_PARTS = [
     os.path.join('src', 'shell.html'),
     os.path.join('src', 'plates_deepmind.js'),
