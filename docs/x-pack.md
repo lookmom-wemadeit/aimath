@@ -78,10 +78,10 @@ https://aimath.lookmom.art/#alphaevolve
 
 Attach: `docs/plates/04-cycles.jpg`
 
-**Post (257 chars):**
+**Post (252 chars):**
 
 ```
-Three Hamiltonian cycles share every vertex of (ℤ/mℤ)³ and no directed arc. The rule from Knuth's note is applied for m = 3, 5, 7, 9, 11: m³ vertices each, 3m³ arcs, zero duplicates. Karplus–Strong plucked harp in B Dorian.
+Three Hamiltonian cycles share every vertex of (ℤ/mℤ)³ and no directed arc. Checked for m = 3..11: m³ vertices each, 3m³ arcs, zero duplicates. Each glowing tube drives its own Karplus–Strong harp voice in B Dorian.
 https://aimath.lookmom.art/#cycles
 ```
 

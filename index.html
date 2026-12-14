@@ -1738,6 +1738,7 @@ a:hover{color:var(--active)}
   const midChordW = new Float32Array(MID_SLOTS);
   let arpScaleN = 0, midChordN = 0, midBassHz = 110, arpSlot = 0, arpSeq = 0, arpClock = 0, lastArpOutSec = 0;
   const motifPump = { bar: -1, step: 0, last: 0 };
+  const tubePump = { lastFt: -1, lastArc: [-1, -1, -1], lastFire: [-9, -9, -9], lastDeg: [-1, -1, -1], lastAny: -9, idleStep: 0, clock: 0, manual: false };
   let arpPlucks = 0, arpLastHz = 0, arpLastPan = 0, arpLastCall = -1, arpLastVert = -1;
 
   // Single shared piecewise envelope for BOTH Web Audio GainNode scheduling and GPU particle brightness:
@@ -1828,23 +1829,24 @@ a:hover{color:var(--active)}
       atk: 0.032, hold: 0.048, tau: 0.440, gain: 0.39,
     },
     // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): B Dorian, true fractional-delay Karplus-Strong harp
+    // driven directly by the three glowing capillary tubes' arc travel, 90° axis bends, and external torus wraps
     cycles: {
-      synth: 'ks', school: 'Karplus-Strong Plucked Harp',
-      name: 'Karplus-Strong three-braid harp', mode: 'B Dorian', key: 'B', barSec: 1.50,
+      synth: 'ks', school: 'Karplus-Strong Capillary Canon', tubeDriven: true,
+      name: 'Karplus-Strong capillary canon', mode: 'B Dorian', key: 'B', barSec: 1.50,
       droneGain: 0.03, bassGain: 0.24, bassStyle: 'pluck',
       prog: [[0, [3, 7, 10]], [5, [9, 3, 7]], [8, [0, 3, 7]], [7, [10, 2, 5]]],
       sc: [0, 3, 5, 7, 10, 12, 15, 17],
       motif: [note(0, .5, 1.0), note(3, .5, .74), note(6, .5, .80), note(1, .5, .90), note(4, .5, .72), note(7, .5, .82),
         note(2, .5, .88), note(5, .5, .72), note(6, .5, .80), note(3, .5, .85), note(4, .5, .72), rest(.5)],
       barShift: [0, 1, 0, -1],
-      midWave: [0, 1, 0.34, 0.16, 0.08, 0.04], midFilt: 1320, midSpread: 0.56, midGain: 0.23, midDetune: 1.5,
-      space: 0.38, fx: {},
+      midWave: [0, 1, 0.34, 0.16, 0.08, 0.04], midFilt: 1320, midSpread: 0.56, midGain: 0.21, midDetune: 1.5,
+      space: 0.42, fx: { mimeo: 0.20 },
       wave: [0, 1, 0.44, 0.26, 0.15, 0.09, 0.05],
       ksPick: 0.22, ksDecay: 0.9965,
       modRatio: 1.0, fmIdx: 0.10, fmTau: 0.012,
-      overRatio: 2.0, overGain: 0.10, overTau: 0.090,
+      overRatio: 2.0, overGain: 0.16, overTau: 0.140,
       filtMul: 6.5, filtEnd: 2.4, filtQ: -2.4,
-      atk: 0.0015, hold: 0.012, tau: 0.265, gain: 0.45,
+      atk: 0.0015, hold: 0.012, tau: 0.285, gain: 0.42,
     },
     // 05 Jacobian (|det J| = 2, 3->1 fold): F# Minor, West Coast Buchla 259 Wavefolder + 292 Vactrol LPG
     jacobian: {
@@ -2067,6 +2069,88 @@ a:hover{color:var(--active)}
     }
   }
 
+  function resetTubePump(st) {
+    st.lastFt = -1;
+    st.lastArc[0] = st.lastArc[1] = st.lastArc[2] = -1;
+    st.lastFire[0] = st.lastFire[1] = st.lastFire[2] = -9;
+    st.lastDeg[0] = st.lastDeg[1] = st.lastDeg[2] = -1;
+    st.lastAny = -9;
+    st.idleStep = 0;
+    st.clock = 0;
+    st.manual = false;
+  }
+  // Three-voice capillary canon sequencer for Claude's Cycles: each glowing tube triggers its own
+  // Karplus-Strong harp voice as its bead travels along the Hamiltonian circuit, bends 90°, or leaps
+  // around an external torus wrap elbow. Identical in live playback, manual bead scrub, and offline film export.
+  function pumpTubeCanon(st, pl, pr, ft, dt, fire) {
+    const tm = pl.getTubeMotion();
+    const dtClamped = Math.max(0.001, Math.min(0.08, dt || 0.016));
+    st.clock += dtClamped;
+    const jumped = st.lastFt < 0 || (!tm.manual && (ft < st.lastFt - 0.35 || ft > st.lastFt + 0.6)) || st.manual !== tm.manual;
+    if (jumped) {
+      for (let c = 0; c < 3; c++) st.lastArc[c] = tm.tubes[c].arc;
+      st.manual = tm.manual;
+      st.lastFt = ft;
+      // Seed an immediate gentle opening harmonic on plate entry/reset when not scrubbing
+      if (!tm.manual && st.lastAny < -1) {
+        st.lastAny = st.clock;
+        fire(0, motifDegree(pr, 0, motifBarIdx(pr, ft)), 0.68, tm.tubes[0].pan * 0.45, 1, 0, 0);
+      }
+      return tm;
+    }
+    st.lastFt = ft;
+    const barIdx = motifBarIdx(pr, ft);
+    const shift = pr.barShift[barIdx] || 0;
+    const maxDeg = pr.scale.length - 1;
+    const stride = tm.manual ? Math.max(1, Math.round(tm.N / 42)) : Math.max(1, Math.round(tm.N / 26));
+    let activeMoving = 0;
+    for (let c = 0; c < 3; c++) if (tm.tubes[c].gate > 0.08 && tm.tubes[c].speed > 0.14) activeMoving++;
+    const multiScale = activeMoving >= 3 ? 1.38 : activeMoving === 2 ? 1.15 : 1.0;
+
+    for (let c = 0; c < 3; c++) {
+      const tb = tm.tubes[c];
+      const prevArc = st.lastArc[c];
+      if (tb.gate <= 0.08) { st.lastArc[c] = tb.arc; continue; }
+      const dArc = Math.abs(tb.arc - prevArc);
+      if (dArc < 1e-4) continue;
+      const crossedStride = Math.floor(tb.arc / stride) !== Math.floor(prevArc / stride);
+      const crossedWrap = !tm.manual && tb.wrap === 1 && Math.floor(tb.arc) !== Math.floor(prevArc);
+      if (!crossedStride && !crossedWrap) continue;
+
+      const minGap = tm.manual ? 0.075 : (0.24 - 0.105 * tb.speed) * multiScale;
+      if (st.clock - st.lastFire[c] < minGap) continue;
+      // Avoid exact same-millisecond chordal collisions across simultaneous tubes in Act III
+      const lead = (activeMoving >= 2 && (st.clock - st.lastAny) < 0.042) ? (0.044 * (c + 1)) : 0;
+
+      let deg = Math.round(tb.height * 4.6 + c * 1.15 + (tb.axis - 1) * 0.95 + shift);
+      if (tb.wrap) deg += 2;
+      deg = Math.max(0, Math.min(maxDeg, deg));
+      if (deg === st.lastDeg[c]) {
+        const stepDir = (tb.axis === 2 || tb.wrap) ? 1 : (tb.axis === 0 ? -1 : ((tb.step & 1) ? 1 : -1));
+        deg = Math.max(0, Math.min(maxDeg, deg + stepDir));
+        if (deg === st.lastDeg[c]) deg = Math.max(0, Math.min(maxDeg, deg - stepDir));
+      }
+      const vel = Math.min(1.08, (0.66 + 0.28 * tb.speed + (tb.turn ? 0.07 : 0) + (tb.wrap ? 0.13 : 0)) * (0.58 + 0.42 * tb.gate));
+      const cid = tb.wrap ? 1 : 0;
+      const vid = tb.wrap ? tb.beadVert : tb.nodeVert;
+
+      st.lastArc[c] = tb.arc;
+      st.lastFire[c] = st.clock + lead;
+      st.lastDeg[c] = deg;
+      st.lastAny = st.clock + lead;
+      fire(lead, deg, vel, tb.pan, cid, vid, c);
+    }
+
+    // Gentle origin harp breath during quiet pauses between acts so the plate never goes dry
+    if (!tm.manual && tm.flow < 0.06 && (st.clock - st.lastAny) >= 0.62) {
+      const originDegs = [0, 3, 4, 2];
+      const deg = motifDegree(pr, originDegs[st.idleStep++ & 3], barIdx);
+      st.lastAny = st.clock;
+      fire(0, deg, 0.56, tm.tubes[0].pan * 0.35, 1, 0, 0);
+    }
+    return tm;
+  }
+
   function resetArp() {
     twinkleBuf.fill(0);
     twinkleCall.fill(-1);
@@ -2082,6 +2166,7 @@ a:hover{color:var(--active)}
     arpCandN = 0;
     arpSeq = 0;
     motifPump.bar = -1;
+    resetTubePump(tubePump);
   }
 
   G.drawPoints = function (ptVerts, ptCount, opts) {
@@ -2740,7 +2825,7 @@ a:hover{color:var(--active)}
       sources.push(osc, osc2);
       midVoices.push({ osc, osc2, env: env.gain, l: l.gain, r: r.gain, hz: 0 });
     }
-    function tuneMid(chordHz, chordN, dry, now, immediate = false, pr = null) {
+    function tuneMid(chordHz, chordN, dry, now, immediate = false, pr = null, tm = null) {
       const prof = pr || ARP_PROFILES.alphatensor;
       const wKey = Object.keys(ARP_PROFILES).find(k => ARP_PROFILES[k] === prof) || 'alphatensor';
       if (midWaveKey !== wKey) {
@@ -2748,7 +2833,7 @@ a:hover{color:var(--active)}
         for (const mv of midVoices) { mv.osc.setPeriodicWave(w); mv.osc2.setPeriodicWave(w); }
         midWaveKey = wKey;
       }
-      const cutoff = prof.midFilt || 1320;
+      const cutoff = tm ? (920 + 1680 * tm.flow) : (prof.midFilt || 1320);
       const spreadMid = prof.midSpread || 0.48;
       const totalMid = prof.midGain || 0.22;
       const det = prof.midDetune || 1.5;
@@ -2756,7 +2841,7 @@ a:hover{color:var(--active)}
       const ramp = (p, val, tau) => immediate ? p.setValueAtTime(val, now) : p.setTargetAtTime(val, now, tau);
       ramp(midFiltL.frequency, cutoff, 0.08);
       ramp(midFiltR.frequency, cutoff, 0.08);
-      const midQ = prof.synth === 'prophet' ? 1.2 : prof.synth === 'juno' ? 0.4 : -2.2;
+      const midQ = prof.synth === 'prophet' ? 1.2 : prof.synth === 'juno' ? 0.4 : tm ? -1.4 : -2.2;
       ramp(midFiltL.Q, midQ, 0.08);
       ramp(midFiltR.Q, midQ, 0.08);
       if (midLfoDepth) ramp(midLfoDepth.gain, (prof.midLfoDepth || 0) * dry, 0.14);
@@ -2776,13 +2861,14 @@ a:hover{color:var(--active)}
       const perVoice = chordN > 0 ? Math.min(0.088, totalMid / chordN) : 0;
       for (let k = 0; k < MID_SLOTS; k++) {
         const mv = midVoices[k];
-        const p = midBasePans[k] * spreadMid;
+        const tb = tm && tm.tubes[k];
+        const p = tb ? (tb.pan * 0.72) : (midBasePans[k] * spreadMid);
         ramp(mv.l, (1 - p) * 0.5, 0.08);
         ramp(mv.r, (1 + p) * 0.5, 0.08);
         ramp(mv.osc.detune, -det, 0.06);
         ramp(mv.osc2.detune, det, 0.06);
         if (k < chordN && dry > 0.01) {
-          const hz = chordHz[k], g = perVoice * dry;
+          const hz = chordHz[k], g = perVoice * dry * (tb ? (0.62 + 0.38 * tb.gate) : 1);
           ramp(mv.osc.frequency, hz, 0.065);
           ramp(mv.osc2.frequency, hz, 0.065);
           ramp(mv.env, g, 0.095);
@@ -3256,12 +3342,13 @@ a:hover{color:var(--active)}
       if (!spec) {
         const curPl = plate();
         const pr = arpProfileFor(curPl);
+        const tm = (pr.tubeDriven && typeof curPl.getTubeMotion === 'function') ? curPl.getTubeMotion() : null;
         // Keep the mathematical drone bed a faint glass texture so the plate's own key leads; the moving warm
         // bass carries each bar's true root, and the bridge pedal rises seamlessly across plates.
         setDroneGain(mix(pr.droneGain, 0.55, bridge), now, false);
         buildMidChord(sp, curPl);
         tuneBass(midBassHz, pr.bassGain * dry, now, false, pr);
-        tuneMid(midChordHz, midChordN, dry, now, false, pr);
+        tuneMid(midChordHz, midChordN, dry, now, false, pr, tm);
       }
     }
     if (spec) tune(spec,0);
@@ -3314,43 +3401,20 @@ a:hover{color:var(--active)}
     const audioRunning = !!(A.ctx && A.bank && A.ctx.state === 'running');
     const outSec = arpOutputTimeSec(frameTsMs);
     lastArpOutSec = outSec;
-    const canFire = ui.playing && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
-    if (canFire && arpCandN > 0) {
+    const pr = arpProfileFor(pl);
+    const hasTubes = !!(pr.tubeDriven && typeof pl.getTubeMotion === 'function');
+    const manualScrub = hasTubes && pl.getTubeMotion().manual;
+    const canFire = (ui.playing || manualScrub) && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
+    if (canFire && (arpCandN > 0 || hasTubes)) {
       buildArpScale(spec, pl);
-      const pr = arpProfileFor(pl);
       const N = arpScaleN;
       const ft = pl.film.time;
-      pumpMotif(motifPump, pr, ft, (evtT, noteIdx, vel) => {
+      const emitNote = (lead, noteIdx, vel, pan, cid, vid, pa = 1) => {
         const seq = arpSeq++;
-        const lead = Math.max(0, evtT - ft);
         const hz = arpScaleHz[noteIdx];
         const pitchNorm = N > 1 ? noteIdx / (N - 1) : 0.5;
-        const targetY = -0.52 + 1.04 * pitchNorm;
-
-        // Pick one distinct live particle matching pitch height and avoid repeating any currently glowing vertex
-        let best = 0, bestScore = 1e9;
-        for (let k = 0; k < arpCandN; k++) {
-          const cid = arpCandCall[k], vid = arpCandVert[k];
-          let repeatPenalty = 0;
-          for (let s = 0; s < ARP_SLOTS; s++) {
-            if (twinkleCall[s] === cid && twinkleVert[s] === vid) repeatPenalty += 2.5;
-          }
-          const dy = Math.abs(arpCandY[k] - targetY);
-          const sweepX = pr.sweep ? pr.sweep(seq, noteIdx) : Math.sin(seq * 1.15) * 0.45;
-          const dx = Math.abs(arpCandX[k] - sweepX) * 0.35;
-          const sc = dy + dx + repeatPenalty;
-          if (sc < bestScore) { bestScore = sc; best = k; }
-        }
-
-        const cid = arpCandCall[best], vid = arpCandVert[best];
-        const px = arpCandX[best], pa = arpCandA[best];
-        // Pan strongly with the particle's horizontal side/direction (-0.88 left .. +0.88 right)
-        const pan = Math.max(-0.88, Math.min(0.88, px * 0.92));
         const energy = Math.max(0, Math.min(1, pl.film.energy));
         const amp = pr.gain * vel * (0.72 + 0.28 * Math.min(1, pa)) * (1 - ui.bridge) * (0.78 + 0.22 * energy);
-
-        // Schedule onset on the exact AudioContext render clock (with 4ms lookahead so audio thread never clips onset);
-        // visual brightness evaluates the identical piecewise envelope at speaker output time `outSec`.
         const t0 = audioRunning ? Math.max(A.bank.start, A.ctx.currentTime + 0.004 + lead) : outSec + lead;
         arpSlot = (arpSlot + 1) & 3;
         let v0 = 0;
@@ -3371,9 +3435,39 @@ a:hover{color:var(--active)}
         arpLastPan = pan;
         arpLastCall = cid;
         arpLastVert = vid;
-      });
+      };
+      if (hasTubes) {
+        pumpTubeCanon(tubePump, pl, pr, ft, dt, (lead, noteIdx, vel, pan, cid, vid) => {
+          emitNote(lead, noteIdx, vel, pan, cid, vid, 1);
+        });
+      } else {
+        pumpMotif(motifPump, pr, ft, (evtT, noteIdx, vel) => {
+          const seq = arpSeq;
+          const lead = Math.max(0, evtT - ft);
+          const pitchNorm = N > 1 ? noteIdx / (N - 1) : 0.5;
+          const targetY = -0.52 + 1.04 * pitchNorm;
+          let best = 0, bestScore = 1e9;
+          for (let k = 0; k < arpCandN; k++) {
+            const cid = arpCandCall[k], vid = arpCandVert[k];
+            let repeatPenalty = 0;
+            for (let s = 0; s < ARP_SLOTS; s++) {
+              if (twinkleCall[s] === cid && twinkleVert[s] === vid) repeatPenalty += 2.5;
+            }
+            const dy = Math.abs(arpCandY[k] - targetY);
+            const sweepX = pr.sweep ? pr.sweep(seq, noteIdx) : Math.sin(seq * 1.15) * 0.45;
+            const dx = Math.abs(arpCandX[k] - sweepX) * 0.35;
+            const sc = dy + dx + repeatPenalty;
+            if (sc < bestScore) { bestScore = sc; best = k; }
+          }
+          const cid = arpCandCall[best], vid = arpCandVert[best];
+          const px = arpCandX[best], pa = arpCandA[best];
+          const pan = Math.max(-0.88, Math.min(0.88, px * 0.92));
+          emitNote(lead, noteIdx, vel, pan, cid, vid, pa);
+        });
+      }
     } else {
       motifPump.bar = -1;
+      tubePump.lastFt = -1;
     }
 
     // Evaluate the exact shared piecewise envelope at speaker output time `outSec` (zero arbitrary offset)
@@ -3490,6 +3584,7 @@ a:hover{color:var(--active)}
       A.bgSuspended = false;
       ui.lastFrame = 0;
       motifPump.bar = -1;
+      resetTubePump(tubePump);
       if (ui.soundOn && !ui.userMuted && A.ctx && A.ctx.state === 'suspended') {
         A.ctx.resume().catch(() => {});
       }
@@ -3697,7 +3792,7 @@ a:hover{color:var(--active)}
       const t0 = cursor, t1 = cursor + seg.durSec;
       const fadeIn = seg.fadeIn ?? (si === 0 ? 0.18 : 0.28);
       const fadeOut = seg.fadeOut ?? (si === segments.length - 1 ? 0.55 : 0.28);
-      const stepDt = 0.10;
+      const stepDt = (pr.tubeDriven && typeof pl.getTubeMotion === 'function') ? 0.05 : 0.10;
       const startFilm = seg.startFilmSec ?? (pl.film.duration * 0.28);
       const dur = pl.film.duration;
       // Master envelope across segment
@@ -3713,7 +3808,7 @@ a:hover{color:var(--active)}
         bank.tune(pl.getSpectrum(), t0 + dt, 0, 0);
       }
 
-      // Schedule the particle melody (explicit list, or the same bar/motif sequencer live playback runs)
+      // Schedule the particle melody (explicit list, tube-driven canon, or bar/motif sequencer)
       let slot = 0;
       if (Array.isArray(seg.plucks) && seg.plucks.length) {
         for (const pk of seg.plucks) {
@@ -3722,6 +3817,22 @@ a:hover{color:var(--active)}
             bank.pluckArp(slot, pk.hz, pk.pan, pk.amp, pr, pk.seq || 0, pt);
             slot = (slot + 1) & 3;
           }
+        }
+      } else if (pr.tubeDriven && typeof pl.getTubeMotion === 'function') {
+        const tPump = { lastFt: -1, lastArc: [-1, -1, -1], lastFire: [-9, -9, -9], lastDeg: [-1, -1, -1], lastAny: -9, idleStep: 0, clock: 0, manual: false };
+        let seq = 0;
+        for (let dt = 0; dt < seg.durSec - 0.10; dt += 0.01) {
+          const ft = (startFilm + dt) % dur;
+          pl.film.seek(ft);
+          pumpTubeCanon(tPump, pl, pr, ft, 0.01, (lead, noteIdx, vel, pan) => {
+            const pt = t0 + dt + lead;
+            if (pt >= t1 - 0.10) return;
+            const energy = Math.max(0, Math.min(1, pl.film.energy));
+            const amp = pr.gain * vel * (0.86 + 0.14 * energy);
+            bank.pluckArp(slot, pr.scale[noteIdx], pan, amp, pr, seq, pt);
+            slot = (slot + 1) & 3;
+            seq++;
+          });
         }
       } else {
         const pump = { bar: -1, step: 0, last: 0 };
@@ -6517,6 +6628,16 @@ a:hover{color:var(--active)}
 
     const gm = () => geoOf(S.idx);
     const heads = [() => S.h0, () => S.h1, () => S.h2];
+    const RUSH_WIN = [[1.9, 1.5], [5.0, 1.7], [6.9, 1.7]];
+    const tubePos = [0, 0, 0];
+    const tubeMotion = {
+      N: 125, m: 5, act: 1, manual: false, flow: 0,
+      tubes: [
+        { c: 0, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 1 },
+        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 5 },
+      ]
+    };
     function beadX(g, c) {
       return S.manual ? S.scrub * g.N : (Math.min(1, heads[c]()) < 1 ? heads[c]() : 1) * g.N + S.lap * g.N;
     }
@@ -6672,6 +6793,47 @@ a:hover{color:var(--active)}
         }
         limitSpectrum(S.spec);
         return S.spec;
+      },
+
+      getTubeMotion() {
+        const g = gm(), N = g.N, m = g.m, cert = g.cert, t = film.time;
+        const rot = G.buildRotMat(S.yaw + S.userYaw, S.pitch + S.userPitch, S.roll, false);
+        const lit = S.manual ? 1 : S.lit;
+        const lapSpd = bank(t, 10.0, 1.48);
+        const invX = 1 / Math.max(0.25, g.half * 1.12);
+        const invY = 1 / Math.max(0.25, g.half * 1.42);
+        let flowSum = 0;
+        for (let c = 0; c < 3; c++) {
+          const arc = beadX(g, c);
+          const step = ((Math.floor(arc) % N) + N) % N;
+          const prev = (step - 1 + N) % N;
+          const ax = cert.ax[c][step];
+          const gate = S.manual ? 1 : sm(heads[c]() * 12) * lit;
+          const spd = S.manual ? 0.68 : clamp(Math.max(bank(t, RUSH_WIN[c][0], RUSH_WIN[c][1]), lapSpd), 0, 1);
+          beadAt(g, c, arc, tubePos);
+          const px = tubePos[0], py = tubePos[1], pz = tubePos[2];
+          const rx = rot[0] * px + rot[3] * py + rot[6] * pz;
+          const ry = rot[1] * px + rot[4] * py + rot[7] * pz;
+          const tb = tubeMotion.tubes[c];
+          tb.arc = arc;
+          tb.step = step;
+          tb.axis = ax;
+          tb.turn = ax !== cert.ax[c][prev] ? 1 : 0;
+          tb.wrap = cert.wrap[c][step];
+          tb.gate = gate;
+          tb.speed = spd;
+          tb.pan = clamp(rx * invX * 0.86, -0.86, 0.86);
+          tb.height = clamp(0.5 + ry * invY * 0.5, 0, 1);
+          tb.nodeVert = (cert.vi[c][step] * m + cert.vj[c][step]) * m + cert.vk[c][step];
+          tb.beadVert = 1 + 2 * c;
+          flowSum += spd * gate;
+        }
+        tubeMotion.N = N;
+        tubeMotion.m = m;
+        tubeMotion.act = film.act;
+        tubeMotion.manual = S.manual;
+        tubeMotion.flow = clamp(flowSum / 1.75, 0, 1);
+        return tubeMotion;
       },
 
       getReadout(compact) {

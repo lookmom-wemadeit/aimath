@@ -62,7 +62,7 @@ Feb 2026  ·  Anthropic  ·  Claude Opus 4.6  ·  [Paper](https://cs.stanford.ed
 
 [![Sketch of plate 04: three glass circuits sharing every vertex of a torus in a cube](docs/plates/04-cycles.jpg)](https://aimath.lookmom.art/#cycles)
 
-The stated rule is walked from the origin for five odd m: each cycle visits all m³ vertices and returns, and the three use 3m³ distinct directed arcs. That is a finite check, not a proof for every odd m, and the elbows and capillaries are a routing convention for drawing a torus in a cube. Voice: fractional-delay Karplus–Strong plucked harp in B Dorian.
+The stated rule is walked from the origin for five odd m: each cycle visits all m³ vertices and returns, and the three use 3m³ distinct directed arcs. That is a finite check, not a proof for every odd m, and the elbows and capillaries are a routing convention for drawing a torus in a cube. Voice: three-voice Karplus–Strong capillary canon in B Dorian — each glowing tube drives its own stereo harp line across 90° turns and external torus wraps, modulates the harmonic glass filter with its speed, and can be strummed live by dragging a bead.
 
 ### 05 · Jacobian — Three Sheets, One Point
 

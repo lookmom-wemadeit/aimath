@@ -283,6 +283,16 @@
 
     const gm = () => geoOf(S.idx);
     const heads = [() => S.h0, () => S.h1, () => S.h2];
+    const RUSH_WIN = [[1.9, 1.5], [5.0, 1.7], [6.9, 1.7]];
+    const tubePos = [0, 0, 0];
+    const tubeMotion = {
+      N: 125, m: 5, act: 1, manual: false, flow: 0,
+      tubes: [
+        { c: 0, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 1 },
+        { c: 1, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 3 },
+        { c: 2, arc: 0, step: 0, axis: 0, turn: 0, wrap: 0, gate: 0, speed: 0, pan: 0, height: 0.5, nodeVert: 0, beadVert: 5 },
+      ]
+    };
     function beadX(g, c) {
       return S.manual ? S.scrub * g.N : (Math.min(1, heads[c]()) < 1 ? heads[c]() : 1) * g.N + S.lap * g.N;
     }
@@ -438,6 +448,47 @@
         }
         limitSpectrum(S.spec);
         return S.spec;
+      },
+
+      getTubeMotion() {
+        const g = gm(), N = g.N, m = g.m, cert = g.cert, t = film.time;
+        const rot = G.buildRotMat(S.yaw + S.userYaw, S.pitch + S.userPitch, S.roll, false);
+        const lit = S.manual ? 1 : S.lit;
+        const lapSpd = bank(t, 10.0, 1.48);
+        const invX = 1 / Math.max(0.25, g.half * 1.12);
+        const invY = 1 / Math.max(0.25, g.half * 1.42);
+        let flowSum = 0;
+        for (let c = 0; c < 3; c++) {
+          const arc = beadX(g, c);
+          const step = ((Math.floor(arc) % N) + N) % N;
+          const prev = (step - 1 + N) % N;
+          const ax = cert.ax[c][step];
+          const gate = S.manual ? 1 : sm(heads[c]() * 12) * lit;
+          const spd = S.manual ? 0.68 : clamp(Math.max(bank(t, RUSH_WIN[c][0], RUSH_WIN[c][1]), lapSpd), 0, 1);
+          beadAt(g, c, arc, tubePos);
+          const px = tubePos[0], py = tubePos[1], pz = tubePos[2];
+          const rx = rot[0] * px + rot[3] * py + rot[6] * pz;
+          const ry = rot[1] * px + rot[4] * py + rot[7] * pz;
+          const tb = tubeMotion.tubes[c];
+          tb.arc = arc;
+          tb.step = step;
+          tb.axis = ax;
+          tb.turn = ax !== cert.ax[c][prev] ? 1 : 0;
+          tb.wrap = cert.wrap[c][step];
+          tb.gate = gate;
+          tb.speed = spd;
+          tb.pan = clamp(rx * invX * 0.86, -0.86, 0.86);
+          tb.height = clamp(0.5 + ry * invY * 0.5, 0, 1);
+          tb.nodeVert = (cert.vi[c][step] * m + cert.vj[c][step]) * m + cert.vk[c][step];
+          tb.beadVert = 1 + 2 * c;
+          flowSum += spd * gate;
+        }
+        tubeMotion.N = N;
+        tubeMotion.m = m;
+        tubeMotion.act = film.act;
+        tubeMotion.manual = S.manual;
+        tubeMotion.flow = clamp(flowSum / 1.75, 0, 1);
+        return tubeMotion;
       },
 
       getReadout(compact) {
