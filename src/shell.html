@@ -1543,18 +1543,19 @@ curl -s -X POST __SITE_URL__/mcp \
   layout(location = 3) in vec2  a_uv;
   layout(location = 4) in float a_alpha;
   layout(location = 5) in float a_role;
-  out vec2 v_uv;
-  out vec3 v_normal;
-  out float v_face;
-  out float v_depth;
-  out float v_alpha;
+  centroid out vec2 v_uv;
+  centroid out vec3 v_normal;
+  centroid out float v_face;
+  centroid out float v_depth;
+  centroid out float v_alpha;
   flat out float v_role;
   ${GLSL_PROJ}
   void main() {
     vec3 p = u_rot * ((a_pos - u_center) * u_scale);
     vec3 n = u_rot * cross(a_tU, a_tV);
+    vec3 viewV = vec3(0., 0., 1.) - u_perspective * p;
     v_normal = n;
-    v_face = dot(n, normalize(vec3(0.,0.,1.) - u_perspective*p));
+    v_face = dot(n, viewV / max(length(viewV), 1e-5));
     v_uv = a_uv;
     v_depth = p.z;
     v_alpha = a_alpha;
@@ -1566,11 +1567,11 @@ curl -s -X POST __SITE_URL__/mcp \
   const MATERIAL = { glass:0, cone:1, sphere:2, tube:3, petal:4, crown:5, sail:6 };
   const FS_SILK = `#version 300 es
   precision highp float;
-  in vec2 v_uv;
-  in vec3 v_normal;
-  in float v_face;
-  in float v_depth;
-  in float v_alpha;
+  centroid in vec2 v_uv;
+  centroid in vec3 v_normal;
+  centroid in float v_face;
+  centroid in float v_depth;
+  centroid in float v_alpha;
   flat in float v_role;
   uniform float u_time;
   uniform float u_energy;
@@ -1590,7 +1591,7 @@ curl -s -X POST __SITE_URL__/mcp \
     return 1. - smoothstep(0., max(.0001,1.30*fw), abs(d));
   }
   void main() {
-    float u = v_uv.x, v = v_uv.y;
+    float u = v_uv.x, v = clamp(v_uv.y, 0.0, 1.0);
     vec3 sky   = vec3(0.271, 0.796, 1.000); // #45CBFF
     vec3 pink  = vec3(1.000, 0.310, 0.659); // #FF4FA8
     vec3 mint  = vec3(0.169, 0.910, 0.788); // #2BE8C9
@@ -1600,11 +1601,15 @@ curl -s -X POST __SITE_URL__/mcp \
     int role = int(v_role + .5);
     vec3 dye  = role==1 ? pink  : role==2 ? mint : role==4 ? ice : role==5 ? floss : sky;
     vec3 tint = role==1 ? floss : role==2 ? foam : role==4 ? vec3(0.90, 0.96, 1.0) : role==5 ? vec3(1.0, 0.89, 0.94) : ice;
-    float grazing = 1.-min(1.,abs(v_face));
-    float rim = pow(grazing, 4.);
-    float caustic = pow(grazing, 14.);
-    float key = dot(v_normal,vec3(.51,.81,.29));
-    float gleam = pow(min(1.,abs(key)),24.);
+    float grazing = clamp(1. - abs(v_face), 0.0, 1.0);
+    float g2 = grazing * grazing;
+    float rim = g2 * g2;
+    float g8 = rim * rim;
+    float caustic = g8 * rim * g2;
+    float key = dot(v_normal, vec3(.51,.81,.29));
+    float km = min(1.0, abs(key));
+    float k2 = km * km, k4 = k2 * k2, k8 = k4 * k4;
+    float gleam = k8 * k8 * k8;
     float front = smoothstep(-.06,.06,v_face);
     float drift = .5+.5*cos(12.56637*v + 6.2831853*u - u_time*1.5707963);
     float hem = hair(v)+hair(1.-v);
@@ -1623,13 +1628,13 @@ curl -s -X POST __SITE_URL__/mcp \
       light = .10+.14*thread+.30*wave+.75*rim+1.26*caustic+.56*gleam+.50*hem;
       white = .48*caustic+.23*gleam;
     } else if (u_material == 1) {
-      float r=abs(2.*u-1.);
+      float r=abs(2.*clamp(u, 0.0, 1.0)-1.);
       float thread = silk(84.*v)+.35*silk(29.*r-u_time)+1.4*silk(4.*r-.5*u_time);
       light = (.082+.13*thread+.79*rim+.65*caustic+.26*gleam)*(.6+.4*r)+.86*tip;
       white = .15*caustic;
     } else if (u_material == 2) {
       // The signed sphere has polar coordinate u measured from the steering axis.
-      float gw = exp(-u_section*(1.-cos(3.14159265*u)));
+      float gw = exp(-max(0.0, u_section*(1.-cos(3.14159265*clamp(u, 0.0, 1.0)))));
       dye  = mix(ice, mint, gw);
       tint = mix(vec3(0.90, 0.97, 1.0), foam, gw);
       light = .027+.28*rim+1.96*caustic+.065*silk(18.*u)+.18*gleam;
@@ -1637,34 +1642,46 @@ curl -s -X POST __SITE_URL__/mcp \
     } else if (u_material == 3) {
       float helix = silk(2.*v+u_section*u-u_time*.5) + .65*silk(3.*v-u_section*u-u_time*.75);
       float cane = silk(16.*v+.25*sin(12.56637*u)) + .35*silk(41.*v)+2.8*helix;
-      float band = pow(max(0.,1.-abs(abs(key)-.54)),38.);
+      float bm = clamp(1.-abs(abs(key)-.54), 0.0, 1.0);
+      float b2 = bm*bm, b4 = b2*b2, b8 = b4*b4, b16 = b8*b8;
+      float band = b16*b16*b4*b2;
       light = .085+.11*cane+.42*rim+1.28*caustic+.48*band+.93*gleam;
       white = .38*caustic+.62*gleam+.29*band;
       if (role==3) { dye = mix(sky, ice, .42); tint = vec3(0.88, 0.96, 1.0); }
     } else if (u_material == 4) {
-      float ribs = silk(15.*v+1.5*u)+.48*silk(39.*v-2.*u);
+      float uc = clamp(u, 0.0, 1.0);
+      float ribs = silk(15.*v+1.5*uc)+.48*silk(39.*v-2.*uc);
       // Negative sections encode a returning light on a completed path.
-      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,u);
-      float d = u-(u_section<0. ? -1.-u_section : u_section);
-      float pulse = exp(-1100.*d*d);
+      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,uc);
+      float d = uc-(u_section<0. ? -1.-u_section : u_section);
+      float pulse = exp(-min(80.0, 1100.*d*d));
       light = (.22+.33*ribs+.65*rim+.58*gleam+1.05*hem+.42*drift*drift)*(.10+.90*traced)+1.75*pulse;
       white = .29*gleam+.12*hem+.44*pulse;
     } else {
       // Woven ruled surfaces: the brightest threads follow the generators.
       bool crown = u_material==5;
-      float shuttle = silk(5.*v-.5*u_time+(crown ? u : -u));
-      float weave = silk(36.*u)+.38*silk(81.*u)+shuttle;
-      float reflection = pow(.5+.5*cos(6.283185*(u+.18*v+key*.56)),8.);
-      float section = hair(1.-v)+exp(-22.*(1.-v))*silk(7.*u-u_time);
+      float uc = clamp(u, 0.0, 1.0);
+      float shuttle = silk(5.*v-.5*u_time+(crown ? uc : -uc));
+      float weave = silk(36.*uc)+.38*silk(81.*uc)+shuttle;
+      float rf = .5+.5*cos(6.283185*(uc+.18*v+key*.56));
+      float rf2 = rf*rf, rf4 = rf2*rf2;
+      float reflection = rf4*rf4;
+      float section = hair(1.-v)+exp(-22.*max(0.0, 1.-v))*silk(7.*uc-u_time);
       light = .062+.21*weave+.14*reflection+.46*tip+.29*hem+.15*rim;
       if (!crown) light += .076+.14*weave;
       light += section * (crown ? 1.2 : .94);
       white = .09*reflection+.26*section;
     }
     vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
-    vec3 col = mix(body, vec3(1.), white);
+    vec3 col = mix(body, vec3(1.), clamp(white, 0.0, 1.0));
     float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
-    o_rad = vec4(col * (light * v_alpha * depth * u_energy * u_hdrScale), 1.0);
+    vec3 rad = col * (max(light, 0.0) * max(v_alpha, 0.0) * depth * max(u_energy, 0.0) * u_hdrScale);
+    o_rad = vec4(
+      (rad.x >= 0.0 && rad.x < 65000.0 && !isnan(rad.x) && !isinf(rad.x)) ? min(rad.x, 64.0) : 0.0,
+      (rad.y >= 0.0 && rad.y < 65000.0 && !isnan(rad.y) && !isinf(rad.y)) ? min(rad.y, 64.0) : 0.0,
+      (rad.z >= 0.0 && rad.z < 65000.0 && !isnan(rad.z) && !isinf(rad.z)) ? min(rad.z, 64.0) : 0.0,
+      1.0
+    );
   }`;
 
   // Analytically anti-aliased additive HDR filament segment shader (zero jagged 1px GL_LINES!)
@@ -1676,11 +1693,11 @@ curl -s -X POST __SITE_URL__/mcp \
   layout(location = 3) in vec4 a_c1;
   uniform vec2  u_res;
   uniform float u_widthPx;
-  out vec4  v_col;
-  out vec2  v_local;
-  out float v_len;
-  out float v_halfW;
-  out float v_depth;
+  centroid out vec4  v_col;
+  centroid out vec2  v_local;
+  flat out float v_len;
+  flat out float v_halfW;
+  centroid out float v_depth;
   ${GLSL_PROJ}
   void main() {
     vec3 pr0 = projectPos(a_p0);
@@ -1707,11 +1724,11 @@ curl -s -X POST __SITE_URL__/mcp \
   }`;
   const FS_LINE_SEG = `#version 300 es
   precision highp float;
-  in vec4  v_col;
-  in vec2  v_local;
-  in float v_len;
-  in float v_halfW;
-  in float v_depth;
+  centroid in vec4  v_col;
+  centroid in vec2  v_local;
+  flat in float v_len;
+  flat in float v_halfW;
+  centroid in float v_depth;
   uniform float u_hdrScale;
   out vec4 o_rad;
   void main() {
@@ -1720,7 +1737,13 @@ curl -s -X POST __SITE_URL__/mcp \
     float cov = 1.0 - smoothstep(v_halfW - 0.55, v_halfW + 0.55, dist);
     if (cov <= 0.004) discard;
     float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
-    o_rad = vec4(v_col.rgb * (v_col.a * cov * atmo * 0.92 * u_hdrScale), 1.0);
+    vec3 rad = v_col.rgb * (max(v_col.a, 0.0) * cov * atmo * 0.92 * u_hdrScale);
+    o_rad = vec4(
+      (rad.x >= 0.0 && rad.x < 65000.0 && !isnan(rad.x) && !isinf(rad.x)) ? min(rad.x, 32.0) : 0.0,
+      (rad.y >= 0.0 && rad.y < 65000.0 && !isnan(rad.y) && !isinf(rad.y)) ? min(rad.y, 32.0) : 0.0,
+      (rad.z >= 0.0 && rad.z < 65000.0 && !isnan(rad.z) && !isinf(rad.z)) ? min(rad.z, 32.0) : 0.0,
+      1.0
+    );
   }`;
 
   // Resting crisp pinpoint particles (NO halos, NO glow unless struck by a high-register note!)
@@ -1756,7 +1779,7 @@ curl -s -X POST __SITE_URL__/mcp \
     float totalPx = suppress > 0.5 ? 0.0 : clamp(pxDiam + 2.4, 2.8, u_maxPt);
     gl_PointSize = totalPx;
     v_pxSize = totalPx;
-    gl_Position = vec4(pr.xy, 0.0, 1.0);
+    gl_Position = suppress > 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(pr.xy, 0.0, 1.0);
   }`;
   const FS_POINT = `#version 300 es
   precision highp float;
@@ -1778,15 +1801,15 @@ curl -s -X POST __SITE_URL__/mcp \
       float cov = 1.0 - smoothstep(-0.55, 0.55, dDiam);
       if (cov <= 0.004) discard;
       vec3 col = mix(v_col.rgb, vec3(0.95, 0.96, 0.98), 0.35);
-      o_rad = vec4(col * (0.62 * cov * atmo * u_hdrScale), 1.0);
+      o_rad = vec4(clamp(col * (0.62 * cov * atmo * u_hdrScale), vec3(0.0), vec3(32.0)), 1.0);
       return;
     }
     float d = length(p) - rPx;
     float cov = 1.0 - smoothstep(-0.55, 0.55, d);
     if (cov <= 0.004) discard;
     // Cap resting dot radiance cleanly below bloom threshold so unlit particles NEVER glow
-    float a = min(v_col.a, 0.85) * 0.58;
-    o_rad = vec4(v_col.rgb * (a * cov * atmo * u_hdrScale), 1.0);
+    float a = clamp(v_col.a, 0.0, 0.85) * 0.58;
+    o_rad = vec4(clamp(v_col.rgb * (a * cov * atmo * u_hdrScale), vec3(0.0), vec3(32.0)), 1.0);
   }`;
 
   // Note-ONLY emission shader: invoked EXCLUSIVELY for actively sounding high-register melody/arp vertices!
@@ -1826,14 +1849,14 @@ curl -s -X POST __SITE_URL__/mcp \
     float r = length(p) / s;
     vec2 ap = abs(p) / s;
     float maxR = (v_pxSize * 0.5) / s;
-    float edgeFade = smoothstep(maxR, maxR * 0.52, r);
+    float edgeFade = 1.0 - smoothstep(maxR * 0.52, maxR, r);
     float core = exp(-r * r * 0.56);
     float halo = exp(-r * r * 0.14) * 0.34;
     float crossGlint = (exp(-ap.y * 3.6) * exp(-ap.x * 0.42) + exp(-ap.x * 3.6) * exp(-ap.y * 0.42)) * 0.58;
     float intensity = (core * 1.35 + crossGlint + halo) * edgeFade * v_env;
     if (intensity <= 0.003) discard;
     vec3 energy = mix(v_col.rgb, vec3(1.0), clamp(0.72 * core + 0.15, 0.0, 0.92));
-    o_emit = vec4(energy * (2.55 * intensity) * u_hdrScale, 1.0);
+    o_emit = vec4(clamp(energy * (2.55 * intensity) * u_hdrScale, vec3(0.0), vec3(64.0)), 1.0);
   }`;
 
   // Analytically anti-aliased additive HDR tether ribbon connecting seed orb to sculpture
@@ -1844,8 +1867,8 @@ curl -s -X POST __SITE_URL__/mcp \
   uniform vec2  u_dst;
   uniform vec2  u_res;
   uniform float u_widthPx;
-  out float v_t;
-  out float v_across;
+  centroid out float v_t;
+  centroid out float v_across;
   vec2 bez(float s) {
     vec2 ctrl = mix(u_src, u_dst, 0.46) + vec2(0.0, 0.06);
     float u = 1.0 - s;
@@ -1869,8 +1892,8 @@ curl -s -X POST __SITE_URL__/mcp \
   }`;
   const FS_TETHER_QUAD = `#version 300 es
   precision highp float;
-  in float v_t;
-  in float v_across;
+  centroid in float v_t;
+  centroid in float v_across;
   uniform vec3  u_rgb;
   uniform float u_alpha;
   uniform float u_widthPx;
@@ -1882,7 +1905,7 @@ curl -s -X POST __SITE_URL__/mcp \
     if (cov <= 0.004) discard;
     float fade = sin(3.14159265 * clamp(v_t, 0.0, 1.0));
     float tip = smoothstep(0.0, 0.14, v_t) * (1.0 - smoothstep(0.86, 1.0, v_t));
-    o_rad = vec4(u_rgb * (u_alpha * (0.28 + 0.72 * fade * tip) * cov * u_hdrScale), 1.0);
+    o_rad = vec4(clamp(u_rgb * (max(u_alpha, 0.0) * (0.28 + 0.72 * fade * tip) * cov * u_hdrScale), vec3(0.0), vec3(32.0)), 1.0);
   }`;
 
   const VS_QUAD = `#version 300 es
@@ -1894,7 +1917,7 @@ curl -s -X POST __SITE_URL__/mcp \
     gl_Position = vec4(p, 0.0, 1.0);
   }`;
 
-  // Exact pre-glass HDR feedback trail pass (gentle DPR-calibrated diffusion + exponential persistence)
+  // Exact pre-glass HDR feedback trail pass (gentle DPR-calibrated diffusion + exponential persistence + NaN/Inf firewall)
   const FS_TRAIL = `#version 300 es
   precision highp float;
   in vec2 v_uv;
@@ -1904,20 +1927,27 @@ curl -s -X POST __SITE_URL__/mcp \
   uniform float u_dpr;
   uniform float u_decay;
   out vec4 o_rad;
+  vec3 finitePos(vec3 v) {
+    return vec3(
+      (v.x >= 0.0 && v.x < 65000.0 && !isnan(v.x) && !isinf(v.x)) ? min(v.x, 64.0) : 0.0,
+      (v.y >= 0.0 && v.y < 65000.0 && !isnan(v.y) && !isinf(v.y)) ? min(v.y, 64.0) : 0.0,
+      (v.z >= 0.0 && v.z < 65000.0 && !isnan(v.z) && !isinf(v.z)) ? min(v.z, 64.0) : 0.0
+    );
+  }
   void main() {
     vec2 px = (0.72 * u_dpr) / u_res;
     vec2 dg = px * 0.70710678;
-    vec3 p = texture(u_prev, v_uv).rgb * 0.56
-           + (texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb
-            + texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb
-            + texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb
-            + texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb) * 0.08
-           + (texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb
-            + texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb
-            + texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb
-            + texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb) * 0.03;
-    vec3 c = texture(u_curr, v_uv).rgb;
-    o_rad = vec4(p * u_decay + c * (1.0 - u_decay), 1.0);
+    vec3 p = finitePos(texture(u_prev, v_uv).rgb) * 0.56
+           + (finitePos(texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb)) * 0.08
+           + (finitePos(texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb)
+            + finitePos(texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb)) * 0.03;
+    vec3 c = finitePos(texture(u_curr, v_uv).rgb);
+    o_rad = vec4(finitePos(p * u_decay + c * (1.0 - u_decay)), 1.0);
   }`;
 
   // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active high-register note emission
@@ -1929,12 +1959,17 @@ curl -s -X POST __SITE_URL__/mcp \
   out vec4 o_rad;
   void main() {
     vec2 o = u_texel;
-    vec3 c = texture(u_src, v_uv).rgb * 4.0
+    vec3 c = (texture(u_src, v_uv).rgb * 4.0
            + texture(u_src, v_uv + vec2(-o.x, -o.y)).rgb
            + texture(u_src, v_uv + vec2( o.x, -o.y)).rgb
            + texture(u_src, v_uv + vec2(-o.x,  o.y)).rgb
-           + texture(u_src, v_uv + vec2( o.x,  o.y)).rgb;
-    o_rad = vec4(c * 0.125, 1.0);
+           + texture(u_src, v_uv + vec2( o.x,  o.y)).rgb) * 0.125;
+    o_rad = vec4(
+      (c.x >= 0.0 && c.x < 65000.0 && !isnan(c.x) && !isinf(c.x)) ? min(c.x, 64.0) : 0.0,
+      (c.y >= 0.0 && c.y < 65000.0 && !isnan(c.y) && !isinf(c.y)) ? min(c.y, 64.0) : 0.0,
+      (c.z >= 0.0 && c.z < 65000.0 && !isnan(c.z) && !isinf(c.z)) ? min(c.z, 64.0) : 0.0,
+      1.0
+    );
   }`;
 
   const FS_KAWASE_UP = `#version 300 es
@@ -1957,7 +1992,13 @@ curl -s -X POST __SITE_URL__/mcp \
               + texture(u_lo, v_uv + vec2(-o.x,  o.y)).rgb
               + texture(u_lo, v_uv + vec2( o.x,  o.y)).rgb) * 2.0) / 12.0;
     vec3 hi = texture(u_hi, v_uv).rgb;
-    o_rad = vec4(lo * u_wLo + hi * u_wHi, 1.0);
+    vec3 c = lo * u_wLo + hi * u_wHi;
+    o_rad = vec4(
+      (c.x >= 0.0 && c.x < 65000.0 && !isnan(c.x) && !isinf(c.x)) ? min(c.x, 64.0) : 0.0,
+      (c.y >= 0.0 && c.y < 65000.0 && !isnan(c.y) && !isinf(c.y)) ? min(c.y, 64.0) : 0.0,
+      (c.z >= 0.0 && c.z < 65000.0 && !isnan(c.z) && !isinf(c.z)) ? min(c.z, 64.0) : 0.0,
+      1.0
+    );
   }`;
 
   // Exact pre-glass luminous silk resolve + strict note-only sparkle bloom on #101112 plate
@@ -1975,6 +2016,14 @@ curl -s -X POST __SITE_URL__/mcp \
   uniform float u_dissolve, u_bridge;
   out vec4 o_col;
 
+  vec3 finitePos(vec3 v) {
+    return vec3(
+      (v.x >= 0.0 && v.x < 65000.0 && !isnan(v.x) && !isinf(v.x)) ? min(v.x, 64.0) : 0.0,
+      (v.y >= 0.0 && v.y < 65000.0 && !isnan(v.y) && !isinf(v.y)) ? min(v.y, 64.0) : 0.0,
+      (v.z >= 0.0 && v.z < 65000.0 && !isnan(v.z) && !isinf(v.z)) ? min(v.z, 64.0) : 0.0
+    );
+  }
+
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
@@ -1984,26 +2033,26 @@ curl -s -X POST __SITE_URL__/mcp \
   void main() {
     const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
 
-    vec3 curr = texture(u_hdr, v_uv).rgb * u_invHdrScale;
-    vec3 tr   = texture(u_trail, v_uv).rgb * u_invHdrScale;
+    vec3 curr = finitePos(texture(u_hdr, v_uv).rgb * u_invHdrScale);
+    vec3 tr   = finitePos(texture(u_trail, v_uv).rgb * u_invHdrScale);
     vec3 rad  = curr * (0.74 - 0.65 * u_bridge) + tr * 0.32;
 
     // Gentle DPR-calibrated 8-tap caustic sheen strictly above resting-particle threshold (0.68)
     vec2 p1 = (0.95 * u_dpr) / u_res;
     vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
-    vec3 h1 = max(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale - 0.68, 0.0);
-    vec3 h2 = max(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0)
-            + max(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale - 0.68, 0.0);
+    vec3 h1 = max(finitePos(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale) - 0.68, 0.0);
+    vec3 h2 = max(finitePos(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+            + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0);
     rad += (h1 * 0.022 + h2 * 0.014) * (1.0 - u_bridge);
 
     // Strictly note-triggered particle glow (zero when muted or between high-register notes)
     if (u_hasEmit > 0.5) {
-      vec3 em = (texture(u_emit, v_uv).rgb + texture(u_bloom, v_uv).rgb * 0.46) * u_invHdrScale;
+      vec3 em = (finitePos(texture(u_emit, v_uv).rgb) + finitePos(texture(u_bloom, v_uv).rgb) * 0.46) * u_invHdrScale;
       rad += em * (1.0 - u_bridge);
     }
 
@@ -2192,9 +2241,9 @@ curl -s -X POST __SITE_URL__/mcp \
   G.resize = function () {
     const r = glCanvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    // Full native Retina / 4K resolution (up to 3840px) for razor-sharp square & fullscreen playback
-    const maxDim = Math.min(MAX_TEX_DIM, 3840);
-    const targetDpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.25, 2), 3);
+    // Full native Retina resolution (up to 3072px) paired with 4x MSAA for razor-sharp square & fullscreen playback
+    const maxDim = Math.min(MAX_TEX_DIM, 3072);
+    const targetDpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5);
     const w = Math.max(2, Math.min(maxDim, Math.round(r.width * targetDpr)));
     const h = Math.max(2, Math.min(maxDim, Math.round(r.height * targetDpr)));
     G.dpr = w / r.width; G.cssW = r.width; G.cssH = r.height;
