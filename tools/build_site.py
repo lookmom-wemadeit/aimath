@@ -517,7 +517,39 @@ def main():
     with open(os.path.join(out_dir, 'THIRD-PARTY-NOTICES.txt'), 'w', encoding='utf-8') as f:
         f.write(NOTICES)
 
-    file_count = len(STATIC_FILES) + 2
+    not_found_html = (
+        '<!doctype html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<title>Not found · What AI Math Looks Like</title>\n'
+        '<meta name="robots" content="noindex">\n'
+        '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n'
+        '<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">\n'
+        '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n'
+        '<style>\n'
+        'html{background:#101112;color:#c2c4c2;-webkit-text-size-adjust:100%}\n'
+        'body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 56px;font:15px/1.6 Menlo,Consolas,"DejaVu Sans Mono",ui-monospace,monospace}\n'
+        '.e{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a0a0a9}\n'
+        'h1{margin:18px 0 12px;font-weight:700;font-size:clamp(32px,7vw,72px);line-height:1;letter-spacing:-.04em;color:#eeeae4}\n'
+        'a{color:#eeeae4;text-underline-offset:5px}\n'
+        'a:hover{color:#ffffff}\n'
+        'a:focus-visible{outline:2px solid #ffffff;outline-offset:6px}\n'
+        '@media(max-width:640px){body{padding:0 18px}}\n'
+        '</style>\n'
+        '</head>\n'
+        '<body>\n'
+        '<p class="e">404</p>\n'
+        '<h1>Nothing here.</h1>\n'
+        '<p><a href="/">What AI Math Looks Like</a></p>\n'
+        '</body>\n'
+        '</html>\n'
+    )
+    with open(os.path.join(out_dir, '404.html'), 'w', encoding='utf-8') as f:
+        f.write(not_found_html)
+
+    file_count = len(STATIC_FILES) + 3
     if plates:
         os.makedirs(os.path.join(out_dir, 'papers'), exist_ok=True)
         api_dir = os.path.join(out_dir, 'api')
