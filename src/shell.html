@@ -1,0 +1,3899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What AI Math Looks Like</title>
+<meta name="description" content="Thirteen chronological interactive WebGL2 and Web Audio mathematical plates (2022–2026) studying published AI math breakthroughs from Google DeepMind, Anthropic, and OpenAI.">
+<link rel="canonical" href="__SITE_URL__/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What AI Math Looks Like">
+<meta property="og:title" content="What AI Math Looks Like">
+<meta property="og:description" content="Thirteen chronological interactive WebGL2 and Web Audio mathematical plates (2022–2026) across Google DeepMind, Anthropic, and OpenAI.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/social-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What AI Math Looks Like: chronological interactive volumetric optical-silk mathematical plates with live drafting commentary and harmonic synthesis.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What AI Math Looks Like">
+<meta name="twitter:description" content="Thirteen chronological interactive WebGL2 and Web Audio mathematical plates (2022–2026) across Google DeepMind, Anthropic, and OpenAI.">
+<meta name="twitter:image" content="__SITE_URL__/social-card.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  /* Strictly monochrome chrome outside the viewfinder; optical glass colors live in #stage */
+  --bg:#101112;
+  --n15:#1F1F1F;
+  --n35:#555555;
+  --n5:#7A7A7A;
+  --n65:#A0A0A9;
+  --n8:#D1D1D1;
+  --n9:#FFFFFF;
+  --ink:#eeeae4;
+  --body:var(--n8);
+  --muted:var(--n65);
+  --active:var(--n9);
+  --rule:#303234;
+  --hair:#4a4648;
+  --mono:Menlo,Consolas,'DejaVu Sans Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{
+  height:100dvh;
+  overflow:clip;
+  background:var(--bg);
+  color:var(--body);
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  height:100dvh;
+  overflow:clip;
+  background:var(--bg);
+  font:11px/1.5 var(--mono);
+  font-variant-ligatures:none;
+}
+h1,h2,h3,h4,button,input,code,pre,kbd,samp,b,strong{font:inherit}
+.mono{text-transform:uppercase;color:var(--muted)}
+a{color:var(--ink);text-underline-offset:5px}
+a:hover{color:var(--active)}
+:focus-visible{outline:2px solid var(--active);outline-offset:6px}
+
+/* Centered single-column optical bench */
+.wrap{
+  height:100%;
+  padding-inline:32px;
+  display:grid;
+  place-items:center;
+}
+.instrument{
+  --size:min(100%,calc(100dvh - 246px));
+  width:var(--size);
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.intro{
+  z-index:2;
+  display:block;
+  padding:0 0 4px;
+}
+
+/* Horizontal chronological timeline below heading: hairline + 13 dots at rest */
+.plate-index{
+  position:relative;
+  z-index:5;
+  width:100%;
+  padding:4px 0 8px;
+}
+.idx-list{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  list-style:none;
+  margin:0;
+  padding:0;
+  width:100%;
+}
+.idx-list::before{
+  content:'';
+  position:absolute;
+  left:4px;
+  right:4px;
+  top:50%;
+  height:1px;
+  background:var(--rule);
+  pointer-events:none;
+}
+.idx-item{
+  position:relative;
+  flex:none;
+}
+.idx-row{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  margin:0 -6px;
+  text-decoration:none;
+  color:var(--n5);
+  touch-action:manipulation;
+}
+.idx-item:first-child .idx-row{margin-left:-6px}
+.idx-item:last-child .idx-row{margin-right:-6px}
+.idx-row:focus-visible{outline:1px solid var(--active);outline-offset:1px}
+.idx-dot{
+  position:relative;
+  z-index:1;
+  width:9px;
+  height:9px;
+  display:grid;
+  place-items:center;
+}
+.idx-dot::before{
+  content:'';
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--bg);
+  border:1px solid var(--n35);
+}
+.idx-row:hover .idx-dot::before{border-color:var(--muted)}
+.idx-row[aria-current="location"] .idx-dot::before{
+  width:7px;
+  height:7px;
+  background:var(--active);
+  border-color:var(--active);
+}
+.idx-date{
+  white-space:nowrap;
+  color:var(--muted);
+}
+.idx-paper{
+  white-space:normal;
+  overflow-wrap:break-word;
+  color:var(--ink);
+}
+.intro-mobile-bar{
+  display:none;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:2px;
+}
+.idx-trigger{
+  min-height:44px;
+  padding:0 2px;
+  background:transparent;
+  border:0;
+  color:var(--ink);
+  text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.idx-trigger:hover{color:var(--active)}
+.intro-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  width:100%;
+  gap:12px;
+}
+.intro h1{
+  margin:0;
+  min-width:0;
+  color:var(--ink);
+}
+.plate-papers{
+  margin:3px 0 0;
+  color:var(--body);
+  line-height:1.45;
+  overflow-wrap:break-word;
+}
+.plate-link{
+  color:inherit;
+  text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.plate-link::after{
+  content:' \2197';
+  color:var(--muted);
+}
+.plate-link:hover,.plate-link:focus-visible{
+  color:var(--active);
+  border-bottom-color:var(--active);
+}
+.plate-link:hover::after,.plate-link:focus-visible::after{color:var(--active)}
+.plate-nav{
+  flex:none;
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+.nav-btn{
+  min-width:24px;
+  height:24px;
+  padding:0 4px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  color:var(--muted);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.plate-nav .nav-btn:last-child{padding-right:0;text-align:right}
+.nav-btn:hover{color:var(--active)}
+#plateCounter{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+.plate-meta{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:0 12px;
+  margin-top:3px;
+  text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+  color:var(--muted);
+}
+.meta-lab{color:var(--ink)}
+.meta-sys{text-transform:none;color:var(--muted)}
+.meta-sep{color:var(--hair)}
+
+.page{margin-top:0}
+.viewer{
+  --stage-width:100%;
+  --rule-gap:6px;
+}
+
+/* Square 1:1 stage stacking WebGL2 silk (#gl) and crisp 2D datum overlay (#cv) */
+.stage{
+  position:relative;
+  width:var(--stage-width);
+  margin-inline:auto;
+  aspect-ratio:1/1;
+  background:var(--bg);
+}
+.stage.s3d #gl{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  display:block;
+  background:var(--bg);
+}
+.stage.s3d #cv{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:block;
+  background:transparent;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+.stage.s3d #cv:active{cursor:grabbing}
+.stage.s3d #cv.mark-hot{cursor:pointer}
+
+.play-icon{
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-linejoin:round;
+  stroke-width:1.5;
+}
+.start,#playBtn{color:var(--n9);outline-color:currentColor}
+.start{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  min-width:260px;
+  max-width:calc(100% - 32px);
+  padding:28px 34px 24px;
+  background:var(--bg);
+  border:0;
+  border-radius:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.start[hidden]{display:none}
+.start .play-icon{width:34px;height:34px;color:var(--n9)}
+.start-s{
+  color:var(--muted);
+  white-space:nowrap;
+  pointer-events:none;
+}
+.start:hover .start-s{color:var(--ink)}
+.start.mini{
+  min-width:0;
+  width:64px;
+  height:64px;
+  padding:0;
+  gap:0;
+}
+.start.mini .play-icon{width:28px;height:28px}
+.start.mini .start-s{display:none}
+#cv:active~.start.mini{opacity:0;pointer-events:none}
+
+/* Live formula & tape strip beneath the stage floor */
+.rstrip{
+  position:relative;
+  margin-top:4px;
+  color:var(--muted);
+  text-align:left;
+}
+.rstrip + .rule-wrap{margin-top:var(--rule-gap)}
+.rs-p{
+  min-height:1.5em;
+  overflow-x:auto;
+  scrollbar-width:none;
+  white-space:pre;
+}
+.rs-p::-webkit-scrollbar{display:none}
+.rs-t{display:flex}
+.rs-a{flex:none;width:3ch;color:var(--muted)}
+.rs-w{
+  position:relative;
+  flex:1;
+  min-width:0;
+  height:1.5em;
+  overflow:hidden;
+}
+.rs-tape{
+  position:absolute;
+  left:0;
+  top:0;
+  white-space:pre;
+}
+.rs-tape span:first-child{opacity:.42}
+.rs-tape .rs-c{color:var(--active)}
+.rs-tape span:last-child{opacity:.9}
+.rs-m{
+  position:absolute;
+  left:0;
+  top:1px;
+  bottom:1px;
+  border-left:1px solid var(--active);
+  opacity:.85;
+}
+
+/* Minimal borderless hairline playbar & parameter scrubber */
+.rule-wrap{
+  position:relative;
+  margin-top:8px;
+  container-type:inline-size;
+}
+.pb{
+  display:flex;
+  align-items:stretch;
+  gap:10px;
+  height:28px;
+}
+.pb .rule{flex:1;min-width:0}
+.pb-b{
+  flex:none;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  width:18px;
+  padding:3px 0 0;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.pb-b:hover{color:var(--active)}
+.pb-b .play-icon{width:13px;height:13px}
+.pb-b:focus-visible,.rule:focus-visible{outline:1px solid var(--active);outline-offset:2px}
+#playBtn[aria-pressed="true"] .play-icon{display:none}
+#playBtn[aria-pressed="true"]::before{
+  content:'';
+  margin-top:1px;
+  width:4px;
+  height:10px;
+  border-inline:1.5px solid currentColor;
+}
+.rule{
+  position:relative;
+  border:0;
+  cursor:ew-resize;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.rule::before{
+  content:'';
+  position:absolute;
+  left:0;
+  right:0;
+  top:9px;
+  height:1px;
+  background:var(--rule);
+  pointer-events:none;
+}
+.ticks,.detents{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.tk{
+  position:absolute;
+  top:14px;
+  padding:0;
+  border:0;
+  color:var(--n5);
+  line-height:1.15;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.tk::before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:-7px;
+  height:5px;
+  border-left:1px solid var(--rule);
+}
+.tk.major::before{
+  top:-8px;
+  height:7px;
+  border-left-color:var(--hair);
+}
+.tk.end{
+  transform:translateX(-100%);
+}
+.tk.end::before{
+  left:auto;
+  right:0;
+}
+.tk.on{color:var(--ink)}
+.dt{
+  position:absolute;
+  top:7px;
+  height:5px;
+  border-left:1px solid var(--n35);
+}
+.playhead{
+  position:absolute;
+  top:4px;
+  height:11px;
+  left:0;
+  width:0;
+  border-left:1.5px solid var(--active);
+  transform:translateX(-0.75px);
+  pointer-events:none;
+}
+
+/* Bottom extras bar: Notes (left), active coordinate (center), Sound (right) */
+.extras{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:28px;
+  margin-top:2px;
+  container-type:inline-size;
+  color:var(--muted);
+}
+#coordName{
+  position:absolute;
+  inset-inline:0;
+  margin-inline:auto;
+  max-width:calc(100% - 22ch);
+  width:fit-content;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  padding:4px 0;
+  text-align:center;
+  color:var(--body);
+  pointer-events:none;
+}
+.notes-btn,.rm-b{
+  flex:none;
+  text-transform:uppercase;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:4px 0;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.notes-btn:hover,.rm-b:hover{color:var(--active)}
+.rm-b[aria-pressed="true"]{color:var(--active)}
+.rm-b[aria-pressed="false"]{color:var(--muted)}
+
+/* Full-viewport flat #101112 Notes reading layer (never expands document height) */
+.sheet{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.sheet[hidden]{display:none}
+.sheet-head{
+  flex:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  height:56px;
+  padding:0 24px;
+  border-bottom:1px solid var(--rule);
+}
+.sheet-title{
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.sheet-close{
+  min-width:44px;
+  height:44px;
+  padding:0 8px;
+  background:transparent;
+  border:0;
+  color:var(--ink);
+  text-transform:uppercase;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.sheet-close:hover{color:var(--active)}
+.sheet-body{
+  flex:1;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:20px 24px 36px;
+}
+.sheet-inner{
+  max-width:680px;
+  margin-inline:auto;
+}
+.sheet-inner p{margin:8px 0;text-wrap:pretty;color:var(--body);line-height:1.6}
+.notes-lead{color:var(--ink)!important;margin:0 0 12px!important}
+.sheet-inner .mono{margin:3px 0;color:var(--muted)}
+.tg-rules{
+  margin-top:14px;
+  border-top:1px solid var(--rule);
+  padding-top:12px;
+  min-width:0;
+}
+.swatch-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  margin:12px 0 6px;
+  color:var(--muted);
+}
+.sw{white-space:nowrap}
+
+/* Mobile index sheet list */
+.sheet-idx-list{
+  position:relative;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+.sheet-idx-item{position:relative}
+.sheet-idx-item::before{
+  content:'';
+  position:absolute;
+  left:4px;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:var(--rule);
+  pointer-events:none;
+}
+.sheet-idx-item:first-child::before{top:16px}
+.sheet-idx-item:last-child::before{bottom:calc(100% - 16px)}
+.sheet-idx-row{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  min-height:48px;
+  padding:8px 0;
+  text-decoration:none;
+  font-variant-numeric:tabular-nums;
+}
+.sheet-idx-row:focus-visible{outline:1px solid var(--hair);outline-offset:-1px}
+.sheet-idx-row .idx-dot{flex:none;margin-top:4px}
+.sheet-idx-row[aria-current="location"] .idx-dot::before{
+  width:7px;
+  height:7px;
+  background:var(--active);
+  border-color:var(--active);
+}
+.sheet-idx-text{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  line-height:1.35;
+}
+
+/* Mobile < 1000px (target 390×844): single column + horizontal dot rail + optional full-screen Index sheet */
+@media (max-width:999px){
+  .wrap{
+    padding:max(8px,env(safe-area-inset-top)) 18px max(8px,env(safe-area-inset-bottom));
+  }
+  .instrument{
+    --size:min(100%,calc(100dvh - 300px));
+    width:var(--size);
+  }
+  .intro{padding:0 0 4px}
+  .intro-mobile-bar{display:flex}
+  .intro-top .plate-nav{display:none}
+  .nav-btn{min-width:44px;height:44px;padding:0}
+  #dualSep{display:none}
+  #plateLink2:not([hidden]){display:block;margin-top:1px}
+  .plate-meta{gap:2px 12px;margin-top:3px}
+  .plate-index{padding:2px 0 6px}
+  .idx-row{width:24px;height:28px;margin:0 -8px}
+  .start{min-width:206px;padding:18px 22px 16px;gap:10px}
+  .start .play-icon{width:28px;height:28px}
+  .pb{height:36px}
+  .pb-b{width:28px;padding-top:7px}
+  .rule::before{top:13px}
+  .tk{top:19px}
+  .dt{top:11px}
+  .playhead{top:8px}
+  .extras{min-height:40px;margin-top:0}
+  .notes-btn,.rm-b{min-height:40px;display:inline-flex;align-items:center}
+  .sheet-head{padding:0 18px}
+  .sheet-body{padding:16px 18px 28px}
+}
+
+@media (pointer:coarse){
+  .pb{height:36px}
+  .pb-b{width:28px;padding-top:7px}
+  .rule::before{top:13px}
+  .tk{top:19px}
+  .dt{top:11px}
+  .playhead{top:8px}
+}
+@container (max-width:460px){
+  .notes-btn span{display:none}
+}
+@container (max-width:340px){
+  #coordName{inset-inline:8ch 10ch}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="appWrap">
+
+  <div class="instrument">
+    <header class="intro">
+      <div class="intro-mobile-bar">
+        <button id="indexBtn" type="button" class="idx-trigger" aria-expanded="false" aria-controls="indexOverlay">INDEX 01 / 13 ↗</button>
+        <nav class="plate-nav mono" aria-label="Plates">
+          <button id="prevPlateMob" type="button" class="nav-btn" aria-label="Previous plate">←</button>
+          <button id="nextPlateMob" type="button" class="nav-btn" aria-label="Next plate">→</button>
+        </nav>
+      </div>
+      <div class="intro-top">
+        <h1 id="plateTitle">Forty-Seven Products</h1>
+        <nav class="plate-nav mono" aria-label="Plates">
+          <button id="prevPlate" type="button" class="nav-btn" aria-label="Previous plate" title="Previous plate (←)">←</button>
+          <span id="plateCounter" aria-live="polite">01 / 13</span>
+          <button id="nextPlate" type="button" class="nav-btn" aria-label="Next plate" title="Next plate (→)">→</button>
+        </nav>
+      </div>
+      <p id="platePapers" class="plate-papers">
+        <a id="plateLink" class="plate-link" href="https://www.nature.com/articles/s41586-022-05172-4" target="_blank" rel="noopener">Discovering faster matrix multiplication algorithms with reinforcement learning</a><span id="dualSep" class="meta-sep" hidden> · </span><a id="plateLink2" class="plate-link" href="#" target="_blank" rel="noopener" hidden></a>
+      </p>
+      <div id="plateMeta" class="plate-meta">
+        <span><span id="metaDate">2022-10-05</span> <span class="meta-sep">·</span> <span id="metaLab" class="meta-lab">DEEPMIND</span></span>
+        <span id="metaSys" class="meta-sys">AlphaTensor</span>
+      </div>
+    </header>
+
+    <nav id="plateIndex" class="plate-index" aria-label="Chronological plates">
+      <ol id="plateIndexList" class="idx-list"></ol>
+    </nav>
+
+    <main class="page">
+      <div class="viewer" id="viewer">
+
+        <section class="stage s3d" id="stage" aria-label="Plate">
+          <canvas id="gl" width="1024" height="1024" aria-hidden="true"></canvas>
+          <canvas id="cv" width="1024" height="1024"></canvas>
+          <button id="startBtn" type="button" class="start" aria-label="Play the thirteen plates with sound">
+            <span class="start-s"><span>WITH SOUND · </span><span id="startSummary">13 PLATES · 165s</span></span>
+          </button>
+        </section>
+
+        <section class="rstrip" id="ruleStrip" aria-label="Active plate equation">
+          <div class="rs-p" id="rsHead"></div>
+          <div class="rs-p" id="rsProd"></div>
+          <div class="rs-t">
+            <span class="rs-a">-&gt;</span>
+            <div class="rs-w">
+              <span class="rs-tape" id="rsTape"><span></span><span class="rs-c"></span><span></span></span>
+              <span class="rs-m" id="rsMark"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="rule-wrap" aria-label="Plate parameter and playback">
+          <div class="pb">
+            <button id="playBtn" type="button" class="pb-b" aria-pressed="false" aria-label="Play or pause" title="Play or pause (Space)">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M6 3 21 12 6 21Z"/></svg>
+            </button>
+            <div class="rule" id="rule" role="slider" aria-label="Plate parameter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" tabindex="0">
+              <div class="ticks" id="ticks"></div>
+              <div class="detents" id="detents"></div>
+              <div class="playhead" id="playhead"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="extras">
+          <button id="notesBtn" type="button" class="notes-btn mono" aria-expanded="false" aria-controls="notesOverlay">Notes<span> &amp; math</span></button>
+          <span id="coordName" aria-live="polite" aria-atomic="true"></span>
+          <button id="soundBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle harmonic sound (S)">SOUND OFF</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+</div>
+
+<section id="indexOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="indexHeading" hidden>
+  <div class="sheet-head">
+    <h2 id="indexHeading" class="sheet-title">2022 — 2026</h2>
+    <button id="closeIndexBtn" type="button" class="sheet-close" aria-label="Close index">CLOSE ×</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-inner">
+      <ol id="indexSheetList" class="sheet-idx-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="notesOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="notesHeading" hidden>
+  <div class="sheet-head">
+    <h2 id="notesHeading" class="sheet-title">Notes &amp; Math</h2>
+    <button id="closeNotesBtn" type="button" class="sheet-close" aria-label="Close notes">← BACK</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-inner">
+      <div class="mono">← → plates · Space play/pause · S sound · R reset · drag the stage to turn it</div>
+      <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Index: wheel or ← →</div>
+
+      <section class="tg-rules" aria-label="Mathematical notes">
+        <p id="notesLead" class="notes-lead"></p>
+        <div id="plateNotes"></div>
+
+        <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
+        <p id="suiteNotesLine">The thirteen plates play in a 165-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.</p>
+        <p>Sound: three mathematically derived registers — balanced low-end foundation (ten harmonics of <em>110 Hz</em> plus plate voices, RMS-leveled across all thirteen plates with 55–110 Hz gently trimmed), a plate-specific three-voice midrange chord pad (220–560 Hz, exact octave folds of each plate’s strongest active partials, up to 0.034 per voice), and a four-voice high-register particle arpeggiator (780–2650 Hz, up to 0.048 per pluck) with subtle stereo glass-hall diffusion (2.1 s, never fed by bass). Each plate has its own mathematical sound design (harmonic Fourier series, decaying FM index, overtone ratio, midrange timbre, and melodic walk derived from that paper’s structure: dyadic F₂ tines, ternary F₃ marimba, zonal S¹⁰ crystal bell, 3-braid silk string, Jacobian octave fold, Gaussian flute, 5-torsion bar, nilpotent εʲ chain, antipodal gluing bell, Dirichlet chime, prime-fifth bell, 1/k! Taylor celesta, and tensor rank mallet). Each arpeggio note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live in stereo with the particle’s horizontal side and motion. These mappings are listening choices, not claims by the papers. For steady tonal weights A at frequencies f, L1 norm is bounded to 0.72 before the 0.42 master ceiling (air ≤ 0.06, bells ≤ 0.035). Pan p splits a signal (1−p)/2 left and (1+p)/2 right, and audio suspends automatically when the page is backgrounded.</p>
+        <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
+        <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
+
+        <div class="swatch-row mono" aria-label="Optical palette">
+          <span class="sw">CANDY PINK #FF4FA8</span>
+          <span class="sw">FLOSS #FFB3D4</span>
+          <span class="sw">CANDY MINT #2BE8C9</span>
+          <span class="sw">FOAM #A8F3DE</span>
+          <span class="sw">SKY #45CBFF</span>
+          <span class="sw">ICE #B5E6FF</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     0. Shared namespace, palette & constants
+     ========================================================================= */
+  const P = {};
+  const PI = Math.PI;
+  const TAU = Math.PI * 2;
+  const F0 = 110.0;
+  // Master ceiling calibrated for rich, present playback (~-18 LUFS live with stereo space)
+  // while leaving clean peak headroom above the 0..1s linear analytic verification bus.
+  const MASTER_CEIL = 0.42;
+
+  const MANIFEST = [
+    'alphatensor', 'funsearch', 'alphaevolve', 'cycles', 'jacobian',
+    'kakeya', 'cohenlenstra', 'isp', 'exotic4',
+    'riemann', 'abc', 'schanuel', 'tensors'
+  ];
+
+  /* Growable line-segment builder (LINES mode; x y z r g b a). */
+  function LineBuf(cap) { this.a = new Float32Array(Math.max(16, cap) * 7); this.n = 0; }
+  LineBuf.prototype.clear = function () { this.n = 0; };
+  LineBuf.prototype.seg = function (x0, y0, z0, x1, y1, z1, c, al) {
+    if ((this.n + 2) * 7 > this.a.length) {
+      const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b;
+    }
+    const a = this.a; let o = this.n * 7;
+    a[o++] = x0; a[o++] = y0; a[o++] = z0; a[o++] = c[0]; a[o++] = c[1]; a[o++] = c[2]; a[o++] = al;
+    a[o++] = x1; a[o++] = y1; a[o++] = z1; a[o++] = c[0]; a[o++] = c[1]; a[o++] = c[2]; a[o] = al;
+    this.n += 2;
+  };
+
+  /* Growable point-sprite builder (POINTS mode; x y z r g b a size). */
+  function PtBuf(cap) { this.a = new Float32Array(Math.max(16, cap) * 8); this.n = 0; }
+  PtBuf.prototype.clear = function () { this.n = 0; };
+  PtBuf.prototype.add = function (x, y, z, c, al, sz) {
+    if ((this.n + 1) * 8 > this.a.length) {
+      const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b;
+    }
+    const a = this.a; let o = this.n * 8;
+    a[o++] = x; a[o++] = y; a[o++] = z;
+    a[o++] = c[0]; a[o++] = c[1]; a[o++] = c[2]; a[o++] = al; a[o] = sz;
+    this.n++;
+  };
+
+  P.COLORS = {
+    sky:   [0.271, 0.796, 1.0],
+    pink:  [1.0, 0.310, 0.659],
+    mint:  [0.169, 0.910, 0.788],
+    ice:   [0.710, 0.902, 1.0],
+    floss: [1.0, 0.702, 0.831],
+    foam:  [0.659, 0.953, 0.871],
+    white: [1, 1, 1]
+  };
+  P.CSS_COLORS = { sky: '#45CBFF', pink: '#FF4FA8', mint: '#2BE8C9', ice: '#B5E6FF', floss: '#FFB3D4', foam: '#A8F3DE' };
+  P.REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  P.isNarrow = () => window.innerWidth <= 640;
+  P.F0 = F0;
+  P.MASTER_CEIL = MASTER_CEIL;
+  P.WALL_X0 = 0.08;
+  P.WALL_X1 = 0.92;
+  // Leave room for the whole seed below a full-scale mobile trough.
+  P.WALL_Y = .888;
+  P.WALL_Y_NDC = 1 - 2*P.WALL_Y;
+  P.PLATES = [];
+  P.registerPlate = (def) => { P.PLATES.push(def); };
+
+  const sm = (t) => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
+  const mix = (a, b, u) => u === 1 ? b : a + (b - a) * u;
+
+  const DEG = Math.PI / 180;
+  // Integral of a compact velocity pulse (1-x²)³, area 32/35. Evaluate
+  // from the nearer end so that a stopped parameter lands exactly on its mark.
+  function sweep(x) {
+    if (x <= -1) return 0;
+    if (x >= 1) return 1;
+    const u = .5*(1-Math.abs(x));
+    const tail = u*u*u*u*(35-u*(84-u*(70-20*u)));
+    return x < 0 ? tail : 1-tail;
+  }
+  const rush = (t, hit, width) => sweep((t-hit)/width);
+  const bank = (t, hit, width) => {
+    const x = (t-hit)/width;
+    return Math.abs(x) < 1 ? (1-x*x)**3 : 0;
+  };
+
+  // Each [hit, travel] spends `travel` seconds of rail distance on one
+  // whip. Their sum is one reel. Integrate across the splice too: frame
+  // zero is already moving, and the last frame has the same velocity.
+  function makeFilm(S, duration, second, third, titles, controls,
+                    yaw0, turns, slow, fast, beats, score) {
+    const blendTime = 1.25, gain = (1-slow)*35/(32*(fast-slow));
+    let t = 0, handoff = 0, phase = 0, rate = 0;
+    let offset = 0;
+    for (const [hit,travel] of beats) {
+      const w = gain*travel;
+      offset += travel*(rush(0,hit,w)+rush(duration,hit,w)-1);
+    }
+    function shoot() {
+      let distance = -offset, impulse = 0;
+      for (const [hit,travel] of beats) {
+        const w = gain*travel;
+        const wrap = Math.round((t-hit)/duration);
+        const x = (t-hit-wrap*duration)/w;
+        distance += travel*(sweep(x)+wrap);
+        if (Math.abs(x) < 1) impulse += (1-x*x)**3;
+      }
+      phase = (slow*t + (1-slow)*distance)/duration;
+      rate = slow + (fast-slow)*impulse;
+      S.yaw = yaw0*DEG + turns*TAU*phase;
+      score(t);
+    }
+    const from = {};
+    const act = () => t < second ? 1 : t < third ? 2 : 3;
+    const crest = (second + third)/2;
+    return {
+      duration,
+      get time() { return t; },
+      get phrase() {
+        return .72 + .28*sm(t < crest ? t/crest : (duration-t)/(duration-crest));
+      },
+      get act() { return act(); },
+      get title() { return titles[act() - 1]; },
+      get progress() { return phase; },
+      get lens() { return S.lens; },
+      get energy() { return S.energy; },
+      get trail() { return P.REDUCED_MOTION ? 0 : 1.21*(.135 + .085*(rate-slow)/(fast-slow)); },
+      metrics() {
+        const yaw = S.yaw + S.userYaw, pitch = S.pitch + S.userPitch;
+        return { act: act(), filmT: t, duration, orbitPhi: Math.atan2(Math.sin(yaw), Math.cos(yaw)),
+          pitch, scale: S.view.scale, filmDur: duration, filmRate: rate, camScale: S.view.scale,
+          camYaw: yaw, camPitch: pitch, camRoll: S.roll, perspective: G.perspective, trailTau: this.trail };
+      },
+      reset() { this.seek(0); },
+      seek(seconds) {
+        t = seconds % duration;
+        if (t < 0) t += duration;
+        handoff = S.userYaw = S.userPitch = 0;
+        shoot();
+      },
+      // Keep the shot on its mark while scrubbing. On release, ease from
+      // the exact pose under the pointer into the moving score, never a cut.
+      take() {
+        for (const key of controls) from[key] = S[key];
+        from.yaw = Math.atan2(Math.sin(S.userYaw), Math.cos(S.userYaw));
+        from.pitch = S.userPitch;
+        handoff = blendTime;
+      },
+      step(dt, playing) {
+        if (!playing || !dt) return 0;
+        // Feather the first quarter second back into a moving whip.
+        const advance = handoff ? dt*sm((blendTime-handoff+.5*dt)/.25) : dt;
+        t += advance;
+        const wraps = Math.floor(t/duration);
+        t -= wraps*duration;
+        shoot();
+        if (handoff > 0) {
+          handoff = Math.max(0, handoff - dt);
+          const weight = sm(handoff / blendTime);
+          S.userYaw = from.yaw * weight;
+          S.userPitch = from.pitch * weight;
+          for (const key of controls) S[key] = mix(S[key], from[key], weight);
+        }
+        return wraps;
+      }
+    };
+  }
+  const $ = (id) => document.getElementById(id);
+
+  const glCanvas = $('gl');
+  const cvCanvas = $('cv');
+  const ctx2d = cvCanvas.getContext('2d');
+  const gl = glCanvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance'
+  });
+
+  if (!gl) {
+    $('rsHead').textContent = 'WEBGL2 IS REQUIRED FOR THESE PLATES.';
+    window.__plates = { error: 'webgl2-unavailable' };
+    return;
+  }
+
+  /* =========================================================================
+     1. Pure-additive HDR WebGL2 optical silk engine (P.gfx)
+     ========================================================================= */
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'Shader compile error');
+    return s;
+  }
+  function createProgram(vsSrc, fsSrc, uniformNames) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    const u = {};
+    for (const n of uniformNames) u[n] = gl.getUniformLocation(p, n);
+    return { p, u };
+  }
+
+  const extFloat = gl.getExtension('EXT_color_buffer_float');
+  let useFloatFBO = false;
+  if (extFloat) {
+    const tt = gl.createTexture();
+    const tf = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tt);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 4, 4, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tf);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tt, 0);
+    useFloatFBO = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(tf);
+    gl.deleteTexture(tt);
+  }
+  const HDR_SCALE = useFloatFBO ? 1.0 : 0.22;
+  const MAX_TEX_DIM = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, 4096);
+  const PT_RANGE = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64];
+  const MAX_PT_SIZE = Math.max(16, Math.min(PT_RANGE[1] || 64, 256));
+
+  // Shared projection, identical to P.gfx.project3D
+  const GLSL_PROJ = `
+  uniform mat3  u_rot;
+  uniform vec3  u_center;
+  uniform float u_scale;
+  uniform vec2  u_cNdc;
+  uniform float u_perspective;
+  vec3 projectPos(vec3 pos) {
+    vec3 p = u_rot * ((pos - u_center) * u_scale);
+    float denom = max(0.25, 1.0 - p.z * u_perspective);
+    return vec3(p.xy / denom + u_cNdc, p.z);
+  }`;
+
+  const VS_SILK = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3  a_pos;
+  layout(location = 1) in vec3  a_tU;
+  layout(location = 2) in vec3  a_tV;
+  layout(location = 3) in vec2  a_uv;
+  layout(location = 4) in float a_alpha;
+  layout(location = 5) in float a_role;
+  out vec2 v_uv;
+  out vec3 v_normal;
+  out float v_face;
+  out float v_depth;
+  out float v_alpha;
+  flat out float v_role;
+  ${GLSL_PROJ}
+  void main() {
+    vec3 p = u_rot * ((a_pos - u_center) * u_scale);
+    vec3 n = u_rot * cross(a_tU, a_tV);
+    v_normal = n;
+    v_face = dot(n, normalize(vec3(0.,0.,1.) - u_perspective*p));
+    v_uv = a_uv;
+    v_depth = p.z;
+    v_alpha = a_alpha;
+    v_role = a_role;
+    gl_Position = vec4(p.xy / (1.0 - p.z*u_perspective) + u_cNdc, 0., 1.);
+  }`;
+
+  const MATERIAL = { glass:0, cone:1, sphere:2, tube:3, petal:4, crown:5, sail:6 };
+  const FS_SILK = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  in vec3 v_normal;
+  in float v_face;
+  in float v_depth;
+  in float v_alpha;
+  flat in float v_role;
+  uniform float u_time;
+  uniform float u_energy;
+  uniform int u_material;
+  uniform float u_section;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
+
+  // Filter the fibres before they become subpixel. Never divide by projected area:
+  // a plane seen edge-on should resolve to a thread, not a white polygon.
+  float silk(float turns) {
+    float f = 0.5 + 0.5*cos(6.2831853*turns);
+    return f*f*f*f * (1. - smoothstep(.16,.66,fwidth(turns)));
+  }
+  float hair(float d) {
+    return 1. - smoothstep(0., max(.0001,1.25*fwidth(d)),abs(d));
+  }
+  void main() {
+    float u = v_uv.x, v = v_uv.y;
+    vec3 sky   = vec3(0.271, 0.796, 1.000); // #45CBFF
+    vec3 pink  = vec3(1.000, 0.310, 0.659); // #FF4FA8
+    vec3 mint  = vec3(0.169, 0.910, 0.788); // #2BE8C9
+    vec3 ice   = vec3(0.710, 0.902, 1.000); // #B5E6FF
+    vec3 floss = vec3(1.000, 0.702, 0.831); // #FFB3D4
+    vec3 foam  = vec3(0.659, 0.953, 0.871); // #A8F3DE
+    int role = int(v_role + .5);
+    vec3 dye  = role==1 ? pink  : role==2 ? mint : role==4 ? ice : role==5 ? floss : sky;
+    vec3 tint = role==1 ? floss : role==2 ? foam : role==4 ? vec3(0.90, 0.96, 1.0) : role==5 ? vec3(1.0, 0.89, 0.94) : ice;
+    float grazing = 1.-min(1.,abs(v_face));
+    float rim = pow(grazing, 4.);
+    float caustic = pow(grazing, 14.);
+    float key = dot(v_normal,vec3(.51,.81,.29));
+    float gleam = pow(min(1.,abs(key)),24.);
+    float front = smoothstep(-.06,.06,v_face);
+    float drift = .5+.5*cos(12.56637*v + 6.2831853*u - u_time*1.5707963);
+    float hem = hair(v)+hair(1.-v);
+    float tip = hair(u)+hair(1.-u);
+    float light, white;
+    if (u_material == 0) {
+      if (role==0) {
+        float mw = .68*smoothstep(.42,.98,drift);
+        dye  = mix(mix(pink, sky, front), mint, mw);
+        tint = mix(mix(floss, ice, front), foam, mw);
+      }
+      // u counts turns of unwrapped arg F plus axial travel.
+      float flow = u-.5*u_time;
+      float thread = silk(8.*u+.32*sin(6.283*v)-u_time)+silk(69.*v+flow);
+      float wave = silk(flow+1.5*v);
+      light = .10+.14*thread+.30*wave+.75*rim+1.26*caustic+.56*gleam+.50*hem;
+      white = .48*caustic+.23*gleam;
+    } else if (u_material == 1) {
+      float r=abs(2.*u-1.);
+      float thread = silk(84.*v)+.35*silk(29.*r-u_time)+1.4*silk(4.*r-.5*u_time);
+      light = (.082+.13*thread+.79*rim+.65*caustic+.26*gleam)*(.6+.4*r)+.86*tip;
+      white = .15*caustic;
+    } else if (u_material == 2) {
+      // The signed sphere has polar coordinate u measured from the steering axis.
+      float gw = exp(-u_section*(1.-cos(3.14159265*u)));
+      dye  = mix(ice, mint, gw);
+      tint = mix(vec3(0.90, 0.97, 1.0), foam, gw);
+      light = .027+.28*rim+1.96*caustic+.065*silk(18.*u)+.18*gleam;
+      white = .47*caustic;
+    } else if (u_material == 3) {
+      float helix = silk(2.*v+u_section*u-u_time*.5) + .65*silk(3.*v-u_section*u-u_time*.75);
+      float cane = silk(16.*v+.25*sin(12.56637*u)) + .35*silk(41.*v)+2.8*helix;
+      float band = pow(max(0.,1.-abs(abs(key)-.54)),38.);
+      light = .085+.11*cane+.42*rim+1.28*caustic+.48*band+.93*gleam;
+      white = .38*caustic+.62*gleam+.29*band;
+      if (role==3) { dye = mix(sky, ice, .42); tint = vec3(0.88, 0.96, 1.0); }
+    } else if (u_material == 4) {
+      float ribs = silk(15.*v+1.5*u)+.48*silk(39.*v-2.*u);
+      // Negative sections encode a returning light on a completed path.
+      float traced = u_section<0. ? 1. : 1.-smoothstep(u_section,u_section+.005,u);
+      float d = u-(u_section<0. ? -1.-u_section : u_section);
+      float pulse = exp(-1100.*d*d);
+      light = (.22+.33*ribs+.65*rim+.58*gleam+1.05*hem+.42*drift*drift)*(.10+.90*traced)+1.75*pulse;
+      white = .29*gleam+.12*hem+.44*pulse;
+    } else {
+      // Woven ruled surfaces: the brightest threads follow the generators.
+      bool crown = u_material==5;
+      float shuttle = silk(5.*v-.5*u_time+(crown ? u : -u));
+      float weave = silk(36.*u)+.38*silk(81.*u)+shuttle;
+      float reflection = pow(.5+.5*cos(6.283185*(u+.18*v+key*.56)),8.);
+      float section = hair(1.-v)+exp(-22.*(1.-v))*silk(7.*u-u_time);
+      light = .062+.21*weave+.14*reflection+.46*tip+.29*hem+.15*rim;
+      if (!crown) light += .076+.14*weave;
+      light += section * (crown ? 1.2 : .94);
+      white = .09*reflection+.26*section;
+    }
+    vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
+    vec3 col = mix(body, vec3(1.), white);
+    float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
+    o_rad = vec4(col * (light * v_alpha * depth * u_energy * u_hdrScale),1.);
+  }`;
+
+  const VS_LINE = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 a_pos;
+  layout(location = 1) in vec4 a_col;
+  out vec4 v_col;
+  out float v_depth;
+  ${GLSL_PROJ}
+  void main() {
+    v_col = a_col;
+    vec3 pr = projectPos(a_pos);
+    v_depth = pr.z;
+    gl_Position = vec4(pr.xy, 0.0, 1.0);
+  }`;
+  const FS_LINE = `#version 300 es
+  precision highp float;
+  in vec4 v_col;
+  in float v_depth;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
+  void main() {
+    float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    o_rad = vec4(v_col.rgb * v_col.a * atmo * u_hdrScale, 1.0);
+  }`;
+
+  const VS_POINT = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3  a_pos;
+  layout(location = 1) in vec4  a_col;
+  layout(location = 2) in float a_size;
+  uniform float u_pxScale;
+  uniform float u_maxPt;
+  uniform int   u_callId;
+  uniform vec4  u_twinkle[4];
+  out vec4 v_col;
+  out float v_depth;
+  out float v_pxSize;
+  out float v_twinkle;
+  ${GLSL_PROJ}
+  void main() {
+    v_col = a_col;
+    vec3 pr = projectPos(a_pos);
+    v_depth = pr.z;
+    // Exact 1-to-1 particle-to-note lock: only the single plucked (callId, gl_VertexID) brightens
+    float tw = 0.0;
+    for (int k = 0; k < 4; k++) {
+      float e = u_twinkle[k].z;
+      if (e > 0.004 && u_callId == int(u_twinkle[k].x + 0.5) && gl_VertexID == int(u_twinkle[k].y + 0.5)) {
+        tw = max(tw, e);
+      }
+    }
+    v_twinkle = tw;
+    float denom = max(0.25, 1.0 - pr.z * u_perspective);
+    float baseSz = max(a_size * (1.0 + 2.35 * tw), 6.8 * tw);
+    float sz = clamp(baseSz * u_pxScale * clamp(1.0 / denom, 0.72, 1.38), 1.35, u_maxPt);
+    gl_PointSize = sz;
+    v_pxSize = sz;
+    gl_Position = vec4(pr.xy, 0.0, 1.0);
+  }`;
+  const FS_POINT = `#version 300 es
+  precision highp float;
+  in vec4 v_col;
+  in float v_depth;
+  in float v_pxSize;
+  in float v_twinkle;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
+  void main() {
+    float atmo = mix(0.46, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    vec2 xy = abs(p);
+    float d = length(xy);
+    if (d > 1.0) discard;
+    float aa = clamp(2.0 / max(v_pxSize, 1.5), 0.04, 0.32);
+    float fade = 1.0 - smoothstep(1.0 - aa - 0.14, 1.0, d);
+    // High-resolution optical Airy-core + silky Gaussian veil for crisp jewel particles
+    float core = exp(-d * d * 12.5);
+    float halo = exp(-d * d * 3.1);
+    float g = 0.82 * core + 0.68 * halo;
+    vec3 hot = vec3(0.26 * core * smoothstep(2.6, 10.5, v_pxSize) * min(v_col.a, 1.0));
+    if (v_col.a > 1.5) {
+      float diamond = xy.x + xy.y;
+      vec2 diag = abs(vec2(p.x + p.y, p.x - p.y)) * 0.70710678;
+      float primary = exp(-min(xy.x, xy.y) * 56.0 - d * 3.0);
+      float secondary = exp(-min(diag.x, diag.y) * 64.0 - d * 4.4);
+      g = 0.34 * exp(-d * 4.2) + 1.24 * primary + 0.42 * secondary;
+      hot = vec3(3.35) * (1.0 - smoothstep(0.065, 0.155, diamond));
+    }
+    if (v_twinkle > 0.01) {
+      float spike = exp(-min(xy.x, xy.y) * 44.0 - d * 2.6);
+      float diagSpike = exp(-min(abs(p.x + p.y), abs(p.x - p.y)) * 0.70710678 * 54.0 - d * 3.8);
+      g += v_twinkle * (2.35 * core + 1.85 * spike + 0.55 * diagSpike);
+      hot += vec3(2.85 * v_twinkle) * (core + 0.68 * spike);
+    }
+    o_rad = vec4((hot + v_col.rgb * v_col.a * g) * fade * atmo * u_hdrScale, 1.0);
+  }`;
+
+  const VS_TETHER = `#version 300 es
+  precision highp float;
+  layout(location = 0) in float a_t;
+  uniform vec2 u_src;
+  uniform vec2 u_dst;
+  out float v_t;
+  void main() {
+    vec2 ctrl = mix(u_src, u_dst, 0.46) + vec2(0.0, 0.06);
+    float s = a_t;
+    vec2 p = (1.0 - s) * (1.0 - s) * u_src + 2.0 * (1.0 - s) * s * ctrl + s * s * u_dst;
+    v_t = a_t;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+  const FS_TETHER = `#version 300 es
+  precision highp float;
+  in float v_t;
+  uniform vec3  u_rgb;
+  uniform float u_alpha;
+  uniform float u_hdrScale;
+  out vec4 o_rad;
+  void main() {
+    float fade = sin(3.14159265 * clamp(v_t, 0.0, 1.0));
+    float tip = smoothstep(0.0, 0.14, v_t) * (1.0 - smoothstep(0.86, 1.0, v_t));
+    o_rad = vec4(u_rgb * u_alpha * (0.28 + 0.72 * fade * tip) * u_hdrScale, 1.0);
+  }`;
+
+  const VS_QUAD = `#version 300 es
+  precision highp float;
+  out vec2 v_uv;
+  void main() {
+    vec2 p = vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float((gl_VertexID & 2) >> 1) * 2.0 - 1.0);
+    v_uv = p * 0.5 + 0.5;
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const FS_TRAIL = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  uniform sampler2D u_curr;
+  uniform sampler2D u_prev;
+  uniform vec2  u_res;
+  uniform float u_dpr;
+  uniform float u_decay;
+  out vec4 o_rad;
+  void main() {
+    vec2 px = (0.72 * u_dpr) / u_res;
+    vec2 dg = px * 0.70710678;
+    vec3 p = texture(u_prev, v_uv).rgb * 0.56
+           + (texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb
+            + texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb) * 0.08
+           + (texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb
+            + texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb
+            + texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb) * 0.03;
+    vec3 c = texture(u_curr, v_uv).rgb;
+    o_rad = vec4(p * u_decay + c * (1.0 - u_decay), 1.0);
+  }`;
+
+  const FS_RESOLVE = `#version 300 es
+  precision highp float;
+  in vec2 v_uv;
+  uniform sampler2D u_hdr;
+  uniform sampler2D u_trail;
+  uniform vec2  u_res;
+  uniform float u_dpr;
+  uniform float u_invHdrScale;
+  uniform float u_dissolve, u_bridge;
+  out vec4 o_col;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  void main() {
+    const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
+
+    vec3 curr = texture(u_hdr, v_uv).rgb * u_invHdrScale;
+    vec3 tr   = texture(u_trail, v_uv).rgb * u_invHdrScale;
+    // Carry the outgoing exposure through the splice in the existing trail.
+    vec3 rad  = curr * (0.74 - 0.65*u_bridge) + tr * 0.32;
+
+    // DPR-calibrated 8-tap isotropic 2-ring optical bloom
+    vec2 p1 = (0.95 * u_dpr) / u_res;
+    vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
+    vec3 h1 = max(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale - 0.48, 0.0);
+    vec3 h2 = max(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale - 0.48, 0.0)
+            + max(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale - 0.48, 0.0);
+    rad += (h1 * 0.026 + h2 * 0.017) * (1.0 - u_bridge);
+
+    vec3 mapped = vec3(1.0) - exp(-rad * 1.28);
+    float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
+    mapped = mix(vec3(lum), mapped, 1.058);
+    mapped = mix(mapped, vec3(lum), smoothstep(0.76, 1.0, lum) * 0.40);
+    mapped *= u_dissolve;
+
+    // Sparse microscopic stationary stars in empty darkness above the floor datum (DPR-invariant)
+    vec2 cssFrag = gl_FragCoord.xy / max(u_dpr, 1.0);
+    vec2 cell = floor(cssFrag / 142.0);
+    vec2 fpos = fract(cssFrag / 142.0);
+    float rnd = hash12(cell + 19.7);
+    float star = 0.0;
+    if (rnd > 0.68 && v_uv.y > 0.11) {
+      vec2 sp = vec2(hash12(cell + 3.1), hash12(cell + 9.7)) * 0.76 + 0.12;
+      float d = length((fpos - sp) * 142.0);
+      float bright = 0.24 + 0.50 * fract(rnd * 37.0);
+      star = exp(-d * d * 2.8) * bright * (1.0 - smoothstep(0.02, 0.16, lum));
+    }
+    star *= u_dissolve;
+
+    vec3 starTint = mix(vec3(0.71, 0.90, 1.00), vec3(1.00, 0.78, 0.88), fract(rnd * 13.7));
+    vec3 finalCol = PLATE + mapped * (vec3(1.0) - PLATE) + starTint * star * 0.60;
+
+    // Roll the brightest channels toward 254, leaving one code for dither.
+    vec3 hot = max(finalCol - 250.0 / 255.0, 0.0);
+    finalCol -= hot * hot / (hot + 4.0 / 255.0);
+    float dith = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+    o_col = vec4(clamp(finalCol + dith, 0.0, 1.0), 1.0);
+  }`;
+
+  const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_hdrScale', 'u_perspective'];
+  const progSilk    = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
+  const progLine    = createProgram(VS_LINE, FS_LINE, PROJ_U);
+  const progPoint   = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_callId', 'u_twinkle']);
+  const progTether  = createProgram(VS_TETHER, FS_TETHER, ['u_src', 'u_dst', 'u_rgb', 'u_alpha', 'u_hdrScale']);
+  const progTrail   = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
+  const progResolve = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_dissolve', 'u_bridge']);
+
+  // Reusable GPU buffers: grown only when a larger payload arrives
+  function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
+  function uploadDyn(d, data) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, d.buf);
+    if (data.byteLength > d.cap) {
+      d.cap = data.byteLength;
+      gl.bufferData(gl.ARRAY_BUFFER, d.cap, gl.DYNAMIC_DRAW);
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+  }
+
+  // Surfaces share immutable topology, not a mutable vertex store. Keep
+  // each upload resident until that particular surface is rebuilt.
+  const silkVaos = new WeakMap(), silkIndices = new WeakMap();
+  function silkVaoFor(verts,indices) {
+    let e = silkVaos.get(verts);
+    if (!e) {
+      const vao = gl.createVertexArray(), vbo = makeDynBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo.buf);
+      const S = 13 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, S, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, S, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, S, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, S, 36);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, S, 44);
+      gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 1, gl.FLOAT, false, S, 48);
+      let ibo = silkIndices.get(indices);
+      if (!ibo) {
+        ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+        silkIndices.set(indices,ibo);
+      } else gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
+      e = { vao, vbo, dirty:true };
+      silkVaos.set(verts,e);
+    }
+    return e;
+  }
+
+  const lineVbo = makeDynBuffer();
+  const lineVao = gl.createVertexArray();
+  gl.bindVertexArray(lineVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo.buf);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+
+  const pointVbo = makeDynBuffer();
+  const pointVao = gl.createVertexArray();
+  gl.bindVertexArray(pointVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pointVbo.buf);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+
+  const TETHER_N = 48;
+  const tetherVbo = gl.createBuffer();
+  const tetherVao = gl.createVertexArray();
+  gl.bindVertexArray(tetherVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, tetherVbo);
+  {
+    const tv = new Float32Array(TETHER_N);
+    for (let i = 0; i < TETHER_N; i++) tv[i] = i / (TETHER_N - 1);
+    gl.bufferData(gl.ARRAY_BUFFER, tv, gl.STATIC_DRAW);
+  }
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 4, 0);
+  gl.bindVertexArray(null);
+
+  const vaoQuad = gl.createVertexArray();
+
+  const G = {
+    VSTRIDE: 13,
+    dpr: 1, cssW: 1, cssH: 1, fbW: 2, fbH: 2,
+    useFloat: useFloatFBO
+  };
+  let hdrTex = null, hdrFbo = null;
+  let trailTex = [null, null], trailFbo = [null, null], trailIdx = 0, trailPrimed = false;
+  const IDENT3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+
+  function makeHdrTarget(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (useFloatFBO) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return { tex, fbo };
+  }
+
+  G.clearTrails = function () {
+    trailPrimed = false;
+    if (!trailFbo[0]) return;
+    gl.clearColor(0, 0, 0, 1);
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[i]);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+
+  G.resize = function () {
+    const r = glCanvas.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    const targetDpr = Math.min(Math.max((window.devicePixelRatio || 1) * 1.25, 2), 3);
+    const w = Math.max(2, Math.min(MAX_TEX_DIM, Math.round(r.width * targetDpr)));
+    const h = Math.max(2, Math.min(MAX_TEX_DIM, Math.round(r.height * targetDpr)));
+    G.dpr = w / r.width; G.cssW = r.width; G.cssH = r.height;
+    if (w === G.fbW && h === G.fbH && hdrFbo) return false;
+    G.fbW = w; G.fbH = h;
+    glCanvas.width = w; glCanvas.height = h;
+    cvCanvas.width = w; cvCanvas.height = h;
+    if (hdrFbo) {
+      gl.deleteFramebuffer(hdrFbo); gl.deleteTexture(hdrTex);
+      for (let i = 0; i < 2; i++) { gl.deleteFramebuffer(trailFbo[i]); gl.deleteTexture(trailTex[i]); }
+    }
+    const h0 = makeHdrTarget(w, h); hdrTex = h0.tex; hdrFbo = h0.fbo;
+    const t0 = makeHdrTarget(w, h); trailTex[0] = t0.tex; trailFbo[0] = t0.fbo;
+    const t1 = makeHdrTarget(w, h); trailTex[1] = t1.tex; trailFbo[1] = t1.fbo;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    trailIdx = 0; trailPrimed = false;
+    return true;
+  };
+
+  // R = Rz(roll) * Rx(pitch) * Ry(yaw), returned column-major
+  G.buildRotMat = function (yaw, pitch, roll, zUp) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+    const a00 = cy, a01 = 0, a02 = sy;
+    const a10 = sp * sy, a11 = cp, a12 = -sp * cy;
+    const a20 = -cp * sy, a21 = sp, a22 = cp * cy;
+    const m00 = cr * a00 - sr * a10, m01 = cr * a01 - sr * a11, m02 = cr * a02 - sr * a12;
+    const m10 = sr * a00 + cr * a10, m11 = sr * a01 + cr * a11, m12 = sr * a02 + cr * a12;
+    // The tensor triangle uses xy as ground, so map (x,y,z) to (x,z,-y).
+    return zUp ? new Float32Array([m00,m10,a20, -m02,-m12,-a22, m01,m11,a21])
+               : new Float32Array([m00,m10,a20, m01,m11,a21, m02,m12,a22]);
+  };
+
+  // One camera for the mesh, pick tests and tether. Bound in homogeneous
+  // coordinates, before perspective divide, leaving the scope a clear lane.
+  function aim(S, scale, x, y, z, cy, zUp = false, beadSize = 0) {
+    const v = S.view || (S.view = { center: [0,0,0] });
+    v.rotMat = G.buildRotMat(S.yaw+S.userYaw, S.pitch+S.userPitch, S.roll, zUp);
+    v.center[0] = x; v.center[1] = y; v.center[2] = z;
+    v.cyNdc = cy;
+    v.scale = scale;
+    // Point sprites stay measured in CSS pixels, even on a small stage.
+    const pad = 1.38*beadSize+4;
+    // Reserve the caption and the two drafting margins in the same
+    // frustum used for picking. The plan has no elevation to clear.
+    const gutter = G.cssW<=640 ? Math.min(.29*G.cssW,82) : 113;
+    const side = mix(.93,1-2*gutter/G.cssW,S.track ?? 1);
+    v.side = 1/Math.min(side,1-pad/G.cssW);
+    v.top = 1/(Math.min(.94,1-Math.max(132,pad)/G.cssH)-cy);
+    v.bottom = 1/(-P.WALL_Y_NDC - 2*Math.min(38/G.cssH,.1) + cy);
+    return v;
+  }
+  function fit(v, x, y, z, radius = 0) {
+    const m = v.rotMat, c = v.center;
+    x -= c[0]; y -= c[1]; z -= c[2];
+    const a = m[0]*x+m[3]*y+m[6]*z, b = m[1]*x+m[4]*y+m[7]*z;
+    const depth = G.perspective*(m[2]*x+m[5]*y+m[8]*z);
+    const inv = Math.max(Math.abs(a)*v.side, b*v.top, -b*v.bottom) + depth + radius*1.4;
+    if (v.scale*inv > 1) v.scale = 1/inv;
+  }
+  function project(v, x, y, z, out) {
+    return G.project3D(x,y,z,v.rotMat,v.center,v.scale,0,v.cyNdc,out);
+  }
+
+  G.project3D = function (x, y, z, rotMat, center, scale, cxNdc, cyNdc, out = {}) {
+    const m = rotMat;
+    const px = (x - center[0]) * scale, py = (y - center[1]) * scale, pz = (z - center[2]) * scale;
+    const rx = m[0] * px + m[3] * py + m[6] * pz;
+    const ry = m[1] * px + m[4] * py + m[7] * pz;
+    const rz = m[2] * px + m[5] * py + m[8] * pz;
+    const denom = Math.max(0.25, 1.0 - rz * G.perspective);
+    const ndcX = rx / denom + cxNdc;
+    const ndcY = ry / denom + cyNdc;
+    out.ndcX=ndcX; out.ndcY=ndcY; out.rz=rz;
+    out.cssX=(ndcX*.5+.5)*G.cssW; out.cssY=(.5-ndcY*.5)*G.cssH;
+    return out;
+  };
+
+  G.buildGridIndices = function (nu, nv) {
+    const out = new Uint32Array(nu * nv * 6);
+    const stride = nv + 1;
+    let ip = 0;
+    for (let iu = 0; iu < nu; iu++) {
+      for (let iv = 0; iv < nv; iv++) {
+        const a = iu * stride + iv, b = a + 1, c = a + stride, d = c + 1;
+        out[ip++] = a; out[ip++] = c; out[ip++] = b;
+        out[ip++] = b; out[ip++] = c; out[ip++] = d;
+      }
+    }
+    return out;
+  };
+
+  let gridScratch = new Float32Array(0);
+  const evalOut = { x: 0, y: 0, z: 0, alpha: 1, role: 0 };
+  G.fillGridVerts = function (nu, nv, evalFn, outVerts, wrapU, wrapV) {
+    const resident = silkVaos.get(outVerts);
+    if (resident) resident.dirty = true;
+    const cu = nu + 1, cvn = nv + 1, n = cu * cvn;
+    if (gridScratch.length < n * 5) gridScratch = new Float32Array(n * 5);
+    const g = gridScratch;
+    for (let iu = 0; iu <= nu; iu++) {
+      const u = iu / nu;
+      for (let iv = 0; iv <= nv; iv++) {
+        evalOut.x = 0; evalOut.y = 0; evalOut.z = 0; evalOut.alpha = 1; evalOut.role = 0;
+        evalFn(u, iv / nv, evalOut);
+        const k = (iu * cvn + iv) * 5;
+        g[k] = evalOut.x; g[k + 1] = evalOut.y; g[k + 2] = evalOut.z; g[k + 3] = evalOut.alpha; g[k + 4] = evalOut.role;
+      }
+    }
+    for (let iu = 0; iu <= nu; iu++) {
+      let u0 = iu - 1, u1 = iu + 1;
+      if (wrapU) { if (u0 < 0) u0 += nu; if (u1 > nu) u1 -= nu; if (iu === 0 || iu === nu) { u0 = nu - 1; u1 = 1; } }
+      else { if (u0 < 0) u0 = 0; if (u1 > nu) u1 = nu; }
+      for (let iv = 0; iv <= nv; iv++) {
+        let v0 = iv - 1, v1 = iv + 1;
+        if (wrapV) { if (v0 < 0) v0 += nv; if (v1 > nv) v1 -= nv; if (iv === 0 || iv === nv) { v0 = nv - 1; v1 = 1; } }
+        else { if (v0 < 0) v0 = 0; if (v1 > nv) v1 = nv; }
+        const k = (iu * cvn + iv) * 5;
+        const ka = (u1 * cvn + iv) * 5, kb = (u0 * cvn + iv) * 5;
+        const kc = (iu * cvn + v1) * 5, kd = (iu * cvn + v0) * 5;
+        let tux = g[ka] - g[kb], tuy = g[ka + 1] - g[kb + 1], tuz = g[ka + 2] - g[kb + 2];
+        let tvx = g[kc] - g[kd], tvy = g[kc + 1] - g[kd + 1], tvz = g[kc + 2] - g[kd + 2];
+        const cx = tuy * tvz - tuz * tvy, cy = tuz * tvx - tux * tvz, cz = tux * tvy - tuy * tvx;
+        const area3 = Math.sqrt(cx * cx + cy * cy + cz * cz);
+        const f = 1 / Math.sqrt(Math.max(area3, 1e-6));
+        const o = (iu * cvn + iv) * 13;
+        outVerts[o] = g[k]; outVerts[o + 1] = g[k + 1]; outVerts[o + 2] = g[k + 2];
+        outVerts[o + 3] = tux * f; outVerts[o + 4] = tuy * f; outVerts[o + 5] = tuz * f;
+        outVerts[o + 6] = tvx * f; outVerts[o + 7] = tvy * f; outVerts[o + 8] = tvz * f;
+        outVerts[o + 9] = iu / nu; outVerts[o + 10] = iv / nv;
+        outVerts[o + 11] = g[k + 3]; outVerts[o + 12] = g[k + 4];
+      }
+    }
+  };
+
+  function setProj(prog, opts) {
+    gl.uniformMatrix3fv(prog.u.u_rot, false, opts.rotMat || IDENT3);
+    gl.uniform1f(prog.u.u_perspective, G.perspective);
+    const c = opts.center || [0, 0, 0];
+    gl.uniform3f(prog.u.u_center, c[0], c[1], c[2]);
+    gl.uniform1f(prog.u.u_scale, opts.scale === undefined ? 1 : opts.scale);
+    gl.uniform2f(prog.u.u_cNdc, opts.cxNdc === undefined ? 0.0 : opts.cxNdc, opts.cyNdc === undefined ? 0.08 : opts.cyNdc);
+    gl.uniform1f(prog.u.u_hdrScale, HDR_SCALE);
+  }
+
+  G.beginFrame = function () {
+    drawPointCallId = 0;
+    arpCandN = 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hdrFbo);
+    gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+  };
+
+  G.drawSilkMesh = function (verts, indices, indexCount, opts) {
+    const e = silkVaoFor(verts,indices);
+    if (e.dirty) {
+      uploadDyn(e.vbo,verts);
+      e.dirty=false;
+    }
+    gl.useProgram(progSilk.p);
+    setProj(progSilk, opts);
+    gl.uniform1i(progSilk.u.u_material, opts.material ?? MATERIAL.glass);
+    gl.uniform1f(progSilk.u.u_time, opts.time || 0.0);
+    gl.uniform1f(progSilk.u.u_energy, (opts.energy ?? 1) * G.energy);
+    gl.uniform1f(progSilk.u.u_section, opts.section ?? 0);
+    gl.bindVertexArray(e.vao);
+    gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
+    // Cold allocations can split additive HDR layers into different render
+    // passes. Use fixed pass boundaries for stills; batch playback normally.
+    if (G.still) gl.flush();
+  };
+
+  G.drawLines = function (lineVerts, vertCount, mode, opts) {
+    if (vertCount < 2) return;
+    uploadDyn(lineVbo, lineVerts.subarray(0, vertCount * 7));
+    gl.useProgram(progLine.p);
+    setProj(progLine, opts);
+    gl.bindVertexArray(lineVao);
+    gl.drawArrays(mode === 'LINE_STRIP' ? gl.LINE_STRIP : gl.LINES, 0, vertCount);
+  };
+
+  // Zero-allocation live particle pool & 1-to-1 vertex-locked 4-slot twinkle buffer shared with the arp
+  const ARP_SLOTS = 4, MID_SLOTS = 3, ARP_CAND_CAP = 48, ARP_SCALE_CAP = 12;
+  const arpCandCall = new Int32Array(ARP_CAND_CAP);
+  const arpCandVert = new Int32Array(ARP_CAND_CAP);
+  const arpCandX = new Float32Array(ARP_CAND_CAP);
+  const arpCandY = new Float32Array(ARP_CAND_CAP);
+  const arpCandA = new Float32Array(ARP_CAND_CAP);
+  let drawPointCallId = 0, arpCandN = 0;
+  const arpProjOut = { ndcX: 0, ndcY: 0, rz: 0, cssX: 0, cssY: 0 };
+  // twinkleBuf packs [callId, vertexId, env, pitchNorm] per active voice slot
+  const twinkleBuf = new Float32Array(ARP_SLOTS * 4);
+  const twinkleCall = new Int32Array(ARP_SLOTS);
+  const twinkleVert = new Int32Array(ARP_SLOTS);
+  const twinkleT0 = new Float64Array(ARP_SLOTS);
+  const twinkleAtk = new Float32Array(ARP_SLOTS);
+  const twinkleHold = new Float32Array(ARP_SLOTS);
+  const twinkleTau = new Float32Array(ARP_SLOTS);
+  const twinkleV0 = new Float32Array(ARP_SLOTS);
+  const twinkleP = new Float32Array(ARP_SLOTS);
+  const twinklePan = new Float32Array(ARP_SLOTS);
+  const twinkleCssX = new Float32Array(ARP_SLOTS);
+  const twinkleCssY = new Float32Array(ARP_SLOTS);
+  const arpScaleHz = new Float32Array(ARP_SCALE_CAP);
+  const arpScaleW = new Float32Array(ARP_SCALE_CAP);
+  const midChordHz = new Float32Array(MID_SLOTS);
+  const midChordW = new Float32Array(MID_SLOTS);
+  let arpScaleN = 0, midChordN = 0, arpSlot = 0, arpSeq = 0, arpTimer = 0.06, arpClock = 0, lastArpOutSec = 0;
+  let arpPlucks = 0, arpLastHz = 0, arpLastPan = 0, arpLastCall = -1, arpLastVert = -1;
+
+  // Single shared piecewise envelope for BOTH Web Audio GainNode scheduling and GPU particle brightness:
+  //   age < 0          -> 0 (before scheduled onset reaches speaker output)
+  //   0 <= age <= hold -> 1 + (v0 - 1) * exp(-age / atk)         (exact solution of setTargetAtTime(g, t0, atk) from v0*g)
+  //   age > hold       -> atHold * exp(-(age - hold) / tau)      (exact solution of setTargetAtTime(0, t0 + hold, tau))
+  function evalArpEnv(age, atk, hold, tau, v0 = 0) {
+    if (age < 0) return 0;
+    const a = Math.max(1e-4, atk), h = Math.max(0, hold), d = Math.max(1e-3, tau);
+    if (age <= h) return 1 + (v0 - 1) * Math.exp(-age / a);
+    const atHold = 1 + (v0 - 1) * Math.exp(-h / a);
+    return atHold * Math.exp(-(age - h) / d);
+  }
+
+  // Thirteen mathematically derived, studio-mixed 3-register sound designs (one congruent profile per plate).
+  // Every plate defines its own midrange chord pad timbre/filter/width (midWave, midFilt, midSpread, midGain),
+  // its physical-math high-register arp instrument (wave, FM ratio, overtone, filter, envelope, melodic walk, cadence),
+  // and its stereo glass-hall acoustic space send (space).
+  const ARP_PROFILES = {
+    // 01 AlphaTensor (F2 rank-47): dyadic 2^m harmonics, FM tine (2:1), Gray-code binary walk, 4-beat dyadic pulse
+    alphatensor: {
+      name: 'F2 dyadic FM tine',
+      midWave: [0, 1, 0.34, 0, 0.14, 0], midFilt: 1200, midSpread: 0.44, midGain: 0.088, space: 0.26,
+      wave: [0, 1, 0.34, 0, 0.14, 0, 0, 0, 0.05],
+      modRatio: 2.0, fmIdx: 0.55, fmTau: 0.032,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.095,
+      filtMul: 5.5, filtEnd: 2.6, filtQ: 0.9,
+      atk: 0.0025, hold: 0.012, tau: 0.175, gain: 0.044,
+      step: (s, N) => (s ^ (s >> 1)) % N,
+      rhythm: (s) => [1.0, 0.78, 1.0, 1.24][s & 3],
+    },
+    // 02 FunSearch (F3^8 cap set): ternary 3^m woody marimba bar, rapid 3:1 mallet overtone, cap-avoiding stride
+    funsearch: {
+      name: 'F3 ternary marimba bar',
+      midWave: [0, 1, 0, 0.30, 0, 0.06], midFilt: 1080, midSpread: 0.48, midGain: 0.092, space: 0.24,
+      wave: [0, 1, 0, 0.38, 0, 0, 0.12, 0, 0, 0.05],
+      modRatio: 3.0, fmIdx: 0.30, fmTau: 0.020,
+      overRatio: 3.0, overGain: 0.28, overTau: 0.055,
+      filtMul: 4.8, filtEnd: 2.0, filtQ: 1.1,
+      atk: 0.002, hold: 0.008, tau: 0.145, gain: 0.045,
+      step: (s, N) => (s * 2 + (s % 3 === 2 ? 1 : 0)) % N,
+      rhythm: (s) => [0.85, 0.85, 1.30][s % 3],
+    },
+    // 03 AlphaEvolve (S^10 593 kissing spheres): zonal crystal sphere chime, 1.5 FM + 2.5 shimmer, 11-step orbit
+    alphaevolve: {
+      name: 'S10 kissing-sphere chime',
+      midWave: [0, 1, 0.24, 0.14, 0.08, 0.05], midFilt: 1550, midSpread: 0.56, midGain: 0.094, space: 0.34,
+      wave: [0, 1, 0.24, 0.16, 0.06, 0.09],
+      modRatio: 1.5, fmIdx: 0.42, fmTau: 0.045,
+      overRatio: 2.5, overGain: 0.22, overTau: 0.165,
+      filtMul: 6.2, filtEnd: 3.2, filtQ: 1.2,
+      atk: 0.003, hold: 0.014, tau: 0.220, gain: 0.042,
+      step: (s, N) => (s * 3) % N,
+      rhythm: (s) => (s % 11 === 10) ? 1.55 : 0.92,
+    },
+    // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): 1/k^1.3 plucked silk harp, 3-braid cyclic tour
+    cycles: {
+      name: 'Z_m^3 three-braid harp',
+      midWave: [0, 1, 0.38, 0.18, 0.09, 0.04], midFilt: 1260, midSpread: 0.52, midGain: 0.096, space: 0.30,
+      wave: [0, 1, 0.41, 0.24, 0.16, 0.11, 0.08],
+      modRatio: 1.0, fmIdx: 0.28, fmTau: 0.018,
+      overRatio: 1.5, overGain: 0.20, overTau: 0.115,
+      filtMul: 6.5, filtEnd: 2.2, filtQ: 0.8,
+      atk: 0.0018, hold: 0.010, tau: 0.195, gain: 0.044,
+      step: (s, N) => (Math.floor(s / 3) + (s % 3) * 2) % N,
+      rhythm: (s) => [0.78, 0.78, 1.28][s % 3],
+    },
+    // 05 Jacobian (|det J| = 2, 3->1 fold): octave-folded glass tine, descending 3->1 collapsing triplet
+    jacobian: {
+      name: '|det J|=2 octave-fold tine',
+      midWave: [0, 1, 0.42, 0, 0.14, 0], midFilt: 1280, midSpread: 0.46, midGain: 0.084, space: 0.26,
+      wave: [0, 1, 0.46, 0, 0.18, 0, 0.06],
+      modRatio: 2.0, fmIdx: 0.62, fmTau: 0.028,
+      overRatio: 2.0, overGain: 0.28, overTau: 0.120,
+      filtMul: 5.8, filtEnd: 2.8, filtQ: 1.0,
+      atk: 0.0022, hold: 0.010, tau: 0.180, gain: 0.043,
+      step: (s, N) => (s % 3 === 2) ? 0 : (N - 1 - (s % N)),
+      rhythm: (s) => [0.74, 0.74, 1.46][s % 3],
+    },
+    // 06 Kakeya (Gaussian directional searchlight): Gaussian harmonic glass flute, smooth pendulum sweep
+    kakeya: {
+      name: 'Gaussian glass flute',
+      midWave: [0, 1, 0.48, 0.12, 0.02, 0], midFilt: 1480, midSpread: 0.62, midGain: 0.096, space: 0.38,
+      wave: [0, 1, 0.72, 0.26, 0.05],
+      modRatio: 1.0, fmIdx: 0.16, fmTau: 0.065,
+      overRatio: 2.0, overGain: 0.15, overTau: 0.180,
+      filtMul: 4.5, filtEnd: 2.5, filtQ: 0.7,
+      atk: 0.012, hold: 0.022, tau: 0.235, gain: 0.042,
+      step: (s, N) => {
+        if (N <= 1) return 0;
+        const p = 2 * (N - 1), r = s % p;
+        return r < N ? r : p - r;
+      },
+      rhythm: (s) => 1.02 + 0.18 * Math.sin(s * 0.9),
+    },
+    // 07 Cohen-Lenstra (5-torsion class groups): 5th-harmonic resonant marimba, mod-5 multiplicative orbit
+    cohenlenstra: {
+      name: '5-torsion resonant bar',
+      midWave: [0, 1, 0.18, 0.08, 0.04, 0.22], midFilt: 1180, midSpread: 0.48, midGain: 0.092, space: 0.28,
+      wave: [0, 1, 0.22, 0.08, 0.05, 0.34],
+      modRatio: 2.0, fmIdx: 0.38, fmTau: 0.022,
+      overRatio: 2.5, overGain: 0.30, overTau: 0.068,
+      filtMul: 5.2, filtEnd: 2.3, filtQ: 1.0,
+      atk: 0.002, hold: 0.009, tau: 0.165, gain: 0.044,
+      step: (s, N) => (s * 2 + Math.floor(s / 5)) % N,
+      rhythm: (s) => (s % 5 === 4) ? 1.44 : 0.82,
+    },
+    // 08 Invariant Subspaces (nilpotent geometric chain eps^j): geometric 0.55^k crystal drop, 4-step cascade
+    isp: {
+      name: 'Nilpotent geometric drop',
+      midWave: [0, 1, 0.44, 0.20, 0.09, 0.04], midFilt: 1100, midSpread: 0.46, midGain: 0.096, space: 0.28,
+      wave: [0, 1, 0.55, 0.30, 0.16, 0.09],
+      modRatio: 1.5, fmIdx: 0.34, fmTau: 0.034,
+      overRatio: 2.0, overGain: 0.18, overTau: 0.088,
+      filtMul: 5.4, filtEnd: 2.1, filtQ: 0.9,
+      atk: 0.0025, hold: 0.010, tau: 0.185, gain: 0.044,
+      step: (s, N) => ((N - 1 - (s % 4)) % N + N) % N,
+      rhythm: (s) => [1.14, 0.92, 0.78, 1.36][s & 3],
+      ampMul: (s) => 1.0 - 0.14 * (s & 3),
+    },
+    // 09 Exotic 4-Spheres (gluing matrix, dual smooth structures): antipodal odd/even bell, alternating ratios
+    exotic4: {
+      name: 'Antipodal gluing bell',
+      midWave: [0, 1, 0.14, 0.28, 0.08, 0.12], midFilt: 1400, midSpread: 0.64, midGain: 0.092, space: 0.34,
+      wave: [0, 1, 0.12, 0.34, 0.08, 0.16, 0.05],
+      modRatio: 1.5, fmIdx: 0.48, fmTau: 0.040,
+      overRatio: 2.0, overGain: 0.25, overTau: 0.140,
+      filtMul: 5.6, filtEnd: 2.7, filtQ: 1.1,
+      atk: 0.0025, hold: 0.014, tau: 0.210, gain: 0.043,
+      step: (s, N) => (s & 1) ? (N - 1 - ((s >> 1) % N)) : ((s >> 1) % N),
+      rhythm: (s) => (s & 1) ? 1.22 : 0.86,
+      overAlt: (s) => (s & 1) ? 2.0 : 1.5,
+    },
+    // 10 Riemann / Dedekind zeta_K = zeta * L: Dirichlet 1/k cathedral crystal bell, mirror line walk
+    riemann: {
+      name: 'Dirichlet 1/k crystal bell',
+      midWave: [0, 1, 0.42, 0.24, 0.14, 0.08], midFilt: 1380, midSpread: 0.58, midGain: 0.094, space: 0.38,
+      wave: [0, 1, 0.50, 0.33, 0.25, 0.20],
+      modRatio: 2.0, fmIdx: 0.44, fmTau: 0.048,
+      overRatio: 3.0, overGain: 0.22, overTau: 0.185,
+      filtMul: 6.0, filtEnd: 3.0, filtQ: 1.2,
+      atk: 0.003, hold: 0.016, tau: 0.245, gain: 0.042,
+      step: (s, N) => {
+        if (N <= 1) return 0;
+        const seq = [0, 2, 1, 3, 2, 4, 1, 0];
+        return seq[s % seq.length] % N;
+      },
+      rhythm: (s) => (s % 6 === 5) ? 1.55 : 1.05,
+    },
+    // 11 abc Conjecture (radical primes 2, 3, p): prime-only harmonics {1,2,3,5,7}, fifth-rich radical bell
+    abc: {
+      name: 'Prime-radical fifth bell',
+      midWave: [0, 1, 0.36, 0.26, 0, 0.12], midFilt: 1360, midSpread: 0.54, midGain: 0.096, space: 0.32,
+      wave: [0, 1, 0.42, 0.30, 0, 0.18, 0, 0.10],
+      modRatio: 1.5, fmIdx: 0.46, fmTau: 0.030,
+      overRatio: 1.5, overGain: 0.26, overTau: 0.125,
+      filtMul: 5.8, filtEnd: 2.6, filtQ: 1.0,
+      atk: 0.0022, hold: 0.011, tau: 0.195, gain: 0.044,
+      step: (s, N) => [0, 1, 2, 4, 2, 3, 5][s % 7] % N,
+      rhythm: (s) => [0.82, 1.08, 0.82, 1.32][s & 3],
+    },
+    // 12 Schanuel (exp(tau*(z+2*pi*i*k))): exact 1/k! Taylor exponential celesta, 5-branch spiral walk
+    schanuel: {
+      name: '1/k! Taylor celesta',
+      midWave: [0, 1, 0.46, 0.15, 0.04, 0.01], midFilt: 1520, midSpread: 0.56, midGain: 0.094, space: 0.36,
+      wave: [0, 1, 0.50, 0.167, 0.042, 0.008],
+      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.048,
+      overRatio: 2.0, overGain: 0.20, overTau: 0.170,
+      filtMul: 6.0, filtEnd: 3.1, filtQ: 0.9,
+      atk: 0.003, hold: 0.015, tau: 0.230, gain: 0.043,
+      step: (s, N) => ((s % 5) + Math.floor(s / 5)) % N,
+      rhythm: (s) => (s % 5 === 4) ? 1.42 : 0.94,
+    },
+    // 13 Tensors (shared diagonal Y vs U): dyadic-triadic crystal mallet, alternating Y/U dual register
+    tensors: {
+      name: 'Dyadic-triadic tensor mallet',
+      midWave: [0, 1, 0.38, 0.24, 0.10, 0], midFilt: 1320, midSpread: 0.52, midGain: 0.090, space: 0.30,
+      wave: [0, 1, 0.48, 0.32, 0.16, 0, 0.10],
+      modRatio: 1.5, fmIdx: 0.40, fmTau: 0.028,
+      overRatio: 2.0, overGain: 0.24, overTau: 0.110,
+      filtMul: 5.5, filtEnd: 2.5, filtQ: 1.0,
+      atk: 0.0022, hold: 0.010, tau: 0.180, gain: 0.044,
+      step: (s, N) => (s & 1) ? Math.min(N - 1, ((s >> 1) % N) + 1) : ((s >> 1) % N),
+      rhythm: (s) => [0.85, 0.85, 1.16, 0.85][s & 3],
+    },
+  };
+  function arpProfileFor(pl) {
+    return (pl && ARP_PROFILES[pl.id]) || ARP_PROFILES.alphatensor;
+  }
+
+  function resetArp() {
+    twinkleBuf.fill(0);
+    twinkleCall.fill(-1);
+    twinkleVert.fill(-1);
+    twinkleT0.fill(0);
+    twinkleAtk.fill(0.003);
+    twinkleHold.fill(0.012);
+    twinkleTau.fill(0.18);
+    twinkleV0.fill(0);
+    twinklePan.fill(0);
+    twinkleCssX.fill(-1);
+    twinkleCssY.fill(-1);
+    arpCandN = 0;
+    arpSeq = 0;
+    arpTimer = 0.06;
+  }
+
+  G.drawPoints = function (ptVerts, ptCount, opts) {
+    if (ptCount < 1) return;
+    const cid = drawPointCallId++;
+    if (opts && opts.rotMat) {
+      const m = opts.rotMat, c = opts.center || [0, 0, 0], sc = opts.scale === undefined ? 1 : opts.scale;
+      const cx = opts.cxNdc === undefined ? 0.0 : opts.cxNdc;
+      const cy = opts.cyNdc === undefined ? 0.08 : opts.cyNdc;
+      // Live spatial stereo & screen-coordinate tracking for every active or pending-onset particle slot
+      const canPan = !!(A.ctx && A.bank && ui.soundOn && !A.bgSuspended);
+      const now = canPan ? Math.max(A.bank.start, A.ctx.currentTime) : 0;
+      for (let k = 0; k < ARP_SLOTS; k++) {
+        const pending = twinkleT0[k] > lastArpOutSec && twinkleT0[k] - lastArpOutSec < 0.15;
+        if ((twinkleBuf[k * 4 + 2] > 0.004 || pending) && twinkleCall[k] === cid && twinkleVert[k] >= 0 && twinkleVert[k] < ptCount) {
+          const vo = twinkleVert[k] * 8;
+          G.project3D(ptVerts[vo], ptVerts[vo + 1], ptVerts[vo + 2], m, c, sc, cx, cy, arpProjOut);
+          twinkleCssX[k] = arpProjOut.cssX;
+          twinkleCssY[k] = arpProjOut.cssY;
+          if (canPan) {
+            const livePan = Math.max(-0.88, Math.min(0.88, arpProjOut.ndcX * 0.92));
+            if (Math.abs(livePan - twinklePan[k]) > 0.015) {
+              twinklePan[k] = livePan;
+              A.bank.panArp(k, livePan, now);
+            }
+          }
+        }
+      }
+      // Sample live visible particles with exact (callId, vertexId) for 1-to-1 note-to-particle brightening
+      if (arpCandN < ARP_CAND_CAP) {
+        const stride = Math.max(1, (ptCount / 14) | 0);
+        const offset = (arpPlucks * 5 + cid * 3) % stride;
+        for (let i = offset; i < ptCount && arpCandN < ARP_CAND_CAP; i += stride) {
+          const o = i * 8;
+          const al = ptVerts[o + 6], sz = ptVerts[o + 7];
+          if (al > 0.05 && sz > 0.45 && sz < 18) {
+            G.project3D(ptVerts[o], ptVerts[o + 1], ptVerts[o + 2], m, c, sc, cx, cy, arpProjOut);
+            if (Math.abs(arpProjOut.ndcX) < 0.92 && arpProjOut.ndcY > P.WALL_Y_NDC + 0.05 && arpProjOut.ndcY < 0.92) {
+              arpCandCall[arpCandN] = cid;
+              arpCandVert[arpCandN] = i;
+              arpCandX[arpCandN] = arpProjOut.ndcX;
+              arpCandY[arpCandN] = arpProjOut.ndcY;
+              arpCandA[arpCandN] = Math.min(1.5, al);
+              arpCandN++;
+            }
+          }
+        }
+      }
+    }
+    uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
+    gl.useProgram(progPoint.p);
+    setProj(progPoint, opts);
+    gl.uniform1f(progPoint.u.u_pxScale, G.fbW / Math.max(1, G.cssW));
+    gl.uniform1f(progPoint.u.u_maxPt, MAX_PT_SIZE);
+    gl.uniform1i(progPoint.u.u_callId, cid);
+    gl.uniform4fv(progPoint.u.u_twinkle, twinkleBuf);
+    gl.bindVertexArray(pointVao);
+    gl.drawArrays(gl.POINTS, 0, ptCount);
+  };
+
+  G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
+    gl.useProgram(progTether.p);
+    gl.uniform2f(progTether.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
+    gl.uniform2f(progTether.u.u_dst, dstX, dstY);
+    gl.uniform3f(progTether.u.u_rgb, rgb[0], rgb[1], rgb[2]);
+    gl.uniform1f(progTether.u.u_alpha, alpha);
+    gl.uniform1f(progTether.u.u_hdrScale, HDR_SCALE);
+    gl.bindVertexArray(tetherVao);
+    gl.drawArrays(gl.LINE_STRIP, 0, TETHER_N);
+  };
+
+  G.endFrame = function (dissolve, dt) {
+    const readIdx = trailIdx;
+    const writeIdx = 1 - trailIdx;
+    const tau = plate().film.trail;
+    const decay = !trailPrimed || !tau ? 0 : Math.exp(-Math.max(.001,dt)/tau);
+    gl.disable(gl.BLEND);
+    gl.viewport(0, 0, G.fbW, G.fbH);
+
+    // Ping-pong HDR feedback trail pass (gentle 1.25 px diffusion + exponential persistence)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
+    gl.useProgram(progTrail.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
+    gl.uniform1i(progTrail.u.u_curr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[readIdx]);
+    gl.uniform1i(progTrail.u.u_prev, 1);
+    gl.uniform2f(progTrail.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progTrail.u.u_dpr, G.dpr);
+    gl.uniform1f(progTrail.u.u_decay, decay);
+    gl.bindVertexArray(vaoQuad);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    trailIdx = writeIdx;
+    trailPrimed = true;
+
+    // Resolve crisp current HDR + diffused trail envelope onto the #101112 plate
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(progResolve.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
+    gl.uniform1i(progResolve.u.u_hdr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[trailIdx]);
+    gl.uniform1i(progResolve.u.u_trail, 1);
+    gl.uniform2f(progResolve.u.u_res, G.fbW, G.fbH);
+    gl.uniform1f(progResolve.u.u_dpr, G.dpr);
+    gl.uniform1f(progResolve.u.u_invHdrScale, 1 / HDR_SCALE);
+    const bridge = P.REDUCED_MOTION ? 0 : ui.bridge;
+    gl.uniform1f(progResolve.u.u_dissolve, dissolve + .58*bridge);
+    gl.uniform1f(progResolve.u.u_bridge, bridge);
+    gl.bindVertexArray(vaoQuad);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindVertexArray(null);
+  };
+
+  P.gfx = G;
+
+  /* =========================================================================
+     2. Shared quadrature bank, plate voices and measured stereo sum (P.audio)
+     ========================================================================= */
+  const A = { ctx: null, level: 0, lineT: null, lastBell: null, strikes: 0, bgSuspended: false };
+  P.audio = A;
+
+  const REF = F0/2, TONAL = .72, TARGET_RMS = .205, BASS_TRIM_F1 = .62, BASS_TRIM_SUB = .58, BASS_TRIM_LOW = .82;
+  const extraTones = [];
+  function tone(name, hz, pan = 0, quadrature = false) {
+    const v = { name, hz, pan, quadrature, c: 0, s: 0 };
+    extraTones.push(v);
+    return v;
+  }
+  const foldHz = (x, root = F0) => root*x / 2**Math.floor(Math.log2(x));
+
+  // Balance sub/low bass foundation, gently normalize steady analytical RMS across all 13 plates
+  // (closing the 6.8 dB plate-to-plate spread to ~1 dB), and bound steady L1 norm to TONAL (.72),
+  // reserving clean headroom for the per-plate midrange chord pad, raised arps, air, and bells.
+  function limitSpectrum(spec) {
+    spec.c[1] *= BASS_TRIM_F1; spec.s[1] *= BASS_TRIM_F1;
+    for (const v of spec.voices) {
+      if (v.hz <= 115) { v.c *= BASS_TRIM_SUB; v.s *= BASS_TRIM_SUB; }
+      else if (v.hz <= 170) { v.c *= BASS_TRIM_LOW; v.s *= BASS_TRIM_LOW; }
+    }
+    let e2 = 0, sum = 0;
+    for (let n = 1; n <= 10; n++) {
+      const m = Math.hypot(spec.c[n], spec.s[n]);
+      e2 += 0.5 * m * m; sum += m;
+    }
+    for (const v of spec.voices) {
+      const m = Math.hypot(v.c, v.s);
+      e2 += 0.5 * m * m; sum += m;
+    }
+    let g = 1;
+    if (e2 > 1e-6) {
+      const rms = Math.sqrt(e2);
+      g = Math.max(0.55, Math.min(1.85, TARGET_RMS / rms));
+    }
+    if (sum * g > TONAL) g = TONAL / sum;
+    if (g === 1) return;
+    for (let n = 1; n <= 10; n++) { spec.c[n] *= g; spec.s[n] *= g; }
+    for (const v of spec.voices) { v.c *= g; v.s *= g; }
+  }
+
+  // Deterministic stereo glass-hall impulse response (2.1 s): prime-seeded orthogonal L/R diffusion,
+  // 16 ms pre-delay, progressive HF air damping, RMS-normalized for transparent stereo space.
+  function makeReverbIR(ctx, dur = 2.1) {
+    const sr = ctx.sampleRate, len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(2, len, sr);
+    const pre = Math.floor(sr * 0.016), atk = Math.floor(sr * 0.014);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let seed = ch === 0 ? 104729 : 1299709;
+      let lp = 0, e2 = 0;
+      for (let i = pre; i < len; i++) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        const n = (seed / 2147483648) - 1;
+        const t = (i - pre) / sr;
+        const env = Math.min(1, (i - pre) / atk) * Math.exp(-t / 0.52);
+        // Smooth early-to-late HF damping (glass reflections mellowing into warm air)
+        const alpha = 0.24 - 0.14 * Math.min(1, t / 1.4);
+        lp += alpha * (n - lp);
+        const s = lp * env;
+        d[i] = s; e2 += s * s;
+      }
+      const norm = e2 > 0 ? 0.22 / Math.sqrt(e2) : 0;
+      for (let i = pre; i < len; i++) d[i] *= norm;
+    }
+    return buf;
+  }
+  A.makeReverbIR = makeReverbIR;
+
+  function mistSource(ctx, output) {
+    const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+    const shape = ctx.createWaveShaper(), level = ctx.createGain();
+    const buffer = ctx.createBuffer(1, 2*ctx.sampleRate, ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    let seed = 384079;
+    for (let i=0; i<samples.length; i++) {
+      seed = (Math.imul(1664525,seed)+1013904223) >>> 0;
+      samples[i] = seed/2147483648-1;
+    }
+    src.buffer = buffer; src.loop = true;
+    filter.type = 'bandpass'; filter.frequency.value = 16*F0;
+    // Bound this branch alone, including filter transients while steering.
+    shape.curve = Float32Array.from({length:257}, (_,i) => Math.tanh((i-128)/48));
+    level.gain.value = 0;
+    src.connect(filter).connect(shape).connect(level).connect(output);
+    return { src, q:filter.Q, gain:level.gain };
+  }
+
+  function makeBank(ctx, spec) {
+    const stereo = ctx.createChannelMerger(2), master = ctx.createGain();
+    const split = ctx.createChannelSplitter(2), mono = ctx.createGain();
+    stereo.connect(master).connect(split);
+    split.connect(mono,0); split.connect(mono,1);
+    master.gain.value = spec ? MASTER_CEIL : 0;
+    function panBus(p) {
+      const input = ctx.createGain(), l = ctx.createGain(), r = ctx.createGain();
+      input.connect(l).connect(stereo,0,0);
+      input.connect(r).connect(stereo,0,1);
+      l.gain.value = (1-p)/2; r.gain.value = (1+p)/2;
+      return { input, l:l.gain, r:r.gain };
+    }
+    const center = panBus(0), left = panBus(0), right = panBus(0);
+    const groups = [right,left,center], fx = ctx.createGain();
+    fx.connect(center.input);
+    const sources = [], waves = new Map();
+    function oscillator(hz, sine) {
+      // Same table speed for the reference and every multiple of 55 Hz.
+      const n = Number.isInteger(hz/REF) ? hz/REF : 1;
+      const osc = ctx.createOscillator(), key = sine ? -n : n;
+      if (!waves.has(key)) {
+        const unit = new Float32Array(n+1), zero = new Float32Array(n+1);
+        unit[n] = 1;
+        waves.set(key,ctx.createPeriodicWave(sine ? zero : unit, sine ? unit : zero, {disableNormalization:true}));
+      }
+      osc.setPeriodicWave(waves.get(key));
+      osc.frequency.value = hz/n;
+      sources.push(osc);
+      return osc;
+    }
+    function partial(hz, sine, bus) {
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      oscillator(hz,sine).connect(gain).connect(bus);
+      return gain.gain;
+    }
+    const harmonic = [null], extras = new Map();
+    for (let n=1; n<=10; n++) {
+      const bus = groups[n%3].input;
+      harmonic.push({ c:partial(n*F0,false,bus), s:partial(n*F0,true,bus) });
+    }
+    // Fixed pitches, never retuned under a sounding envelope. An inactive
+    // pitch has zero gain but keeps its phase through every plate change.
+    for (const v of spec ? spec.voices : extraTones) {
+      const bus = v.pan ? panBus(v.pan).input : center.input;
+      extras.set(v,{ c:partial(v.hz,false,bus), s:v.quadrature ? partial(v.hz,true,bus) : null });
+    }
+    const reference = oscillator(REF,true);
+    const bass = !spec && partial(REF,false,center.input);
+    const bells = !spec || spec.zeros ? { 'ζ':partial(880,true,fx), L:partial(1320,true,fx) } : null;
+    const air = !spec || spec.air ? mistSource(ctx,fx) : null;
+    if (air) sources.push(air.src);
+    // Tier 2: Per-plate warm three-voice midrange harmonic chord pad (220-560 Hz)
+    const midWaves = new Map();
+    for (const [id, prof] of Object.entries(ARP_PROFILES)) {
+      const im = new Float32Array(prof.midWave || [0, 1, 0.22, 0.06, 0.02]);
+      let l1 = 0;
+      for (let i = 1; i < im.length; i++) l1 += Math.abs(im[i]);
+      if (l1 > 1) for (let i = 1; i < im.length; i++) im[i] /= l1;
+      midWaves.set(id, ctx.createPeriodicWave(new Float32Array(im.length), im, { disableNormalization: true }));
+    }
+    const defaultMidWave = midWaves.get('alphatensor');
+    const midFiltL = ctx.createBiquadFilter(), midFiltR = ctx.createBiquadFilter();
+    midFiltL.type = midFiltR.type = 'lowpass';
+    midFiltL.frequency.value = midFiltR.frequency.value = 1320;
+    midFiltL.Q.value = midFiltR.Q.value = 0.65;
+    midFiltL.connect(stereo, 0, 0);
+    midFiltR.connect(stereo, 0, 1);
+
+    // Subtle stereo glass-hall acoustic space (live playback only — bypassed in deterministic offline spec verification).
+    // Fed only by midrange chord pad, sparkling arp plucks, and bells/air (never 55-110 Hz bass).
+    let revIn = null, revSend = null;
+    if (!spec && typeof ctx.createConvolver === 'function') {
+      revIn = ctx.createChannelMerger(2);
+      const conv = ctx.createConvolver();
+      conv.normalize = false;
+      conv.buffer = makeReverbIR(ctx);
+      revSend = ctx.createGain();
+      revSend.gain.value = 0.30;
+      const revSplit = ctx.createChannelSplitter(2);
+      revIn.connect(conv).connect(revSend).connect(revSplit);
+      revSplit.connect(stereo, 0, 0);
+      revSplit.connect(stereo, 1, 1);
+      const midRevL = ctx.createGain(), midRevR = ctx.createGain();
+      midRevL.gain.value = midRevR.gain.value = 0.55;
+      midFiltL.connect(midRevL).connect(revIn, 0, 0);
+      midFiltR.connect(midRevR).connect(revIn, 0, 1);
+      const fxRev = ctx.createGain();
+      fxRev.gain.value = 0.40;
+      fx.connect(fxRev);
+      fxRev.connect(revIn, 0, 0);
+      fxRev.connect(revIn, 0, 1);
+    }
+
+    const midBasePans = [-1, 0, 1];
+    const midVoices = [];
+    let midWaveKey = 'alphatensor';
+    for (let k = 0; k < MID_SLOTS; k++) {
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      const l = ctx.createGain(), r = ctx.createGain();
+      osc.setPeriodicWave(defaultMidWave);
+      osc.frequency.value = 220 * (k + 1);
+      env.gain.value = 0;
+      const p0 = midBasePans[k] * 0.48;
+      l.gain.value = (1 - p0) * 0.5;
+      r.gain.value = (1 + p0) * 0.5;
+      osc.connect(env);
+      env.connect(l).connect(midFiltL);
+      env.connect(r).connect(midFiltR);
+      sources.push(osc);
+      midVoices.push({ osc, env: env.gain, l: l.gain, r: r.gain, hz: 0 });
+    }
+    function tuneMid(chordHz, chordN, dry, now, immediate = false, pr = null) {
+      const prof = pr || ARP_PROFILES.alphatensor;
+      const wKey = Object.keys(ARP_PROFILES).find(k => ARP_PROFILES[k] === prof) || 'alphatensor';
+      if (midWaveKey !== wKey) {
+        const w = midWaves.get(wKey) || defaultMidWave;
+        for (const mv of midVoices) mv.osc.setPeriodicWave(w);
+        midWaveKey = wKey;
+      }
+      const cutoff = prof.midFilt || 1320;
+      const spreadMid = prof.midSpread || 0.48;
+      const totalMid = prof.midGain || 0.090;
+      if (immediate) {
+        midFiltL.frequency.setValueAtTime(cutoff, now);
+        midFiltR.frequency.setValueAtTime(cutoff, now);
+      } else {
+        midFiltL.frequency.setTargetAtTime(cutoff, now, 0.08);
+        midFiltR.frequency.setTargetAtTime(cutoff, now, 0.08);
+      }
+      if (revSend) {
+        const spAmt = (prof.space || 0.30) * dry;
+        if (immediate) revSend.gain.setValueAtTime(spAmt, now);
+        else revSend.gain.setTargetAtTime(spAmt, now, 0.12);
+      }
+      const perVoice = chordN > 0 ? Math.min(0.034, totalMid / chordN) : 0;
+      for (let k = 0; k < MID_SLOTS; k++) {
+        const mv = midVoices[k];
+        const p = midBasePans[k] * spreadMid;
+        if (immediate) {
+          mv.l.setValueAtTime((1 - p) * 0.5, now);
+          mv.r.setValueAtTime((1 + p) * 0.5, now);
+        } else {
+          mv.l.setTargetAtTime((1 - p) * 0.5, now, 0.08);
+          mv.r.setTargetAtTime((1 + p) * 0.5, now, 0.08);
+        }
+        if (k < chordN && dry > 0.01) {
+          const hz = chordHz[k], g = perVoice * dry;
+          if (immediate) {
+            mv.osc.frequency.setValueAtTime(hz, now);
+            mv.env.setValueAtTime(g, now);
+          } else {
+            mv.osc.frequency.setTargetAtTime(hz, now, 0.065);
+            mv.env.setTargetAtTime(g, now, 0.095);
+          }
+          mv.hz = hz;
+        } else {
+          if (immediate) mv.env.setValueAtTime(0, now);
+          else mv.env.setTargetAtTime(0, now, 0.085);
+        }
+      }
+    }
+
+    // Tier 3: Four-voice physical-math arpeggiator with per-plate PeriodicWave, decaying FM index,
+    // independent overtone decay, dynamic brightness lowpass, and real-time stereo particle panning
+    const arpWaves = new Map();
+    for (const [id, prof] of Object.entries(ARP_PROFILES)) {
+      const im = new Float32Array(prof.wave);
+      let l1 = 0;
+      for (let i = 1; i < im.length; i++) l1 += Math.abs(im[i]);
+      if (l1 > 1) for (let i = 1; i < im.length; i++) im[i] /= l1;
+      arpWaves.set(id, ctx.createPeriodicWave(new Float32Array(im.length), im, { disableNormalization: true }));
+    }
+    const defaultArpWave = arpWaves.get('alphatensor');
+    const arpVoices = [];
+    for (let k = 0; k < ARP_SLOTS; k++) {
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      const modOsc = ctx.createOscillator(), fmGain = ctx.createGain();
+      const overOsc = ctx.createOscillator(), overEnv = ctx.createGain();
+      const filt = ctx.createBiquadFilter();
+      const l = ctx.createGain(), r = ctx.createGain();
+      osc.setPeriodicWave(defaultArpWave);
+      osc.frequency.value = 880;
+      modOsc.type = 'sine'; modOsc.frequency.value = 1760; fmGain.gain.value = 0;
+      modOsc.connect(fmGain).connect(osc.frequency);
+      overOsc.type = 'sine'; overOsc.frequency.value = 1760; overEnv.gain.value = 0;
+      env.gain.value = 0;
+      filt.type = 'lowpass'; filt.frequency.value = 4800; filt.Q.value = 1.0;
+      l.gain.value = 0.5; r.gain.value = 0.5;
+      osc.connect(env).connect(filt);
+      overOsc.connect(overEnv).connect(filt);
+      filt.connect(l).connect(stereo, 0, 0);
+      filt.connect(r).connect(stereo, 0, 1);
+      if (revIn) {
+        const arpRevL = ctx.createGain(), arpRevR = ctx.createGain();
+        arpRevL.gain.value = arpRevR.gain.value = 0.85;
+        l.connect(arpRevL).connect(revIn, 0, 0);
+        r.connect(arpRevR).connect(revIn, 0, 1);
+      }
+      sources.push(osc, modOsc, overOsc);
+      arpVoices.push({
+        osc, env: env.gain, modOsc, fmGain: fmGain.gain,
+        overOsc, overEnv: overEnv.gain, filt, l: l.gain, r: r.gain, waveKey: 'alphatensor',
+        t0: -1e9, atk: 0.003, hold: 0.012, tau: 0.18, amp: 0, v0: 0
+      });
+    }
+    function panArp(slot, pan, now) {
+      const v = arpVoices[slot & 3];
+      const p = Math.max(-0.88, Math.min(0.88, pan));
+      v.l.setTargetAtTime((1 - p) * 0.5, now, 0.018);
+      v.r.setTargetAtTime((1 + p) * 0.5, now, 0.018);
+    }
+    function pluckArp(slot, hz, pan, amp, prof, seq, now) {
+      const v = arpVoices[slot & 3];
+      const pr = prof || ARP_PROFILES.alphatensor;
+      const wKey = Object.keys(ARP_PROFILES).find(k => ARP_PROFILES[k] === pr) || 'alphatensor';
+      if (v.waveKey !== wKey) {
+        v.osc.setPeriodicWave(arpWaves.get(wKey) || defaultArpWave);
+        v.waveKey = wKey;
+      }
+      const p = Math.max(-0.88, Math.min(0.88, pan));
+      const g = Math.min(0.048, Math.max(0, amp));
+      // Exact continuity on slot reuse: compute residual tail at `now` using the shared piecewise envelope
+      const prevAbs = v.amp > 0 ? v.amp * evalArpEnv(now - v.t0, v.atk, v.hold, v.tau, v.v0) : 0;
+      const v0 = g > 1e-9 ? Math.min(1, prevAbs / g) : 0;
+      const overRatio = pr.overAlt ? pr.overAlt(seq) : pr.overRatio;
+      const fStart = Math.min(11500, hz * pr.filtMul);
+      const fEnd = Math.min(7200, Math.max(1200, hz * pr.filtEnd));
+
+      v.osc.frequency.setValueAtTime(hz, now);
+      v.modOsc.frequency.setValueAtTime(Math.min(14000, hz * pr.modRatio), now);
+      v.overOsc.frequency.setValueAtTime(Math.min(14000, hz * overRatio), now);
+
+      v.l.cancelScheduledValues(now);
+      v.r.cancelScheduledValues(now);
+      v.l.setValueAtTime((1 - p) * 0.5, now);
+      v.r.setValueAtTime((1 + p) * 0.5, now);
+
+      // Decaying FM index (Sound of Math keyTine primitive: glassy strike melts into pure tone)
+      v.fmGain.cancelScheduledValues(now);
+      v.fmGain.setValueAtTime(hz * pr.fmIdx, now);
+      v.fmGain.setTargetAtTime(0, now, pr.fmTau);
+
+      // Independent mallet/bell overtone decay (Sound of Math keyBar / keyBell primitive)
+      v.overEnv.cancelScheduledValues(now);
+      v.overEnv.setValueAtTime(0, now);
+      v.overEnv.setTargetAtTime(g * pr.overGain, now, pr.atk);
+      v.overEnv.setTargetAtTime(0, now + pr.hold * 0.6, pr.overTau);
+
+      // Dynamic brightness filter sweep
+      v.filt.Q.setValueAtTime(pr.filtQ, now);
+      v.filt.frequency.cancelScheduledValues(now);
+      v.filt.frequency.setValueAtTime(fStart, now);
+      v.filt.frequency.setTargetAtTime(fEnd, now, Math.max(0.03, pr.tau * 0.55));
+
+      // Main carrier amplitude envelope anchored at exact v0*g so Web Audio matches evalArpEnv sample-for-sample
+      v.env.cancelScheduledValues(now);
+      v.env.setValueAtTime(v0 * g, now);
+      v.env.setTargetAtTime(g, now, pr.atk);
+      v.env.setTargetAtTime(0, now + pr.hold, pr.tau);
+      v.t0 = now; v.atk = pr.atk; v.hold = pr.hold; v.tau = pr.tau; v.amp = g; v.v0 = v0;
+      return v0;
+    }
+    function silenceExtras(now) {
+      for (const mv of midVoices) { mv.env.cancelScheduledValues(now); mv.env.setTargetAtTime(0, now, 0.015); }
+      for (const v of arpVoices) {
+        v.env.cancelScheduledValues(now); v.env.setTargetAtTime(0, now, 0.012);
+        v.overEnv.cancelScheduledValues(now); v.overEnv.setTargetAtTime(0, now, 0.010);
+        v.fmGain.cancelScheduledValues(now); v.fmGain.setTargetAtTime(0, now, 0.010);
+        v.amp = 0; v.v0 = 0;
+      }
+    }
+    const start = spec ? 0 : ctx.currentTime + .02;
+    let active = [], spread = 0;
+    function set(param, value, now) {
+      if (spec) param.value = value;
+      else if (param.target !== value) {
+        param.target = value;
+        param.setTargetAtTime(value,now,.01);
+      }
+    }
+    function tune(sp, now, bridge = 0, melody = 0) {
+      // Both endpoints have L1 norm ≤ .74. Interpolate before the common
+      // slew, including the retiring voices, so neither tail adds headroom.
+      const dry = 1-bridge;
+      if (bass) set(bass,.24*bridge,now);
+      const width = sp.zeros ? .44*dry : 0;
+      if (width !== spread) {
+        spread = width;
+        set(left.l,(1+width)/2,now); set(left.r,(1-width)/2,now);
+        set(right.r,(1+width)/2,now); set(right.l,(1-width)/2,now);
+      }
+      for (let n=1; n<=10; n++) {
+        const overtone = n===1 ? .21 : n===melody ? .22 : 0;
+        set(harmonic[n].c,dry*sp.c[n]+bridge*overtone,now);
+        set(harmonic[n].s,dry*sp.s[n],now);
+      }
+      if (active !== sp.voices) {
+        for (const v of active) if (!sp.voices.includes(v)) {
+          const node = extras.get(v);
+          set(node.c,0,now); if (node.s) set(node.s,0,now);
+        }
+        active = sp.voices;
+      }
+      for (const v of active) {
+        const node = extras.get(v);
+        set(node.c,dry*v.c,now); if (node.s) set(node.s,dry*v.s,now);
+      }
+      if (air) {
+        if (sp.air) set(air.q,sp.air.q,now);
+        if (!spec) set(air.gain,sp.air ? dry*sp.air.gain : 0,now);
+      }
+      if (!spec) {
+        buildMidChord(sp);
+        tuneMid(midChordHz, midChordN, dry, now, false, arpProfileFor(plate()));
+      }
+    }
+    if (spec) tune(spec,0);
+    for (const src of sources) src.start(start);
+    return { master, mono, fx, start, reference, tune, bells, air, midVoices, tuneMid, arpVoices, pluckArp, panArp, silenceExtras };
+  }
+
+  function foldBandHz(hz, lo, hi) {
+    if (!(hz > 20)) return 0;
+    while (hz < lo) hz *= 2;
+    while (hz > hi) hz *= 0.5;
+    return hz;
+  }
+  function foldArpHz(hz) { return foldBandHz(hz, 780, 2650); }
+  function foldMidHz(hz) { return foldBandHz(hz, 220, 560); }
+
+  function buildMidChord(spec) {
+    midChordN = 0;
+    const addMid = (rawHz, w) => {
+      if (!(w > 0.015)) return;
+      const hz = foldMidHz(rawHz);
+      if (!hz) return;
+      for (let i = 0; i < midChordN; i++) {
+        // Avoid murky semitone clusters in the warm midrange chord pad
+        if (Math.abs(midChordHz[i] - hz) / midChordHz[i] < 0.045) {
+          if (w > midChordW[i]) { midChordW[i] = w; midChordHz[i] = hz; }
+          return;
+        }
+      }
+      if (midChordN < MID_SLOTS) {
+        midChordHz[midChordN] = hz;
+        midChordW[midChordN] = w;
+        midChordN++;
+      } else {
+        let minI = 0;
+        for (let i = 1; i < MID_SLOTS; i++) if (midChordW[i] < midChordW[minI]) minI = i;
+        if (w > midChordW[minI]) { midChordHz[minI] = hz; midChordW[minI] = w; }
+      }
+    };
+    for (let n = 1; n <= 10; n++) addMid(n * F0, Math.hypot(spec.c[n], spec.s[n]));
+    for (const v of spec.voices) addMid(v.hz, Math.hypot(v.c, v.s));
+    for (let i = 1; i < midChordN; i++) {
+      const h = midChordHz[i], w = midChordW[i];
+      let j = i - 1;
+      while (j >= 0 && midChordHz[j] > h) {
+        midChordHz[j + 1] = midChordHz[j]; midChordW[j + 1] = midChordW[j]; j--;
+      }
+      midChordHz[j + 1] = h; midChordW[j + 1] = w;
+    }
+    return midChordN;
+  }
+
+  function buildArpScale(spec) {
+    arpScaleN = 0;
+    const addNote = (rawHz, w) => {
+      if (!(w > 0.010)) return;
+      const hz = foldArpHz(rawHz);
+      if (!hz) return;
+      for (let i = 0; i < arpScaleN; i++) {
+        if (Math.abs(arpScaleHz[i] - hz) / arpScaleHz[i] < 0.018) {
+          if (w > arpScaleW[i]) arpScaleW[i] = w;
+          return;
+        }
+      }
+      if (arpScaleN < ARP_SCALE_CAP) {
+        arpScaleHz[arpScaleN] = hz;
+        arpScaleW[arpScaleN] = w;
+        arpScaleN++;
+      } else {
+        let minI = 0;
+        for (let i = 1; i < ARP_SCALE_CAP; i++) if (arpScaleW[i] < arpScaleW[minI]) minI = i;
+        if (w > arpScaleW[minI]) { arpScaleHz[minI] = hz; arpScaleW[minI] = w; }
+      }
+    };
+    for (let n = 1; n <= 10; n++) addNote(n * F0, Math.hypot(spec.c[n], spec.s[n]));
+    for (const v of spec.voices) addNote(v.hz, Math.hypot(v.c, v.s));
+    if (arpScaleN < 3) {
+      const baseN = arpScaleN;
+      for (let i = 0; i < baseN; i++) {
+        const h = arpScaleHz[i];
+        if (h * 2 <= 2650) addNote(h * 2, arpScaleW[i] * 0.7);
+        else if (h * 0.5 >= 780) addNote(h * 0.5, arpScaleW[i] * 0.7);
+      }
+      if (arpScaleN < 2) { addNote(880, 0.05); addNote(1760, 0.04); }
+    }
+    // In-place insertion sort ascending by frequency
+    for (let i = 1; i < arpScaleN; i++) {
+      const h = arpScaleHz[i], w = arpScaleW[i];
+      let j = i - 1;
+      while (j >= 0 && arpScaleHz[j] > h) {
+        arpScaleHz[j + 1] = arpScaleHz[j]; arpScaleW[j + 1] = arpScaleW[j]; j--;
+      }
+      arpScaleHz[j + 1] = h; arpScaleW[j + 1] = w;
+    }
+    return arpScaleN;
+  }
+
+  // Exact audio clock currently reaching the speakers/DAC at display frame timestamp `frameTsMs`
+  function arpOutputTimeSec(frameTsMs) {
+    if (!A.ctx || !A.bank || A.ctx.state !== 'running') return arpClock;
+    if (typeof A.ctx.getOutputTimestamp === 'function') {
+      const ot = A.ctx.getOutputTimestamp();
+      if (ot && ot.contextTime > 0 && ot.performanceTime > 0) {
+        const refMs = frameTsMs > 0 ? frameTsMs : performance.now();
+        const est = ot.contextTime + (refMs - ot.performanceTime) * 0.001;
+        if (Number.isFinite(est) && est >= 0 && est <= A.ctx.currentTime + 0.05) return est;
+      }
+    }
+    const lat = (A.ctx.outputLatency || A.ctx.baseLatency || 0);
+    return Math.max(0, A.ctx.currentTime - lat);
+  }
+
+  function stepArp(pl, spec, dt, audible, frameTsMs = 0) {
+    arpClock += Math.max(0, Math.min(0.08, dt || 0));
+    const audioRunning = !!(A.ctx && A.bank && A.ctx.state === 'running');
+    const outSec = arpOutputTimeSec(frameTsMs);
+    lastArpOutSec = outSec;
+    const canFire = ui.playing && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
+    if (canFire && arpCandN > 0) {
+      buildArpScale(spec);
+      arpTimer -= dt;
+      if (arpTimer <= 0 && arpScaleN > 0) {
+        const pr = arpProfileFor(pl);
+        const N = arpScaleN;
+        const seq = arpSeq++;
+        const noteIdx = ((pr.step(seq, N) % N) + N) % N;
+        const hz = arpScaleHz[noteIdx];
+        const pitchNorm = N > 1 ? noteIdx / (N - 1) : 0.5;
+        const targetY = -0.52 + 1.04 * pitchNorm;
+
+        // Pick one distinct live particle matching pitch height and avoid repeating any currently glowing vertex
+        let best = 0, bestScore = 1e9;
+        for (let k = 0; k < arpCandN; k++) {
+          const cid = arpCandCall[k], vid = arpCandVert[k];
+          let repeatPenalty = 0;
+          for (let s = 0; s < ARP_SLOTS; s++) {
+            if (twinkleCall[s] === cid && twinkleVert[s] === vid) repeatPenalty += 2.5;
+          }
+          const dy = Math.abs(arpCandY[k] - targetY);
+          const sweepX = Math.sin(seq * 1.15) * 0.45;
+          const dx = Math.abs(arpCandX[k] - sweepX) * 0.35;
+          const sc = dy + dx + repeatPenalty;
+          if (sc < bestScore) { bestScore = sc; best = k; }
+        }
+
+        const cid = arpCandCall[best], vid = arpCandVert[best];
+        const px = arpCandX[best], pa = arpCandA[best];
+        // Pan strongly with the particle's horizontal side/direction (-0.88 left .. +0.88 right)
+        const pan = Math.max(-0.88, Math.min(0.88, px * 0.92));
+        const energy = Math.max(0, Math.min(1, pl.film.energy));
+        const ampMul = pr.ampMul ? pr.ampMul(seq) : 1.0;
+        const amp = pr.gain * ampMul * (0.72 + 0.28 * Math.min(1, pa)) * (1 - ui.bridge) * (0.78 + 0.22 * energy);
+
+        // Schedule onset on the exact AudioContext render clock (with 4ms lookahead so audio thread never clips onset);
+        // visual brightness evaluates the identical piecewise envelope at speaker output time `outSec`.
+        const t0 = audioRunning ? Math.max(A.bank.start, A.ctx.currentTime + 0.004) : outSec;
+        arpSlot = (arpSlot + 1) & 3;
+        let v0 = 0;
+        if (audible && audioRunning) {
+          v0 = A.bank.pluckArp(arpSlot, hz, pan, amp, pr, seq, t0);
+        }
+        twinkleCall[arpSlot] = cid;
+        twinkleVert[arpSlot] = vid;
+        twinkleT0[arpSlot] = t0;
+        twinkleAtk[arpSlot] = pr.atk;
+        twinkleHold[arpSlot] = pr.hold;
+        twinkleTau[arpSlot] = pr.tau;
+        twinkleV0[arpSlot] = v0;
+        twinkleP[arpSlot] = pitchNorm;
+        twinklePan[arpSlot] = pan;
+        arpPlucks++;
+        arpLastHz = hz;
+        arpLastPan = pan;
+        arpLastCall = cid;
+        arpLastVert = vid;
+
+        const baseStep = mix(0.205, 0.125, energy);
+        arpTimer = baseStep * pr.rhythm(seq);
+      }
+    } else if (!ui.playing || document.hidden || A.bgSuspended) {
+      arpTimer = Math.min(arpTimer, 0.08);
+    }
+
+    // Evaluate the exact shared piecewise envelope at speaker output time `outSec` (zero arbitrary offset)
+    for (let k = 0; k < ARP_SLOTS; k++) {
+      const o = k * 4;
+      const age = outSec - twinkleT0[k];
+      let env = 0;
+      if (twinkleT0[k] > 0 && twinkleCall[k] >= 0 && age >= 0 && age < 1.8 && !document.hidden && !A.bgSuspended) {
+        env = evalArpEnv(age, twinkleAtk[k], twinkleHold[k], twinkleTau[k], twinkleV0[k]);
+      }
+      twinkleBuf[o] = twinkleCall[k];
+      twinkleBuf[o + 1] = twinkleVert[k];
+      twinkleBuf[o + 2] = env > 0.004 ? env : 0;
+      twinkleBuf[o + 3] = twinkleP[k];
+    }
+  }
+
+  function strike(gain, now) {
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(.035,now,.003);
+    gain.setTargetAtTime(0,now+.012,.14);
+  }
+  function followZeros(bank, spec, now) {
+    const t = spec?.lineT ?? null, prev = A.lineT;
+    A.lineT = t;
+    if (prev === null || t === prev) return;
+    if (t === null) {
+      for (const g of Object.values(bank.bells)) {
+        g.cancelScheduledValues(now);
+        g.setTargetAtTime(0,now,.003);
+      }
+      return;
+    }
+    for (const z of spec.zeros) {
+      if ((prev < z.t && z.t <= t) || (prev > z.t && z.t >= t)) {
+        strike(bank.bells[z.kind],now);
+        A.lastBell = z.kind; A.strikes++;
+      }
+    }
+  }
+
+  function ensureAudio() {
+    if (A.ctx) {
+      if (A.ctx.state === 'suspended') A.ctx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = A.ctx = new AC();
+    const bank = A.bank = makeBank(ctx);
+    // One displayed reference cycle, one for phase search and cubic guards.
+    const size = 2 ** Math.ceil(Math.log2(2 * ctx.sampleRate / REF + 8));
+    A.outBuf = new Float32Array(size); A.refBuf = new Float32Array(size);
+    A.outAnalyser = ctx.createAnalyser(); A.refAnalyser = ctx.createAnalyser();
+    A.outAnalyser.fftSize = A.refAnalyser.fftSize = size;
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = -5.5;
+      lim.knee.value = 12;
+      lim.ratio.value = 4;
+      lim.attack.value = 0.004;
+      lim.release.value = 0.14;
+      bank.master.connect(lim).connect(ctx.destination);
+    } else {
+      bank.master.connect(ctx.destination);
+    }
+    bank.mono.connect(A.outAnalyser);
+    bank.reference.connect(A.refAnalyser);
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  A.ensure = ensureAudio;
+
+  function updateAudio(spec, audible) {
+    const ctx = A.ctx;
+    if (!ctx || document.hidden || A.bgSuspended) return;
+    const bank = A.bank, now = Math.max(bank.start, ctx.currentTime);
+    if (audible) bank.tune(spec,now,ui.bridge,ui.melody);
+    else bank.silenceExtras(now);
+    followZeros(bank,audible && !ui.trans.active ? spec : null,now);
+    const phrase = ui.playing ? plate().film.phrase : 1;
+    const level = audible ? MASTER_CEIL * mix(phrase,.42,ui.bridge) * (ui.trans.active ? ui.dissolve : 1) : 0;
+    if (level !== A.level) {
+      A.level = level;
+      const gain = bank.master.gain;
+      gain.cancelScheduledValues(now);
+      gain.setTargetAtTime(level, now, .012);
+      if (!level) gain.setValueAtTime(0,now+.18);
+    }
+  }
+
+  let bgSuspendTimer = 0;
+  function handleBackgroundAudio(hidden) {
+    clearTimeout(bgSuspendTimer);
+    if (hidden) {
+      A.bgSuspended = true;
+      twinkleBuf.fill(0);
+      const ctx = A.ctx, bank = A.bank;
+      if (ctx && bank) {
+        const now = Math.max(bank.start, ctx.currentTime);
+        A.level = 0;
+        bank.silenceExtras(now);
+        bank.master.gain.cancelScheduledValues(now);
+        bank.master.gain.setTargetAtTime(0, now, 0.010);
+        bank.master.gain.setValueAtTime(0, now + 0.040);
+        bgSuspendTimer = setTimeout(() => {
+          if (A.bgSuspended && A.ctx && A.ctx.state === 'running') {
+            A.ctx.suspend().catch(() => {});
+          }
+        }, 48);
+      }
+    } else {
+      A.bgSuspended = false;
+      ui.lastFrame = 0;
+      arpTimer = Math.max(arpTimer, 0.10);
+      if (ui.soundOn && !ui.userMuted && A.ctx && A.ctx.state === 'suspended') {
+        A.ctx.resume().catch(() => {});
+      }
+    }
+  }
+
+  // Steady-state waveform; s counts cycles of the 110 Hz fundamental.
+  function evalAnalyticWave(spec, s) {
+    let v = 0;
+    for (let n = 1; n <= 10; n++) v += spec.c[n] * Math.cos(TAU * n * s) + spec.s[n] * Math.sin(TAU * n * s);
+    for (const voice of spec.voices) {
+      const phase = TAU * voice.hz * (s / F0);
+      v += voice.c * Math.cos(phase) + voice.s * Math.sin(phase);
+    }
+    return MASTER_CEIL * v;
+  }
+  A.evalAnalyticWave = evalAnalyticWave;
+
+  async function verifyAudioOffline(plateIdx) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return { ok: false, error: 'OfflineAudioContext unavailable' };
+    const plate = P.PLATES[plateIdx === undefined ? ui.idx : plateIdx];
+    if (!plate) return { ok: false, error: 'no such plate' };
+    // Snapshot before yielding: the film reuses its weights on the next frame.
+    const spec = structuredClone(plate.getSpectrum());
+    const SR = 48000;
+    const testFx = !!(spec.air || spec.zeros);
+    const pr = arpProfileFor(plate);
+    const scaleN = buildArpScale(spec);
+    const scale = Array.from(arpScaleHz.subarray(0, scaleN));
+    const midN = buildMidChord(spec);
+    const midChord = Array.from(midChordHz.subarray(0, midN));
+    const octx = new OAC(4, SR + Math.floor(0.40 * SR), SR);
+    const bank = makeBank(octx,spec), channels = octx.createChannelMerger(4);
+    const lr = octx.createChannelSplitter(2);
+    bank.master.connect(lr);
+    lr.connect(channels,0,0); lr.connect(channels,1,1);
+    bank.mono.connect(channels,0,2); bank.fx.connect(channels,0,3);
+    channels.connect(octx.destination);
+    // The first second isolates the deterministic sum. Stress the same graph
+    // afterwards at full effect level (air, bells, midrange chord pad, and right+left directional stereo arp plucks).
+    if (bank.air) bank.air.gain.setValueAtTime(.06,1);
+    if (bank.bells) { strike(bank.bells['ζ'],1); strike(bank.bells.L,1.125); }
+    if (midChord.length) bank.tuneMid(midChordHz, midN, 1, 1.0, true, pr);
+    if (scale.length) {
+      bank.pluckArp(0, scale[0],  0.75, pr.gain, pr, 0, 1.02);
+      bank.pluckArp(1, scale[scale.length - 1], -0.75, pr.gain, pr, 1, 1.22);
+    }
+    const buf = await octx.startRendering();
+    const l = buf.getChannelData(0), r = buf.getChannelData(1);
+    const x = buf.getChannelData(2), fx = buf.getChannelData(3);
+    const N = SR, prediction = new Float64Array(N);
+    // Compare every sample, without fitting gain, phase or polarity.
+    let sa = 0, sb = 0, aa = 0, bb = 0, ab = 0, peak = 0, predictedPeak = 0;
+    let sumErr = 0, fxPeak = 0, tonePeak = 0;
+    for (let i = 0; i < x.length; i++) {
+      peak = Math.max(peak,Math.abs(x[i]),Math.abs(l[i]),Math.abs(r[i]));
+      sumErr = Math.max(sumErr,Math.abs(x[i]-l[i]-r[i]));
+      fxPeak = Math.max(fxPeak,Math.abs(fx[i]));
+      if (i>=N) continue;
+      const a = x[i], b = prediction[i] = evalAnalyticWave(spec, i * F0 / SR);
+      sa += a; sb += b; aa += a*a; bb += b*b; ab += a*b;
+      tonePeak = Math.max(tonePeak, Math.abs(a)); predictedPeak = Math.max(predictedPeak, Math.abs(b));
+    }
+    // Non-integer pitches leak into neighbouring bins; equal pitches add as
+    // phasors. Compare complex projections of the complete finite windows.
+    let maxErr = 0;
+    function bin(hz) {
+      let re=0, im=0, er=0, ei=0;
+      const w = TAU*hz/SR;
+      for (let i=0; i<N; i++) {
+        const c=Math.cos(w*i), s=Math.sin(w*i);
+        re+=x[i]*c; im-=x[i]*s; er+=prediction[i]*c; ei-=prediction[i]*s;
+      }
+      const err = 2*Math.hypot(re-er,im-ei)/N;
+      maxErr = Math.max(maxErr,err);
+      return { hz, measured:2*Math.hypot(re,im)/N, expected:2*Math.hypot(er,ei)/N, err };
+    }
+    const bins = Array.from({length:10},(_,i)=>({ n:i+1, ...bin((i+1)*F0) }));
+    const extraVoices = spec.voices.map(v=>({ name:v.name, amplitude:MASTER_CEIL*Math.hypot(v.c,v.s), ...bin(v.hz) }));
+    const effects = { peak:fxPeak, ok:!testFx || (fxPeak>0 && fxPeak<=.07) };
+    if (bank.air) effects.q = bank.air.q.value;
+    if (bank.bells) {
+      effects.bells = [880,1320].map((hz,j)=>{
+        let dot=0;
+        for (let i=N+j*N/8; i<N+(j+1)*N/8; i++) dot+=fx[i]*Math.sin(TAU*hz*i/SR);
+        return 16*dot/N;
+      });
+      effects.ok &&= effects.bells.every(a=>a>.01 && a<.036);
+    }
+    const corr = aa && bb ? (ab - sa*sb/N) / Math.sqrt((aa - sa*sa/N)*(bb - sb*sb/N)) : null;
+    const rmsRatio = bb ? Math.sqrt(aa/bb) : null;
+    const peakRatio = predictedPeak ? tonePeak/predictedPeak : null;
+    const match = predictedPeak < 1e-9 ? tonePeak < 1e-9 :
+      corr > .9999 && Math.abs(rmsRatio - 1) < .001 && Math.abs(peakRatio - 1) < .001;
+    // Verify every arp scale pitch is an exact 2^k octave multiple of an active partial in spec (or harmonic fallback)
+    const activeHz = [];
+    for (let n = 1; n <= 10; n++) if (Math.hypot(spec.c[n], spec.s[n]) > 0.012) activeHz.push(n * F0);
+    for (const v of spec.voices) if (Math.hypot(v.c, v.s) > 0.012) activeHz.push(v.hz);
+    if (!activeHz.length) activeHz.push(F0, 3 * F0);
+    const arpInKey = scale.length >= 2 && scale.every(hz =>
+      hz >= 780 - 1e-6 && hz <= 2650 + 1e-6 &&
+      activeHz.some(base => {
+        const f = foldArpHz(base);
+        return Math.abs(f - hz) / hz < 0.018 || Math.abs(f * 2 - hz) / hz < 0.018 || Math.abs(f * 0.5 - hz) / hz < 0.018;
+      })
+    );
+    const midInKey = midChord.length >= 1 && midChord.every(hz =>
+      hz >= 220 - 1e-6 && hz <= 560 + 1e-6 &&
+      activeHz.some(base => Math.abs(foldMidHz(base) - hz) / hz < 0.018)
+    );
+    // Isolate right-side (+0.75 pan at 1.02s) and left-side (-0.75 pan at 1.22s) arp stereo phasors
+    function measureArpLR(hz, tStart, dur) {
+      const a0 = Math.floor(tStart * SR), b0 = Math.floor((tStart - 1.0) * SR);
+      const len = Math.min(x.length - a0, Math.floor(dur * SR));
+      const w = TAU * hz / SR;
+      let rl = 0, il = 0, rr = 0, ir = 0;
+      for (let k = 0; k < len; k++) {
+        const ia = a0 + k, ib = b0 + k;
+        const cwa = Math.cos(w * ia), swa = Math.sin(w * ia);
+        const cwb = Math.cos(w * ib), swb = Math.sin(w * ib);
+        rl += l[ia] * cwa - l[ib] * cwb; il += -(l[ia] * swa - l[ib] * swb);
+        rr += r[ia] * cwa - r[ib] * cwb; ir += -(r[ia] * swa - r[ib] * swb);
+      }
+      return { mL: 2 * Math.hypot(rl, il) / len, mR: 2 * Math.hypot(rr, ir) / len };
+    }
+    let arpLR = true, arpMag = 0, leftPanOk = true, rightPanOk = true;
+    if (scale.length) {
+      const rightMeas = measureArpLR(scale[0], 1.02, 0.14);
+      const leftMeas = measureArpLR(scale[scale.length - 1], 1.22, 0.14);
+      arpMag = rightMeas.mL + rightMeas.mR;
+      rightPanOk = arpMag > 1e-3 && rightMeas.mR > rightMeas.mL * 1.4;
+      leftPanOk = (leftMeas.mL + leftMeas.mR) > 1e-3 && leftMeas.mL > leftMeas.mR * 1.4;
+      arpLR = rightPanOk && leftPanOk;
+    }
+    // Verify Web Audio GainNode piecewise envelope matches evalArpEnv sample-for-sample (pre-onset, attack, hold, decay, AND slot-reuse retrigger from non-zero tail)
+    const envDur = 0.28, envN = Math.floor(envDur * SR);
+    const ectx = new OAC(1, envN, SR);
+    const dc = ectx.createConstantSource(), eg = ectx.createGain();
+    dc.offset.value = 1; eg.gain.value = 0;
+    dc.connect(eg).connect(ectx.destination);
+    const tA = 0.02, tB = 0.16, gA = pr.gain, gB = pr.gain * 0.8;
+    eg.gain.setValueAtTime(0, tA);
+    eg.gain.setTargetAtTime(gA, tA, pr.atk);
+    eg.gain.setTargetAtTime(0, tA + pr.hold, pr.tau);
+    const tailAtB = gA * evalArpEnv(tB - tA, pr.atk, pr.hold, pr.tau, 0);
+    const v0B = Math.min(1, tailAtB / gB);
+    eg.gain.cancelScheduledValues(tB);
+    eg.gain.setValueAtTime(v0B * gB, tB);
+    eg.gain.setTargetAtTime(gB, tB, pr.atk);
+    eg.gain.setTargetAtTime(0, tB + pr.hold, pr.tau);
+    dc.start(0);
+    const ebuf = await ectx.startRendering();
+    const es = ebuf.getChannelData(0);
+    let maxEnvErr = 0, preOnsetMax = 0;
+    for (let i = 0; i < envN; i++) {
+      const t = i / SR;
+      const expected = t < tA ? 0
+        : t < tB ? gA * evalArpEnv(t - tA, pr.atk, pr.hold, pr.tau, 0)
+        : gB * evalArpEnv(t - tB, pr.atk, pr.hold, pr.tau, v0B);
+      const err = Math.abs(es[i] - expected) / gA;
+      if (t < tA - 1 / SR) preOnsetMax = Math.max(preOnsetMax, Math.abs(es[i]));
+      // Allow 1-sample boundary discretization tolerance right at tA, tA+hold, tB, tB+hold
+      const nearKnot = Math.abs(t - tA) < 2 / SR || Math.abs(t - (tA + pr.hold)) < 2 / SR ||
+                       Math.abs(t - tB) < 2 / SR || Math.abs(t - (tB + pr.hold)) < 2 / SR;
+      if (!nearKnot) maxEnvErr = Math.max(maxEnvErr, err);
+    }
+    const envSyncOk = preOnsetMax === 0 && maxEnvErr < 5e-4;
+    effects.arp = {
+      profile: pr.name, scale, midChord, inKey: arpInKey, midInKey,
+      pluckMag: +arpMag.toFixed(6), rightPanOk, leftPanOk, stereoPanOk: arpLR,
+      maxEnvErr: +maxEnvErr.toExponential(2), envSyncOk
+    };
+    effects.ok &&= arpInKey && midInKey && arpLR && envSyncOk;
+    const ok = maxErr < 2e-4 && sumErr < 1e-7 && effects.ok && peak <= MASTER_CEIL && match;
+    return { ok, plate:plate.id, maxBinErr:maxErr, sumErr, analyticCorrelation:corr, rmsRatio, peakRatio, peak, bins, extraVoices, effects };
+  }
+  A.verifyAudioOffline = verifyAudioOffline;
+
+  /* =========================================================================
+     3. Suite transport and manual plate changes
+     ========================================================================= */
+  const HOLD_CYCLES = 3, BRIDGE_SECONDS = .65;
+  const MELODY = [2,3,5,3,2];
+  const ui = {
+    idx: 0, playing: false, started: false, soundOn: false, userMuted: false,
+    cyclesLeft: 1, hold: 0, carry: 0, arriving: false, bridge: 0, melody: 0,
+    dissolve: 1, trans: { active: false, phase: 'out', target: 0, hash: true },
+    orbiting: false, captured: false, lastX: 0, lastY: 0, scrub: false, lastFrame: 0,
+    indexOpen: false, notesOpen: false, totalDur: 165
+  };
+  const appWrap = $('appWrap'), plateIndexEl = $('plateIndex'), plateIndexListEl = $('plateIndexList');
+  const indexOverlay = $('indexOverlay'), indexSheetListEl = $('indexSheetList');
+  const indexBtn = $('indexBtn'), closeIndexBtn = $('closeIndexBtn');
+  const notesBtn = $('notesBtn'), notesOverlay = $('notesOverlay'), closeNotesBtn = $('closeNotesBtn'), notesHeading = $('notesHeading');
+  const plateTitleEl = $('plateTitle'), plateLinkEl = $('plateLink'), plateLink2El = $('plateLink2'), dualSepEl = $('dualSep');
+  const plateCounterEl = $('plateCounter'), notesLeadEl = $('notesLead');
+  const metaDateEl = $('metaDate'), metaLabEl = $('metaLab'), metaSysEl = $('metaSys'), suiteNotesLine = $('suiteNotesLine');
+  const rsHeadEl = $('rsHead'), rsProdEl = $('rsProd'), rsTapeEl = $('rsTape'), rsMarkEl = $('rsMark');
+  const ticksEl = $('ticks'), detentsEl = $('detents'), playheadEl = $('playhead'), ruleEl = $('rule');
+  const playBtn = $('playBtn'), soundBtn = $('soundBtn'), coordNameEl = $('coordName');
+  const startBtn = $('startBtn'), startCaption = startBtn.querySelector('.start-s'), startSummaryEl = $('startSummary');
+  startBtn.prepend(playBtn.querySelector('.play-icon').cloneNode(true));
+  const stageEl = $('stage'), notesEl = $('plateNotes');
+  let tickEls = [], tickPos = [], lastOnTick = -1, ruleFrac = 0, indexLinks = [], sheetIndexLinks = [];
+  const cache = { head: '', prod: '', pre: '', cur: '', post: '', mark: -1, coord: '', aria: '', now: '' };
+
+  const plate = () => P.PLATES[ui.idx];
+  const rolling = () => ui.playing && !ui.scrub && !ui.orbiting;
+  const frac = (pl, v) => (v - pl.paramMin) / (pl.paramMax - pl.paramMin || 1);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const formatPlateDate = (pl) => {
+    if (!pl.date2) return pl.date || '';
+    return pl.date2.slice(0, 8) === (pl.date || '').slice(0, 8)
+      ? pl.date + ' / ' + pl.date2.slice(8)
+      : pl.date + ' / ' + pl.date2;
+  };
+  const isMobileLayout = () => window.innerWidth < 1000;
+
+  const platePaperText = (pl) => pl.paperTitle2 ? pl.paperTitle + ' · ' + pl.paperTitle2 : (pl.paperTitle || pl.title);
+
+  function buildChronologicalIndex() {
+    plateIndexListEl.textContent = '';
+    if (indexSheetListEl) indexSheetListEl.textContent = '';
+    indexLinks = [];
+    sheetIndexLinks = [];
+    P.PLATES.forEach((pl, i) => {
+      const dateStr = formatPlateDate(pl);
+      const paperStr = platePaperText(pl);
+      const labelStr = pad2(i + 1) + ' · ' + dateStr + ' · ' + paperStr;
+
+      const li = document.createElement('li');
+      li.className = 'idx-item';
+      const a = document.createElement('a');
+      a.className = 'idx-row';
+      a.href = '#' + pl.id;
+      a.dataset.idx = String(i);
+      a.tabIndex = i === 0 ? 0 : -1;
+      a.setAttribute('aria-label', labelStr);
+      const dot = document.createElement('span');
+      dot.className = 'idx-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      a.appendChild(dot);
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchPlate(i, true, true);
+      });
+      li.appendChild(a);
+      plateIndexListEl.appendChild(li);
+      indexLinks.push(a);
+
+      if (indexSheetListEl) {
+        const sli = document.createElement('li');
+        sli.className = 'sheet-idx-item';
+        const sa = document.createElement('a');
+        sa.className = 'sheet-idx-row';
+        sa.href = '#' + pl.id;
+        sa.dataset.idx = String(i);
+        sa.setAttribute('aria-label', labelStr);
+        const sdot = document.createElement('span');
+        sdot.className = 'idx-dot';
+        sdot.setAttribute('aria-hidden', 'true');
+        const stxt = document.createElement('span');
+        stxt.className = 'sheet-idx-text';
+        const sdt = document.createElement('span');
+        sdt.className = 'idx-date';
+        sdt.textContent = dateStr;
+        const spp = document.createElement('span');
+        spp.className = 'idx-paper';
+        spp.textContent = paperStr;
+        stxt.appendChild(sdt);
+        stxt.appendChild(spp);
+        sa.appendChild(sdot);
+        sa.appendChild(stxt);
+        sa.addEventListener('click', (e) => {
+          e.preventDefault();
+          openIndex(false, false);
+          switchPlate(i, true, true);
+        });
+        sli.appendChild(sa);
+        indexSheetListEl.appendChild(sli);
+        sheetIndexLinks.push(sa);
+      }
+    });
+  }
+
+  function syncIndexActive(idx) {
+    for (let i = 0; i < indexLinks.length; i++) {
+      const a = indexLinks[i], sa = sheetIndexLinks[i];
+      if (i === idx) {
+        a.setAttribute('aria-current', 'location');
+        a.tabIndex = 0;
+        if (sa) sa.setAttribute('aria-current', 'location');
+      } else {
+        a.removeAttribute('aria-current');
+        a.tabIndex = -1;
+        if (sa) sa.removeAttribute('aria-current');
+      }
+    }
+    if (indexBtn) indexBtn.textContent = 'INDEX ' + pad2(idx + 1) + ' / ' + pad2(P.PLATES.length) + ' \u2197';
+  }
+
+  function openIndex(open, restoreFocus = true) {
+    if (!isMobileLayout() && open) return;
+    ui.indexOpen = !!open;
+    indexOverlay.hidden = !ui.indexOpen;
+    indexBtn.setAttribute('aria-expanded', String(ui.indexOpen));
+    appWrap.inert = ui.indexOpen;
+    if (ui.indexOpen) {
+      syncIndexActive(ui.idx);
+      const cur = sheetIndexLinks[ui.idx];
+      if (cur) cur.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      indexBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function openNotes(open, restoreFocus = true) {
+    ui.notesOpen = !!open;
+    notesOverlay.hidden = !ui.notesOpen;
+    notesBtn.setAttribute('aria-expanded', String(ui.notesOpen));
+    appWrap.inert = ui.notesOpen;
+    if (ui.notesOpen) {
+      const body = notesOverlay.querySelector('.sheet-body');
+      if (body) body.scrollTop = 0;
+      closeNotesBtn.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      notesBtn.focus({ preventScroll: true });
+    }
+  }
+
+  indexBtn.addEventListener('click', () => openIndex(true));
+  closeIndexBtn.addEventListener('click', () => openIndex(false));
+  notesBtn.addEventListener('click', () => openNotes(true));
+  closeNotesBtn.addEventListener('click', () => openNotes(false));
+
+  // Roving keyboard navigation within the horizontal chronological rail (←/→/Home/End/Enter/Space)
+  plateIndexListEl.addEventListener('keydown', (e) => {
+    const cur = document.activeElement;
+    const i = indexLinks.indexOf(cur);
+    if (i < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(indexLinks.length - 1, i + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, i - 1);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = indexLinks.length - 1;
+    else if (e.key === ' ' || e.code === 'Space' || e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      switchPlate(i, true, true);
+      return;
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+    indexLinks[i].tabIndex = -1;
+    indexLinks[next].tabIndex = 0;
+    indexLinks[next].focus({ preventScroll: true });
+  });
+
+  // Keyboard navigation within the mobile full-screen Index sheet (Tab + ↑/↓/Home/End/Enter/Space)
+  if (indexSheetListEl) {
+    indexSheetListEl.addEventListener('keydown', (e) => {
+      const i = sheetIndexLinks.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next = -1;
+      if (e.key === 'ArrowDown') next = Math.min(sheetIndexLinks.length - 1, i + 1);
+      else if (e.key === 'ArrowUp') next = Math.max(0, i - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = sheetIndexLinks.length - 1;
+      else if (e.key === ' ' || e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        openIndex(false, true);
+        switchPlate(i, true, true);
+        return;
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      sheetIndexLinks[next].focus();
+    });
+  }
+
+  // Scoped wheel/trackpad stepping on the horizontal index rail (dx or dy): 56px threshold + 120ms lockout
+  let wheelAcc = 0, wheelDir = 0, wheelLockUntil = 0;
+  plateIndexEl.addEventListener('wheel', (e) => {
+    const mul = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? plateIndexEl.clientWidth : 1;
+    const dx = e.deltaX * mul, dy = e.deltaY * mul;
+    const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (!delta) return;
+    e.preventDefault();
+    const now = performance.now();
+    const dir = delta > 0 ? 1 : -1;
+    if (dir !== wheelDir) { wheelAcc = 0; wheelDir = dir; }
+    if (now < wheelLockUntil) { wheelLockUntil = now + 120; return; }
+    wheelAcc += delta;
+    if (Math.abs(wheelAcc) >= 56) {
+      const base = ui.trans.active ? ui.trans.target : ui.idx;
+      const target = Math.max(0, Math.min(P.PLATES.length - 1, base + dir));
+      wheelAcc = 0;
+      wheelLockUntil = now + 120;
+      if (target !== base) switchPlate(target, true, true);
+    }
+  }, { passive: false });
+
+  function buildRuler(pl) {
+    ticksEl.textContent = '';
+    detentsEl.textContent = '';
+    tickEls = []; tickPos = [];
+    lastOnTick = -1;
+    for (const t of pl.rulerTicks || []) {
+      const sp = document.createElement('span');
+      sp.className = 'tk' + (t.major ? ' major' : '') + (t.pos >= 0.97 ? ' end' : '');
+      sp.style.left = (t.pos * 100).toFixed(3) + '%';
+      sp.textContent = t.label;
+      ticksEl.appendChild(sp);
+      tickEls.push(sp); tickPos.push(t.pos);
+    }
+    for (const d of pl.detents || []) {
+      const sp = document.createElement('span');
+      sp.className = 'dt';
+      sp.style.left = (d * 100).toFixed(3) + '%';
+      detentsEl.appendChild(sp);
+    }
+    ruleEl.setAttribute('aria-valuemin', String(pl.paramMin));
+    ruleEl.setAttribute('aria-valuemax', String(pl.paramMax));
+    ruleEl.setAttribute('aria-label', pl.paramLabel || 'Plate parameter');
+  }
+
+  function applyPlate(idx, updateHash, hold = 0, arriving = false) {
+    upStage();
+    endScrub();
+    ui.idx = idx;
+    const pl = P.PLATES[idx];
+    ui.hold = hold;
+    ui.cyclesLeft = hold || 1;
+    ui.arriving = arriving;
+    if (!arriving) ui.carry = 0;
+    pl.film.seek(0);
+    preview = false;
+    lensBlend = ui.playing ? 1 : 0;
+    lastDrawn = null;
+    resetArp();
+    if (!arriving || P.REDUCED_MOTION) G.clearTrails();
+    plateTitleEl.textContent = pl.title;
+    plateLinkEl.textContent = pl.paperTitle || pl.title;
+    plateLinkEl.href = pl.paperUrl;
+    plateLinkEl.title = 'Open paper: ' + (pl.paperTitle || pl.title);
+    if (pl.paperUrl2) {
+      dualSepEl.hidden = false;
+      plateLink2El.hidden = false;
+      plateLink2El.href = pl.paperUrl2;
+      plateLink2El.textContent = pl.paperTitle2 || pl.dualLabel2 || 'Companion paper';
+      plateLink2El.title = 'Open paper: ' + (pl.paperTitle2 || pl.dualLabel2 || 'Companion paper');
+    } else {
+      dualSepEl.hidden = true;
+      plateLink2El.hidden = true;
+    }
+    metaDateEl.textContent = formatPlateDate(pl);
+    metaLabEl.textContent = pl.lab || '';
+    metaSysEl.textContent = pl.system || '';
+    notesLeadEl.textContent = pl.subtitle;
+    plateCounterEl.textContent = pad2(idx + 1) + ' / ' + pad2(P.PLATES.length);
+    stageEl.setAttribute('aria-label', pl.title + ' — ' + pl.subtitle);
+    notesHeading.textContent = pad2(idx + 1) + ' · ' + pl.title + ' — Notes & Math';
+    document.title = 'What AI Math Looks Like · ' + pl.title;
+    syncIndexActive(idx);
+    buildRuler(pl);
+    notesEl.innerHTML = pl.getNotesHTML();
+    for (const k in cache) cache[k] = '';
+    cache.mark = -1;
+    if (updateHash) {
+      try { history.replaceState(null, '', '#' + pl.id); } catch (e) { /* file:// or sandboxed */ }
+    }
+    syncUI(true);
+  }
+
+  function switchPlate(nextIdx, updateHash, forceHold = false) {
+    const n = P.PLATES.length;
+    nextIdx = ((nextIdx % n) + n) % n;
+    if (updateHash === undefined) updateHash = true;
+    const T = ui.trans;
+    if (!T.active && nextIdx === ui.idx) {
+      if (forceHold) {
+        ui.bridge = 0; ui.arriving = false;
+        applyPlate(nextIdx, updateHash, HOLD_CYCLES);
+      }
+      return;
+    }
+    ui.bridge = 0;
+    ui.arriving = false;
+    if (P.REDUCED_MOTION) {
+      T.active = false; ui.dissolve = 1;
+      applyPlate(nextIdx, updateHash, HOLD_CYCLES);
+      return;
+    }
+    T.target = nextIdx; T.hash = updateHash;
+    if (!T.active) { T.active = true; T.phase = 'out'; }
+    else if (T.phase === 'in') T.phase = 'out';
+  }
+
+  function stepTransition(dt) {
+    const T = ui.trans;
+    if (!T.active) return;
+    if (T.phase === 'out') {
+      ui.dissolve -= dt / 0.12;
+      if (ui.dissolve <= 0) {
+        ui.dissolve = 0;
+        applyPlate(T.target, T.hash, HOLD_CYCLES);
+        T.phase = 'in';
+      }
+    } else {
+      ui.dissolve += dt / 0.12;
+      if (ui.dissolve >= 1) { ui.dissolve = 1; T.active = false; }
+    }
+  }
+
+  function protectCycle() {
+    if (!ui.started) return;
+    ui.arriving = false;
+    if (ui.cyclesLeft === 1) {
+      ui.cyclesLeft = 2;
+      if (!ui.hold) ui.hold = 2;
+    }
+    lastDrawn = null;
+  }
+
+  function stepSuite(dt) {
+    stepTransition(dt);
+    if (!rolling() || (ui.trans.active && ui.trans.phase === 'out')) return;
+    const pl = plate();
+    const wraps = pl.step(dt + ui.carry, true);
+    ui.carry = 0;
+    ui.cyclesLeft -= wraps;
+    if (ui.cyclesLeft) return;
+    ui.carry = pl.film.time;
+    applyPlate((ui.idx+1)%P.PLATES.length, true, 0, true);
+  }
+
+  function scoreBridge(film) {
+    if (ui.trans.active) return;
+    if (film.time >= BRIDGE_SECONDS) ui.arriving = false;
+    const incoming = ui.arriving;
+    const distance = incoming ? film.time : film.duration-film.time;
+    ui.bridge = rolling() && ui.cyclesLeft === 1 ? 1-sm(distance/BRIDGE_SECONDS) : 0;
+    const n = P.PLATES.length;
+    const prevIdx = (ui.idx + n - 1) % n;
+    ui.melody = MELODY[(incoming ? prevIdx : ui.idx) % MELODY.length];
+    ui.dissolve = P.REDUCED_MOTION ? 1 : 1-ui.bridge;
+  }
+
+  function selectPlate(idOrIdx, instant) {
+    let i = typeof idOrIdx === 'number' ? idOrIdx : P.PLATES.findIndex((p) => p.id === idOrIdx);
+    if (i < 0) return null;
+    if (instant) {
+      ui.trans.active = false; ui.dissolve = 1; ui.bridge = 0;
+      applyPlate(i, true, HOLD_CYCLES);
+    } else switchPlate(i, true, true);
+    return getState();
+  }
+
+  /* =========================================================================
+     4. Play, sound, parameter ruler
+     ========================================================================= */
+  function setSound(on) {
+    ui.soundOn = on;
+    lastDrawn = null;
+    if (on) ensureAudio();
+    scoreBridge(plate().film);
+    if (A.ctx) updateAudio(plate().getSpectrum(), on);
+  }
+  function togglePlay(force) {
+    const next = typeof force === 'boolean' ? force : !ui.playing;
+    if (next !== ui.playing) { preview = !next; lastDrawn = null; }
+    ui.playing = next;
+    if (next) {
+      ui.started = true;
+      if (!ui.userMuted) setSound(true);
+    } else if (ui.soundOn && !ui.userMuted) {
+      setSound(false);
+    }
+    syncButtons();
+    syncUI(false);
+  }
+  function toggleSound(force) {
+    const next = typeof force === 'boolean' ? force : !ui.soundOn;
+    ui.userMuted = !next;
+    setSound(next);
+    syncButtons();
+  }
+  function syncButtons() {
+    const mini = ui.started && !ui.playing;
+    const count = P.PLATES.length;
+    startBtn.hidden = ui.playing;
+    startBtn.classList.toggle('mini',mini);
+    startBtn.setAttribute('aria-label',mini || ui.userMuted ? 'Play' : 'Play the ' + count + ' plates with sound');
+    startCaption.firstElementChild.hidden = ui.userMuted;
+    if (startSummaryEl) startSummaryEl.textContent = count + ' PLATES · ' + ui.totalDur + 's';
+    playBtn.setAttribute('aria-pressed', String(ui.playing));
+    soundBtn.setAttribute('aria-pressed', String(ui.soundOn));
+    const t = ui.soundOn ? 'SOUND ON' : 'SOUND OFF';
+    if (soundBtn.textContent !== t) soundBtn.textContent = t;
+  }
+
+  function setParamFrac(f) {
+    const pl = plate();
+    f = Math.max(0, Math.min(1, f));
+    pl.setParam(pl.paramMin + f * (pl.paramMax - pl.paramMin));
+    lastDrawn = null;
+  }
+  function nearestDetent(f) {
+    const pl = plate();
+    let best = -1, bd = 0.012;
+    for (const d of pl.detents || []) { const dd = Math.abs(d - f); if (dd < bd) { bd = dd; best = d; } }
+    return best;
+  }
+  function stepRule(dir) {
+    lastDrawn = null;
+    const pl = plate();
+    if (pl.discrete) {
+      pl.setParam(Math.max(pl.paramMin, Math.min(pl.paramMax, Math.round(pl.getParam()) + dir)));
+      return;
+    }
+    const f = frac(pl, pl.getParam());
+    let target = f + dir * 0.02;
+    for (const d of pl.detents || []) {
+      if (dir > 0 && d > f + 1e-4 && d < target) target = d;
+      if (dir < 0 && d < f - 1e-4 && d > target) target = d;
+    }
+    setParamFrac(target);
+  }
+  function scrubTo(clientX) {
+    const r = ruleEl.getBoundingClientRect();
+    let f = (clientX - r.left) / Math.max(1, r.width);
+    f = Math.max(0, Math.min(1, f));
+    const d = nearestDetent(f);
+    setParamFrac(d >= 0 ? d : f);
+  }
+  ruleEl.addEventListener('pointerdown', (e) => {
+    ui.scrub = true;
+    try { ruleEl.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
+    ruleEl.focus({ preventScroll: true });
+    scrubTo(e.clientX);
+    e.preventDefault();
+  });
+  ruleEl.addEventListener('pointermove', (e) => { if (ui.scrub) scrubTo(e.clientX); });
+  const endScrub = () => {
+    if (!ui.scrub) return;
+    ui.scrub = false;
+    protectCycle();
+  };
+  ruleEl.addEventListener('pointerup', endScrub);
+  ruleEl.addEventListener('pointercancel', endScrub);
+  ruleEl.addEventListener('lostpointercapture', endScrub);
+
+  startBtn.addEventListener('click', () => togglePlay(true));
+  playBtn.addEventListener('click', () => togglePlay());
+  soundBtn.addEventListener('click', () => toggleSound());
+  const stepPlate = (dir) => {
+    const n = P.PLATES.length;
+    const base = ui.trans.active ? ui.trans.target : ui.idx;
+    const target = ((base + dir) % n + n) % n;
+    switchPlate(target, true, true);
+  };
+  $('prevPlate').addEventListener('click', () => stepPlate(-1));
+  $('nextPlate').addEventListener('click', () => stepPlate(1));
+  $('prevPlateMob').addEventListener('click', () => stepPlate(-1));
+  $('nextPlateMob').addEventListener('click', () => stepPlate(1));
+
+  function resetPlate() {
+    upStage();
+    endScrub();
+    if (A.ctx) followZeros(A.bank,null,A.ctx.currentTime);
+    plate().reset();
+    ui.carry = 0;
+    ui.arriving = false;
+    preview = false;
+    lensBlend = 0;
+    resetArp();
+    G.clearTrails();
+    draw(plate(),0);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (ui.notesOpen) { e.preventDefault(); openNotes(false); return; }
+      if (ui.indexOpen) { e.preventDefault(); openIndex(false); return; }
+    }
+    if (ui.notesOpen || ui.indexOpen) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const onRule = e.target === ruleEl;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      if (onRule) { stepRule(dir); protectCycle(); } else stepPlate(dir);
+    } else if (onRule && (e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault(); setParamFrac(e.key === 'Home' ? 0 : 1); protectCycle();
+    }
+    else if (e.key === ' ' || e.code === 'Space') {
+      if (tag === 'SUMMARY' || tag === 'A' || tag === 'BUTTON') return;
+      e.preventDefault();
+      if (!e.repeat) togglePlay();
+    } else if (e.key === 's' || e.key === 'S') {
+      toggleSound();
+    } else if (e.key === 'r' || e.key === 'R') {
+      resetPlate();
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    const i = P.PLATES.findIndex((p) => p.id === location.hash.slice(1));
+    if (i >= 0) switchPlate(i, false, true);
+  });
+
+  /* Stage pointer routing */
+  function stageXY(e) {
+    const r = cvCanvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, W: r.width, H: r.height };
+  }
+  cvCanvas.addEventListener('pointerdown', (e) => {
+    const p = stageXY(e);
+    ui.lastX = p.x; ui.lastY = p.y;
+    ui.orbiting = true;
+    ui.captured = !!plate().onPointerDown(p.x, p.y, p.W, p.H, e);
+    try { cvCanvas.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
+  });
+  cvCanvas.addEventListener('pointermove', (e) => {
+    if (!ui.orbiting) return;
+    const p = stageXY(e);
+    const dx = p.x - ui.lastX, dy = p.y - ui.lastY;
+    ui.lastX = p.x; ui.lastY = p.y;
+    const pl = plate();
+    if (ui.captured) pl.onPointerMove(p.x, p.y, dx, dy, p.W, p.H, e);
+    else if (pl.onOrbit) pl.onOrbit(dx, dy);
+  });
+  const upStage = () => {
+    if (!ui.orbiting) return;
+    ui.orbiting = false;
+    lastDrawn = null;
+    plate().onPointerUp();
+    plate().film.take();
+    protectCycle();
+    ui.captured = false;
+  };
+  cvCanvas.addEventListener('pointerup', upStage);
+  cvCanvas.addEventListener('pointercancel', upStage);
+  cvCanvas.addEventListener('lostpointercapture', upStage);
+  cvCanvas.addEventListener('dblclick', resetPlate);
+
+  /* =========================================================================
+     5. 2D floor datum, calibrated live oscilloscope & 3-circle optical seed orb
+     ========================================================================= */
+  const lastScope = { live: false, startIdx: -1, periodSamp: 0, outPeak: 0, refPeak: 0 };
+  function sampleScope(buf, idx) {
+    const i = Math.floor(idx), t = idx - i;
+    const a = buf[i-1], b = buf[i], c = buf[i+1], d = buf[i+2];
+    return b + .5*t*(c-a + t*(2*a-5*b+4*c-d + t*(3*(b-c)+d-a)));
+  }
+  const SCOPE_N = 440;
+
+  function scopeValue(spec,u) {
+    if (lastScope.live) return sampleScope(A.outBuf,lastScope.startIdx+2*u*lastScope.periodSamp);
+    return lastScope.analytic ? evalAnalyticWave(spec,2*u-1) : 0;
+  }
+
+  // Lock one reference/output pair before either renderer touches the frame.
+  function prepareScope(pl,spec) {
+    const live = ui.soundOn && A.ctx && A.ctx.state === 'running' && A.outAnalyser && A.refAnalyser;
+    let startIdx = -1, periodSamp = 0, outPeak = 0, refPeak = 0;
+    if (live) {
+      let stamp = A.ctx.currentTime;
+      A.outAnalyser.getFloatTimeDomainData(A.outBuf);
+      A.refAnalyser.getFloatTimeDomainData(A.refBuf);
+      // If the audio thread advanced between reads, pair the buffers again.
+      if (stamp !== A.ctx.currentTime) {
+        stamp = A.ctx.currentTime;
+        A.outAnalyser.getFloatTimeDomainData(A.outBuf);
+        A.refAnalyser.getFloatTimeDomainData(A.refBuf);
+      }
+      periodSamp = A.ctx.sampleRate / F0;
+      const rb = A.refBuf;
+      // Bound both cubic stencils. A short buffer or split quantum cannot lock.
+      const last = Math.min(rb.length,A.outBuf.length) - Math.ceil(2*periodSamp) - 4;
+      if (A.ctx.currentTime === stamp) for (let i = last; i >= 1; i--) {
+        // Falling at the left edge puts the 55 Hz rising crossing at u=.5.
+        if (rb[i] >= 0 && rb[i + 1] < 0) { startIdx = i + rb[i] / (rb[i] - rb[i + 1]); break; }
+      }
+    }
+    const locked = startIdx >= 0;
+    if (locked) {
+      const i0 = Math.floor(startIdx), i1 = Math.ceil(startIdx + 2*periodSamp);
+      for (let i = i0; i <= i1; i++) {
+        const ao = Math.abs(A.outBuf[i]), ar = Math.abs(A.refBuf[i]);
+        if (ao > outPeak) outPeak = ao;
+        if (ar > refPeak) refPeak = ar;
+      }
+    }
+    lastScope.live = locked;
+    lastScope.startIdx = startIdx;
+    lastScope.periodSamp = periodSamp;
+    lastScope.outPeak = +outPeak.toFixed(5);
+    lastScope.refPeak = +refPeak.toFixed(5);
+    lastScope.analytic = !live;
+    const W=cvCanvas.width, H=cvCanvas.height;
+    const x0=P.WALL_X0*W, x1=P.WALL_X1*W;
+    const u=Math.max(0,Math.min(1,pl.getSeedU()));
+    lastScope.x0=x0; lastScope.x1=x1;
+    lastScope.yFloor=P.WALL_Y*H;
+    lastScope.scopeScale=Math.max(0,Math.min(36*G.dpr,.095*H,H-lastScope.yFloor-16*G.dpr))/MASTER_CEIL;
+    lastScope.u=u;
+    lastScope.vSeed=scopeValue(spec,u);
+    lastScope.cx=x0+u*(x1-x0);
+    lastScope.ySeed=lastScope.yFloor-lastScope.scopeScale*lastScope.vSeed;
+    lastScope.seedNdcX=2*lastScope.cx/W-1;
+    lastScope.seedNdcY=1-2*lastScope.ySeed/H;
+  }
+
+  // A shared lettering rail. Pack only the text; a witness line always
+  // returns to the true projected ordinate, even when two ticks coincide.
+  const ink='#eeeae4', muted='#a7a8a6', {sky,pink,mint,ice,floss,foam}=P.CSS_COLORS;
+  const face="px Menlo,Consolas,'DejaVu Sans Mono',ui-monospace,monospace";
+  const draft = {
+    point:{}, rows:Array.from({length:12},()=>({})), count:0,
+    begin(ctx,W,dpr,yFloor) {
+      this.ctx=ctx; this.scale=dpr; this.opacity=ui.dissolve;
+      this.w=W/dpr; this.small=this.w<=640;
+      this.left=this.small ? 18 : 22;
+      this.right=Math.floor(this.w)-18;
+      this.x=Math.round(Math.min(.873*this.w,this.right-(this.small ? 51 : 76)))+.5;
+      this.top=71; this.bottom=Math.floor(yFloor/dpr)-53;
+      this.step=this.small ? 14 : 16;
+      ctx.scale(dpr,dpr);
+      ctx.font=(this.small ? 10 : 11)+face;
+      ctx.textBaseline='middle';
+      ctx.lineWidth=.85;
+    },
+    line(x,y,u,v,color,alpha=.6) {
+      const c=this.ctx;
+      c.strokeStyle=color; c.globalAlpha=this.opacity*alpha;
+      c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
+    },
+    tick(y,color,wide=4) {
+      this.line(this.x-wide,y,this.x+wide,y,color,.97);
+    },
+    interval(a,b) {
+      const c=this.ctx;
+      c.shadowColor=mint; c.shadowBlur=6*this.scale;
+      c.lineWidth=2.5; this.line(this.x,a,this.x,b,mint,1);
+      c.shadowBlur=0; c.lineWidth=.85;
+      this.line(this.x,a,this.x,b,ink,.97);
+    },
+    label(str,x,y,color,alpha=1,end=false,width=Infinity) {
+      const c=this.ctx;
+      c.fillStyle=color; c.globalAlpha=this.opacity*alpha;
+      c.textAlign=end ? 'right' : 'left';
+      x=Math.min(this.right,Math.max(18,x));
+      const maxW=Math.min(width,end ? x-18 : this.right-x);
+      let out=str;
+      if (maxW < Infinity && c.measureText(out).width > maxW) {
+        while (out.length > 1 && c.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+        out += '…';
+      }
+      c.fillText(out,x,Math.round(Math.max(25,Math.min(this.bottom,y))));
+    },
+    caption(formula,comment,color,fade=1) {
+      this.label(formula,this.left,33,ink);
+      this.label(comment,this.left,33+this.step,color,.62+.38*fade);
+    },
+    at(v,points,i) {
+      return project(v,points[i],points[i+1],points[i+2],this.point);
+    },
+    row(y,str,color,anchor,alpha=1,detail='') {
+      let i=this.count++;
+      const r=this.rows[i];
+      while(i && this.rows[i-1].y>y) { this.rows[i]=this.rows[i-1]; i--; }
+      this.rows[i]=r;
+      r.y=y; r.str=str; r.color=color; r.alpha=alpha; r.detail=detail;
+      if(anchor) { r.ax=anchor.cssX; r.ay=anchor.cssY; }
+    },
+    // With a left rail, fan the leaders out to separate their endpoints.
+    flush(rail=0,spacing=this.step) {
+      const n=this.count, rows=this.rows;
+      if(!n) return;
+      const bottom=this.bottom-(rail ? this.step : 0);
+      spacing=Math.min(spacing,(bottom-this.top)/Math.max(1,n-1));
+      let prev=this.top-spacing;
+      for(let i=0;i<n;i++) {
+        const r=rows[i];
+        prev=r.baseline=Math.min(bottom-(n-1-i)*spacing,Math.max(prev+spacing,r.y));
+      }
+      for(let i=0;i<n;i++) {
+        const r=rows[i], y=r.baseline, c=r.color;
+        if(rail) {
+          const a=r.alpha;
+          this.label(r.str,this.left,y,c,a,false,rail-this.left-5);
+          if(r.detail) this.label(r.detail,this.left,y+this.step,c,.84*a,false,rail-this.left-5);
+          this.line(rail,y,rail+10,y,c,.76*a);
+          this.line(rail+10,y,r.ax,r.ay,c,.4*a);
+          this.line(r.ax-2,r.ay,r.ax+2,r.ay,c,.88*a);
+          this.line(r.ax,r.ay-2,r.ax,r.ay+2,c,.88*a);
+        } else {
+          const bend=Math.abs(r.y-y)>1 ? 6 : 0;
+          if(bend) this.line(this.x+4,r.y,this.x+4+bend,y,c,.6);
+          this.label(r.str,this.x+8+bend,y,c,r.alpha);
+        }
+      }
+      this.count=0;
+    }
+  };
+
+  function drawFloor2D(pl,spec) {
+    const W=cvCanvas.width, H=cvCanvas.height, dpr=G.dpr;
+    const {x0,x1,yFloor,scopeScale,u,cx,ySeed}=lastScope;
+    const span=x1-x0;
+    ctx2d.clearRect(0,0,W,H);
+    ctx2d.save();
+    ctx2d.strokeStyle = '#303234';
+    ctx2d.lineWidth = Math.max(1, Math.round(dpr));
+    ctx2d.beginPath();
+    ctx2d.moveTo(x0, yFloor);
+    ctx2d.lineTo(x1, yFloor);
+    ctx2d.stroke();
+
+    ctx2d.lineJoin = 'round';
+    ctx2d.strokeStyle = P.CSS_COLORS[spec.accent] || P.CSS_COLORS.sky;
+    ctx2d.globalAlpha = .18;
+    ctx2d.lineWidth = 4.5 * dpr;
+    ctx2d.beginPath();
+    // Include the exact seed as a path vertex even between regular samples.
+    ctx2d.moveTo(x0,u===0 ? ySeed : yFloor-scopeScale*scopeValue(spec,0));
+    for (let i=1; i<=SCOPE_N; i++) {
+      const s=i/SCOPE_N;
+      if (s===u) ctx2d.lineTo(cx,ySeed);
+      else {
+        if (s>u && (i-1)/SCOPE_N<u) ctx2d.lineTo(cx,ySeed);
+        ctx2d.lineTo(x0+s*span,yFloor-scopeScale*scopeValue(spec,s));
+      }
+    }
+    ctx2d.stroke();
+    ctx2d.globalAlpha = .96;
+    ctx2d.lineWidth = 1.6*dpr;
+    ctx2d.stroke();
+    ctx2d.restore();
+
+    if (ui.dissolve) {
+      ctx2d.save();
+      draft.begin(ctx2d,W,dpr,yFloor);
+      pl.drawOverlayExtra(draft);
+      ctx2d.restore();
+    }
+
+    // Signature Lookmom 3-circle additive optical seed orb on the trace.
+    const radius = Math.max(4.5, 6.2 * dpr);
+    const off = radius * 0.42;
+    ctx2d.save();
+    ctx2d.globalCompositeOperation = 'lighter';
+    const grad = ctx2d.createRadialGradient(cx, ySeed, radius * 0.2, cx, ySeed, radius * 2.5);
+    grad.addColorStop(0, 'rgba(181, 230, 255, 0.30)');
+    grad.addColorStop(0.5, 'rgba(255, 79, 168, 0.12)');
+    grad.addColorStop(1, 'rgba(16, 17, 18, 0)');
+    ctx2d.fillStyle = grad;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, ySeed, radius * 2.5, 0, TAU);
+    ctx2d.fill();
+    const circles = [
+      [cx - off, 'rgba(255, 79, 168, 0.92)'],
+      [cx, 'rgba(43, 232, 201, 0.85)'],
+      [cx + off, 'rgba(69, 203, 255, 0.92)']
+    ];
+    for (const c of circles) {
+      ctx2d.fillStyle = c[1];
+      ctx2d.beginPath();
+      ctx2d.arc(c[0], ySeed, radius, 0, TAU);
+      ctx2d.fill();
+    }
+    ctx2d.restore();
+  }
+
+  /* =========================================================================
+     6. UI sync, frame loop & QA surface
+     ========================================================================= */
+  function syncUI(force) {
+    const pl = plate();
+    if (!pl) return;
+    const ro = pl.getReadout(P.isNarrow());
+    if (force || ro.head !== cache.head) { rsHeadEl.textContent = ro.head; cache.head = ro.head; }
+    if (force || ro.prod !== cache.prod) { rsProdEl.textContent = ro.prod; cache.prod = ro.prod; }
+    const sp = rsTapeEl.children;
+    if (force || ro.tapePre !== cache.pre) { sp[0].textContent = ro.tapePre; cache.pre = ro.tapePre; }
+    if (force || ro.tapeCur !== cache.cur) { sp[1].textContent = ro.tapeCur; cache.cur = ro.tapeCur; }
+    if (force || ro.tapePost !== cache.post) { sp[2].textContent = ro.tapePost; cache.post = ro.tapePost; }
+    const markCh = typeof ro.markCh === 'number' ? ro.markCh : Math.max(0, (ro.tapePre || '').length - 0.25);
+    if (force || markCh !== cache.mark) { rsMarkEl.style.left = markCh + 'ch'; cache.mark = markCh; }
+    const coord = rolling() ? pl.film.title + (ui.hold ? ` · ${ui.hold-ui.cyclesLeft+1}/${ui.hold}` : '') : ro.coordName;
+    if (force || coord !== cache.coord) { coordNameEl.textContent = coord; cache.coord = coord; }
+    if (force || ro.ariaLabel !== cache.aria) { ruleEl.setAttribute('aria-valuetext', ro.ariaLabel); cache.aria = ro.ariaLabel; }
+
+    const v = pl.getParam();
+    ruleFrac = Math.max(0, Math.min(1, frac(pl, v)));
+    const pct = (ruleFrac * 100).toFixed(3) + '%';
+    if (force || pct !== cache.now) {
+      cache.now = pct;
+      playheadEl.style.left = pct;
+      ruleEl.setAttribute('aria-valuenow', String(+v.toFixed(4)));
+      let on = -1;
+      for (let i = 0; i < tickPos.length; i++) if (tickPos[i] <= ruleFrac + 1e-6) on = i;
+      if (on !== lastOnTick) {
+        if (lastOnTick >= 0) tickEls[lastOnTick].classList.remove('on');
+        if (on >= 0) tickEls[on].classList.add('on');
+        lastOnTick = on;
+      }
+    }
+  }
+
+  let resizeDirty = true, preview = false, lensBlend = 0, lastDrawn = null;
+  document.addEventListener('visibilitychange', () => { handleBackgroundAudio(document.hidden); });
+  window.addEventListener('pagehide', () => { handleBackgroundAudio(true); });
+  window.addEventListener('pageshow', () => { if (!document.hidden) handleBackgroundAudio(false); });
+  window.addEventListener('resize', () => {
+    resizeDirty = true;
+    if (!isMobileLayout() && ui.indexOpen) openIndex(false, false);
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => { resizeDirty = true; }).observe(stageEl);
+
+  function frame(ts) {
+    const nowSec = ts / 1000;
+    const dt = Math.min(1, ui.lastFrame ? nowSec - ui.lastFrame : 0);
+    ui.lastFrame = nowSec;
+    if (!resizeDirty && lastDrawn===plate() && !ui.playing && !ui.soundOn &&
+        !ui.trans.active && !ui.orbiting && !ui.scrub) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    stepSuite(dt);
+    if (ui.playing) lensBlend = Math.min(1,lensBlend+dt*4);
+    draw(plate(),dt,ts);
+    requestAnimationFrame(frame);
+  }
+  function draw(pl,dt,frameTsMs = 0) {
+    scoreBridge(pl.film);
+    G.perspective = mix(pl.orthographic ? 0 : .18, pl.film.lens, sm(lensBlend));
+    G.energy = pl.film.energy;
+    G.still = !dt || (!ui.playing && !ui.orbiting && !ui.scrub && !ui.soundOn && !ui.trans.active);
+    const spec = pl.getSpectrum();
+    if (A.ctx) updateAudio(spec, ui.soundOn);
+    stepArp(pl, spec, dt, ui.soundOn, frameTsMs);
+    syncUI(false);
+    G.resize(); resizeDirty=false;
+    prepareScope(pl,spec);
+    G.beginFrame();
+    // Four complete silk-drift cycles per reel, including the return frame.
+    pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
+    if (!ui.playing && !ui.orbiting && !ui.scrub) trailPrimed = false;
+    G.endFrame(ui.dissolve, dt);
+    drawFloor2D(pl, spec);
+    lastDrawn = pl;
+  }
+
+  function getState() {
+    const pl = plate();
+    return {
+      idx: ui.idx, id: pl.id, title: pl.title, count: P.PLATES.length,
+      param: pl.getParam(), paramFrac: ruleFrac, playing: ui.playing, soundOn: ui.soundOn,
+      userMuted: ui.userMuted, audioState: A.ctx ? A.ctx.state : 'none', dissolve: ui.dissolve,
+      startVisible: !startBtn.hidden, startMini: startBtn.classList.contains('mini'),
+      suiteAuto: !ui.hold, cyclesLeft: ui.cyclesLeft, manualHold: !!ui.hold, holdCycles: HOLD_CYCLES,
+      transitioning: ui.trans.active || ui.bridge > 0, bridge: ui.bridge, hash: location.hash,
+      scrollHeight: document.documentElement.scrollHeight, innerHeight: window.innerHeight,
+      scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth,
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      indexOpen: ui.indexOpen, notesOpen: ui.notesOpen, totalDur: ui.totalDur
+    };
+  }
+
+  window.__plates = {
+    getState,
+    selectPlate,
+    openIndex: (open) => { openIndex(open, false); return getState(); },
+    openNotes: (open) => { openNotes(open, false); return getState(); },
+    getManifest: () => P.PLATES.map((p, i) => ({
+      index: i, id: p.id, date: p.date, date2: p.date2 || null, lab: p.lab, system: p.system,
+      title: p.title, duration: p.film.duration, paperUrl: p.paperUrl, paperUrl2: p.paperUrl2 || null
+    })),
+    seekFilm(seconds) {
+      if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
+      const pl = plate();
+      pl.film.seek(seconds);
+      ui.carry = 0;
+      preview = !ui.playing;
+      lensBlend = 1;
+      G.clearTrails();
+      draw(pl,0);
+      return pl.getDebugMetrics();
+    },
+    setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
+    getScopeState: () => Object.assign({}, lastScope),
+    getAudioState() {
+      const sp = plate().getSpectrum(), b = A.bank;
+      return { voices:sp.voices.map(({name,hz,pan,c,s})=>({name,hz,pan,c,s})),
+        strikes:A.strikes, lastBell:A.lastBell, lineT:A.lineT, master:b?.master.gain.value,
+        bells:b && [b.bells['ζ'].value,b.bells.L.value], filterQ:b?.air.q.value,
+        air:sp.air && {...sp.air}, coherence:sp.coherence,
+        arp: { profile: arpProfileFor(plate()).name, plucks: arpPlucks, lastHz: arpLastHz, lastPan: +arpLastPan.toFixed(3),
+               lastCall: arpLastCall, lastVert: arpLastVert, candidates: arpCandN,
+               outSec: lastArpOutSec,
+               slots: Array.from({ length: ARP_SLOTS }, (_, k) => ({
+                 call: twinkleCall[k], vert: twinkleVert[k], t0: twinkleT0[k],
+                 atk: twinkleAtk[k], hold: twinkleHold[k], tau: twinkleTau[k], v0: twinkleV0[k],
+                 env: twinkleBuf[k * 4 + 2], cssX: twinkleCssX[k], cssY: twinkleCssY[k], pan: twinklePan[k]
+               })),
+               scale: Array.from(arpScaleHz.subarray(0, arpScaleN)),
+               midChord: Array.from(midChordHz.subarray(0, midChordN)),
+               bgSuspended: A.bgSuspended } };
+    },
+    verifyAudioOffline: (i) => verifyAudioOffline(i === undefined ? ui.idx : i),
+    getDebugMetrics() {
+      const pl = plate();
+      if (pl !== lastDrawn) draw(pl,0);
+      return pl.getDebugMetrics();
+    },
+    toggleSound: (on) => { toggleSound(on); return ui.soundOn; },
+    togglePlay: (on) => { togglePlay(on); return ui.playing; }
+  };
+
+  P.ui = ui;
+  P.switchPlate = switchPlate;
+  P.boot = () => {
+    const order = new Map(MANIFEST.map((id, k) => [id, k]));
+    P.PLATES.sort((a, b) => (order.has(a.id) ? order.get(a.id) : 999) - (order.has(b.id) ? order.get(b.id) : 999));
+    for (const pl of P.PLATES) pl.init(P);
+    ui.totalDur = Math.round(P.PLATES.reduce((s, p) => s + p.film.duration, 0));
+    if (suiteNotesLine) {
+      suiteNotesLine.textContent = 'The ' + P.PLATES.length + ' plates play in a ' + ui.totalDur + '-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.';
+    }
+    buildChronologicalIndex();
+    syncButtons();
+    const rawHash = location.hash.slice(1);
+    const i = rawHash ? P.PLATES.findIndex((p) => p.id === rawHash) : -1;
+    G.resize();
+    applyPlate(i >= 0 ? i : 0, i >= 0 ? false : true, i >= 0 ? HOLD_CYCLES : 0);
+    requestAnimationFrame(frame);
+  };
