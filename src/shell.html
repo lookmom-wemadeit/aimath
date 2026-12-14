@@ -5476,10 +5476,12 @@ curl -s -X POST __SITE_URL__/mcp \
       preview = false;
       lensBlend = 1;
       if (clearTrails) { resetArp(); G.clearTrails(); }
-      const wasPlaying = ui.playing;
+      const wasPlaying = ui.playing, wasTrans = ui.trans.active;
       ui.playing = true;
+      ui.trans.active = dissolve < 1;
       draw(pl, dt, seconds * 1000);
       ui.playing = wasPlaying;
+      ui.trans.active = wasTrans;
     },
     setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
     getScopeState: () => Object.assign({}, lastScope),
