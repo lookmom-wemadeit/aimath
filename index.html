@@ -789,7 +789,7 @@ a:hover{color:var(--active)}
 
         <p>What AI Math Looks Like is a Lookmom chronological study of thirteen published AI mathematics breakthroughs (2022–2026) across Google DeepMind, Anthropic, and OpenAI. Each plate computes exact witnesses or finite mathematical structure in-browser beside clearly labelled illustrations; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab.</p>
         <p id="suiteNotesLine">The thirteen plates play in a 165-second loop. Choose one from the chronological index, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.</p>
-        <p>Sound: three mathematically derived registers — balanced low-end foundation (ten harmonics of <em>110 Hz</em> plus plate voices, RMS-leveled across all thirteen plates with 55–110 Hz gently trimmed), a plate-specific three-voice midrange chord pad (220–560 Hz, exact octave folds of each plate’s strongest active partials, up to 0.034 per voice), and a four-voice high-register particle arpeggiator (780–2650 Hz, up to 0.048 per pluck) with subtle stereo glass-hall diffusion (2.1 s, never fed by bass). Each plate has its own mathematical sound design (harmonic Fourier series, decaying FM index, overtone ratio, midrange timbre, and melodic walk derived from that paper’s structure: dyadic F₂ tines, ternary F₃ marimba, zonal S¹⁰ crystal bell, 3-braid silk string, Jacobian octave fold, Gaussian flute, 5-torsion bar, nilpotent εʲ chain, antipodal gluing bell, Dirichlet chime, prime-fifth bell, 1/k! Taylor celesta, and tensor rank mallet). Each arpeggio note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live in stereo with the particle’s horizontal side and motion. These mappings are listening choices, not claims by the papers. For steady tonal weights A at frequencies f, L1 norm is bounded to 0.72 before the 0.42 master ceiling (air ≤ 0.06, bells ≤ 0.035). Pan p splits a signal (1−p)/2 left and (1+p)/2 right, and audio suspends automatically when the page is backgrounded.</p>
+        <p>Sound: three registers unified on a pure just-intonation lattice rooted at <em>A = 110 Hz</em> (exact small-integer frequency ratios so every plate stays cleanly in key across the suite): a sculpted low-end mathematical drone bed plus A = 110 Hz tonic pedal, a plate-specific three-voice midrange chord pad advancing across Acts I–III, and an upfront four-voice high-register particle melody with subtle stereo glass-hall diffusion (2.1 s, never fed by bass) into a soft-knee mastering limiter. Each plate has its own mathematical sound design (harmonic Fourier series, decaying FM index, overtone ratio, midrange timbre, melodic walk, and rhythm derived from that paper’s structure: dyadic F₂ tines, ternary F₃ marimba, zonal S¹⁰ crystal bell, 3-braid silk string, Jacobian octave fold, Gaussian flute, 5-torsion bar, nilpotent εʲ chain, antipodal gluing bell, Dirichlet chime, prime-fifth bell, 1/k! Taylor celesta, and tensor rank mallet). Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output piecewise envelope, and pans live in stereo with the particle’s horizontal side and motion. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
         <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
         <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
 
@@ -817,9 +817,10 @@ a:hover{color:var(--active)}
   const PI = Math.PI;
   const TAU = Math.PI * 2;
   const F0 = 110.0;
-  // Master ceiling calibrated for rich, present playback (~-18 LUFS live with stereo space)
-  // while leaving clean peak headroom above the 0..1s linear analytic verification bus.
+  // MASTER_CEIL drives the 0..1s linear analytic verification bus; LIVE_MASTER drives
+  // live playback into the soft-knee limiter (~-15.5 to -16.5 LUFS, upfront melody).
   const MASTER_CEIL = 0.42;
+  const LIVE_MASTER = 0.96;
 
   const MANIFEST = [
     'alphatensor', 'funsearch', 'alphaevolve', 'cycles', 'jacobian',
@@ -867,6 +868,7 @@ a:hover{color:var(--active)}
   P.isNarrow = () => window.innerWidth <= 640;
   P.F0 = F0;
   P.MASTER_CEIL = MASTER_CEIL;
+  P.LIVE_MASTER = LIVE_MASTER;
   P.WALL_X0 = 0.08;
   P.WALL_X1 = 0.92;
   // Leave room for the whole seed below a full-scale mobile trough.
@@ -1749,80 +1751,106 @@ a:hover{color:var(--active)}
     return atHold * Math.exp(-(age - h) / d);
   }
 
-  // Thirteen mathematically derived, studio-mixed 3-register sound designs (one congruent profile per plate).
-  // Every plate defines its own midrange chord pad timbre/filter/width (midWave, midFilt, midSpread, midGain),
-  // its physical-math high-register arp instrument (wave, FM ratio, overtone, filter, envelope, melodic walk, cadence),
-  // and its stereo glass-hall acoustic space send (space).
+  // Pure just-intonation pitch lattice rooted on A = 110 Hz (exact small-integer ratios so every plate is
+  // 100% in key and crossfades seamlessly across the shared A = 55/110 Hz suite pedal).
+  const JI = {
+    A3: 220,    B3: 247.5,  C4: 264,    Cs4: 275,   D4: 293.3333, E4: 330,   F4: 352,   Fs4: 366.6667, G4: 396,   Gs4: 412.5,
+    A4: 440,    B4: 495,    C5: 528,    Cs5: 550,   D5: 586.6667, E5: 660,   F5: 704,   Fs5: 733.3333, G5: 792,   Gs5: 825,
+    A5: 880,    B5: 990,    C6: 1056,   Cs6: 1100,  D6: 1173.3333,E6: 1320,  F6: 1408,  Fs6: 1466.6667,G6: 1584,  Gs6: 1650,
+    A6: 1760,
+  };
+
+  // Thirteen in-key just-intonation 3-register sound designs (one congruent profile per plate).
+  // Every plate defines its pure just-intonation 3-act midrange chord progression (chords), singing particle
+  // melody scale (scale), drone bed balance (droneGain), physical-math arp timbre/walk/rhythm, and hall space.
   const ARP_PROFILES = {
-    // 01 AlphaTensor (F2 rank-47): dyadic 2^m harmonics, FM tine (2:1), Gray-code binary walk, 4-beat dyadic pulse
+    // 01 AlphaTensor (F2 rank-47): A Major Pentatonic, dyadic FM tine (2:1), Gray-code binary walk
     alphatensor: {
-      name: 'F2 dyadic FM tine',
-      midWave: [0, 1, 0.34, 0, 0.14, 0], midFilt: 1200, midSpread: 0.44, midGain: 0.088, space: 0.26,
+      name: 'F2 dyadic FM tine', mode: 'A Major Pentatonic',
+      droneGain: 0.09, tonicGain: 0.12,
+      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.A3, JI.Cs4, JI.Fs4], [JI.A3, JI.E4, JI.B4]],
+      scale: [JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Fs6, JI.A6],
+      midWave: [0, 1, 0.34, 0, 0.14, 0], midFilt: 1320, midSpread: 0.48, midGain: 0.24, space: 0.38,
       wave: [0, 1, 0.34, 0, 0.14, 0, 0, 0, 0.05],
-      modRatio: 2.0, fmIdx: 0.55, fmTau: 0.032,
-      overRatio: 2.0, overGain: 0.22, overTau: 0.095,
-      filtMul: 5.5, filtEnd: 2.6, filtQ: 0.9,
-      atk: 0.0025, hold: 0.012, tau: 0.175, gain: 0.044,
+      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.028,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.105,
+      filtMul: 5.8, filtEnd: 3.0, filtQ: 0.9,
+      atk: 0.0025, hold: 0.014, tau: 0.235, gain: 0.35,
       step: (s, N) => (s ^ (s >> 1)) % N,
       rhythm: (s) => [1.0, 0.78, 1.0, 1.24][s & 3],
     },
-    // 02 FunSearch (F3^8 cap set): ternary 3^m woody marimba bar, rapid 3:1 mallet overtone, cap-avoiding stride
+    // 02 FunSearch (F3^8 cap set): A Minor Pentatonic, woody ternary marimba bar, cap-avoiding stride
     funsearch: {
-      name: 'F3 ternary marimba bar',
-      midWave: [0, 1, 0, 0.30, 0, 0.06], midFilt: 1080, midSpread: 0.48, midGain: 0.092, space: 0.24,
-      wave: [0, 1, 0, 0.38, 0, 0, 0.12, 0, 0, 0.05],
-      modRatio: 3.0, fmIdx: 0.30, fmTau: 0.020,
-      overRatio: 3.0, overGain: 0.28, overTau: 0.055,
-      filtMul: 4.8, filtEnd: 2.0, filtQ: 1.1,
-      atk: 0.002, hold: 0.008, tau: 0.145, gain: 0.045,
+      name: 'F3 ternary marimba bar', mode: 'A Minor Pentatonic',
+      droneGain: 0.18, tonicGain: 0.10,
+      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.D4, JI.G4], [JI.A3, JI.C4, JI.G4]],
+      scale: [JI.C5, JI.D5, JI.E5, JI.G5, JI.A5, JI.C6, JI.D6, JI.E6],
+      midWave: [0, 1, 0, 0.28, 0, 0.06], midFilt: 1220, midSpread: 0.50, midGain: 0.24, space: 0.36,
+      wave: [0, 1, 0, 0.36, 0, 0, 0.10, 0, 0, 0.04],
+      modRatio: 2.0, fmIdx: 0.22, fmTau: 0.020,
+      overRatio: 2.0, overGain: 0.24, overTau: 0.065,
+      filtMul: 5.2, filtEnd: 2.5, filtQ: 1.0,
+      atk: 0.002, hold: 0.010, tau: 0.205, gain: 0.38,
       step: (s, N) => (s * 2 + (s % 3 === 2 ? 1 : 0)) % N,
       rhythm: (s) => [0.85, 0.85, 1.30][s % 3],
     },
-    // 03 AlphaEvolve (S^10 593 kissing spheres): zonal crystal sphere chime, 1.5 FM + 2.5 shimmer, 11-step orbit
+    // 03 AlphaEvolve (S^10 593 kissing spheres): A Major 7 Crystal, zonal sphere chime, 11-step orbit
     alphaevolve: {
-      name: 'S10 kissing-sphere chime',
-      midWave: [0, 1, 0.24, 0.14, 0.08, 0.05], midFilt: 1550, midSpread: 0.56, midGain: 0.094, space: 0.34,
-      wave: [0, 1, 0.24, 0.16, 0.06, 0.09],
-      modRatio: 1.5, fmIdx: 0.42, fmTau: 0.045,
-      overRatio: 2.5, overGain: 0.22, overTau: 0.165,
-      filtMul: 6.2, filtEnd: 3.2, filtQ: 1.2,
-      atk: 0.003, hold: 0.014, tau: 0.220, gain: 0.042,
+      name: 'S10 kissing-sphere chime', mode: 'A Major 7 Crystal',
+      droneGain: 0.10, tonicGain: 0.12,
+      chords: [[JI.A3, JI.Cs4, JI.Gs4], [JI.B3, JI.E4, JI.Gs4], [JI.A3, JI.Cs4, JI.Fs4]],
+      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Gs6],
+      midWave: [0, 1, 0.24, 0.14, 0.08, 0.05], midFilt: 1620, midSpread: 0.56, midGain: 0.24, space: 0.44,
+      wave: [0, 1, 0.24, 0.16, 0.06, 0.08],
+      modRatio: 2.0, fmIdx: 0.26, fmTau: 0.038,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.175,
+      filtMul: 6.4, filtEnd: 3.4, filtQ: 1.1,
+      atk: 0.003, hold: 0.016, tau: 0.275, gain: 0.33,
       step: (s, N) => (s * 3) % N,
       rhythm: (s) => (s % 11 === 10) ? 1.55 : 0.92,
     },
-    // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): 1/k^1.3 plucked silk harp, 3-braid cyclic tour
+    // 04 Claude's Cycles (Z_m^3 3 Hamiltonian circuits): A Quartal Sus2, plucked silk harp, 3-braid tour
     cycles: {
-      name: 'Z_m^3 three-braid harp',
-      midWave: [0, 1, 0.38, 0.18, 0.09, 0.04], midFilt: 1260, midSpread: 0.52, midGain: 0.096, space: 0.30,
+      name: 'Z_m^3 three-braid harp', mode: 'A Quartal Sus2',
+      droneGain: 0.18, tonicGain: 0.10,
+      chords: [[JI.A3, JI.B3, JI.E4], [JI.A3, JI.D4, JI.E4], [JI.B3, JI.E4, JI.G4]],
+      scale: [JI.D5, JI.E5, JI.G5, JI.A5, JI.B5, JI.D6, JI.E6, JI.G6],
+      midWave: [0, 1, 0.38, 0.18, 0.09, 0.04], midFilt: 1360, midSpread: 0.54, midGain: 0.24, space: 0.40,
       wave: [0, 1, 0.41, 0.24, 0.16, 0.11, 0.08],
-      modRatio: 1.0, fmIdx: 0.28, fmTau: 0.018,
-      overRatio: 1.5, overGain: 0.20, overTau: 0.115,
-      filtMul: 6.5, filtEnd: 2.2, filtQ: 0.8,
-      atk: 0.0018, hold: 0.010, tau: 0.195, gain: 0.044,
+      modRatio: 1.0, fmIdx: 0.18, fmTau: 0.018,
+      overRatio: 1.5, overGain: 0.18, overTau: 0.125,
+      filtMul: 6.4, filtEnd: 2.6, filtQ: 0.8,
+      atk: 0.0018, hold: 0.012, tau: 0.245, gain: 0.40,
       step: (s, N) => (Math.floor(s / 3) + (s % 3) * 2) % N,
       rhythm: (s) => [0.78, 0.78, 1.28][s % 3],
     },
-    // 05 Jacobian (|det J| = 2, 3->1 fold): octave-folded glass tine, descending 3->1 collapsing triplet
+    // 05 Jacobian (|det J| = 2, 3->1 fold): A Minor 9, octave-folded glass tine, descending 3->1 triplet
     jacobian: {
-      name: '|det J|=2 octave-fold tine',
-      midWave: [0, 1, 0.42, 0, 0.14, 0], midFilt: 1280, midSpread: 0.46, midGain: 0.084, space: 0.26,
+      name: '|det J|=2 octave-fold tine', mode: 'A Minor 9',
+      droneGain: 0.12, tonicGain: 0.11,
+      chords: [[JI.A3, JI.C4, JI.E4], [JI.B3, JI.D4, JI.G4], [JI.A3, JI.E4, JI.G4]],
+      scale: [JI.C5, JI.E5, JI.G5, JI.A5, JI.B5, JI.D6, JI.E6, JI.G6],
+      midWave: [0, 1, 0.42, 0, 0.14, 0], midFilt: 1360, midSpread: 0.48, midGain: 0.23, space: 0.38,
       wave: [0, 1, 0.46, 0, 0.18, 0, 0.06],
-      modRatio: 2.0, fmIdx: 0.62, fmTau: 0.028,
-      overRatio: 2.0, overGain: 0.28, overTau: 0.120,
-      filtMul: 5.8, filtEnd: 2.8, filtQ: 1.0,
-      atk: 0.0022, hold: 0.010, tau: 0.180, gain: 0.043,
+      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.026,
+      overRatio: 2.0, overGain: 0.24, overTau: 0.130,
+      filtMul: 6.0, filtEnd: 3.0, filtQ: 1.0,
+      atk: 0.0022, hold: 0.012, tau: 0.230, gain: 0.35,
       step: (s, N) => (s % 3 === 2) ? 0 : (N - 1 - (s % N)),
       rhythm: (s) => [0.74, 0.74, 1.46][s % 3],
     },
-    // 06 Kakeya (Gaussian directional searchlight): Gaussian harmonic glass flute, smooth pendulum sweep
+    // 06 Kakeya (Gaussian directional searchlight): A Major 9, airy glass flute, smooth pendulum sweep
     kakeya: {
-      name: 'Gaussian glass flute',
-      midWave: [0, 1, 0.48, 0.12, 0.02, 0], midFilt: 1480, midSpread: 0.62, midGain: 0.096, space: 0.38,
+      name: 'Gaussian glass flute', mode: 'A Major 9',
+      droneGain: 0.16, tonicGain: 0.11,
+      chords: [[JI.A3, JI.Cs4, JI.B4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.Gs4]],
+      scale: [JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.Fs6, JI.Gs6],
+      midWave: [0, 1, 0.48, 0.12, 0.02, 0], midFilt: 1560, midSpread: 0.62, midGain: 0.24, space: 0.46,
       wave: [0, 1, 0.72, 0.26, 0.05],
-      modRatio: 1.0, fmIdx: 0.16, fmTau: 0.065,
-      overRatio: 2.0, overGain: 0.15, overTau: 0.180,
-      filtMul: 4.5, filtEnd: 2.5, filtQ: 0.7,
-      atk: 0.012, hold: 0.022, tau: 0.235, gain: 0.042,
+      modRatio: 1.0, fmIdx: 0.12, fmTau: 0.060,
+      overRatio: 2.0, overGain: 0.16, overTau: 0.195,
+      filtMul: 5.0, filtEnd: 2.8, filtQ: 0.7,
+      atk: 0.010, hold: 0.024, tau: 0.285, gain: 0.34,
       step: (s, N) => {
         if (N <= 1) return 0;
         const p = 2 * (N - 1), r = s % p;
@@ -1830,93 +1858,114 @@ a:hover{color:var(--active)}
       },
       rhythm: (s) => 1.02 + 0.18 * Math.sin(s * 0.9),
     },
-    // 07 Cohen-Lenstra (5-torsion class groups): 5th-harmonic resonant marimba, mod-5 multiplicative orbit
+    // 07 Cohen-Lenstra (5-torsion class groups): A Mixolydian Pentatonic, resonant rosewood bar, mod-5 orbit
     cohenlenstra: {
-      name: '5-torsion resonant bar',
-      midWave: [0, 1, 0.18, 0.08, 0.04, 0.22], midFilt: 1180, midSpread: 0.48, midGain: 0.092, space: 0.28,
-      wave: [0, 1, 0.22, 0.08, 0.05, 0.34],
-      modRatio: 2.0, fmIdx: 0.38, fmTau: 0.022,
-      overRatio: 2.5, overGain: 0.30, overTau: 0.068,
-      filtMul: 5.2, filtEnd: 2.3, filtQ: 1.0,
-      atk: 0.002, hold: 0.009, tau: 0.165, gain: 0.044,
+      name: '5-torsion resonant bar', mode: 'A Mixolydian Pentatonic',
+      droneGain: 0.18, tonicGain: 0.10,
+      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.B3, JI.D4, JI.G4], [JI.A3, JI.D4, JI.G4]],
+      scale: [JI.Cs5, JI.E5, JI.G5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.G6],
+      midWave: [0, 1, 0.18, 0.08, 0.04, 0.22], midFilt: 1300, midSpread: 0.50, midGain: 0.24, space: 0.38,
+      wave: [0, 1, 0.22, 0.08, 0.05, 0.30],
+      modRatio: 2.0, fmIdx: 0.24, fmTau: 0.022,
+      overRatio: 2.0, overGain: 0.26, overTau: 0.080,
+      filtMul: 5.6, filtEnd: 2.6, filtQ: 1.0,
+      atk: 0.002, hold: 0.011, tau: 0.215, gain: 0.38,
       step: (s, N) => (s * 2 + Math.floor(s / 5)) % N,
       rhythm: (s) => (s % 5 === 4) ? 1.44 : 0.82,
     },
-    // 08 Invariant Subspaces (nilpotent geometric chain eps^j): geometric 0.55^k crystal drop, 4-step cascade
+    // 08 Invariant Subspaces (nilpotent geometric chain eps^j): A Aeolian Minor, crystal drop, 4-step cascade
     isp: {
-      name: 'Nilpotent geometric drop',
-      midWave: [0, 1, 0.44, 0.20, 0.09, 0.04], midFilt: 1100, midSpread: 0.46, midGain: 0.096, space: 0.28,
+      name: 'Nilpotent geometric drop', mode: 'A Aeolian Minor',
+      droneGain: 0.18, tonicGain: 0.10,
+      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.C4, JI.F4], [JI.A3, JI.D4, JI.F4]],
+      scale: [JI.C5, JI.D5, JI.F5, JI.A5, JI.C6, JI.D6, JI.E6, JI.A6],
+      midWave: [0, 1, 0.44, 0.20, 0.09, 0.04], midFilt: 1240, midSpread: 0.48, midGain: 0.24, space: 0.40,
       wave: [0, 1, 0.55, 0.30, 0.16, 0.09],
-      modRatio: 1.5, fmIdx: 0.34, fmTau: 0.034,
-      overRatio: 2.0, overGain: 0.18, overTau: 0.088,
-      filtMul: 5.4, filtEnd: 2.1, filtQ: 0.9,
-      atk: 0.0025, hold: 0.010, tau: 0.185, gain: 0.044,
+      modRatio: 1.5, fmIdx: 0.22, fmTau: 0.030,
+      overRatio: 2.0, overGain: 0.18, overTau: 0.100,
+      filtMul: 5.6, filtEnd: 2.5, filtQ: 0.9,
+      atk: 0.0025, hold: 0.012, tau: 0.235, gain: 0.41,
       step: (s, N) => ((N - 1 - (s % 4)) % N + N) % N,
       rhythm: (s) => [1.14, 0.92, 0.78, 1.36][s & 3],
-      ampMul: (s) => 1.0 - 0.14 * (s & 3),
+      ampMul: (s) => 1.0 - 0.12 * (s & 3),
     },
-    // 09 Exotic 4-Spheres (gluing matrix, dual smooth structures): antipodal odd/even bell, alternating ratios
+    // 09 Exotic 4-Spheres (gluing matrix, dual smooth structures): A Open Fifths, antipodal dual bell
     exotic4: {
-      name: 'Antipodal gluing bell',
-      midWave: [0, 1, 0.14, 0.28, 0.08, 0.12], midFilt: 1400, midSpread: 0.64, midGain: 0.092, space: 0.34,
-      wave: [0, 1, 0.12, 0.34, 0.08, 0.16, 0.05],
-      modRatio: 1.5, fmIdx: 0.48, fmTau: 0.040,
-      overRatio: 2.0, overGain: 0.25, overTau: 0.140,
-      filtMul: 5.6, filtEnd: 2.7, filtQ: 1.1,
-      atk: 0.0025, hold: 0.014, tau: 0.210, gain: 0.043,
+      name: 'Antipodal gluing bell', mode: 'A Open Fifths',
+      droneGain: 0.18, tonicGain: 0.10,
+      chords: [[JI.A3, JI.E4, JI.A4], [JI.A3, JI.Cs4, JI.Fs4], [JI.B3, JI.E4, JI.B4]],
+      scale: [JI.D5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.D6, JI.E6, JI.A6],
+      midWave: [0, 1, 0.16, 0.26, 0.08, 0.10], midFilt: 1480, midSpread: 0.64, midGain: 0.24, space: 0.44,
+      wave: [0, 1, 0.14, 0.32, 0.08, 0.14, 0.05],
+      modRatio: 1.5, fmIdx: 0.26, fmTau: 0.036,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.155,
+      filtMul: 5.8, filtEnd: 3.0, filtQ: 1.0,
+      atk: 0.0025, hold: 0.016, tau: 0.265, gain: 0.37,
       step: (s, N) => (s & 1) ? (N - 1 - ((s >> 1) % N)) : ((s >> 1) % N),
       rhythm: (s) => (s & 1) ? 1.22 : 0.86,
       overAlt: (s) => (s & 1) ? 2.0 : 1.5,
     },
-    // 10 Riemann / Dedekind zeta_K = zeta * L: Dirichlet 1/k cathedral crystal bell, mirror line walk
+    // 10 Riemann / Dedekind zeta_K = zeta * L: A Pure Harmonic Cathedral, Dirichlet crystal bell
     riemann: {
-      name: 'Dirichlet 1/k crystal bell',
-      midWave: [0, 1, 0.42, 0.24, 0.14, 0.08], midFilt: 1380, midSpread: 0.58, midGain: 0.094, space: 0.38,
+      name: 'Dirichlet 1/k crystal bell', mode: 'A Cathedral Major',
+      droneGain: 0.15, tonicGain: 0.11,
+      chords: [[JI.A3, JI.Cs4, JI.E4], [JI.B3, JI.E4, JI.Gs4], [JI.A3, JI.D4, JI.Fs4]],
+      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.Cs6, JI.E6, JI.A6],
+      midWave: [0, 1, 0.42, 0.24, 0.14, 0.08], midFilt: 1480, midSpread: 0.58, midGain: 0.24, space: 0.46,
       wave: [0, 1, 0.50, 0.33, 0.25, 0.20],
-      modRatio: 2.0, fmIdx: 0.44, fmTau: 0.048,
-      overRatio: 3.0, overGain: 0.22, overTau: 0.185,
-      filtMul: 6.0, filtEnd: 3.0, filtQ: 1.2,
-      atk: 0.003, hold: 0.016, tau: 0.245, gain: 0.042,
+      modRatio: 2.0, fmIdx: 0.26, fmTau: 0.044,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.195,
+      filtMul: 6.2, filtEnd: 3.2, filtQ: 1.1,
+      atk: 0.003, hold: 0.018, tau: 0.295, gain: 0.37,
       step: (s, N) => {
         if (N <= 1) return 0;
-        const seq = [0, 2, 1, 3, 2, 4, 1, 0];
+        const seq = [0, 2, 1, 3, 2, 4, 5, 3];
         return seq[s % seq.length] % N;
       },
       rhythm: (s) => (s % 6 === 5) ? 1.55 : 1.05,
     },
-    // 11 abc Conjecture (radical primes 2, 3, p): prime-only harmonics {1,2,3,5,7}, fifth-rich radical bell
+    // 11 abc Conjecture (radical primes 2, 3, p): A Pythagorean Fifths, radical fifth bell
     abc: {
-      name: 'Prime-radical fifth bell',
-      midWave: [0, 1, 0.36, 0.26, 0, 0.12], midFilt: 1360, midSpread: 0.54, midGain: 0.096, space: 0.32,
-      wave: [0, 1, 0.42, 0.30, 0, 0.18, 0, 0.10],
-      modRatio: 1.5, fmIdx: 0.46, fmTau: 0.030,
-      overRatio: 1.5, overGain: 0.26, overTau: 0.125,
-      filtMul: 5.8, filtEnd: 2.6, filtQ: 1.0,
-      atk: 0.0022, hold: 0.011, tau: 0.195, gain: 0.044,
+      name: 'Prime-radical fifth bell', mode: 'A Pythagorean Fifths',
+      droneGain: 0.08, tonicGain: 0.13,
+      chords: [[JI.A3, JI.B3, JI.E4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.A4]],
+      scale: [JI.D5, JI.E5, JI.Fs5, JI.A5, JI.B5, JI.D6, JI.E6, JI.Fs6],
+      midWave: [0, 1, 0.36, 0.26, 0, 0.12], midFilt: 1440, midSpread: 0.56, midGain: 0.24, space: 0.42,
+      wave: [0, 1, 0.42, 0.30, 0, 0.16, 0, 0.08],
+      modRatio: 1.5, fmIdx: 0.24, fmTau: 0.028,
+      overRatio: 1.5, overGain: 0.24, overTau: 0.135,
+      filtMul: 6.0, filtEnd: 2.9, filtQ: 1.0,
+      atk: 0.0022, hold: 0.013, tau: 0.245, gain: 0.40,
       step: (s, N) => [0, 1, 2, 4, 2, 3, 5][s % 7] % N,
       rhythm: (s) => [0.82, 1.08, 0.82, 1.32][s & 3],
     },
-    // 12 Schanuel (exp(tau*(z+2*pi*i*k))): exact 1/k! Taylor exponential celesta, 5-branch spiral walk
+    // 12 Schanuel (exp(tau*(z+2*pi*i*k))): A Major 9 Celesta, exact 1/k! Taylor exponential celesta
     schanuel: {
-      name: '1/k! Taylor celesta',
-      midWave: [0, 1, 0.46, 0.15, 0.04, 0.01], midFilt: 1520, midSpread: 0.56, midGain: 0.094, space: 0.36,
+      name: '1/k! Taylor celesta', mode: 'A Major 9 Celesta',
+      droneGain: 0.08, tonicGain: 0.13,
+      chords: [[JI.A3, JI.Cs4, JI.Gs4], [JI.A3, JI.Cs4, JI.Fs4], [JI.B3, JI.D4, JI.Fs4]],
+      scale: [JI.Cs5, JI.E5, JI.Fs5, JI.Gs5, JI.B5, JI.Cs6, JI.E6, JI.Gs6],
+      midWave: [0, 1, 0.46, 0.15, 0.04, 0.01], midFilt: 1620, midSpread: 0.58, midGain: 0.22, space: 0.44,
       wave: [0, 1, 0.50, 0.167, 0.042, 0.008],
-      modRatio: 2.0, fmIdx: 0.30, fmTau: 0.048,
-      overRatio: 2.0, overGain: 0.20, overTau: 0.170,
-      filtMul: 6.0, filtEnd: 3.1, filtQ: 0.9,
-      atk: 0.003, hold: 0.015, tau: 0.230, gain: 0.043,
+      modRatio: 2.0, fmIdx: 0.20, fmTau: 0.044,
+      overRatio: 2.0, overGain: 0.20, overTau: 0.180,
+      filtMul: 6.2, filtEnd: 3.4, filtQ: 0.9,
+      atk: 0.003, hold: 0.017, tau: 0.285, gain: 0.32,
       step: (s, N) => ((s % 5) + Math.floor(s / 5)) % N,
       rhythm: (s) => (s % 5 === 4) ? 1.42 : 0.94,
     },
-    // 13 Tensors (shared diagonal Y vs U): dyadic-triadic crystal mallet, alternating Y/U dual register
+    // 13 Tensors (shared diagonal Y vs U): A Dorian Mallet, dyadic-triadic crystal mallet
     tensors: {
-      name: 'Dyadic-triadic tensor mallet',
-      midWave: [0, 1, 0.38, 0.24, 0.10, 0], midFilt: 1320, midSpread: 0.52, midGain: 0.090, space: 0.30,
+      name: 'Dyadic-triadic tensor mallet', mode: 'A Dorian',
+      droneGain: 0.09, tonicGain: 0.12,
+      chords: [[JI.A3, JI.C4, JI.E4], [JI.A3, JI.D4, JI.Fs4], [JI.B3, JI.E4, JI.G4]],
+      scale: [JI.C5, JI.D5, JI.E5, JI.Fs5, JI.A5, JI.C6, JI.D6, JI.E6],
+      midWave: [0, 1, 0.38, 0.24, 0.10, 0], midFilt: 1420, midSpread: 0.54, midGain: 0.24, space: 0.40,
       wave: [0, 1, 0.48, 0.32, 0.16, 0, 0.10],
-      modRatio: 1.5, fmIdx: 0.40, fmTau: 0.028,
-      overRatio: 2.0, overGain: 0.24, overTau: 0.110,
-      filtMul: 5.5, filtEnd: 2.5, filtQ: 1.0,
-      atk: 0.0022, hold: 0.010, tau: 0.180, gain: 0.044,
+      modRatio: 1.5, fmIdx: 0.24, fmTau: 0.026,
+      overRatio: 2.0, overGain: 0.22, overTau: 0.120,
+      filtMul: 5.8, filtEnd: 2.8, filtQ: 1.0,
+      atk: 0.0022, hold: 0.012, tau: 0.230, gain: 0.38,
       step: (s, N) => (s & 1) ? Math.min(N - 1, ((s >> 1) % N) + 1) : ((s >> 1) % N),
       rhythm: (s) => [0.85, 0.85, 1.16, 0.85][s & 3],
     },
@@ -2151,16 +2200,29 @@ a:hover{color:var(--active)}
     stereo.connect(master).connect(split);
     split.connect(mono,0); split.connect(mono,1);
     master.gain.value = spec ? MASTER_CEIL : 0;
-    function panBus(p) {
+    // Separate mathematical drone bed bus: 1.0 in deterministic 0..1s offline verification,
+    // smoothly sculpted per-plate (pr.droneGain) in live playback so melody & chords lead clearly in key.
+    const droneL = ctx.createGain(), droneR = ctx.createGain();
+    droneL.gain.value = droneR.gain.value = 1;
+    droneL.connect(stereo, 0, 0);
+    droneR.connect(stereo, 0, 1);
+    function panBus(p, outL = droneL, outR = droneR) {
       const input = ctx.createGain(), l = ctx.createGain(), r = ctx.createGain();
-      input.connect(l).connect(stereo,0,0);
-      input.connect(r).connect(stereo,0,1);
+      input.connect(l).connect(outL);
+      input.connect(r).connect(outR);
       l.gain.value = (1-p)/2; r.gain.value = (1+p)/2;
       return { input, l:l.gain, r:r.gain };
     }
     const center = panBus(0), left = panBus(0), right = panBus(0);
+    const directCenter = (() => {
+      const input = ctx.createGain(), l = ctx.createGain(), r = ctx.createGain();
+      input.connect(l).connect(stereo, 0, 0);
+      input.connect(r).connect(stereo, 0, 1);
+      l.gain.value = r.gain.value = 0.5;
+      return input;
+    })();
     const groups = [right,left,center], fx = ctx.createGain();
-    fx.connect(center.input);
+    fx.connect(directCenter);
     const sources = [], waves = new Map();
     function oscillator(hz, sine) {
       // Same table speed for the reference and every multiple of 55 Hz.
@@ -2194,7 +2256,8 @@ a:hover{color:var(--active)}
       extras.set(v,{ c:partial(v.hz,false,bus), s:v.quadrature ? partial(v.hz,true,bus) : null });
     }
     const reference = oscillator(REF,true);
-    const bass = !spec && partial(REF,false,center.input);
+    const bass = !spec && partial(REF,false,directCenter);
+    const tonic = !spec && partial(F0,false,directCenter);
     const bells = !spec || spec.zeros ? { 'ζ':partial(880,true,fx), L:partial(1320,true,fx) } : null;
     const air = !spec || spec.air ? mistSource(ctx,fx) : null;
     if (air) sources.push(air.src);
@@ -2230,11 +2293,11 @@ a:hover{color:var(--active)}
       revSplit.connect(stereo, 0, 0);
       revSplit.connect(stereo, 1, 1);
       const midRevL = ctx.createGain(), midRevR = ctx.createGain();
-      midRevL.gain.value = midRevR.gain.value = 0.55;
+      midRevL.gain.value = midRevR.gain.value = 0.58;
       midFiltL.connect(midRevL).connect(revIn, 0, 0);
       midFiltR.connect(midRevR).connect(revIn, 0, 1);
       const fxRev = ctx.createGain();
-      fxRev.gain.value = 0.40;
+      fxRev.gain.value = 0.44;
       fx.connect(fxRev);
       fxRev.connect(revIn, 0, 0);
       fxRev.connect(revIn, 0, 1);
@@ -2281,7 +2344,7 @@ a:hover{color:var(--active)}
         if (immediate) revSend.gain.setValueAtTime(spAmt, now);
         else revSend.gain.setTargetAtTime(spAmt, now, 0.12);
       }
-      const perVoice = chordN > 0 ? Math.min(0.034, totalMid / chordN) : 0;
+      const perVoice = chordN > 0 ? Math.min(0.088, totalMid / chordN) : 0;
       for (let k = 0; k < MID_SLOTS; k++) {
         const mv = midVoices[k];
         const p = midBasePans[k] * spreadMid;
@@ -2341,7 +2404,7 @@ a:hover{color:var(--active)}
       filt.connect(r).connect(stereo, 0, 1);
       if (revIn) {
         const arpRevL = ctx.createGain(), arpRevR = ctx.createGain();
-        arpRevL.gain.value = arpRevR.gain.value = 0.85;
+        arpRevL.gain.value = arpRevR.gain.value = 0.90;
         l.connect(arpRevL).connect(revIn, 0, 0);
         r.connect(arpRevR).connect(revIn, 0, 1);
       }
@@ -2367,7 +2430,7 @@ a:hover{color:var(--active)}
         v.waveKey = wKey;
       }
       const p = Math.max(-0.88, Math.min(0.88, pan));
-      const g = Math.min(0.048, Math.max(0, amp));
+      const g = Math.min(0.42, Math.max(0, amp));
       // Exact continuity on slot reuse: compute residual tail at `now` using the shared piecewise envelope
       const prevAbs = v.amp > 0 ? v.amp * evalArpEnv(now - v.t0, v.atk, v.hold, v.tau, v.v0) : 0;
       const v0 = g > 1e-9 ? Math.min(1, prevAbs / g) : 0;
@@ -2409,7 +2472,17 @@ a:hover{color:var(--active)}
       v.t0 = now; v.atk = pr.atk; v.hold = pr.hold; v.tau = pr.tau; v.amp = g; v.v0 = v0;
       return v0;
     }
+    function setDroneGain(val, now, immediate = false) {
+      if (immediate) {
+        droneL.gain.setValueAtTime(val, now);
+        droneR.gain.setValueAtTime(val, now);
+      } else {
+        droneL.gain.setTargetAtTime(val, now, 0.08);
+        droneR.gain.setTargetAtTime(val, now, 0.08);
+      }
+    }
     function silenceExtras(now) {
+      if (tonic) { tonic.cancelScheduledValues(now); tonic.setTargetAtTime(0, now, 0.015); }
       for (const mv of midVoices) { mv.env.cancelScheduledValues(now); mv.env.setTargetAtTime(0, now, 0.015); }
       for (const v of arpVoices) {
         v.env.cancelScheduledValues(now); v.env.setTargetAtTime(0, now, 0.012);
@@ -2459,101 +2532,41 @@ a:hover{color:var(--active)}
         if (!spec) set(air.gain,sp.air ? dry*sp.air.gain : 0,now);
       }
       if (!spec) {
-        buildMidChord(sp);
-        tuneMid(midChordHz, midChordN, dry, now, false, arpProfileFor(plate()));
+        const curPl = plate();
+        const pr = arpProfileFor(curPl);
+        // Sculpt raw mathematical drone bed so consonant chords & upfront melody lead cleanly in key,
+        // while keeping the pure A = 110 Hz tonic warm and raising the bridge pedal seamlessly across plates.
+        setDroneGain(mix(pr.droneGain, 0.55, bridge), now, false);
+        if (tonic) set(tonic, (pr.tonicGain || 0.10) * dry, now);
+        buildMidChord(sp, curPl);
+        tuneMid(midChordHz, midChordN, dry, now, false, pr);
       }
     }
     if (spec) tune(spec,0);
     for (const src of sources) src.start(start);
-    return { master, mono, fx, start, reference, tune, bells, air, midVoices, tuneMid, arpVoices, pluckArp, panArp, silenceExtras };
+    return { master, mono, fx, start, reference, tune, bells, air, midVoices, tuneMid, arpVoices, pluckArp, panArp, setDroneGain, silenceExtras };
   }
 
-  function foldBandHz(hz, lo, hi) {
-    if (!(hz > 20)) return 0;
-    while (hz < lo) hz *= 2;
-    while (hz > hi) hz *= 0.5;
-    return hz;
-  }
-  function foldArpHz(hz) { return foldBandHz(hz, 780, 2650); }
-  function foldMidHz(hz) { return foldBandHz(hz, 220, 560); }
-
-  function buildMidChord(spec) {
-    midChordN = 0;
-    const addMid = (rawHz, w) => {
-      if (!(w > 0.015)) return;
-      const hz = foldMidHz(rawHz);
-      if (!hz) return;
-      for (let i = 0; i < midChordN; i++) {
-        // Avoid murky semitone clusters in the warm midrange chord pad
-        if (Math.abs(midChordHz[i] - hz) / midChordHz[i] < 0.045) {
-          if (w > midChordW[i]) { midChordW[i] = w; midChordHz[i] = hz; }
-          return;
-        }
-      }
-      if (midChordN < MID_SLOTS) {
-        midChordHz[midChordN] = hz;
-        midChordW[midChordN] = w;
-        midChordN++;
-      } else {
-        let minI = 0;
-        for (let i = 1; i < MID_SLOTS; i++) if (midChordW[i] < midChordW[minI]) minI = i;
-        if (w > midChordW[minI]) { midChordHz[minI] = hz; midChordW[minI] = w; }
-      }
-    };
-    for (let n = 1; n <= 10; n++) addMid(n * F0, Math.hypot(spec.c[n], spec.s[n]));
-    for (const v of spec.voices) addMid(v.hz, Math.hypot(v.c, v.s));
-    for (let i = 1; i < midChordN; i++) {
-      const h = midChordHz[i], w = midChordW[i];
-      let j = i - 1;
-      while (j >= 0 && midChordHz[j] > h) {
-        midChordHz[j + 1] = midChordHz[j]; midChordW[j + 1] = midChordW[j]; j--;
-      }
-      midChordHz[j + 1] = h; midChordW[j + 1] = w;
+  function buildMidChord(spec, pl) {
+    const pr = arpProfileFor(pl || plate());
+    const prog = (pl && pl.film && Number.isFinite(pl.film.progress)) ? pl.film.progress : 0;
+    const actIdx = prog < 0.36 ? 0 : prog < 0.72 ? 1 : 2;
+    const voicing = pr.chords[actIdx] || pr.chords[0];
+    midChordN = Math.min(MID_SLOTS, voicing.length);
+    for (let i = 0; i < midChordN; i++) {
+      midChordHz[i] = voicing[i];
+      midChordW[i] = 1 / (1 + 0.15 * i);
     }
     return midChordN;
   }
 
-  function buildArpScale(spec) {
-    arpScaleN = 0;
-    const addNote = (rawHz, w) => {
-      if (!(w > 0.010)) return;
-      const hz = foldArpHz(rawHz);
-      if (!hz) return;
-      for (let i = 0; i < arpScaleN; i++) {
-        if (Math.abs(arpScaleHz[i] - hz) / arpScaleHz[i] < 0.018) {
-          if (w > arpScaleW[i]) arpScaleW[i] = w;
-          return;
-        }
-      }
-      if (arpScaleN < ARP_SCALE_CAP) {
-        arpScaleHz[arpScaleN] = hz;
-        arpScaleW[arpScaleN] = w;
-        arpScaleN++;
-      } else {
-        let minI = 0;
-        for (let i = 1; i < ARP_SCALE_CAP; i++) if (arpScaleW[i] < arpScaleW[minI]) minI = i;
-        if (w > arpScaleW[minI]) { arpScaleHz[minI] = hz; arpScaleW[minI] = w; }
-      }
-    };
-    for (let n = 1; n <= 10; n++) addNote(n * F0, Math.hypot(spec.c[n], spec.s[n]));
-    for (const v of spec.voices) addNote(v.hz, Math.hypot(v.c, v.s));
-    if (arpScaleN < 3) {
-      const baseN = arpScaleN;
-      for (let i = 0; i < baseN; i++) {
-        const h = arpScaleHz[i];
-        if (h * 2 <= 2650) addNote(h * 2, arpScaleW[i] * 0.7);
-        else if (h * 0.5 >= 780) addNote(h * 0.5, arpScaleW[i] * 0.7);
-      }
-      if (arpScaleN < 2) { addNote(880, 0.05); addNote(1760, 0.04); }
-    }
-    // In-place insertion sort ascending by frequency
-    for (let i = 1; i < arpScaleN; i++) {
-      const h = arpScaleHz[i], w = arpScaleW[i];
-      let j = i - 1;
-      while (j >= 0 && arpScaleHz[j] > h) {
-        arpScaleHz[j + 1] = arpScaleHz[j]; arpScaleW[j + 1] = arpScaleW[j]; j--;
-      }
-      arpScaleHz[j + 1] = h; arpScaleW[j + 1] = w;
+  function buildArpScale(spec, pl) {
+    const pr = arpProfileFor(pl || plate());
+    const notes = pr.scale;
+    arpScaleN = Math.min(ARP_SCALE_CAP, notes.length);
+    for (let i = 0; i < arpScaleN; i++) {
+      arpScaleHz[i] = notes[i];
+      arpScaleW[i] = 1;
     }
     return arpScaleN;
   }
@@ -2580,7 +2593,7 @@ a:hover{color:var(--active)}
     lastArpOutSec = outSec;
     const canFire = ui.playing && !ui.trans.active && ui.bridge < 0.45 && !P.REDUCED_MOTION && !document.hidden && !A.bgSuspended;
     if (canFire && arpCandN > 0) {
-      buildArpScale(spec);
+      buildArpScale(spec, pl);
       arpTimer -= dt;
       if (arpTimer <= 0 && arpScaleN > 0) {
         const pr = arpProfileFor(pl);
@@ -2699,12 +2712,14 @@ a:hover{color:var(--active)}
     A.outAnalyser.fftSize = A.refAnalyser.fftSize = size;
     if (typeof ctx.createDynamicsCompressor === 'function') {
       const lim = ctx.createDynamicsCompressor();
-      lim.threshold.value = -5.5;
-      lim.knee.value = 12;
-      lim.ratio.value = 4;
-      lim.attack.value = 0.004;
-      lim.release.value = 0.14;
-      bank.master.connect(lim).connect(ctx.destination);
+      lim.threshold.value = -4.0;
+      lim.knee.value = 8;
+      lim.ratio.value = 8;
+      lim.attack.value = 0.002;
+      lim.release.value = 0.095;
+      const ceil = ctx.createGain();
+      ceil.gain.value = 0.88;
+      bank.master.connect(lim).connect(ceil).connect(ctx.destination);
     } else {
       bank.master.connect(ctx.destination);
     }
@@ -2722,7 +2737,7 @@ a:hover{color:var(--active)}
     else bank.silenceExtras(now);
     followZeros(bank,audible && !ui.trans.active ? spec : null,now);
     const phrase = ui.playing ? plate().film.phrase : 1;
-    const level = audible ? MASTER_CEIL * mix(phrase,.42,ui.bridge) * (ui.trans.active ? ui.dissolve : 1) : 0;
+    const level = audible ? LIVE_MASTER * mix(phrase,.48,ui.bridge) * (ui.trans.active ? ui.dissolve : 1) : 0;
     if (level !== A.level) {
       A.level = level;
       const gain = bank.master.gain;
@@ -2784,9 +2799,9 @@ a:hover{color:var(--active)}
     const SR = 48000;
     const testFx = !!(spec.air || spec.zeros);
     const pr = arpProfileFor(plate);
-    const scaleN = buildArpScale(spec);
+    const scaleN = buildArpScale(spec, plate);
     const scale = Array.from(arpScaleHz.subarray(0, scaleN));
-    const midN = buildMidChord(spec);
+    const midN = buildMidChord(spec, plate);
     const midChord = Array.from(midChordHz.subarray(0, midN));
     const octx = new OAC(4, SR + Math.floor(0.40 * SR), SR);
     const bank = makeBank(octx,spec), channels = octx.createChannelMerger(4);
@@ -2795,8 +2810,10 @@ a:hover{color:var(--active)}
     lr.connect(channels,0,0); lr.connect(channels,1,1);
     bank.mono.connect(channels,0,2); bank.fx.connect(channels,0,3);
     channels.connect(octx.destination);
-    // The first second isolates the deterministic sum. Stress the same graph
-    // afterwards at full effect level (air, bells, midrange chord pad, and right+left directional stereo arp plucks).
+    // The first second isolates the deterministic linear sum at MASTER_CEIL.
+    // At t = 1.0s, engage the live mix balances (droneGain, in-key mid chords, upfront directional stereo melody,
+    // and air/bells) to verify stereo panning, tuning purity, and headroom without clipping.
+    bank.setDroneGain(pr.droneGain, 1.0, true);
     if (bank.air) bank.air.gain.setValueAtTime(.06,1);
     if (bank.bells) { strike(bank.bells['ζ'],1); strike(bank.bells.L,1.125); }
     if (midChord.length) bank.tuneMid(midChordHz, midN, 1, 1.0, true, pr);
@@ -2851,23 +2868,14 @@ a:hover{color:var(--active)}
     const peakRatio = predictedPeak ? tonePeak/predictedPeak : null;
     const match = predictedPeak < 1e-9 ? tonePeak < 1e-9 :
       corr > .9999 && Math.abs(rmsRatio - 1) < .001 && Math.abs(peakRatio - 1) < .001;
-    // Verify every arp scale pitch is an exact 2^k octave multiple of an active partial in spec (or harmonic fallback)
-    const activeHz = [];
-    for (let n = 1; n <= 10; n++) if (Math.hypot(spec.c[n], spec.s[n]) > 0.012) activeHz.push(n * F0);
-    for (const v of spec.voices) if (Math.hypot(v.c, v.s) > 0.012) activeHz.push(v.hz);
-    if (!activeHz.length) activeHz.push(F0, 3 * F0);
-    const arpInKey = scale.length >= 2 && scale.every(hz =>
-      hz >= 780 - 1e-6 && hz <= 2650 + 1e-6 &&
-      activeHz.some(base => {
-        const f = foldArpHz(base);
-        return Math.abs(f - hz) / hz < 0.018 || Math.abs(f * 2 - hz) / hz < 0.018 || Math.abs(f * 0.5 - hz) / hz < 0.018;
-      })
-    );
-    const midInKey = midChord.length >= 1 && midChord.every(hz =>
-      hz >= 220 - 1e-6 && hz <= 560 + 1e-6 &&
-      activeHz.some(base => Math.abs(foldMidHz(base) - hz) / hz < 0.018)
-    );
+    // Verify every chord and melody pitch lies strictly on the pure just-intonation lattice rooted at A = 110 Hz
+    const jiSet = Object.values(JI);
+    const isJI = (hz) => Number.isFinite(hz) && jiSet.some(j => Math.abs(j - hz) / j < 1e-4);
+    const arpInKey = scale.length >= 6 && scale.every(hz => hz >= 520 && hz <= 1800 && isJI(hz));
+    const midInKey = midChord.length === 3 && midChord.every(hz => hz >= 219 && hz <= 520 && isJI(hz));
     // Isolate right-side (+0.75 pan at 1.02s) and left-side (-0.75 pan at 1.22s) arp stereo phasors
+    // scaling the subtracted 0..1s baseline by pr.droneGain since droneGain steps to pr.droneGain at t=1.0s
+    const dg = pr.droneGain;
     function measureArpLR(hz, tStart, dur) {
       const a0 = Math.floor(tStart * SR), b0 = Math.floor((tStart - 1.0) * SR);
       const len = Math.min(x.length - a0, Math.floor(dur * SR));
@@ -2877,8 +2885,8 @@ a:hover{color:var(--active)}
         const ia = a0 + k, ib = b0 + k;
         const cwa = Math.cos(w * ia), swa = Math.sin(w * ia);
         const cwb = Math.cos(w * ib), swb = Math.sin(w * ib);
-        rl += l[ia] * cwa - l[ib] * cwb; il += -(l[ia] * swa - l[ib] * swb);
-        rr += r[ia] * cwa - r[ib] * cwb; ir += -(r[ia] * swa - r[ib] * swb);
+        rl += l[ia] * cwa - dg * l[ib] * cwb; il += -(l[ia] * swa - dg * l[ib] * swb);
+        rr += r[ia] * cwa - dg * r[ib] * cwb; ir += -(r[ia] * swa - dg * r[ib] * swb);
       }
       return { mL: 2 * Math.hypot(rl, il) / len, mR: 2 * Math.hypot(rr, ir) / len };
     }
@@ -2934,6 +2942,128 @@ a:hover{color:var(--active)}
     return { ok, plate:plate.id, maxBinErr:maxErr, sumErr, analyticCorrelation:corr, rmsRatio, peakRatio, peak, bins, extraVoices, effects };
   }
   A.verifyAudioOffline = verifyAudioOffline;
+
+  // Deterministic offline render of the live mastering chain (makeBank + glass-hall reverb +
+  // LIVE_MASTER + soft-knee limiter + 0.88 ceiling) for loudness QA and synchronized film export.
+  async function renderLiveSuiteOffline(segments, opts = {}) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return { ok: false, error: 'OfflineAudioContext unavailable' };
+    const SR = opts.sr || 48000;
+    const totalDur = segments.reduce((s, seg) => s + seg.durSec, 0);
+    const totalN = Math.max(1, Math.ceil(totalDur * SR));
+    const octx = new OAC(2, totalN, SR);
+    const bank = makeBank(octx, null, 0);
+    const lim = octx.createDynamicsCompressor();
+    lim.threshold.value = -4.0;
+    lim.knee.value = 8;
+    lim.ratio.value = 8;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.095;
+    const ceil = octx.createGain();
+    ceil.gain.value = 0.88;
+    bank.master.connect(lim).connect(ceil).connect(octx.destination);
+    bank.master.gain.setValueAtTime(0, 0);
+
+    let cursor = 0;
+    const prevIdx = ui.idx;
+    for (let si = 0; si < segments.length; si++) {
+      const seg = segments[si];
+      const pl = P.PLATES[seg.plateIdx];
+      if (!pl) continue;
+      ui.idx = seg.plateIdx;
+      const pr = arpProfileFor(pl);
+      const t0 = cursor, t1 = cursor + seg.durSec;
+      const fadeIn = seg.fadeIn ?? (si === 0 ? 0.18 : 0.28);
+      const fadeOut = seg.fadeOut ?? (si === segments.length - 1 ? 0.55 : 0.28);
+      const stepDt = 0.10;
+      const startFilm = seg.startFilmSec ?? (pl.film.duration * 0.28);
+
+      // Master envelope across segment
+      bank.master.gain.setValueAtTime(si === 0 ? 0 : LIVE_MASTER * 0.45, t0);
+      bank.master.gain.linearRampToValueAtTime(LIVE_MASTER, t0 + Math.min(fadeIn, seg.durSec * 0.35));
+      bank.master.gain.setValueAtTime(LIVE_MASTER, Math.max(t0 + fadeIn, t1 - fadeOut));
+      bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 ? 0 : LIVE_MASTER * 0.45, t1);
+
+      // Step film spectrum + 3-act JI chords + tonic + sculpted drone
+      for (let dt = 0; dt < seg.durSec; dt += stepDt) {
+        const ft = (startFilm + dt) % pl.film.duration;
+        pl.film.seek(ft);
+        bank.tune(pl.getSpectrum(), t0 + dt, 0, 0);
+      }
+
+      // Schedule upfront JI particle melody plucks (explicit list or exact pr.step/rhythm walk)
+      let slot = 0;
+      if (Array.isArray(seg.plucks) && seg.plucks.length) {
+        for (const pk of seg.plucks) {
+          const pt = t0 + pk.t;
+          if (pt >= t0 && pt < t1 - 0.04) {
+            bank.pluckArp(slot, pk.hz, pk.pan, pk.amp, pr, pk.seq || 0, pt);
+            slot = (slot + 1) & 3;
+          }
+        }
+      } else {
+        const scale = pr.scale;
+        let pt = t0 + 0.06, seq = 0;
+        while (pt < t1 - 0.10) {
+          const ft = (startFilm + (pt - t0)) % pl.film.duration;
+          pl.film.seek(ft);
+          const energy = Math.max(0, Math.min(1, pl.film.energy));
+          const noteIdx = ((pr.step(seq, scale.length) % scale.length) + scale.length) % scale.length;
+          const hz = scale[noteIdx];
+          const pan = Math.max(-0.82, Math.min(0.82, Math.sin(seq * 1.15) * 0.72));
+          const ampMul = pr.ampMul ? pr.ampMul(seq) : 1.0;
+          const amp = pr.gain * ampMul * (0.86 + 0.14 * energy);
+          bank.pluckArp(slot, hz, pan, amp, pr, seq, pt);
+          slot = (slot + 1) & 3;
+          const baseStep = mix(0.205, 0.125, energy);
+          pt += baseStep * pr.rhythm(seq);
+          seq++;
+        }
+      }
+      cursor = t1;
+    }
+    ui.idx = prevIdx;
+
+    const buf = await octx.startRendering();
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    let sumSq = 0, peak = 0;
+    for (let i = 0; i < L.length; i++) {
+      const a = L[i], b = R[i];
+      sumSq += 0.5 * (a * a + b * b);
+      const m = Math.max(Math.abs(a), Math.abs(b));
+      if (m > peak) peak = m;
+    }
+    const rms = Math.sqrt(sumSq / L.length);
+    const rmsDb = rms > 1e-9 ? 20 * Math.log10(rms) : -120;
+    const peakDb = peak > 1e-9 ? 20 * Math.log10(peak) : -120;
+    const out = { ok: true, sr: SR, duration: totalDur, samples: L.length, rmsDb: +rmsDb.toFixed(2), peakDb: +peakDb.toFixed(2), peak: +peak.toFixed(4) };
+    if (opts.wantWavB64) {
+      const dataBytes = L.length * 4;
+      const wav = new ArrayBuffer(44 + dataBytes);
+      const dv = new DataView(wav);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+      dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, dataBytes, true);
+      let off = 44;
+      for (let i = 0; i < L.length; i++) {
+        const sL = Math.max(-1, Math.min(1, L[i]));
+        const sR = Math.max(-1, Math.min(1, R[i]));
+        dv.setInt16(off, sL < 0 ? sL * 0x8000 : sL * 0x7fff, true);
+        dv.setInt16(off + 2, sR < 0 ? sR * 0x8000 : sR * 0x7fff, true);
+        off += 4;
+      }
+      const bytes = new Uint8Array(wav);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      out.wavB64 = btoa(bin);
+    }
+    return out;
+  }
+  A.renderLiveSuiteOffline = renderLiveSuiteOffline;
 
   /* =========================================================================
      3. Suite transport and manual plate changes
@@ -3563,7 +3693,7 @@ a:hover{color:var(--active)}
     const u=Math.max(0,Math.min(1,pl.getSeedU()));
     lastScope.x0=x0; lastScope.x1=x1;
     lastScope.yFloor=P.WALL_Y*H;
-    lastScope.scopeScale=Math.max(0,Math.min(36*G.dpr,.095*H,H-lastScope.yFloor-16*G.dpr))/MASTER_CEIL;
+    lastScope.scopeScale=Math.max(0,Math.min(36*G.dpr,.095*H,H-lastScope.yFloor-16*G.dpr))/(live ? LIVE_MASTER : MASTER_CEIL);
     lastScope.u=u;
     lastScope.vSeed=scopeValue(spec,u);
     lastScope.cx=x0+u*(x1-x0);
@@ -3870,6 +4000,7 @@ a:hover{color:var(--active)}
                bgSuspended: A.bgSuspended } };
     },
     verifyAudioOffline: (i) => verifyAudioOffline(i === undefined ? ui.idx : i),
+    renderLiveSuiteOffline,
     getDebugMetrics() {
       const pl = plate();
       if (pl !== lastDrawn) draw(pl,0);
