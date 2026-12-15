@@ -129,12 +129,12 @@ a:hover{color:var(--active)}
   min-width:0;
 }
 
-/* One 44px utility row: Index, theme, MCP and the paired arrows */
+/* Shared reading measure for the header and playback controls. */
 .utilbar,.cap-l,.rstrip,.rule-wrap,.extras{
   width:min(var(--measure),100%);
   margin-inline:auto;
 }
-/* Header geometry is constant: a 44px utility row (index and arrows | centred plate title | theme and MCP), then one 44px source row. Below 720px the title takes its own fixed 24px row. No text length changes any height. */
+/* The title stays centred between navigation and utilities. Below 720px it takes a fixed 24px row. */
 .utilbar{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
@@ -149,7 +149,7 @@ a:hover{color:var(--active)}
   min-width:0;
 }
 .ub-l{grid-column:1;grid-row:1;justify-self:start;gap:0 8px}
-.ub-r{grid-column:3;grid-row:1;justify-self:end;gap:0 8px}
+.ub-r{grid-column:3;grid-row:1;justify-self:end;gap:0 2px}
 .idx-trigger{
   min-height:44px;
   padding:0 2px;
@@ -200,9 +200,9 @@ a:hover{color:var(--active)}
   touch-action:manipulation;
 }
 .ub:hover{color:var(--active);text-decoration:underline;text-underline-offset:5px}
-.theme-btn{order:3;margin-left:auto;min-width:calc(12ch + 20px)}
-
-.mcp-btn{order:4}
+.theme-btn{margin-left:auto;min-width:calc(12ch + 20px)}
+.ub-r .ub{padding:0 6px}
+.gh-btn{text-decoration:none}
 .mcp-btn .mcp-dot{width:5px;height:5px;border-radius:50%;background:var(--muted)}
 .mcp-btn:hover .mcp-dot{background:var(--active)}
 
@@ -1387,7 +1387,11 @@ a:hover{color:var(--active)}
   .ix-search{position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0}
 }
 
-/* Narrow screens: 20px gutters, short theme label, 44px controls everywhere */
+@media (max-width:759px){
+  .ub-r .th-long{display:none}
+  .ub-r .theme-btn{min-width:calc(5ch + 16px)}
+}
+/* Narrow screens: 20px gutters, short theme label and 44px controls. */
 @media (max-width:719px){
   .utilbar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 24px;height:68px}
   .ub-l,.ub-r{gap:0 4px}
@@ -1395,9 +1399,9 @@ a:hover{color:var(--active)}
   .ub-r{grid-column:2;grid-row:1}
   .intro h1{grid-column:1/-1;grid-row:2;height:24px;line-height:24px}
   .idx-trigger{padding:0 4px}
-  .theme-btn{order:2;margin-left:0;min-width:calc(5ch + 24px);padding:0 10px}
-  .theme-btn .th-long{display:none}
-  .mcp-btn{order:3;padding:0 10px}
+  .theme-btn{margin-left:0;min-width:calc(5ch + 24px);padding:0 10px}
+  .reading-bar .th-long{display:none}
+  .ub-r .ub{padding:0 8px}
   .nav-btn{min-width:44px}
   .extras{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:24px 44px;height:68px;margin-top:0}
   #coordName{position:static;grid-row:1;grid-column:1/-1;max-width:100%}
@@ -1434,15 +1438,28 @@ a:hover{color:var(--active)}
   .reading-bar .theme-btn{padding-inline:8px;min-width:0}
   #metaDate,#metaDateSep{display:none}
 }
+@media (max-width:459px){
+  .ix-word{display:none}
+  .idx-trigger{padding:0 2px}
+}
+@media (max-width:419px){
+  .ub-r .ub{padding:0 4px;min-width:44px}
+}
 @media (max-width:379px){
   .reading-bar{gap:0}
   .reading-bar #rbTopBtn,.reading-bar #rbNotes,.rb-source{padding-inline:3px}
   .rb-source::after{display:none}
   .rb-pager{gap:2px;padding-inline:0}
-  .ix-word{display:none}
-  .idx-trigger{padding:0 2px}
   .theme-btn{min-width:44px;padding:0 6px}
-  .mcp-btn{padding:0 6px}
+  .ub-l,.ub-r{gap:0}
+  .mcp-btn .mcp-dot{display:none}
+}
+@media (max-width:359px){
+  .utilbar{width:auto;margin-inline:-10px}
+  .ix-word{display:inline}
+  #indexNum{display:none}
+  .idx-trigger{padding:0}
+  .ub-r .ub{padding:0 2px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -1466,6 +1483,7 @@ a:hover{color:var(--active)}
         <div class="ub-r">
           <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
           <button id="mcpBtn" type="button" class="ub mcp-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mcpOverlay" title="Connect AI agents (M)"><span class="mcp-dot" aria-hidden="true"></span>MCP ↗</button>
+          <a class="ub gh-btn" href="https://github.com/lookmom-wemadeit/aimath" target="_blank" rel="noopener noreferrer" title="Source on GitHub (opens in a new tab)" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
         </div>
       </div>
       <div class="cap-l" id="capL">
