@@ -327,7 +327,7 @@
 
 <p><samp><samp>Drag a plate to orbit it and scrub the timeline. Space plays or pauses, ← and → change plates, S toggles sound, F is fullscreen, R resets, I opens the index, N reads the summary or returns to the plate, and M shows agent access. While reading, the arrow keys and Space scroll the page.</samp></samp></p>
 
-<p><samp><samp>The drawings use WebGL2 and follow your system theme until you switch it. Press Play to start the live Web Audio score. A black crosshair marks the sounding point on paper, an ice-blue diamond in the dark. You can mute the score at any time. It pauses when you leave the tab.</samp></samp></p>
+<p><samp><samp>The drawings use WebGL2 and follow your system theme until you switch it. Press Play to start the live Web Audio score. A small black cross marks each sounding point on paper. In the dark, the point itself lights up. You can mute the score at any time. It pauses when you leave the tab.</samp></samp></p>
 
 <p><samp><samp>Each plate opens at #id and its research summary at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 65 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
 
