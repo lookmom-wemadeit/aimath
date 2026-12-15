@@ -937,7 +937,7 @@
 
       drawOverlayExtra(d) {
         const ck = cacheOf(S.k), v = S.view, act = film.act;
-        d.caption('F(p₀) = F(p₊) = F(p₋) = (−1/4t², 0, 0)',
+        d.caption('F(p₀) = F(p₊) = F(p₋) = (−1/4t², 0, 0)' + (d.small ? '' : '   t=' + ck.s.t),
           act === 1 ? 'Three distinct inputs · one output' : act === 2 ? 'Three mouths converge on one point' : 'Locally invertible everywhere · det J = −2',
           act === 3 ? ice : act === 2 ? floss : sky, 1);
         const pinX = PIN_X(ck), pr = project(v, pinX, 0, 0, d.point), px = pr.cssX, py = pr.cssY;
@@ -964,7 +964,7 @@
         d.tick(yd, mint, 7);
         d.label('det J = −2', d.right, yd - 12, mint, 1, true);
         d.label('constant', d.right, yd + 13, muted, 1, true);
-        d.label('t=' + ck.s.t, d.left, d.bottom - (d.small ? 0 : 6), ink);
+        if (d.small) d.label('t=' + ck.s.t, d.left, d.bottom, ink);
       },
 
       getSpectrum() {
@@ -1650,8 +1650,9 @@
 
       drawOverlayExtra(d) {
         const j = S.j, ce = CERT[j - 1], act = film.act, v = S.view;
+        // Act II is a separate shot (the surgery torus), not a morph of Act I.
         d.caption(act === 2 || S.mixB > .5 ? 'A(0,1) = (−1, 3) · det A = 1 · holonomy 3 + 4(−1) = −1' : '+j − j = 0 · 2j oriented torus components',
-          act === 3 ? 'Same topology · different smooth structure' : act === 2 ? 'Separate shot: the surgery torus, not a morph' : 'Razor-thin wafers, opposite orientations',
+          act === 3 ? 'Same topology · different smooth structure' : act === 2 ? 'Surgery torus · winding −1 : 3' : 'Razor-thin wafers, opposite orientations',
           act === 3 ? ice : act === 2 ? pink : sky, 1);
         const x = d.x, top = Math.max(.29 * d.w, d.top + 8), span = .3 * d.w;
         d.line(x, top, x, top + span, muted);
