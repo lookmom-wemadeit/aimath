@@ -191,6 +191,7 @@
       "url": "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf",
       "pageCount": 6,
       "format": "frame",
+      "sha256": "288fa5d0e2fd130948bb3a36975c4d1726db98726866ed6881ed916b659143bb",
       "aspect": 0.7727273,
       "note": "Author’s revision of 14 April 2026."
     }
@@ -388,7 +389,18 @@
       "format": "link",
       "sha256": "313d38ce6992180630f8509bfb7e5ef285ff4120bab3bf69b92f7d9671e955cc",
       "aspect": 0.7070758,
-      "note": "ProofAtlas does not permit embedding this manuscript. The formal development and independent exposition are separate works, not a reproduction of the paper."
+      "note": "ProofAtlas hosts the manuscript and does not permit embedding it here. The formal proof and Terence Tao’s exposition below are separate works."
+    },
+    {
+      "title": "Sendov’s conjecture · complete first-party Lean source",
+      "kind": "Formal proof",
+      "url": "https://www.proofatlas.ai/sources/sendov-conjecture/",
+      "src": "reader/sendov.lean.txt",
+      "sha256": "7101e15ccdbb7fce6a10135ca7019fb27ed5bc903af0fa8aab517a4df581dba8",
+      "license": "Apache 2.0",
+      "format": "text",
+      "pageCount": 0,
+      "note": "ProofAtlas release f8b7164 · 1,160 source files, with the statement and theorem first. The Lean development is not a line-by-line proof of the manuscript. External libraries are not included."
     },
     {
       "title": "Sendov’s conjecture in Lean",
@@ -438,17 +450,6 @@
       "kind": "Figure from Terence Tao’s exposition",
       "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/screenshot-2026-08-11-215406.png",
       "note": "From the independent exposition, not a figure in Mazur’s paper."
-    },
-    {
-      "title": "Sendov’s conjecture · complete first-party Lean source",
-      "kind": "Formal proof",
-      "url": "https://www.proofatlas.ai/sources/sendov-conjecture/",
-      "src": "reader/sendov.lean.txt",
-      "sha256": "7101e15ccdbb7fce6a10135ca7019fb27ed5bc903af0fa8aab517a4df581dba8",
-      "license": "Apache 2.0",
-      "format": "text",
-      "pageCount": 0,
-      "note": "ProofAtlas release f8b7164 · 1,160 source files, with the statement and theorem first. The Lean development is not a line-by-line proof of the manuscript. External libraries are not included."
     }
   ],
   "zeta_6725": [
@@ -1096,6 +1097,7 @@
       "url": "https://www.kitp.ucsb.edu/sites/default/files/3rd-Statement-About-Quantum-YangMills-Theory_Nov-9.pdf",
       "pageCount": 1,
       "format": "frame",
+      "sha256": "27cd200d65677aef35b2aaeaf99c0a9173e558b42806de4d0d4473f00e2b7fc8",
       "aspect": 0.7727273
     },
     {
@@ -1387,32 +1389,45 @@
   ],
   "resolution_singularities": [
     {
+      "title": "Resolution over perfect fields · proof and full Lean project",
+      "kind": "Formal source",
+      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/SemistableReduction/LocalRefinement/ResolutionOverPerfectFields.lean",
+      "format": "text",
+      "pageCount": 0,
+      "sha256": "dbced4a4d9676a43d77a9376df1439a4276adf0e51ee4ec2e8d46c472f65159b",
+      "modules": {
+        "src": "reader/resolution-modules.txt",
+        "root": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/",
+        "sha256": "3d6a951ba70923612fb4520c94d2c7e81562f10db20a39a91947d51b099bbfa0",
+        "count": 38409
+      },
+      "note": "Anonymous release of 6 December 2026, shared by Bhargav Bhatt and János Kollár. The Birkbeck mirror serves the original files one at a time. File checks confirm the edition, not the mathematics."
+    },
+    {
+      "title": "Desingularization · definitions and statements",
+      "kind": "Lean source",
+      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/Statements.lean",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "4cf7036557e6f0e7408245019091c3936354645a682f85a6677c49a789dce4ad"
+    },
+    {
+      "title": "Resolution over perfect fields · statement",
+      "kind": "Lean source",
+      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/ResolutionOverPerfectFields.lean",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "7588d1741e6e93d0c56c3264f87fe596092d0798ac36cc6aaf4f4867937ccf85"
+    },
+    {
       "title": "An overview of the Resolution Lean project: statements and structure of the proofs",
-      "kind": "Project overview",
+      "kind": "Machine-generated overview",
       "url": "https://www.math.ias.edu/~bhatt/resolutions/overview-2026-12-07.pdf",
       "pageCount": 106,
       "format": "link",
       "sha256": "566a0f06cdbab351751e78465f34084f85bc2655cf72434ee635db573582bd11",
       "aspect": 0.7727273,
-      "note": "The IAS host blocks embedding. This is a machine-generated overview, not the proof. The original project consists of eight Lean source archives."
-    },
-    {
-      "title": "Desingularization · definitions and statements",
-      "kind": "Lean source",
-      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/35194a3ea0eb25d45fab281b61c0c5dab68ecfb7/Desingularization/Statements.lean",
-      "pageCount": 0,
-      "format": "text",
-      "sha256": "4cf7036557e6f0e7408245019091c3936354645a682f85a6677c49a789dce4ad",
-      "note": "The project’s statement file via the Birkbeck mirror. These definitions and statements are not the entire Lean development."
-    },
-    {
-      "title": "Resolution over perfect fields",
-      "kind": "Lean source",
-      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/35194a3ea0eb25d45fab281b61c0c5dab68ecfb7/Desingularization/ResolutionOverPerfectFields.lean",
-      "pageCount": 0,
-      "format": "text",
-      "sha256": "7588d1741e6e93d0c56c3264f87fe596092d0798ac36cc6aaf4f4867937ccf85",
-      "note": "Source module for the perfect-field statement from the same mirror."
+      "note": "The IAS host blocks embedding. The authors of the announcement do not guarantee that this exposition accurately represents the Lean source."
     }
   ],
   "riemann": [

@@ -95,29 +95,7 @@ async function buildText(doc, signal) {
     if (!url) throw new Error('The source address is not a secure web address.');
   }
   if (typeof doc.sha256 !== 'string' || !SHA256_RE.test(doc.sha256)) throw new Error('The original has no published checksum.');
-  let res;
-  try {
-    res = await fetch(url.href, {
-      mode: 'cors',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      redirect: 'follow',
-      signal,
-    });
-  } catch (e) {
-    if (signal.aborted) throw e;
-    throw new Error('The original could not be downloaded.');
-  }
-  if (!res.ok) throw new Error(`The original could not be downloaded (HTTP ${res.status}).`);
-  const bytes = await res.arrayBuffer();
-  if (await sha256Hex(bytes) !== doc.sha256) throw new Error('The downloaded file does not match its published checksum.');
-  let source;
-  try {
-    source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-  } catch {
-    throw new Error('The original is not valid UTF-8 text.');
-  }
-  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+  const source = await fetchText(url.href, doc.sha256, signal, 'follow');
 
   const root = el('div', 'tx');
   if (!/\.(?:md|markdown)$/i.test(url.pathname)) {
@@ -128,11 +106,23 @@ async function buildText(doc, signal) {
       const re = /^-- File: /gm;
       for (let m = re.exec(source); m; m = re.exec(source)) if (m.index > 0) starts.push(m.index);
     }
-    starts.forEach((a, k) => {
+    const pres = starts.map((a, k) => {
       const pre = el('pre', starts.length > 1 ? 'tx-code tx-literal tx-chunk' : 'tx-code tx-literal');
       pre.append(el('code', null, source.slice(a, k + 1 < starts.length ? starts[k + 1] : undefined)));
-      root.append(pre);
+      return pre;
     });
+    const mods = /\.lean$/i.test(url.pathname) ? moduleSet(doc.modules, url) : null;
+    if (mods) {
+      const view = el('div', 'tx-view');
+      view.append(pres[0]);
+      root.append(moduleNav(mods, view, pres[0].firstChild, signal), view);
+      return root;
+    }
+    if (starts.length > 1) {
+      const jump = bundleJump(source, starts, pres);
+      if (jump) root.append(jump);
+    }
+    root.append(...pres);
     return root;
   }
   root.append(sourceDisclosure(source, doc.sha256));
@@ -141,6 +131,280 @@ async function buildText(doc, signal) {
   parseBlocks(body, lines, { base: url });
   root.append(body);
   return root;
+}
+
+/* Download one text file, verify its SHA-256, decode strict UTF-8. */
+async function fetchText(href, sha256, signal, redirect) {
+  let res;
+  try {
+    res = await fetch(href, {
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect,
+      signal,
+    });
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new Error('The original could not be downloaded.');
+  }
+  if (!res.ok) throw new Error(`The original could not be downloaded (HTTP ${res.status}).`);
+  const bytes = await res.arrayBuffer();
+  if (await sha256Hex(bytes) !== sha256) throw new Error('The downloaded file does not match its published checksum.');
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    throw new Error('The original is not valid UTF-8 text.');
+  }
+  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+  return text;
+}
+
+/* ───────────── source navigation (large Lean releases) ───────────── */
+
+const HIT_LIMIT = 8;
+const SCAN_CAP = 2000;
+const fmt = (n) => n.toLocaleString('en-US');
+
+// A catalog is newline-terminated lines in one string; entry i's name starts `skip` characters into line i.
+function makeCatalog(text, skip) {
+  if (!text.endsWith('\n')) return null;
+  const starts = [];
+  for (let p = 0; p < text.length;) {
+    const e = text.indexOf('\n', p);
+    if (skip && (e - p <= skip || text.charCodeAt(p + skip - 1) !== 32)) return null;
+    starts.push(p);
+    p = e + 1;
+  }
+  const lower = text.toLowerCase();
+  if (lower.length !== text.length) return null;
+  return { text, lower, skip, starts: Uint32Array.from(starts), count: starts.length };
+}
+
+const catName = (c, i) => c.text.slice(c.starts[i] + c.skip, (i + 1 < c.count ? c.starts[i + 1] : c.text.length) - 1);
+
+function lineOf(c, pos) {
+  let lo = 0, hi = c.count - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (c.starts[mid] <= pos) lo = mid; else hi = mid - 1;
+  }
+  return lo;
+}
+
+// Lean dotted names and slash paths, any case, partial, with or without .lean.
+function needleOf(q) {
+  let s = q.trim().toLowerCase().replace(/\\/g, '/').replace(/^\.?\/+/, '');
+  let ext = '';
+  if (s.endsWith('.lean')) { s = s.slice(0, -5); ext = '.lean'; }
+  return s ? s.replace(/\./g, '/') + ext : '';
+}
+
+function searchCatalog(c, q) {
+  const needle = needleOf(q);
+  if (!needle) return null;
+  const pre = [], rest = [];
+  let pos = 0, seen = 0;
+  while (pos < c.lower.length && seen < SCAN_CAP && pre.length <= HIT_LIMIT) {
+    const h = c.lower.indexOf(needle, pos);
+    if (h < 0) break;
+    const i = lineOf(c, h);
+    const from = c.starts[i] + c.skip;
+    if (h < from) { pos = from; continue; }
+    (h === from ? pre : rest).push(i);
+    seen++;
+    pos = i + 1 < c.count ? c.starts[i + 1] : c.lower.length;
+  }
+  const all = pre.concat(rest);
+  return { items: all.slice(0, HIT_LIMIT), more: all.length > HIT_LIMIT };
+}
+
+function searchBox(c, placeholder, onPick) {
+  const box = el('div', 'tx-find');
+  const input = el('input', 'tx-find-in');
+  input.type = 'search';
+  input.placeholder = placeholder;
+  input.setAttribute('aria-label', 'Find a source file by module name or path');
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('autocapitalize', 'none');
+  input.enterKeyHint = 'go';
+  const list = el('ul', 'tx-hits');
+  const note = el('p', 'tx-note');
+  note.setAttribute('role', 'status');
+  const clear = () => { input.value = ''; list.replaceChildren(); note.textContent = ''; };
+  const pick = (i) => { clear(); onPick(i); };
+  input.addEventListener('input', () => {
+    const r = searchCatalog(c, input.value);
+    list.replaceChildren();
+    if (!r) { note.textContent = ''; return; }
+    for (const i of r.items) {
+      const b = el('button', 'tx-hit', catName(c, i));
+      b.type = 'button';
+      b.addEventListener('click', () => pick(i));
+      const li = el('li');
+      li.append(b);
+      list.append(li);
+    }
+    note.textContent = !r.items.length ? 'No matching file.'
+      : r.more ? `First ${r.items.length} matches. Keep typing to narrow.`
+      : `${r.items.length} match${r.items.length === 1 ? '' : 'es'}.`;
+  });
+  input.addEventListener('keydown', (e) => {
+    const first = list.querySelector('button');
+    if (e.key === 'Enter' && first) { e.preventDefault(); first.click(); }
+    else if (e.key === 'ArrowDown' && first) { e.preventDefault(); first.focus(); }
+    else if (e.key === 'Escape' && input.value) { e.preventDefault(); clear(); }
+  });
+  list.addEventListener('keydown', (e) => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    const li = b.parentElement;
+    if (e.key === 'ArrowDown') { e.preventDefault(); const n = li.nextElementSibling; if (n) n.firstChild.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); const p = li.previousElementSibling; (p ? p.firstChild : input).focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); clear(); input.focus(); }
+  });
+  box.append(input, list, note);
+  return box;
+}
+
+// First-party text archive: jump to any '-- File: path' section; the continuous text stays as is.
+function bundleJump(source, starts, pres) {
+  const names = [], target = [];
+  starts.forEach((a, k) => {
+    if (!source.startsWith('-- File: ', a)) return;
+    let e = source.indexOf('\n', a);
+    if (e < 0) e = source.length;
+    names.push(source.slice(a + 9, e).replace(/\r$/, ''));
+    target.push(pres[k]);
+  });
+  if (names.length < 2) return null;
+  const c = makeCatalog(names.join('\n') + '\n', 0);
+  if (!c) return null;
+  const nav = el('div', 'tx-nav');
+  nav.append(searchBox(c, `Find among ${fmt(c.count)} files`, (i) => {
+    const pre = target[i];
+    pre.tabIndex = -1;
+    pre.focus({ preventScroll: true });
+    // The skipped neighbours initially have estimated heights. Land without
+    // animating through 1,160 files, then align again as they are measured.
+    const align = () => pre.scrollIntoView({ block: 'start', behavior: 'instant' });
+    align();
+    const y = window.scrollY;
+    requestAnimationFrame(() => {
+      if (document.activeElement === pre && window.scrollY === y) align();
+    });
+  }));
+  return nav;
+}
+
+// Validated description of a published module index, or null (the initial source is then shown alone).
+function moduleSet(m, url) {
+  if (!m || typeof m !== 'object') return null;
+  const root = httpsUrl(m.root);
+  if (!root || !root.pathname.endsWith('/') || root.search || root.hash) return null;
+  if (!url.href.startsWith(root.href)) return null;
+  if (typeof m.sha256 !== 'string' || !SHA256_RE.test(m.sha256)) return null;
+  if (!Number.isSafeInteger(m.count) || m.count < 1 || typeof m.src !== 'string') return null;
+  const src = new URL(m.src, document.baseURI);
+  if (src.origin !== location.origin) return null;
+  let path = null;
+  try {
+    path = url.pathname.slice(root.pathname.length).split('/').map(decodeURIComponent).join('/');
+  } catch { /* unnamed: previous/next stay off */ }
+  return { root: root.href, src: src.href, sha256: m.sha256, count: m.count, path };
+}
+
+const safeModulePath = (p) => p.endsWith('.lean') && !/[\\\u0000-\u001f\u007f]/.test(p)
+  && p.split('/').every((s) => s && s !== '.' && s !== '..');
+
+function moduleNav(mods, view, code, signal) {
+  const nav = el('div', 'tx-nav');
+  const link = el('a', 'tx-path');
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.referrerPolicy = 'no-referrer';
+  const fileHref = (p) => mods.root + p.split('/').map(encodeURIComponent).join('/');
+  const setPath = (p) => {
+    link.textContent = p || 'Lean source';
+    if (p) link.href = fileHref(p);
+  };
+  setPath(mods.path);
+  const status = el('p', 'tx-note');
+  status.setAttribute('role', 'status');
+  const stepper = el('div', 'tx-step');
+  const prev = el('button', 'tx-btn', 'Previous');
+  const next = el('button', 'tx-btn', 'Next');
+  prev.type = next.type = 'button';
+  prev.disabled = next.disabled = true;
+  const where = el('span', 'tx-where', `${fmt(mods.count)} sources`);
+  stepper.append(prev, where, next);
+  nav.append(link, stepper, status);
+
+  const st = { cat: null, cur: -1, seq: 0, ctl: null };
+  const index = new AbortController();
+  const stop = () => { index.abort(); if (st.ctl) st.ctl.abort(); };
+  if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true });
+
+  const sync = () => {
+    const n = mods.count;
+    where.textContent = st.cur >= 0 ? `${fmt(st.cur + 1)} of ${fmt(n)} sources` : `${fmt(n)} sources`;
+    prev.disabled = st.cur <= 0;
+    next.disabled = st.cur < 0 || st.cur >= n - 1;
+  };
+
+  async function open(i) {
+    const c = st.cat;
+    const seq = ++st.seq;
+    if (st.ctl) st.ctl.abort();
+    const ctl = st.ctl = new AbortController();
+    const s = c.starts[i];
+    const hash = c.text.slice(s, s + 64);
+    const path = catName(c, i);
+    status.textContent = `Loading ${path}…`;
+    view.setAttribute('aria-busy', 'true');
+    try {
+      if (!SHA256_RE.test(hash) || !safeModulePath(path)) throw new Error('This index entry is not a usable file name.');
+      const text = await fetchText(fileHref(path), hash, ctl.signal, 'error');
+      if (seq !== st.seq) return;
+      code.textContent = text;
+      st.cur = i;
+      setPath(path);
+      sync();
+      status.textContent = '';
+      nav.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } catch (e) {
+      if (seq !== st.seq || ctl.signal.aborted) return;
+      status.textContent = `Could not open ${path}: ${e.message} The previous file is still shown.`;
+    } finally {
+      if (seq === st.seq) view.removeAttribute('aria-busy');
+    }
+  }
+  prev.addEventListener('click', () => { if (st.cur > 0) open(st.cur - 1); });
+  next.addEventListener('click', () => { if (st.cur >= 0 && st.cur < mods.count - 1) open(st.cur + 1); });
+
+  // The initial source is already on the page; the index is fetched afterwards.
+  status.textContent = 'Loading file index…';
+  fetchText(mods.src, mods.sha256, index.signal, 'follow').then((text) => {
+    if (index.signal.aborted) return;
+    const c = makeCatalog(text, 65);
+    if (!c || c.count !== mods.count) throw new Error('index');
+    st.cat = c;
+    if (mods.path) {
+      const needle = ' ' + mods.path + '\n';
+      for (let h = text.indexOf(needle); h >= 0; h = text.indexOf(needle, h + 1)) {
+        const i = lineOf(c, h);
+        if (c.starts[i] + 64 === h) { st.cur = i; break; }
+      }
+    }
+    sync();
+    status.textContent = '';
+    nav.insertBefore(searchBox(c, `Find among ${fmt(c.count)} Lean files`, open), link);
+  }).catch(() => {
+    if (!index.signal.aborted) status.textContent = 'The file index is unavailable; the initial source is shown.';
+  });
+  return nav;
 }
 
 function sourceDisclosure(source, sha256) {

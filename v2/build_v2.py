@@ -18,6 +18,8 @@ sys.dont_write_bytecode = True
 
 import argparse
 import html as html_lib
+import functools
+import hashlib
 import json
 import os
 import re
@@ -57,7 +59,7 @@ BOUNDARY = ('> **Studio browser study, not paper content.** This section describ
 READER_FILES = [
     'reader/originals.js', 'reader/originals.css', 'reader/transcript.js', 'reader/transcript.css', 'reader/math.css',
     'reader/pdf.mjs', 'reader/pdf.worker.mjs', 'reader/temml.mjs', 'reader/NOTICES.txt',
-    'reader/sendov.lean.txt',
+    'reader/sendov.lean.txt', 'reader/resolution-modules.txt',
     'reader/wasm/openjpeg.wasm', 'reader/wasm/openjpeg_nowasm_fallback.js', 'reader/wasm/qcms_bg.wasm',
     'reader/iccs/CGATS001Compat-v2-micro.icc',
     *('reader/standard_fonts/Foxit' + name + '.pfb' for name in (
@@ -66,7 +68,12 @@ READER_FILES = [
     *('reader/standard_fonts/LiberationSans-' + name + '.ttf' for name in ('Regular', 'Bold', 'Italic', 'BoldItalic')),
 ]
 DOC_KEYS = ('title', 'kind', 'url', 'pageCount', 'format', 'src', 'note', 'sha256', 'aspect',
-            'section', 'license', 'record')
+            'section', 'license', 'record', 'modules')
+MODULES_KEYS = {'src', 'sha256', 'root', 'count'}
+MODULES_SRC = 'reader/resolution-modules.txt'
+MODULES_ROOT_RE = re.compile(r'https://raw\.githubusercontent\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[0-9a-f]{40}/')
+MODULE_LINE_RE = re.compile(r'([0-9a-f]{64}) (.+)')
+MODULE_SEG_RE = re.compile(r'[^\x00-\x20\x7f\\/?#%"\'<>:*|]+')
 DOC_REQUIRED = ('title', 'kind', 'url', 'pageCount', 'format')
 
 WARNINGS = []
@@ -135,6 +142,64 @@ def check_https_url(what, url):
         die(f'{what}: must be an https:// URL without credentials')
 
 
+def module_path_ok(path):
+    return path.endswith('.lean') and all(
+        seg not in ('.', '..') and MODULE_SEG_RE.fullmatch(seg) for seg in path.split('/'))
+
+
+@functools.lru_cache(maxsize=None)
+def read_module_index(digest, count):
+    """The pinned file inventory, checked once: exact digest and count, safe ascending unique paths."""
+    path = os.path.join(ROOT, *MODULES_SRC.split('/'))
+    if not os.path.isfile(path) or os.path.islink(path):
+        die(f'missing {MODULES_SRC}')
+    with open(path, 'rb') as f:
+        data = f.read()
+    if hashlib.sha256(data).hexdigest() != digest:
+        die(f'{MODULES_SRC}: sha256 differs from modules.sha256')
+    try:
+        text = data.decode('utf-8')
+    except UnicodeDecodeError:
+        die(f'{MODULES_SRC}: not valid UTF-8')
+    if not text.endswith('\n') or '\r' in text:
+        die(f'{MODULES_SRC}: lines must end with a bare newline')
+    lines = text[:-1].split('\n')
+    if len(lines) != count:
+        die(f'{MODULES_SRC}: {len(lines)} lines, modules.count says {count}')
+    index, prev = {}, None
+    for n, line in enumerate(lines, 1):
+        m = MODULE_LINE_RE.fullmatch(line)
+        if not m or not module_path_ok(m.group(2)):
+            die(f'{MODULES_SRC} line {n}: expected "<64 hex digest> <safe relative path>.lean"')
+        key = m.group(2).encode('utf-8')
+        if prev is not None and key <= prev:
+            die(f'{MODULES_SRC} line {n}: paths must be strictly ascending by UTF-8 name')
+        prev = key
+        index[m.group(2)] = m.group(1)
+    return index
+
+
+def check_modules(at, d):
+    mod = d['modules']
+    if not isinstance(mod, dict) or set(mod) != MODULES_KEYS:
+        die(f'{at}: modules must have exactly {sorted(MODULES_KEYS)}')
+    if d['format'] != 'text' or not d['url'].endswith('.lean'):
+        die(f'{at}: modules belongs on a format "text" .lean document')
+    if mod['src'] != MODULES_SRC:
+        die(f'{at}: modules.src must be {MODULES_SRC}')
+    if not (isinstance(mod['sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', mod['sha256'])):
+        die(f'{at}: modules.sha256 must be 64 lowercase hex digits')
+    if not (isinstance(mod['root'], str) and MODULES_ROOT_RE.fullmatch(mod['root'])):
+        die(f'{at}: modules.root must be https://raw.githubusercontent.com/<owner>/<repo>/<40 hex commit>/')
+    if type(mod['count']) is not int or mod['count'] < 1:
+        die(f'{at}: modules.count must be a positive integer')
+    if not d['url'].startswith(mod['root']):
+        die(f'{at}: url must lie under modules.root')
+    rel = d['url'][len(mod['root']):]
+    if read_module_index(mod['sha256'], mod['count']).get(rel) != d['sha256']:
+        die(f'{at}: {rel} is not in the module index with this sha256')
+
+
 def check_document(pid, i, d):
     at = f'documents.json {pid}[{i}]'
     if not isinstance(d, dict):
@@ -153,11 +218,10 @@ def check_document(pid, i, d):
         die(f'{at}: unknown source format')
     if type(pc) is not int or (pc < 1 if fmt in ('pdf', 'frame', 'link') else pc != 0):
         die(f'{at}: only PDF documents have nonzero page counts')
-    if fmt in ('pdf', 'text', 'link') and not re.fullmatch(r'[0-9a-f]{64}', d.get('sha256', '')):
+    if fmt in ('pdf', 'text', 'link', 'frame') and not re.fullmatch(r'[0-9a-f]{64}', d.get('sha256', '')):
         die(f'{at}: expected a SHA-256 for the reviewed source file')
     if 'src' in d:
         if fmt == 'text' and d['src'] in READER_FILES and d['src'].endswith('.lean.txt'):
-            import hashlib
             with open(os.path.join(ROOT, d['src']), 'rb') as proof:
                 if hashlib.sha256(proof.read()).hexdigest() != d['sha256']:
                     die(f'{at}: formal source digest mismatch')
@@ -181,6 +245,8 @@ def check_document(pid, i, d):
         sec = d['section']
         if type(sec) is not int or sec < 1 or fmt != 'pdf' or sec > pc:
             die(f'{at}: section must be an integer from 1 to pageCount of a pdf')
+    if 'modules' in d:
+        check_modules(at, d)
     return {k: d[k] for k in DOC_KEYS if k in d}
 
 

@@ -58,6 +58,9 @@
   --scale-round-y:.0001px;
 }
 .orig-page:focus-visible{outline:1px solid var(--active,#fff);outline-offset:-2px}
+.orig-local-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-width:0}
+.orig-local-note{color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.orig-local-note:empty{display:none}
 .orig-local{display:inline-flex;position:relative;align-items:center;text-decoration:underline;text-underline-offset:4px;color:var(--ink);min-height:44px}
 .orig-local input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .orig-local:focus-within{outline:1px solid currentColor;outline-offset:3px}

@@ -1009,7 +1009,7 @@ a:hover{color:var(--active)}
 .reading-bar-meta{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:6px;
   flex:1 1 0;
   min-width:0;
   overflow:hidden;
@@ -1023,18 +1023,48 @@ a:hover{color:var(--active)}
   overflow:hidden;
   text-overflow:ellipsis;
 }
-.reading-bar-badge{
-  color:var(--muted);
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  white-space:nowrap;
+.rb-source{position:relative;display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0 4px}
+.rb-source[hidden],.rb-pager[hidden]{display:none}
+.rb-source::after{content:"▾";color:var(--muted);padding-left:4px;pointer-events:none}
+.rb-source select{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  font:inherit;
+  cursor:pointer;
 }
+.rb-source select option{background:var(--bg);color:var(--ink)}
+.rb-source:focus-within,.rb-pager:focus-within{outline:2px solid var(--active);outline-offset:-2px}
+.rb-source select:focus-visible,.rb-pager input:focus-visible{outline:0}
+.rb-src-tag{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.rb-pager{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 4px;color:var(--muted);white-space:nowrap}
+.rb-pager input{
+  box-sizing:border-box;
+  width:5ch;
+  min-width:44px;
+  height:44px;
+  padding:0 4px;
+  font:inherit;
+  text-align:right;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  text-decoration:underline;
+  text-decoration-color:var(--muted);
+  text-underline-offset:4px;
+}
+.rb-menu{display:contents}
+.rb-more{display:none}
 .reading-bar-actions{
   display:flex;
   align-items:center;
   gap:6px;
   flex:none;
 }
+.reading-bar #rbNotes,#rbTopBtn{flex:none;white-space:nowrap}
 .reading-bar .ag-btn,.reading-bar .ub{min-height:44px}
 .reading-bar .theme-btn{order:0;margin-left:0}
 
@@ -1356,16 +1386,38 @@ a:hover{color:var(--active)}
   #soundBtn{justify-self:end}
   .notes-below{padding-bottom:48px}
   .paper-actions .ag-btn{padding-right:10px}
-  .reading-bar-badge{display:none}
   .reading-bar .ag-btn{padding:0 8px}
+  .reading-bar{justify-content:flex-start;gap:2px}
+  .reading-bar-meta,.reading-bar-actions{display:contents}
+  .reading-bar-title{display:none}
+  #rbTopBtn{order:0;padding:0 6px}
+  .rb-source{order:1}
+  .rb-pager{order:2}
+  .reading-bar #rbNotes{order:3;padding:0 6px}
+  .rb-more{order:4;display:inline-flex;justify-content:center;min-width:44px;margin-left:auto}
+  .rb-menu{
+    display:none;
+    position:absolute;
+    top:calc(100% + 1px);
+    left:0;
+    right:0;
+    justify-content:flex-end;
+    gap:2px;
+    padding:0 max(var(--inset-r),12px) 0 max(var(--inset-l),12px);
+    background:var(--bg);
+    border-bottom:1px solid var(--rule);
+  }
+  .reading-bar.menu-open .rb-menu{display:flex}
 }
 @media (max-width:480px){
-  .reading-bar-meta{display:none}
-  .reading-bar-actions{width:100%;justify-content:space-between;gap:2px}
-  .reading-bar .ag-btn,.reading-bar .theme-btn{padding-inline:5px;min-width:0}
+  .reading-bar .theme-btn{padding-inline:8px;min-width:0}
   #metaDate,#metaDateSep{display:none}
 }
 @media (max-width:379px){
+  .reading-bar{gap:0}
+  .reading-bar #rbTopBtn,.reading-bar #rbNotes,.rb-source{padding-inline:3px}
+  .rb-source::after{display:none}
+  .rb-pager{gap:2px;padding-inline:0}
   .ix-word{display:none}
   .idx-trigger{padding:0 2px}
   .theme-btn{min-width:44px;padding:0 6px}
@@ -1466,13 +1518,18 @@ a:hover{color:var(--active)}
 <div id="readingBar" class="reading-bar mono" role="region" aria-label="Reading mode controls">
   <div class="reading-bar-meta">
     <span id="readingBarTitle" class="reading-bar-title"></span>
-    <span id="readingBarBadge" class="reading-bar-badge">PLATE LOCKED</span>
+    <span id="rbSource" class="rb-source" hidden><span id="rbSrcTag" class="rb-src-tag" aria-hidden="true"></span><select id="rbDocSel" aria-label="Source document"></select></span>
+    <label id="rbPager" class="rb-pager" hidden><span class="sr-only">Page</span><input id="rbPage" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" aria-label="PDF page number" title="Go to page"><span id="rbPageTotal" aria-hidden="true"></span></label>
+    <button id="rbNotes" type="button" class="ag-btn" title="Jump to the studio summary">NOTES</button>
   </div>
   <div class="reading-bar-actions">
-    <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
-    <button id="rbPlayBtn" type="button" class="ag-btn" aria-pressed="false">PLAY LOFI</button>
-    <button id="rbSoundBtn" type="button" class="ag-btn" aria-pressed="false">SOUND OFF</button>
+    <div id="rbMenu" class="rb-menu">
+      <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
+      <button id="rbPlayBtn" type="button" class="ag-btn" aria-pressed="false">PLAY LOFI</button>
+      <button id="rbSoundBtn" type="button" class="ag-btn" aria-pressed="false">SOUND OFF</button>
+    </div>
     <button id="rbTopBtn" type="button" class="ag-btn" title="Back to the plate (N)">↑ PLATE</button>
+    <button id="rbMore" type="button" class="ag-btn rb-more" aria-expanded="false" aria-controls="rbMenu" aria-label="More controls: theme, play, sound" title="More controls">⋯</button>
   </div>
 </div>
 
@@ -5368,7 +5425,7 @@ __AGENT_CATALOG_HTML__
     indexOpen: false, notesOpen: false, mcpOpen: false, figOpen: false, paperRaw: false, readingMode: false, totalDur: 0
   };
   const rootEl = document.documentElement;
-  const readingBarEl = $('readingBar'), readingBarTitleEl = $('readingBarTitle'), readingBarBadgeEl = $('readingBarBadge');
+  const readingBarEl = $('readingBar'), readingBarTitleEl = $('readingBarTitle');
   const rbPlayBtn = $('rbPlayBtn'), rbSoundBtn = $('rbSoundBtn'), rbTopBtn = $('rbTopBtn');
   const appWrap = $('appWrap'), viewerEl = $('viewer'), introEl = $('intro'), capLEl = $('capL');
   const indexNumEl = $('indexNum');
@@ -5996,6 +6053,7 @@ __AGENT_CATALOG_HTML__
     originalsHostEl = fresh;
     originalsStatusEl.textContent = '';
     originalsKey = '';
+    rbReset();
     if (hadFocus) notesHeading.focus({ preventScroll: true });
   }
   function mountOriginals(id) {
@@ -6030,6 +6088,7 @@ __AGENT_CATALOG_HTML__
       if (gen !== originalsGen) return;
       host.removeAttribute('aria-busy');
       host.style.minHeight = '';
+      rbHostReady(host);
     });
   }
   function syncOriginals() {
@@ -6105,12 +6164,196 @@ __AGENT_CATALOG_HTML__
   window.addEventListener('resize', syncBarH);
   if (window.ResizeObserver) new ResizeObserver(syncBarH).observe(readingBarEl);
 
-  function enterPaper(focusHeading) {
+  /* ---- Reading bar: source selector, PDF page field, notes jump. All state in memory; positions are anchors
+     (document, page, offset) re-measured on use, so late layout never invalidates them. The current page is found
+     by bisecting the reserved page frames (a handful of rect reads per animation frame, never a full scan). ---- */
+  const summaryHeadingEl = $('summaryHeading');
+  const rbSourceEl = $('rbSource'), rbSrcTag = $('rbSrcTag'), rbSel = $('rbDocSel'), rbPagerEl = $('rbPager');
+  const rbPageIn = $('rbPage'), rbPageTotal = $('rbPageTotal'), rbNotesBtn = $('rbNotes');
+  const rbMoreBtn = $('rbMore'), rbMenuEl = $('rbMenu');
+  const rbSaved = new Map();          // plate id -> anchor, set when leaving by ↑ PLATE / N
+  let rbRaf = 0, rbRO = null, rbHostRef = null, rbDocN = 0, rbBack = null, rbPending = null, rbNotesMode = false;
+  let rbSrcText = '', rbTotalText = '', rbMouseFix = false, rbTarget = null;
+  const rbProbe = () => barH() + 24;
+  const rbPagesOf = (sec) => { const w = sec.querySelector(':scope > .orig-body > .orig-pages'); return w && w.children.length ? w.children : null; };
+  function rbLocate() {
+    const docs = originalsHostEl.getElementsByClassName('orig-doc');
+    const n = docs.length;
+    if (!n) return null;
+    const y = rbProbe();
+    let d = 0;
+    for (let i = 1; i < n; i++) { if (docs[i].getBoundingClientRect().top <= y) d = i; else break; }
+    const sec = docs[d], pages = rbPagesOf(sec);
+    let p = -1;
+    if (pages) {
+      let lo = 0, hi = pages.length - 1;
+      p = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (pages[mid].getBoundingClientRect().top <= y) { p = mid; lo = mid + 1; } else hi = mid - 1;
+      }
+    }
+    return { docs, d, sec, pages, p };
+  }
+  const rbInSources = () => summaryHeadingEl.getBoundingClientRect().top > rbProbe();
+  function rbAnchor(L) {
+    const el = L.p >= 0 ? L.pages[L.p] : L.sec;
+    return { d: L.d, p: L.p, off: Math.round(rbProbe() - el.getBoundingClientRect().top) };
+  }
+  // Keep an explicit jump anchored while earlier lazy sources acquire height.
+  // An ordinary scroll, even by keyboard, immediately relinquishes the anchor.
+  function rbJump(el, offset = 0) {
+    const y = el.getBoundingClientRect().top + window.scrollY + offset - barH();
+    window.scrollTo({ top: Math.max(0, Math.round(y)), behavior: 'instant' });
+    rbTarget = { el, offset, y: window.scrollY };
+    rbSchedule();
+  }
+  function rbReflow() {
+    if (rbTarget && ui.readingMode && rbTarget.el.isConnected && Math.abs(window.scrollY - rbTarget.y) < 2) {
+      rbJump(rbTarget.el, rbTarget.offset);
+    } else rbSchedule();
+  }
+  function rbRestore(a) {
+    const docs = originalsHostEl.getElementsByClassName('orig-doc');
+    const sec = docs[a.d];
+    if (!sec) return false;
+    const pages = a.p >= 0 ? rbPagesOf(sec) : null;
+    const el = pages && pages[a.p] ? pages[a.p] : sec;
+    const off = el === sec && a.p >= 0 ? 0 : a.off;
+    rbJump(el, off - 24);
+    return true;
+  }
+  function rbUpdate() {
+    rbRaf = 0;
+    if (!ui.readingMode) return;
+    if (rbTarget && Math.abs(window.scrollY - rbTarget.y) >= 2) rbTarget = null;
+    const L = rbLocate();
+    const notes = !!L && !rbInSources();
+    if (L && !notes) rbBack = null;
+    const mode = notes && !!rbBack;
+    if (mode !== rbNotesMode) {
+      rbNotesMode = mode;
+      rbNotesBtn.textContent = mode ? 'SOURCE' : 'NOTES';
+      rbNotesBtn.title = mode ? 'Back to the source position you left' : 'Jump to the studio summary';
+    }
+    if (!L) { rbSourceEl.hidden = true; rbPagerEl.hidden = true; return; }
+    const n = L.docs.length;
+    if (rbHostRef !== originalsHostEl || rbDocN !== n) {
+      rbHostRef = originalsHostEl; rbDocN = n;
+      rbSel.textContent = '';
+      for (let i = 0; i < n; i++) {
+        const t = L.docs[i].querySelector('.orig-title');
+        rbSel.add(new Option((t ? t.textContent : 'Source ' + (i + 1)).trim(), String(i)));
+      }
+    }
+    rbSourceEl.hidden = n < 2;
+    if (n > 1) {
+      const v = String(L.d);
+      if (rbSel.value !== v) rbSel.value = v;
+      const s = 'SRC ' + (L.d + 1) + '/' + n;
+      if (s !== rbSrcText) { rbSrcText = s; rbSrcTag.textContent = s; rbSel.setAttribute('aria-label', 'Source document, ' + (L.d + 1) + ' of ' + n); }
+    }
+    rbPagerEl.hidden = !L.pages;
+    if (L.pages) {
+      const t = '/' + L.pages.length;
+      if (t !== rbTotalText) { rbTotalText = t; rbPageTotal.textContent = t; }
+      if (document.activeElement !== rbPageIn) {
+        const v = String(L.p + 1);
+        if (rbPageIn.value !== v) rbPageIn.value = v;
+      }
+    }
+  }
+  function rbSchedule() { if (!rbRaf && ui.readingMode) rbRaf = requestAnimationFrame(rbUpdate); }
+  function rbReset() {
+    if (rbRO) rbRO.disconnect();
+    rbPending = null; rbHostRef = null; rbDocN = 0; rbBack = null; rbTarget = null;
+    rbSel.textContent = '';
+    rbSourceEl.hidden = true; rbPagerEl.hidden = true;
+  }
+  function rbHostReady(host) {
+    if (host !== originalsHostEl) return;
+    if (window.ResizeObserver) { if (!rbRO) rbRO = new ResizeObserver(rbReflow); rbRO.observe(host); }
+    const p = rbPending;
+    rbPending = null;
+    if (p && ui.readingMode && Math.abs(window.scrollY - p.y) < 4) rbRestore(p.a);
+    rbSchedule();
+  }
+  function rbSavePosition() {
+    if (!ui.readingMode) return;
+    const L = rbLocate();
+    if (!L) return;
+    const a = rbInSources() ? rbAnchor(L) : rbBack;
+    if (a) { rbSaved.set(plate().id, a); syncResume(); }
+  }
+  function syncResume() {
+    const a = rbSaved.get(plate().id);
+    notesBtn.firstChild.nodeValue = a ? (a.p >= 0 ? 'Resume P.' + (a.p + 1) : 'Resume source') : 'Read source';
+    notesBtn.title = a ? 'Resume reading where you left (N)' : 'Read the original sources (N)';
+  }
+  window.addEventListener('scroll', rbSchedule, { passive: true });
+  rbSel.addEventListener('change', () => {
+    const sec = originalsHostEl.getElementsByClassName('orig-doc')[Number(rbSel.value)];
+    if (sec) rbJump(sec);
+  });
+  rbNotesBtn.addEventListener('click', () => {
+    if (rbNotesMode && rbBack) {
+      const a = rbBack;
+      rbBack = null;
+      rbRestore(a);
+      return;
+    }
+    const L = rbLocate();
+    if (L && rbInSources()) rbBack = rbAnchor(L);
+    rbJump(summaryHeadingEl);
+  });
+  rbPageIn.addEventListener('focus', () => { rbMouseFix = true; rbPageIn.select(); });
+  rbPageIn.addEventListener('mouseup', (e) => { if (rbMouseFix) { e.preventDefault(); rbMouseFix = false; } });
+  rbPageIn.addEventListener('input', () => {
+    const v = rbPageIn.value.replace(/\D/g, '').slice(0, 5);
+    if (v !== rbPageIn.value) rbPageIn.value = v;
+  });
+  rbPageIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const L = rbLocate();
+      const v = parseInt(rbPageIn.value, 10);
+      if (L && L.pages && v >= 1) {
+        const fr = L.pages[Math.min(v, L.pages.length) - 1];
+        rbJump(fr);
+        rbPageIn.blur();
+        fr.focus({ preventScroll: true });
+      } else rbPageIn.blur();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      rbPageIn.blur();
+    }
+  });
+  rbPageIn.addEventListener('blur', () => { rbMouseFix = false; rbSchedule(); });
+  const rbOutside = (e) => { if (!readingBarEl.contains(e.target)) rbMenu(false); };
+  function rbMenu(open) {
+    if (open === readingBarEl.classList.contains('menu-open')) return;
+    readingBarEl.classList.toggle('menu-open', open);
+    rbMoreBtn.setAttribute('aria-expanded', String(open));
+    if (open) document.addEventListener('pointerdown', rbOutside, true);
+    else document.removeEventListener('pointerdown', rbOutside, true);
+  }
+  rbMoreBtn.addEventListener('click', () => {
+    const open = !readingBarEl.classList.contains('menu-open');
+    rbMenu(open);
+    if (open) { const f = rbMenuEl.querySelector('button'); if (f) f.focus(); }
+  });
+  readingBarEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && readingBarEl.classList.contains('menu-open')) { e.preventDefault(); rbMenu(false); rbMoreBtn.focus(); }
+  });
+
+  function enterPaper(focusHeading, resume) {
     setReadingMode(true);
     syncBarH();
     syncOriginals();
     layoutStage(); // the stage height above the paper is final before measuring
     alignPaper();
+    const a = resume ? rbSaved.get(plate().id) : null;
+    if (a && !rbRestore(a)) rbPending = { a, y: window.scrollY };
     if (focusHeading) notesHeading.focus({ preventScroll: true });
   }
   function leavePaper(restoreFocus) {
@@ -6120,9 +6363,9 @@ __AGENT_CATALOG_HTML__
     if (!restoreFocus) return;
     notesBtn.focus({ preventScroll: true });
   }
-  function openNotes(open, restoreFocus = true) {
-    if (open) enterPaper(true);
-    else leavePaper(restoreFocus);
+  function openNotes(open, restoreFocus = true, resume = false) {
+    if (open) enterPaper(true, resume);
+    else { rbSavePosition(); leavePaper(restoreFocus); }
   }
 
   function openMcp(open, restoreFocus = true, trigger = null) {
@@ -6140,7 +6383,7 @@ __AGENT_CATALOG_HTML__
   closeIndexBtn.addEventListener('click', () => openIndex(false));
   closeFigBtn.addEventListener('click', () => openFigure(false));
   studyZoomBtn.addEventListener('click', () => openFigure(true));
-  for (const b of readTriggers) b.addEventListener('click', () => openNotes(true));
+  for (const b of readTriggers) b.addEventListener('click', () => openNotes(true, true, true));
   backToVizBtn.addEventListener('click', () => openNotes(false, true));
   mcpBtn.addEventListener('click', () => openMcp(true, true, mcpBtn));
   openMcpFromNotes.addEventListener('click', () => openMcp(true, true, openMcpFromNotes));
@@ -6270,6 +6513,7 @@ __AGENT_CATALOG_HTML__
     notesEl.innerHTML = pl.getNotesHTML();
     renderHostedPaper(pl);
     syncOriginals();
+    syncResume();
     for (const k in cache) cache[k] = '';
     cache.mark = -1;
     if (updateHash) {
@@ -6450,7 +6694,7 @@ __AGENT_CATALOG_HTML__
     ui.notesOpen = next;
     for (const b of readTriggers) b.setAttribute('aria-expanded', String(next));
     if (readingBarEl) readingBarEl.classList.toggle('visible', next);
-    if (next) syncBarH();
+    if (next) { syncBarH(); rbSchedule(); } else rbMenu(false);
     applyLofiReadingAudio(next);
     writeRoute();
     syncButtons();
@@ -6596,7 +6840,7 @@ __AGENT_CATALOG_HTML__
       openIndex(true);
     } else if (e.key === 'n' || e.key === 'N') {
       e.preventDefault();
-      openNotes(!ui.readingMode, true);
+      openNotes(!ui.readingMode, true, true);
     }
   });
   window.addEventListener('hashchange', () => {

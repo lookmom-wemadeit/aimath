@@ -136,8 +136,8 @@ class PdfView {
     if (this.pdf.numPages !== doc.pageCount) {
       throw new Fail(`The file has ${this.pdf.numPages} pages; the catalog lists ${doc.pageCount}.`);
     }
-    this.setStatus(verified ? 'Verified' : '');
     this.observe();
+    return verified;
   }
 
   observe() {
@@ -324,9 +324,12 @@ function mountDocument(host, doc, plateSignal) {
   let run = null;
   let io = null;
   let gone = false;
+  let pending = null;  // local copy being checked: { ctrl, next }
+  let jump = null;
 
-  if (view && Number.isInteger(doc.section) && doc.section >= 1 && doc.section <= doc.pageCount) {
-    const jump = el('button', 'orig-btn orig-jump', `Go to page ${doc.section}`);
+  const addJump = () => {
+    if (jump || !view || !Number.isInteger(doc.section) || doc.section < 1 || doc.section > doc.pageCount) return;
+    jump = el('button', 'orig-btn orig-jump', `Go to page ${doc.section}`);
     jump.type = 'button';
     jump.addEventListener('click', () => {
       const frame = view?.pages[doc.section - 1].frame;
@@ -335,6 +338,63 @@ function mountDocument(host, doc, plateSignal) {
       frame.focus({ preventScroll: true });
     });
     head.append(jump);
+  };
+  addJump();
+
+  const linkAbort = (ctrl) => {
+    const onAbort = () => ctrl.abort();
+    plateSignal.addEventListener('abort', onAbort, { once: true });
+    ctrl.signal.addEventListener('abort', () => plateSignal.removeEventListener('abort', onAbort), { once: true });
+  };
+
+  // Exact local copy, checked on this device. A wrong or unreadable file never replaces what is already showing.
+  const localNote = el('span', 'orig-local-note');
+  localNote.setAttribute('role', 'status');
+  const local = el('div', 'orig-local-wrap');
+  {
+    const label = el('label', 'orig-local', 'Read a downloaded copy here · stays on this device');
+    const input = el('input');
+    input.type = 'file';
+    input.accept = '.pdf,application/pdf';
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      input.value = '';
+      if (file) openLocal(file);
+    });
+    label.append(input);
+    local.append(label, localNote);
+  }
+
+  async function openLocal(file) {
+    if (pending) { pending.ctrl.abort(); pending.next.destroy(); }
+    const ctrl = new AbortController();
+    linkAbort(ctrl);
+    const stage = el('div', 'orig-stage');
+    stage.hidden = true;
+    body.append(stage);
+    const next = new PdfView(stage, doc, (t) => { localNote.textContent = t; });
+    const mine = (pending = { ctrl, next });
+    try {
+      const verified = await next.start(ctrl, file);
+      if (gone || pending !== mine) return;
+      pending = null;
+      stop();
+      body.replaceChildren(next.wrap);
+      view = next;
+      run = ctrl;
+      started = null;
+      io?.disconnect();
+      io = null;
+      localNote.textContent = '';
+      setStatus(verified ? 'File matched' : '');
+      addJump();
+    } catch (e) {
+      next.destroy();
+      stage.remove();
+      if (gone || pending !== mine || ctrl.signal.aborted) return;
+      pending = null;
+      localNote.textContent = e instanceof Fail ? e.message : 'That file could not be read.';
+    }
   }
 
   const stop = () => {
@@ -357,28 +417,29 @@ function mountDocument(host, doc, plateSignal) {
       box.append(retry);
     }
     box.append(externalLink(doc.url, 'Open the original'));
+    if (format === 'pdf') box.append(local);
     body.replaceChildren(box);
   };
 
-  function begin(localFile) {
+  function begin() {
     const reuse = started;
     started = null;
     stop();
     setStatus('');
     const ctrl = new AbortController();
     run = ctrl;
-    const onAbort = () => ctrl.abort();
-    plateSignal.addEventListener('abort', onAbort, { once: true });
-    ctrl.signal.addEventListener('abort', () => plateSignal.removeEventListener('abort', onAbort), { once: true });
+    linkAbort(ctrl);
     const failed = (e) => {
       if (gone || run !== ctrl || ctrl.signal.aborted) return;
       view?.destroy();
       view = null;
       showFail(e instanceof Fail ? e.message : 'The original could not be displayed.');
     };
-    if (format === 'pdf' || localFile) {
+    if (format === 'pdf') {
       view = reuse ?? new PdfView(body, doc, setStatus);
-      view.start(ctrl, localFile).catch(failed);
+      view.start(ctrl).then((verified) => {
+        if (!gone && run === ctrl && !ctrl.signal.aborted) setStatus(verified ? 'Edition matched' : '');
+      }, failed);
     } else {
       const holder = el('div', 'orig-transcript');
       body.append(holder);
@@ -387,21 +448,12 @@ function mountDocument(host, doc, plateSignal) {
   }
 
   if (format === 'link') {
-    // A public reading link alone is not permission to distribute a paper.
-    // Open an exact copy locally, without uploading it or changing its attribution.
-    const label = el('label', 'orig-local', 'Read a downloaded copy here · stays on this device');
-    const input = el('input');
-    input.type = 'file';
-    input.accept = '.pdf,application/pdf';
-    input.addEventListener('change', () => {
-      const file = input.files[0];
-      if (file) begin(file);
-      input.value = '';
-    });
-    label.append(input);
-    head.append(label);
+    // A public reading link alone is not permission to distribute a paper; only a local copy can be read here.
+    head.append(local);
   } else if (format === 'frame') {
     // The publisher's own PDF in the native viewer: full size, not resized or clipped, no fetch.
+    // Browsers that show only page 1 can read the exact local copy instead.
+    head.append(local);
     const frame = el('iframe', 'orig-embed');
     frame.title = doc.title;
     frame.referrerPolicy = 'no-referrer';
@@ -423,6 +475,7 @@ function mountDocument(host, doc, plateSignal) {
     gone = true;
     io?.disconnect();
     io = null;
+    if (pending) { pending.ctrl.abort(); pending.next.destroy(); pending = null; }
     stop();
     view?.destroy();
     section.remove();
