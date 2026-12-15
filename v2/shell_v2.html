@@ -60,7 +60,6 @@ __JSONLD__
   --code:#1B1C1D;
   --math:#131416;
   --scrim:rgba(6,7,8,.66);
-  --stage:#101112;
   --mono:Menlo,Consolas,'DejaVu Sans Mono',ui-monospace,monospace;
   --inset-l:max(clamp(20px,3.5vw,80px),env(safe-area-inset-left,0px));
   --inset-r:max(clamp(20px,3.5vw,80px),env(safe-area-inset-right,0px));
@@ -68,7 +67,7 @@ __JSONLD__
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#F3EFE6;
-  --paper:#FAF7EF;
+  --paper:var(--bg);
   --ink:#25231F;
   --body:#38352F;
   --muted:#645F56;
@@ -78,7 +77,6 @@ __JSONLD__
   --code:#F0EBDF;
   --math:#F6F2E8;
   --scrim:rgba(37,35,31,.40);
-  --stage:#FAF7EF;
 }
 *{box-sizing:border-box}
 html{
@@ -357,7 +355,7 @@ a:hover{color:var(--active)}
   width:100%;
   height:var(--stage-h,min(100vw,70vh));
   min-height:0;
-  background:var(--stage);
+  background:var(--bg);
 }
 .stage:fullscreen,.stage:-webkit-full-screen{
   width:100vw;
@@ -365,7 +363,7 @@ a:hover{color:var(--active)}
   max-width:none;
   max-height:none;
   margin:0;
-  background:var(--stage);
+  background:var(--bg);
 }
 .stage.s3d #gl{
   position:absolute;
@@ -374,7 +372,7 @@ a:hover{color:var(--active)}
   width:100%;
   height:100%;
   display:block;
-  background:var(--stage);
+  background:var(--bg);
 }
 .stage.s3d #cv{
   position:relative;
@@ -909,10 +907,10 @@ a:hover{color:var(--active)}
 .study-svg figure{margin:0}
 /* Study drawings: paint classes (fp-/sp- + token) are added by build_v2.theme_figure; hex attributes are the dark fallback. */
 .study-svg{
-  --fg-bg:#151617;--fg-rule:#303234;--fg-guide:#5A5658;--fg-muted:#A0A0A9;--fg-ink:#EEEAE4;
+  --fg-bg:var(--paper);--fg-rule:#303234;--fg-guide:#5A5658;--fg-muted:#A0A0A9;--fg-ink:#EEEAE4;
 }
 :root[data-theme="light"] .study-svg{
-  --fg-bg:#FAF7EF;--fg-rule:#D7D0C3;--fg-guide:#A39A8A;--fg-muted:#645F56;--fg-ink:#25231F;
+  --fg-rule:#D7D0C3;--fg-guide:#A39A8A;--fg-muted:#645F56;--fg-ink:#25231F;
 }
 .study-svg svg{display:block;width:100%;height:auto;aspect-ratio:640/240;background:var(--fg-bg)}
 .study-svg svg .fp-bg{fill:var(--fg-bg)}
@@ -1770,6 +1768,7 @@ __AGENT_CATALOG_HTML__
   };
   // Canonical dark dye strings: plates capture these as keys. The 2D draw path maps them per theme (P.CSS_THEME).
   P.CSS_COLORS = { sky: '#45CBFF', pink: '#FF4FA8', mint: '#2BE8C9', ice: '#B5E6FF', floss: '#FFB3D4', foam: '#A8F3DE' };
+  P.PAPER = '#F3EFE6'; // Light --bg, shared by the 2D overlay and the optical field.
   P.PRINT_DYES = { pink:'#FF4FA8', floss:'#FFB3D4', mint:'#2BE8C0', foam:'#A8F3DE', sky:'#45CBFF', ice:'#B5E6FF' };
   P.PRINT_INKS = { magenta:'#C7005B', navy:'#142745', jade:'#018961', teal:'#047D8E', blue:'#0A63BF', indigo:'#2E1D7D' };
   P.CSS_THEME = {
@@ -1975,10 +1974,11 @@ __AGENT_CATALOG_HTML__
   // Shared pigment model (light theme). Shaders emit optical DENSITY per channel instead of radiance:
   // density = intensity * absorbance(ink), where absorbance = -ln(ink/paper) in linear light, so one unit of
   // density reproduces the ink exactly and overlaps multiply (exp) and deepen. The resolve pass applies
-  // paper * exp(-density); uninked paper stays exactly #FAF7EF.
+  // paper * exp(-density); the empty field must match the page without a colour transform.
   const GLSL_INK = `
   uniform float u_light;
-  const vec3 PAPER_LIN = vec3(0.95597, 0.93016, 0.86330);   // #FAF7EF in linear light
+  const vec3 PAPER_S = ${glslHex(P.PAPER)};
+  const vec3 PAPER_LIN = pow((PAPER_S + 0.055) / 1.055, vec3(2.4));
   const vec3 INK_DARK_S = vec3(0.12157);                    // #1F1F1F neutral contact ink (sRGB)
   const vec3 INK_CONSTRUCTION_S = vec3(0.62745);            // #A0A0A0 neutral construction ink
   const vec3 GLINT_NEUTRAL_S = vec3(0.95294);               // #F3F3F3 specular glint
@@ -1998,7 +1998,6 @@ __AGENT_CATALOG_HTML__
   const vec3 DYE_FOAM_S  = ${glslHex(P.PRINT_DYES.foam)};
   const vec3 DYE_SKY_S   = ${glslHex(P.PRINT_DYES.sky)};
   const vec3 DYE_ICE_S   = ${glslHex(P.PRINT_DYES.ice)};
-  const vec3 PAPER_S     = vec3(0.98039, 0.96863, 0.93725);  // #FAF7EF
   const float INK_PALE_LIFT = 0.22;   // pale dye roles print this much lighter toward paper
   // Pale roles (floss, ice, foam) versus strong roles (pink, sky, mint): 0..1.
   float paleOf(vec3 c) { return smoothstep(0.35, 0.70, min(c.r, min(c.g, c.b))); }
@@ -2434,117 +2433,6 @@ __AGENT_CATALOG_HTML__
     o_rad = vec4(clamp(col * (v_hdr * cov * atmo * u_hdrScale), vec3(0.0), vec3(32.0)), 1.0);
   }`;
 
-  // Struck-crystal note emission shader: invoked EXCLUSIVELY for actively sounding melody/arp vertices!
-  const VS_NOTE_EMIT = `#version 300 es
-  precision highp float;
-  layout(location = 0) in vec3  a_pos;
-  layout(location = 1) in vec4  a_col;
-  layout(location = 2) in float a_size;
-  uniform float u_pxScale;
-  uniform float u_maxPt;
-  uniform float u_env;
-  uniform float u_pitchNorm;
-  out vec4  v_col;
-  out float v_pxSize;
-  out float v_env;
-  out float v_pitch;
-  ${GLSL_PROJ}
-  void main() {
-    v_col = a_col;
-    float e = clamp(u_env, 0.0, 1.0);
-    v_env = e;
-    v_pitch = clamp(u_pitchNorm, 0.0, 1.0);
-    vec3 pr = projectPos(a_pos);
-    float se = sqrt(e);
-    float sz = clamp((24.0 + 30.0 * se) * u_pxScale, 24.0, u_maxPt);
-    gl_PointSize = sz;
-    v_pxSize = sz;
-    gl_Position = vec4(pr.xy, 0.0, 1.0);
-  }`;
-  const FS_NOTE_EMIT = `#version 300 es
-  precision highp float;
-  ${GLSL_INK}
-  in vec4  v_col;
-  in float v_pxSize;
-  in float v_env;
-  in float v_pitch;
-  uniform float u_pxScale;
-  uniform float u_hdrScale;
-  out vec4 o_emit;
-  // Tapering hairline along d.x: x = ink coverage, y = wider knockout coverage.
-  vec2 hairRay(vec2 d, float len, float hw, float aa) {
-    float t = max(0.0, 1.0 - abs(d.x) / max(len, 0.5));
-    float a = abs(d.y);
-    return vec2(1.0 - smoothstep(hw - aa, hw + aa, a), 1.0 - smoothstep(hw + 0.5 - aa, hw + 0.5 + aa, a)) * (t * sqrt(t));
-  }
-  void main() {
-    float e = v_env;
-    if (e <= 0.01) discard;
-    float se = sqrt(e);
-    float es = e * se;
-    float q = v_pitch;
-    float s = max(u_pxScale, 1.0);
-    vec2 pCss = (gl_PointCoord - 0.5) * (v_pxSize / s);
-    float r = length(pCss);
-    float maxR = (v_pxSize * 0.5) / s;
-    float edgeFade = 1.0 - smoothstep(maxR * 0.70, maxR, r);
-    if (edgeFade <= 0.002) discard;
-
-    if (u_light > 0.5) {
-      // Paper strike: RGB is the true absorbance (garnet core, cyan and garnet rays); alpha clears the density
-      // beneath the core, a thin paper collar and the rays, so the strike reads over any overlap.
-      float aaN = 0.75 / s;
-      float rcN = 1.2 + 1.55 * se;
-      float coreN = 1.0 - smoothstep(rcN - aaN, rcN + aaN, r);
-      float collarN = 1.0 - smoothstep(rcN + 1.7 - aaN, rcN + 1.7 + aaN, r);
-      float glintN = 1.0 - smoothstep(0.24 * rcN, 0.40 * rcN, length(pCss - vec2(-0.36, -0.40) * rcN));
-      float caN = 0.9781476, saN = 0.2079117;
-      vec2 rpN = vec2(caN * pCss.x - saN * pCss.y, saN * pCss.x + caN * pCss.y);
-      float lenN = (5.0 + 5.0 * q) * se;
-      vec2 cyN = hairRay(rpN, lenN, 0.46, aaN);
-      vec2 gaN = hairRay(rpN.yx, 0.6 * lenN, 0.46, aaN);
-      float envN = smoothstep(0.01, 0.30, e) * edgeFade;
-      vec3 garN = absorbOf(INK_MAGENTA_S);
-      vec3 coreInk = absorbOf(mix(INK_MAGENTA_S, INK_NAVY_S, 0.35));   // dark contact core
-      vec3 dN = coreInk * (coreN * mix(0.80, 1.0, smoothstep(rcN * 0.55, rcN, r)) * (1.0 - glintN))
-              + (absorbOf(DYE_SKY_S) * cyN.x + garN * (0.9 * gaN.x)) * (1.0 - coreN);
-      float koN = max(collarN, 0.9 * max(cyN.y, gaN.y));
-      o_emit = vec4(clamp(dN * (envN * u_hdrScale), vec3(0.0), vec3(64.0)), koN * envN);
-      return;
-    }
-
-    // 1. Blazing crystalline core: FWHM 3.0 + 3.4*sqrt(e) CSS px, peak 11.0*e HDR, white-hot center
-    float diam = 3.0 + 3.4 * se;
-    float core = exp(-2.77259 * r * r / (diam * diam));
-    vec3 coreCol = mix(v_col.rgb, vec3(1.0), mix(0.82, 0.98, core)) * (11.0 * e * core);
-
-    // 2. Luminous asymmetric 12-deg tilted hairline diffraction rays (suppressed inside core)
-    float cs = 0.9781476, sn = 0.2079117;
-    vec2 rp = vec2(cs * pCss.x - sn * pCss.y, sn * pCss.x + cs * pCss.y);
-    float longLen = (14.0 + 7.0 * q) * se;
-    float shortLen = 0.52 * longLen;
-    float aa = 0.55 / s;
-    float outsideCore = smoothstep(diam * 0.35, diam * 0.90, r);
-
-    vec3 iceTint = vec3(0.710, 0.902, 1.0);
-    vec3 rayTint = mix(mix(v_col.rgb, vec3(1.0), 0.78), iceTint, 0.22 * q);
-
-    // 3. Radiant jewel-tinted local scatter halo around struck vertex
-    vec3 scatterCol = mix(v_col.rgb, vec3(1.0), 0.12) * (1.05 * es * exp(-0.085 * r * r))
-                    + v_col.rgb * (0.20 * e * exp(-0.03 * r * r));
-    // Dark: diffraction runs shorter and finer than the shared ray profile.
-    float ltD = max(0.0, 1.0 - abs(rp.x) / max(0.68 * longLen, 0.5));
-    float stD = max(0.0, 1.0 - abs(rp.y) / max(0.68 * shortLen, 0.5));
-    float fineW = 0.46;
-    float lnD = (1.0 - smoothstep(fineW - aa, fineW + aa, abs(rp.y))) * (ltD * sqrt(ltD)) * (4.4 * es);
-    float shD = (1.0 - smoothstep(fineW - aa, fineW + aa, abs(rp.x))) * (stD * sqrt(stD)) * (2.4 * es);
-    vec3 rayCol = mix(rayTint, mix(v_col.rgb, vec3(1.0), 0.45), 0.5) * ((lnD + shD) * outsideCore);
-
-    vec3 total = (coreCol + rayCol + scatterCol) * edgeFade;
-    if (dot(total, vec3(1.0)) <= 0.003) discard;
-    o_emit = vec4(clamp(total * u_hdrScale, vec3(0.0), vec3(64.0)), 1.0);
-  }`;
-
   // Analytically anti-aliased additive HDR tether ribbon connecting seed orb to sculpture
   const VS_TETHER_QUAD = `#version 300 es
   precision highp float;
@@ -2639,58 +2527,7 @@ __AGENT_CATALOG_HTML__
     o_rad = vec4(finitePos(p * u_decay + c * (1.0 - u_decay)), 1.0);
   }`;
 
-  // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active high-register note emission
-  const FS_KAWASE_DOWN = `#version 300 es
-  precision highp float;
-  in vec2 v_uv;
-  uniform sampler2D u_src;
-  uniform vec2 u_texel;
-  out vec4 o_rad;
-  void main() {
-    vec2 o = u_texel;
-    vec3 c = (texture(u_src, v_uv).rgb * 4.0
-           + texture(u_src, v_uv + vec2(-o.x, -o.y)).rgb
-           + texture(u_src, v_uv + vec2( o.x, -o.y)).rgb
-           + texture(u_src, v_uv + vec2(-o.x,  o.y)).rgb
-           + texture(u_src, v_uv + vec2( o.x,  o.y)).rgb) * 0.125;
-    o_rad = vec4(
-      (c.x >= 0.0 && c.x < 65000.0 && !isnan(c.x) && !isinf(c.x)) ? min(c.x, 64.0) : 0.0,
-      (c.y >= 0.0 && c.y < 65000.0 && !isnan(c.y) && !isinf(c.y)) ? min(c.y, 64.0) : 0.0,
-      (c.z >= 0.0 && c.z < 65000.0 && !isnan(c.z) && !isinf(c.z)) ? min(c.z, 64.0) : 0.0,
-      1.0
-    );
-  }`;
-
-  const FS_KAWASE_UP = `#version 300 es
-  precision highp float;
-  in vec2 v_uv;
-  uniform sampler2D u_lo;
-  uniform sampler2D u_hi;
-  uniform vec2 u_texel;
-  uniform float u_wLo;
-  uniform float u_wHi;
-  out vec4 o_rad;
-  void main() {
-    vec2 o = u_texel;
-    vec3 lo = (texture(u_lo, v_uv + vec2(-o.x * 2.0,  0.0)).rgb
-             + texture(u_lo, v_uv + vec2( o.x * 2.0,  0.0)).rgb
-             + texture(u_lo, v_uv + vec2( 0.0, -o.y * 2.0)).rgb
-             + texture(u_lo, v_uv + vec2( 0.0,  o.y * 2.0)).rgb
-             + (texture(u_lo, v_uv + vec2(-o.x, -o.y)).rgb
-              + texture(u_lo, v_uv + vec2( o.x, -o.y)).rgb
-              + texture(u_lo, v_uv + vec2(-o.x,  o.y)).rgb
-              + texture(u_lo, v_uv + vec2( o.x,  o.y)).rgb) * 2.0) / 12.0;
-    vec3 hi = texture(u_hi, v_uv).rgb;
-    vec3 c = lo * u_wLo + hi * u_wHi;
-    o_rad = vec4(
-      (c.x >= 0.0 && c.x < 65000.0 && !isnan(c.x) && !isinf(c.x)) ? min(c.x, 64.0) : 0.0,
-      (c.y >= 0.0 && c.y < 65000.0 && !isnan(c.y) && !isinf(c.y)) ? min(c.y, 64.0) : 0.0,
-      (c.z >= 0.0 && c.z < 65000.0 && !isnan(c.z) && !isinf(c.z)) ? min(c.z, 64.0) : 0.0,
-      1.0
-    );
-  }`;
-
-  // Exact pre-glass luminous silk resolve + clean resting knots + struck-crystal bloom on #101112 plate
+  // Resolve the luminous silk and resting knots. The drafting layer places the active points last.
   const FS_RESOLVE = `#version 300 es
   precision highp float;
   ${GLSL_INK}
@@ -2698,13 +2535,10 @@ __AGENT_CATALOG_HTML__
   uniform sampler2D u_hdr;
   uniform sampler2D u_trail;
   uniform sampler2D u_knots;
-  uniform sampler2D u_emit;
-  uniform sampler2D u_bloom;
   uniform vec2  u_res;
   uniform float u_dpr;
   uniform float u_invHdrScale;
   uniform float u_hasKnots;
-  uniform float u_hasEmit;
   uniform float u_dissolve, u_bridge;
   out vec4 o_col;
 
@@ -2743,16 +2577,13 @@ __AGENT_CATALOG_HTML__
       vec3 chr = dens - grey;
       float chMax = max(chr.r, max(chr.g, chr.b));
       dens = chr * (kneeD(chMax, 2.6, 4.4) / max(chMax, 1e-4)) + kneeD(grey, 0.9, 1.6);
-      // Pins sit above the shoulder; a strike replaces what is beneath it (alpha) with its own absorbance.
+      // Resting pins sit above the ink shoulder. The active marker goes on after the paper conversion.
       if (u_hasKnots > 0.5) dens += finitePos(texture(u_knots, v_uv).rgb) * u_invHdrScale * live;
-      if (u_hasEmit > 0.5) {
-        vec4 em = texture(u_emit, v_uv);
-        dens = dens * (1.0 - clamp(em.a, 0.0, 1.0) * live) + finitePos(em.rgb) * u_invHdrScale * live;
-      }
       dens *= u_dissolve;
       float dmax = max(dens.r, max(dens.g, dens.b));
-      vec3 outc = dmax < 1e-4 ? vec3(250.0, 247.0, 239.0) / 255.0 : lin2srgb(PAPER_LIN * exp(-dens));
-      float dth = dmax < 1e-4 ? 0.0 : (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+      // Untouched pixels are exactly PAPER_S; ink is measured relative to that paper, with dither only where ink lands.
+      vec3 outc = dmax < 1e-4 ? PAPER_S : lin2srgb(PAPER_LIN * exp(-dens));
+      float dth = (hash12(gl_FragCoord.xy) - 0.5) / 255.0 * smoothstep(1e-4, 4e-3, dmax);
       o_col = vec4(clamp(outc + dth, 0.0, 1.0), 1.0);
       return;
     }
@@ -2779,16 +2610,6 @@ __AGENT_CATALOG_HTML__
       rad += finitePos(texture(u_knots, v_uv).rgb) * u_invHdrScale * (1.0 - u_bridge);
     }
 
-    // Strictly note-triggered struck-crystal emission + Dual-Kawase bloom + post-tonemap specular lift
-    vec3 emitLift = vec3(0.0);
-    if (u_hasEmit > 0.5) {
-      vec3 emDirect = finitePos(texture(u_emit, v_uv).rgb) * u_invHdrScale;
-      vec3 emBloom  = finitePos(texture(u_bloom, v_uv).rgb) * u_invHdrScale;
-      vec3 em = emDirect * 1.5 + emBloom * 0.55;
-      rad += em * (1.0 - u_bridge);
-      emitLift = min(vec3(0.45), (emDirect * 0.18 + emBloom * 0.12)) * (1.0 - u_bridge);
-    }
-
     vec3 mapped = vec3(1.0) - exp(-rad * 1.28);
     // Dense geometry keeps its hue instead of clipping each channel toward white.
     float mxr = max(rad.r, max(rad.g, rad.b));
@@ -2796,8 +2617,7 @@ __AGENT_CATALOG_HTML__
     float lum = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
     mapped = mix(vec3(lum), mapped, 1.058);
     mapped = mix(mapped, vec3(lum), smoothstep(0.80, 1.0, lum) * 0.20);
-    mapped = min(vec3(1.0), mapped + emitLift);
-    mapped *= u_dissolve;
+    mapped = min(vec3(1.0), mapped) * u_dissolve;
 
     // Sparse microscopic stationary stars in empty darkness above the floor datum (DPR-invariant)
     vec2 cssFrag = gl_FragCoord.xy / max(u_dpr, 1.0);
@@ -2827,12 +2647,9 @@ __AGENT_CATALOG_HTML__
   const progSilk       = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
   const progLineSeg    = createProgram(VS_LINE_SEG, FS_LINE_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
   const progPoint      = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
-  const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env', 'u_pitchNorm']);
   const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha', 'u_hdrScale', 'u_light']);
   const progTrail      = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
-  const progKawaseDown = createProgram(VS_QUAD, FS_KAWASE_DOWN, ['u_src', 'u_texel']);
-  const progKawaseUp   = createProgram(VS_QUAD, FS_KAWASE_UP, ['u_lo', 'u_hi', 'u_texel', 'u_wLo', 'u_wHi']);
-  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_knots', 'u_emit', 'u_bloom', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasKnots', 'u_hasEmit', 'u_dissolve', 'u_bridge', 'u_light']);
+  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_knots', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasKnots', 'u_dissolve', 'u_bridge', 'u_light']);
 
   // Reusable GPU buffers: grown only when a larger payload arrives
   function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
@@ -2926,9 +2743,7 @@ __AGENT_CATALOG_HTML__
   let hdrTex = null, hdrFbo = null;
   let trailTex = [null, null], trailFbo = [null, null], trailIdx = 0, trailPrimed = false;
   let knotsFbo = null, knotsTex = null;
-  let emitFbo = null, emitTex = null;
-  let bloomDown = [], bloomUp = null;
-  let frameKnotsCount = 0, frameEmitCount = 0;
+  let frameKnotsCount = 0, soundingPoints = 0;
   const IDENT3 = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
   function makeColorTex(w, h, forceEight = false) {
@@ -2959,11 +2774,8 @@ __AGENT_CATALOG_HTML__
     gl.deleteFramebuffer(hdrFbo); gl.deleteTexture(hdrTex);
     for (let i = 0; i < 2; i++) { gl.deleteFramebuffer(trailFbo[i]); gl.deleteTexture(trailTex[i]); }
     gl.deleteFramebuffer(knotsFbo); gl.deleteTexture(knotsTex);
-    gl.deleteFramebuffer(emitFbo); gl.deleteTexture(emitTex);
-    for (const b of bloomDown) { gl.deleteFramebuffer(b.fbo); gl.deleteTexture(b.tex); }
-    if (bloomUp) { gl.deleteFramebuffer(bloomUp.fbo); gl.deleteTexture(bloomUp.tex); }
-    msaaHdrFbo = msaaHdrRb = hdrFbo = hdrTex = knotsFbo = knotsTex = emitFbo = emitTex = bloomUp = null;
-    trailFbo = [null, null]; trailTex = [null, null]; bloomDown = [];
+    msaaHdrFbo = msaaHdrRb = hdrFbo = hdrTex = knotsFbo = knotsTex = null;
+    trailFbo = [null, null]; trailTex = [null, null];
   }
 
   G.clearTrails = function () {
@@ -2977,10 +2789,9 @@ __AGENT_CATALOG_HTML__
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   };
 
-  // Video-memory ceiling for every per-pixel surface at once: the multisampled colour buffer, five full-size
-  // HDR targets, the half/quarter-size bloom chain and the two 8-bit canvases.
+  // Multisampled colour buffer, four full-size HDR targets and two 8-bit canvases.
   const VRAM_BUDGET = 5.2e8;
-  const bytesPerPixel = n => (useFloatFBO ? 8 : 4) * (n + 5 + 0.5625) + 8;
+  const bytesPerPixel = n => (useFloatFBO ? 8 : 4) * (n + 4) + 8;
   // Sample counts this driver really offers for the multisampled colour format (descending), at most 4.
   const MSAA_FMT = useFloatFBO ? gl.RGBA16F : gl.RGBA8;
   const MSAA_LADDER = (() => {
@@ -3040,13 +2851,6 @@ __AGENT_CATALOG_HTML__
     const t0 = makeHdrTarget(w, h, useEightHdr); trailTex[0] = t0.tex; trailFbo[0] = t0.fbo;
     const t1 = makeHdrTarget(w, h, useEightHdr); trailTex[1] = t1.tex; trailFbo[1] = t1.fbo;
     const k0 = makeHdrTarget(w, h, useEightHdr); knotsTex = k0.tex; knotsFbo = k0.fbo;
-
-    // 2. Dedicated note-ONLY emission target + tight 2-level Dual-Kawase bloom (1/2, 1/4)
-    const e0 = makeHdrTarget(w, h, useEightHdr); emitTex = e0.tex; emitFbo = e0.fbo;
-    const bw1 = Math.max(2, w >> 1), bh1 = Math.max(2, h >> 1);
-    const bw2 = Math.max(2, w >> 2), bh2 = Math.max(2, h >> 2);
-    bloomDown = [makeHdrTarget(bw1, bh1, useEightHdr), makeHdrTarget(bw2, bh2, useEightHdr)];
-    bloomUp = makeHdrTarget(bw1, bh1, useEightHdr);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     trailIdx = 0; trailPrimed = false;
@@ -3185,7 +2989,7 @@ __AGENT_CATALOG_HTML__
     drawPointCallId = 0;
     arpCandN = 0;
     frameKnotsCount = 0;
-    frameEmitCount = 0;
+    soundingPoints = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
     gl.viewport(0, 0, G.fbW, G.fbH);
     gl.clearColor(0, 0, 0, 0);   // alpha accumulates the wires' neutral absorbance (light resolve)
@@ -3491,6 +3295,8 @@ __AGENT_CATALOG_HTML__
           G.project3D(ptVerts[vo], ptVerts[vo + 1], ptVerts[vo + 2], m, c, sc, cx, cy, arpProjOut);
           twinkleCssX[k] = arpProjOut.cssX;
           twinkleCssY[k] = arpProjOut.cssY;
+          // Only slots projected this frame can be marked. A pending note can pan before it sounds.
+          if (twinkleBuf[k * 4 + 2] > 0.01) soundingPoints |= 1 << k;
           if (canPan) {
             const livePan = Math.max(-0.88, Math.min(0.88, arpProjOut.ndcX * 0.92));
             if (Math.abs(livePan - twinklePan[k]) > 0.015) {
@@ -3500,7 +3306,7 @@ __AGENT_CATALOG_HTML__
           }
         }
       }
-      // Sample live visible particles with exact (callId, vertexId) for 1-to-1 note-to-particle brightening.
+      // Sample live visible particles by (callId, vertexId) so each note tracks its own vertex.
       // A plate may nominate strike sites (opts.arpTargets: vertex ids); only those are then sampled, with
       // the same stride, visibility and eligibility rules. Empty or missing = every vertex as before.
       if (!(opts && opts.noArp) && arpCandN < ARP_CAND_CAP) {
@@ -3530,7 +3336,7 @@ __AGENT_CATALOG_HTML__
     uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
     const pxScale = G.fbW / Math.max(1, G.cssW);
 
-    // 1. Resting silk knots, ambient dust & witness diamonds -> dedicated knotsFbo (bypass caustic sheen & trails)
+    // Resting knots, dust and witness diamonds bypass the sheen and trail buffers.
     gl.bindFramebuffer(gl.FRAMEBUFFER, knotsFbo);
     if (frameKnotsCount === 0) {
       gl.clearColor(0, 0, 0, 1);
@@ -3546,30 +3352,6 @@ __AGENT_CATALOG_HTML__
     gl.uniform1f(progPoint.u.u_maxPt, MAX_PT_SIZE);
     gl.bindVertexArray(pointVao);
     gl.drawArrays(gl.POINTS, 0, ptCount);
-
-    // 2. STRICT NOTE-ONLY STRUCK CRYSTAL EMISSION: redraw ONLY actively sounded melody/arp vertices into emitFbo
-    for (let k = 0; k < ARP_SLOTS; k++) {
-      const env = twinkleBuf[k * 4 + 2];
-      if (env > 0.01 && twinkleCall[k] === cid && twinkleVert[k] >= 0 && twinkleVert[k] < ptCount) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, emitFbo);
-        if (frameEmitCount === 0) {
-          gl.clearColor(0, 0, 0, 0);   // alpha accumulates the strike knockout
-          gl.clear(gl.COLOR_BUFFER_BIT);
-        }
-        frameEmitCount++;
-        gl.disable(gl.DEPTH_TEST);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        gl.useProgram(progNoteEmit.p);
-        setProj(progNoteEmit, opts);
-        gl.uniform1f(progNoteEmit.u.u_pxScale, pxScale);
-        gl.uniform1f(progNoteEmit.u.u_maxPt, MAX_PT_SIZE);
-        gl.uniform1f(progNoteEmit.u.u_env, env);
-        gl.uniform1f(progNoteEmit.u.u_pitchNorm, twinkleBuf[k * 4 + 3]);
-        gl.bindVertexArray(pointVao);
-        gl.drawArrays(gl.POINTS, twinkleVert[k], 1);
-      }
-    }
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
@@ -3622,47 +3404,17 @@ __AGENT_CATALOG_HTML__
     trailIdx = writeIdx;
     trailPrimed = true;
 
-    // 3. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
-    if (frameEmitCount > 0 && !G.light) {
-      const b0 = bloomDown[0], b1 = bloomDown[1];
-      gl.useProgram(progKawaseDown.p);
-      gl.viewport(0, 0, b0.w, b0.h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, b0.fbo);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, emitTex); gl.uniform1i(progKawaseDown.u.u_src, 0);
-      gl.uniform2f(progKawaseDown.u.u_texel, 1 / G.fbW, 1 / G.fbH);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      gl.viewport(0, 0, b1.w, b1.h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, b1.fbo);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b0.tex); gl.uniform1i(progKawaseDown.u.u_src, 0);
-      gl.uniform2f(progKawaseDown.u.u_texel, 1 / b0.w, 1 / b0.h);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      gl.useProgram(progKawaseUp.p);
-      gl.viewport(0, 0, bloomUp.w, bloomUp.h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomUp.fbo);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b1.tex); gl.uniform1i(progKawaseUp.u.u_lo, 0);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b0.tex); gl.uniform1i(progKawaseUp.u.u_hi, 1);
-      gl.uniform2f(progKawaseUp.u.u_texel, 1 / b1.w, 1 / b1.h);
-      gl.uniform1f(progKawaseUp.u.u_wLo, 0.42);
-      gl.uniform1f(progKawaseUp.u.u_wHi, 0.58);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-
-    // 4. Final display resolve: pre-glass luminous silk + trails + crisp knots + struck-crystal bloom on #101112
+    // 3. Final display resolve: pre-glass luminous silk, trails and crisp knots.
     gl.viewport(0, 0, G.fbW, G.fbH);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(progResolve.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);              gl.uniform1i(progResolve.u.u_hdr, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[writeIdx]);  gl.uniform1i(progResolve.u.u_trail, 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, knotsTex);            gl.uniform1i(progResolve.u.u_knots, 2);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, emitTex);             gl.uniform1i(progResolve.u.u_emit, 3);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex);         gl.uniform1i(progResolve.u.u_bloom, 4);
     gl.uniform2f(progResolve.u.u_res, G.fbW, G.fbH);
     gl.uniform1f(progResolve.u.u_dpr, G.dpr);
     gl.uniform1f(progResolve.u.u_invHdrScale, 1 / HDR_SCALE);
     gl.uniform1f(progResolve.u.u_hasKnots, frameKnotsCount > 0 ? 1.0 : 0.0);
-    gl.uniform1f(progResolve.u.u_hasEmit, frameEmitCount > 0 ? 1.0 : 0.0);
     gl.uniform1f(progResolve.u.u_dissolve, dissolve);
     gl.uniform1f(progResolve.u.u_bridge, ui.bridge);
     gl.uniform1f(progResolve.u.u_light, G.light ? 1.0 : 0.0);
@@ -6738,7 +6490,7 @@ __AGENT_CATALOG_HTML__
     ctx.shadowColor = 'rgba(0,0,0,0)';
     ctx.filter = 'none';
     const ko = R + dpr; // 1 CSS px paper ring around the union silhouette
-    ctx.fillStyle = '#FAF7EF';
+    ctx.fillStyle = P.PAPER;
     ctx.beginPath();
     for (let k = -1; k <= 1; k++) {
       ctx.moveTo(cx + k*o + ko, cy);
@@ -6760,6 +6512,60 @@ __AGENT_CATALOG_HTML__
       ctx.arc(xb, cy, R, Math.PI - a, Math.PI + a);
       ctx.closePath();
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Leaders can end at a sounding vertex. Put the mark above them, outside the feedback buffers.
+  function drawSoundingPoints(ctx, dpr, light) {
+    const width = Math.max(1, Math.round(dpr)), half = (width % 2) / 2;
+    const scaleY = G.fbH / G.cssH; // The framebuffer rounds each axis separately.
+    const live = ui.dissolve * (1 - ui.bridge);
+    ctx.save();
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'round';
+    for (let k = 0; k < ARP_SLOTS; k++) {
+      if (!(soundingPoints & (1 << k))) continue;
+      const env = twinkleBuf[k * 4 + 2];
+      const x = Math.round(twinkleCssX[k] * dpr - half) + half;
+      const y = Math.round(twinkleCssY[k] * scaleY - half) + half;
+      ctx.globalAlpha = live * sm((env - .01) / .29);
+      if (light) {
+        // One 9px registration cross. The paper under-stroke only shows over ink.
+        const arm = Math.round(4 * dpr);
+        ctx.beginPath();
+        ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
+        ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
+        ctx.strokeStyle = P.PAPER;
+        ctx.lineWidth = width + 2 * dpr;
+        ctx.stroke();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = width;
+        ctx.stroke();
+      } else {
+        const h = (2 + Math.sqrt(env)) * dpr;
+        const r = h + dpr, t = h + (2 + .5 * twinkleBuf[k * 4 + 3]) * dpr;
+        ctx.beginPath();
+        ctx.moveTo(x, y - h); ctx.lineTo(x + h, y);
+        ctx.lineTo(x, y + h); ctx.lineTo(x - h, y); ctx.closePath();
+        ctx.strokeStyle = '#101112';
+        ctx.lineWidth = 3 * dpr;
+        ctx.stroke();
+        ctx.fillStyle = P.PRINT_DYES.ice;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - h, y); ctx.lineTo(x, y - h); ctx.lineTo(x, y);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - r, y); ctx.lineTo(x - t, y);
+        ctx.moveTo(x + r, y); ctx.lineTo(x + t, y);
+        ctx.moveTo(x, y - r); ctx.lineTo(x, y - t);
+        ctx.moveTo(x, y + r); ctx.lineTo(x, y + t);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = P.PRINT_DYES.ice;
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -6814,6 +6620,7 @@ __AGENT_CATALOG_HTML__
       draft.begin(ctx2d,W,H,dpr,yFloor);
       pl.drawOverlayExtra(draft);
       ctx2d.restore();
+      if (soundingPoints) drawSoundingPoints(ctx2d, dpr, light);
     }
 
     // Signature Lookmom 3-circle seed mark on the trace.
