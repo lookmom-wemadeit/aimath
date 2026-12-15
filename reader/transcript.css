@@ -1,0 +1,201 @@
+/* Text, record and figure originals. Inherits the shell's Menlo 11px and palette variables;
+   themes follow automatically through those variables. Math is native MathML (Temml). */
+
+.orig-transcript{min-width:0}
+
+.tx{
+  width:100%;
+  max-width:78ch;
+  min-width:0;
+  margin-inline:auto;
+  color:var(--body,#d1d1d1);
+  font:11px/1.6 var(--mono,Menlo,Consolas,'DejaVu Sans Mono',ui-monospace,monospace);
+  text-align:left;
+  overflow-wrap:break-word;
+}
+.tx-record{max-width:96ch}
+
+.tx-figure{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  background:#fff;
+  border:1px solid var(--rule,#303234);
+}
+
+/* ── markdown prose ── */
+.tx-md > :first-child{margin-top:0}
+.tx p{margin:0 0 1.1em}
+.tx a{color:var(--ink,#eeeae4);text-underline-offset:5px;overflow-wrap:anywhere}
+.tx a:hover,.tx a:focus-visible{color:var(--active,#fff)}
+.tx strong{color:var(--ink,#eeeae4);font-weight:700}
+.tx em{font-style:italic}
+
+.tx-h{
+  margin:2em 0 .8em;
+  color:var(--ink,#eeeae4);
+  font:inherit;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.tx-h1{padding-bottom:.6em;border-bottom:1px solid var(--rule,#303234)}
+.tx-h3,.tx-h4,.tx-h5,.tx-h6{color:var(--body,#d1d1d1)}
+.tx-md > .tx-h:first-child{margin-top:0}
+
+.tx-hr{height:0;margin:2em 0;border:0;border-top:1px solid var(--rule,#303234)}
+
+.tx-list{margin:0 0 1.1em;padding-inline-start:3ch}
+.tx-list .tx-list{margin:.3em 0 .3em}
+.tx-list > li{margin:0 0 .35em}
+.tx-list > li > p{margin:0 0 .5em}
+.tx-list > li > :last-child{margin-bottom:0}
+
+.tx-quote{
+  margin:0 0 1.1em;
+  padding:0 0 0 2ch;
+  border-left:1px solid var(--rule);
+  color:var(--muted,#a0a0a9);
+}
+.tx-quote > :last-child{margin-bottom:0}
+
+.tx code{
+  font:inherit;
+  color:var(--ink,#eeeae4);
+  overflow-wrap:anywhere;
+}
+.tx :not(pre) > code{
+  padding:0 .4ch;
+  background:var(--code);
+}
+.tx-code{
+  margin:0 0 1.1em;
+  padding:8px 10px;
+  background:var(--code);
+  border:1px solid var(--rule,#303234);
+  font:inherit;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  tab-size:4;
+}
+.tx-code code{padding:0;background:none}
+.tx-literal{margin:0;max-width:none}
+/* Large bundles of modules: lay out only what is near the viewport. */
+.tx-chunk{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 1350px;
+  margin-bottom:8px;
+}
+.tx-chunk:last-child{margin-bottom:0}
+
+/* ── tables (scroll sideways on narrow screens; never squashed) ── */
+.tx-table{
+  margin:0 0 1.1em;
+  overflow-x:auto;
+  max-width:100%;
+}
+.tx-table table{
+  width:max-content;
+  min-width:100%;
+  border-collapse:collapse;
+  font-variant-numeric:tabular-nums;
+}
+.tx-table th,.tx-table td{
+  max-width:56ch;
+  padding:5px 10px;
+  border:1px solid var(--rule,#303234);
+  vertical-align:top;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.tx-table th{color:var(--ink,#eeeae4);font-weight:700}
+
+/* ── math ── */
+.tx math{font-size:1.15em}
+.tx-imath{display:inline}
+.tx-math{
+  margin:1.1em 0;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  text-align:center;
+  padding-bottom:2px;
+}
+.tx-math math{max-width:none}
+.tx-math math.tml-display{width:auto;min-width:100%}
+
+/* ── source disclosure ── */
+.tx-source{margin:0 0 1.6em;color:var(--muted,#a0a0a9)}
+.tx-source > summary{
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  touch-action:manipulation;
+}
+.tx-source > summary:hover,.tx-source > summary:focus-visible{color:var(--active,#fff)}
+.tx-hash{margin:0 0 .8em;overflow-wrap:anywhere}
+.tx-raw{
+  margin:0;
+  max-height:60vh;
+  overflow:auto;
+  color:var(--body,#d1d1d1);
+}
+
+/* ── records ── */
+.tx-rec{
+  display:grid;
+  grid-template-columns:minmax(0,22ch) minmax(0,1fr);
+  margin:0;
+  border-top:1px solid var(--rule,#303234);
+}
+.tx-rec > dt,.tx-rec > dd{
+  margin:0;
+  padding:8px 0;
+  border-bottom:1px solid var(--rule,#303234);
+  min-width:0;
+}
+.tx-rec > dt{
+  padding-right:2ch;
+  color:var(--muted,#a0a0a9);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.tx-count{font-variant-numeric:tabular-nums}
+.tx-rec > dd{color:var(--ink,#eeeae4);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tx-rec .tx-rec{border-top:0}
+.tx-rec .tx-rec > dt,.tx-rec .tx-rec > dd{padding:2px 0;border-bottom:0}
+.tx-rec .tx-rec{grid-template-columns:minmax(0,6ch) minmax(0,1fr)}
+.tx-rec .tx-rec > dt{text-transform:none;letter-spacing:0}
+.tx-value{overflow-wrap:anywhere}
+.tx-field{margin:0;max-width:none;color:var(--ink,#eeeae4)}
+
+.tx-points{margin:0;padding:0;list-style:none}
+.tx-points > li{
+  display:grid;
+  grid-template-columns:5ch minmax(0,1fr);
+  padding:6px 0;
+  border-top:1px solid var(--rule,#303234);
+}
+.tx-points > li:first-child{border-top:0;padding-top:0}
+.tx-idx{color:var(--muted,#a0a0a9);font-variant-numeric:tabular-nums}
+.tx-coord{
+  display:grid;
+  grid-template-columns:2ch minmax(0,1fr);
+}
+.tx-k{color:var(--muted,#a0a0a9)}
+
+@media (max-width:640px){
+  .tx-rec{grid-template-columns:minmax(0,1fr)}
+  .tx-rec > dt{padding:8px 0 0;border-bottom:0}
+  .tx-rec > dd{padding:0 0 8px}
+  .tx-rec .tx-rec{grid-template-columns:minmax(0,6ch) minmax(0,1fr)}
+  .tx-rec .tx-rec > dt,.tx-rec .tx-rec > dd{padding:2px 0}
+  .tx-list{padding-inline-start:2.5ch}
+  .tx-table th,.tx-table td{padding:4px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tx *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

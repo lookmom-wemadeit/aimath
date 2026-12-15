@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import tempfile
+import urllib.parse
 
 V2_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(V2_DIR)
@@ -51,6 +52,22 @@ WITNESS_HEADING = '## ' + bs.SECTIONS['witness']
 BOUNDARY = ('> **Studio browser study, not paper content.** This section describes the interactive drawing '
             'and the finite calculation that this site runs in the browser. It is not a figure, claim or '
             'result of the cited paper.')
+
+# Files the on-demand originals reader needs, copied verbatim from the project root.
+READER_FILES = [
+    'reader/originals.js', 'reader/originals.css', 'reader/transcript.js', 'reader/transcript.css', 'reader/math.css',
+    'reader/pdf.mjs', 'reader/pdf.worker.mjs', 'reader/temml.mjs', 'reader/NOTICES.txt',
+    'reader/sendov.lean.txt',
+    'reader/wasm/openjpeg.wasm', 'reader/wasm/openjpeg_nowasm_fallback.js', 'reader/wasm/qcms_bg.wasm',
+    'reader/iccs/CGATS001Compat-v2-micro.icc',
+    *('reader/standard_fonts/Foxit' + name + '.pfb' for name in (
+        'Dingbats', 'Fixed', 'FixedBold', 'FixedBoldItalic', 'FixedItalic',
+        'Serif', 'SerifBold', 'SerifBoldItalic', 'SerifItalic', 'Symbol')),
+    *('reader/standard_fonts/LiberationSans-' + name + '.ttf' for name in ('Regular', 'Bold', 'Italic', 'BoldItalic')),
+]
+DOC_KEYS = ('title', 'kind', 'url', 'pageCount', 'format', 'src', 'note', 'sha256', 'aspect',
+            'section', 'license', 'record')
+DOC_REQUIRED = ('title', 'kind', 'url', 'pageCount', 'format')
 
 WARNINGS = []
 
@@ -103,6 +120,84 @@ def load_json(path, what):
         return json.loads(read_text(path))
     except ValueError as e:
         die(f'invalid JSON in {os.path.relpath(path, ROOT)}: {e}')
+
+
+# ------------------------------------------------------------------ originals
+def check_https_url(what, url):
+    if not isinstance(url, str) or not url or url != url.strip() or re.search(r'[\s\x00-\x1f\x7f\\<>"\']', url):
+        die(f'{what}: must be a clean https:// URL')
+    try:
+        u = urllib.parse.urlsplit(url)
+        u.port  # noqa: B018  (raises on a malformed port)
+    except ValueError:
+        die(f'{what}: malformed URL')
+    if u.scheme != 'https' or not u.hostname or u.username is not None or u.password is not None or '@' in u.netloc:
+        die(f'{what}: must be an https:// URL without credentials')
+
+
+def check_document(pid, i, d):
+    at = f'documents.json {pid}[{i}]'
+    if not isinstance(d, dict):
+        die(f'{at}: must be an object')
+    extra, missing = set(d).difference(DOC_KEYS), [k for k in DOC_REQUIRED if k not in d]
+    if extra or missing:
+        die(f'{at}: ' + '; '.join(m for m in (f'unexpected keys {sorted(extra)}' if extra else '',
+                                              f'missing keys {missing}' if missing else '') if m))
+    for k in ('title', 'kind', 'note', 'license'):
+        if k in d and not (isinstance(d[k], str) and d[k].strip() and d[k] == d[k].strip()
+                           and not re.search(r'[\x00-\x1f\x7f]', d[k])):
+            die(f'{at}: {k} must be a nonempty single-line string without edge whitespace')
+    check_https_url(f'{at}: url', d['url'])
+    fmt, pc = d['format'], d['pageCount']
+    if fmt not in ('pdf', 'text', 'record', 'figure', 'frame', 'link'):
+        die(f'{at}: unknown source format')
+    if type(pc) is not int or (pc < 1 if fmt in ('pdf', 'frame', 'link') else pc != 0):
+        die(f'{at}: only PDF documents have nonzero page counts')
+    if fmt in ('pdf', 'text', 'link') and not re.fullmatch(r'[0-9a-f]{64}', d.get('sha256', '')):
+        die(f'{at}: expected a SHA-256 for the reviewed source file')
+    if 'src' in d:
+        if fmt == 'text' and d['src'] in READER_FILES and d['src'].endswith('.lean.txt'):
+            import hashlib
+            with open(os.path.join(ROOT, d['src']), 'rb') as proof:
+                if hashlib.sha256(proof.read()).hexdigest() != d['sha256']:
+                    die(f'{at}: formal source digest mismatch')
+        elif fmt != 'pdf' or d['src'] != f'originals/{d["sha256"]}.pdf':
+            die(f'{at}: unexpected source file or digest')
+    if fmt == 'record':
+        record = d.get('record')
+        if not isinstance(record, dict) or not record.get('points') or not record.get('ainvs'):
+            die(f'{at}: missing curve data or witnesses')
+        if len(record['points']) < record.get('rank_lower_bound', 0):
+            die(f'{at}: missing rank witnesses')
+    elif 'record' in d:
+        die(f'{at}: unexpected inline data')
+    if fmt == 'link' and not d.get('note'):
+        die(f'{at}: explain why an original cannot be shown inline')
+    if 'aspect' in d:
+        a = d['aspect']
+        if type(a) not in (int, float) or not (0 < a < float('inf')):
+            die(f'{at}: aspect must be a positive finite number')
+    if 'section' in d:
+        sec = d['section']
+        if type(sec) is not int or sec < 1 or fmt != 'pdf' or sec > pc:
+            die(f'{at}: section must be an integer from 1 to pageCount of a pdf')
+    return {k: d[k] for k in DOC_KEYS if k in d}
+
+
+def load_documents(cat):
+    """v2/documents.json: original publications per plate, keyed by exactly the 65 catalog ids."""
+    raw = load_json(os.path.join(V2_DIR, 'documents.json'), 'originals list')
+    ids = [e['id'] for e in cat]
+    if not isinstance(raw, dict) or set(raw) != set(ids):
+        diff = sorted(set(ids) ^ set(raw)) if isinstance(raw, dict) else []
+        die('documents.json must be an object keyed by exactly the catalog ids; difference: ' + ', '.join(diff))
+    out = {}
+    for pid in ids:
+        docs = raw[pid]
+        if not isinstance(docs, list) or not docs:
+            die(f'documents.json {pid}: must be a nonempty array')
+        out[pid] = [check_document(pid, i, d) for i, d in enumerate(docs)]
+    return out
 
 
 # ------------------------------------------------------------------ catalog, art direction, studies
@@ -480,7 +575,7 @@ def v2_catalog(cat, art, studies):
     return out
 
 
-def inline_payload(recs, texts, htmls, figures):
+def inline_payload(recs, texts, htmls, figures, documents):
     plates = []
     for r in recs:
         pid = r['id']
@@ -497,6 +592,7 @@ def inline_payload(recs, texts, htmls, figures):
             'dossier_path': f'papers/{pid}.md', 'bibtex': r['bibtex'],
             'source_url': r['source_url'], 'source_locator': r['source_locator'],
             'html': htmls[pid]['html'], 'supplement_html': htmls[pid]['supplement_html'], 'study_figure': figures[pid], 'markdown': texts[pid],
+            'documents': documents[pid],
         })
     return {'plates': plates}
 
@@ -621,9 +717,13 @@ def build_notices(recs):
 
     return (
         NOTICE_TITLE + 'Copyright (c) 2026 lookmom — MIT License.\n\n'
-        'This site ships zero third-party JavaScript, CSS, or font libraries.\n'
-        'All WebGL2 shaders, numerical routines, 2D drafting overlays, Web Audio\n'
+        'The plates, WebGL2 shaders, numerical routines, 2D drafting overlays, Web Audio\n'
         'synthesizers, and Cloudflare Pages MCP endpoints are self-contained.\n\n'
+        'The reader uses PDF.js 5.4.624 (Mozilla and contributors, Apache 2.0) and\n'
+        'Temml 0.14.1 (MIT). See reader/NOTICES.txt for library, font, image codec\n'
+        'and redistribution licences. Source documents retain their own terms;\n'
+        'the project MIT licence does not apply to them. Each work links to its source.\n\n'
+        'Reader distribution:\n' + ''.join(f'- {rel}\n' for rel in READER_FILES) + '\n'
         'Embedded mathematical witness data and upstream attributions:\n'
         f'- AlphaTensor 4x4x4 F2 rank-47 factorization ({plate("alphatensor")}): derived from\n'
         '  google-deepmind/alphatensor (Apache License 2.0).\n'
@@ -743,6 +843,7 @@ def expected_paths(recs):
     paths = set(bs.STATIC_FILES)
     paths |= {'THIRD-PARTY-NOTICES.txt', '404.html', '_headers', 'llms.txt', 'llms-full.txt', 'index.html',
               '.well-known/mcp.json', 'api/papers.json', 'api/plates.json'}
+    paths |= set(READER_FILES)
     for r in recs:
         paths |= {f'papers/{r["id"]}.md', f'api/papers/{r["id"]}.json'}
     return paths
@@ -829,6 +930,8 @@ class Writer:
 def write_site(w, site, recs, texts, sections, llms, manifest, index):
     for rel in bs.STATIC_FILES:
         w.copy(rel)
+    for rel in READER_FILES:
+        w.copy(rel)
     w.text('THIRD-PARTY-NOTICES.txt', build_notices(recs))
     w.text('404.html', NOT_FOUND)
     w.text('_headers', HEADERS)
@@ -860,6 +963,7 @@ def build(site, out_arg, production, write_root_index=False):
     cat = load_catalog()
     art = load_art(cat)
     studies = load_studies(cat)
+    documents = load_documents(cat)
     plate_scripts = load_plate_scripts(cat)
     recs, texts, sections, htmls, figures = build_records(cat, art, studies, site)
     page = assemble_html(plate_scripts)
@@ -870,7 +974,7 @@ def build(site, out_arg, production, write_root_index=False):
         'SITE_URL': site,
         'JSONLD': build_jsonld(site, recs),
         'AGENT_CATALOG_HTML': build_agent_catalog(site, recs),
-        'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures)),
+        'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures, documents)),
         'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies)),
     }
     index = TOKEN_RE.sub(lambda m: repl[m.group(1)], page)

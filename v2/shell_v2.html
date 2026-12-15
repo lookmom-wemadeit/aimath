@@ -21,7 +21,7 @@
 })();
 </script>
 <title>What AI Math Looks Like</title>
-<meta name="description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results, each with a sourced research summary and a separate browser study.">
+<meta name="description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results, each with its original sources, a separate studio summary and a separate browser study.">
 <link rel="canonical" href="__SITE_URL__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What AI Math Looks Like">
@@ -36,6 +36,9 @@
 <meta name="twitter:title" content="What AI Math Looks Like">
 <meta name="twitter:description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results.">
 <meta name="twitter:image" content="__SITE_URL__/social-card.jpg">
+<link rel="stylesheet" href="reader/originals.css">
+<link rel="stylesheet" href="reader/math.css">
+<link rel="stylesheet" href="reader/transcript.css">
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -931,14 +934,26 @@ a:hover{color:var(--active)}
 .study-text .notes-lead{color:var(--ink);margin:0 0 12px}
 .study-text .mono,#plateNotes .mono{text-transform:none;color:var(--muted)}
 
+/* Original sources: shown first, no click. The host belongs to the reader module; the status line stays outside it. */
+.originals{margin:0;min-width:0}
+.originals-status{margin:6px 0 0;color:var(--muted);line-height:1.75}
+.originals-status:empty{display:none}
+.originals-host{margin-top:10px;min-width:0}
+.originals-fallback{margin:0;padding:0;list-style:none}
+.originals-fallback li{margin:0}
+.originals-fallback a{display:inline-block;padding:10px 0;color:var(--ink);overflow-wrap:anywhere}
+.originals-fallback a:hover{color:var(--active)}
+.summary-head{margin:56px 0 0;padding-top:20px;border-top:2px solid var(--rule)}
+.paper-ref.study{padding-top:0}
+.study-body{padding-top:6px}
+.tg-rules.paper-ref{padding-top:0}
+.tg-rules .tg-body{padding-top:6px}
+
 /* About this instrument */
 .tg-rules{
   margin-top:32px;
-  border-top:1px solid var(--rule);
-  padding-top:14px;
   min-width:0;
 }
-.tg-rules h3{margin:0 0 6px;color:var(--ink);text-transform:uppercase}
 .tg-rules p{
   margin:14px 0;
   color:var(--body);
@@ -1434,7 +1449,7 @@ a:hover{color:var(--active)}
         </section>
 
         <div class="extras">
-          <button id="notesBtn" type="button" class="notes-btn read-trigger mono" aria-expanded="false" aria-controls="notesSection" title="Read the research summary (N)">Read summary<span aria-hidden="true"> ↓</span></button>
+          <button id="notesBtn" type="button" class="notes-btn read-trigger mono" aria-expanded="false" aria-controls="notesSection" title="Read the original sources (N)">Read source<span aria-hidden="true"> ↓</span></button>
           <span id="coordName"></span>
           <div class="extras-r">
             <button id="fsBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle fullscreen stage (F)">FULLSCREEN</button>
@@ -1463,26 +1478,32 @@ a:hover{color:var(--active)}
 
 <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 
-<section id="notesSection" class="notes-below" aria-labelledby="notesHeading">
+<section id="notesSection" class="notes-below" aria-label="Original sources, studio summary and browser study">
   <div class="notes-below-inner">
-    <nav class="sheet-top" aria-label="For agents: machine-readable copies">
-      <span class="sheet-top-label">FOR AGENTS</span><span class="sheet-top-sep" aria-hidden="true">·</span>
-      <a id="paperMdLink" class="ag-btn" href="#" target="_blank" rel="noopener">MD ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
-      <a id="paperJsonLink" class="ag-btn" href="#" target="_blank" rel="noopener">JSON ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
-      <a class="ag-btn" href="llms.txt" target="_blank" rel="noopener">INDEX ↗</a>
+    <nav class="sheet-top" aria-label="Studio dossier for agents: machine-readable copies of the studio summary, not the original sources">
+      <span class="sheet-top-label">AGENT DOSSIER</span><span class="sheet-top-sep" aria-hidden="true">·</span>
+      <a id="paperMdLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, Markdown (opens in a new tab)">MD ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
+      <a id="paperJsonLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, JSON (opens in a new tab)">JSON ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
+      <a class="ag-btn" href="llms.txt" target="_blank" rel="noopener" aria-label="Index of studio dossiers (opens in a new tab)">INDEX ↗</a>
     </nav>
 
-    <div class="notes-below-head">
-      <h2 id="notesHeading" class="notes-below-title" tabindex="-1"><span class="nh-ctx">Independent research summary</span><a id="paperTitleLink" class="paper-title-link" href="#" target="_blank" rel="noopener"></a></h2>
+    <section id="originalsSection" class="originals" aria-labelledby="notesHeading">
+      <h2 id="notesHeading" class="notes-below-title" tabindex="-1"><span class="nh-ctx">Original sources</span></h2>
+      <p id="originalsStatus" class="originals-status" role="status"></p>
+      <div id="originalsHost" class="originals-host"></div>
+    </section>
+
+    <div class="notes-below-head summary-head">
+      <h2 id="summaryHeading" class="notes-below-title"><span class="nh-ctx">Studio summary</span><a id="paperTitleLink" class="paper-title-link" href="#" target="_blank" rel="noopener"></a></h2>
     </div>
 
-    <article class="paper-host" aria-label="Research summary of the cited paper">
+    <article class="paper-host" aria-labelledby="summaryHeading">
       <div id="hostedPaperRendered" class="paper-md-rendered"></div>
     </article>
 
     <p id="paperSources" class="paper-sources"></p>
 
-    <div class="paper-actions" role="group" aria-label="Copy and view this summary">
+    <div class="paper-actions" role="group" aria-label="Copy or view the studio summary">
       <button id="copyPaperUrlBtn" type="button" class="ag-btn">COPY MD URL</button>
       <button id="copyPaperMdBtn" type="button" class="ag-btn">COPY FOR AGENT</button>
       <button id="copyBibBtn" type="button" class="ag-btn">COPY BIBTEX</button>
@@ -1502,8 +1523,9 @@ a:hover{color:var(--active)}
       <dl id="paperExtra" class="paper-extra" hidden></dl>
     </details>
 
-    <section id="browserStudy" class="study" aria-labelledby="studyHeading">
-      <h2 id="studyHeading" class="study-title">BROWSER STUDY · ILLUSTRATION</h2>
+    <details id="browserStudy" class="study paper-ref">
+      <summary>Browser study · illustration, made for this site</summary>
+      <div class="study-body">
       <p class="study-note">Made for this site. The drawing and the finite calculation below are the site’s own explanation, not a figure, proof, claim or result of the cited paper.</p>
       <div class="study-grid">
         <div id="studyFigure" class="study-fig" hidden>
@@ -1515,11 +1537,13 @@ a:hover{color:var(--active)}
           <div id="plateNotes"></div>
         </div>
       </div>
-    </section>
+      </div>
+    </details>
 
-    <section class="tg-rules" aria-label="Sound and controls">
-      <h3>This instrument</h3>
-      <div class="mono">← → plates · Space play/pause · S sound · F fullscreen · R reset · I index · N read summary / back to plate · M agent access · drag the stage to turn it. While reading, ← → and Space scroll the page.</div>
+    <details class="tg-rules paper-ref">
+      <summary>About this instrument</summary>
+      <div class="tg-body">
+      <div class="mono">← → plates · Space play/pause · S sound · F fullscreen · R reset · I index · N read source / back to plate · M agent access · drag the stage to turn it. While reading, ← → and Space scroll the page.</div>
       <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Chronology: drag the rail then release, or focus it and use ← → Home End</div>
 
       <p>What AI Math Looks Like is a Lookmom chronological study of published AI-assisted mathematics (2021–2026) across several labs and independent authors. Each plate computes a finite structure in the browser beside a clearly labelled illustration; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab or author named.</p>
@@ -1538,7 +1562,8 @@ a:hover{color:var(--active)}
       </div>
       <div id="inkLegend" class="ink-legend mono" aria-label="Light-mode inks" hidden></div>
       <p id="paletteNote" class="mono" aria-live="polite">Dark theme: the same six dyes as emissive silk on the dark plate, with overlaps brightening like light.</p>
-    </section>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -1592,7 +1617,7 @@ __AGENT_CATALOG_HTML__
   <div class="sheet-body">
     <div class="sheet-inner">
       <div class="mcp-block mcp-start" id="mcpResearchAccess">
-        <p class="notes-lead">All 65 papers are available as static files and over MCP. Give your agent the index URL: it can read the results, release history and verification limits without an MCP client. Each dossier links to the original sources.</p>
+        <p class="notes-lead">All 65 studio dossiers are available as static files and over MCP. Give your agent the index URL: it can read the results, release history and verification limits without an MCP client. Each studio dossier is a summary written for this site and links to the original sources.</p>
         <div class="mcp-row-head"><span class="mcp-row-title">Agent index (llms.txt)</span></div>
         <div class="mcp-endpoint-line">
           <code class="mcp-url" id="agentIndexUrl">__SITE_URL__/llms.txt</code>
@@ -1697,7 +1722,7 @@ __AGENT_CATALOG_HTML__
         <p class="mcp-start-note">Dossiers by paper title (Markdown · JSON). Each is an analysis for this site, not the original publication. Every record is also an MCP resource.</p>
         <div class="mcp-links">
           <a href="llms.txt" target="_blank" rel="noopener">llms.txt ↗</a>
-          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 65 dossiers) ↗</a>
+          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 65 studio dossiers) ↗</a>
           <a href="api/papers.json" target="_blank" rel="noopener">api/papers.json ↗</a>
           <a href="api/plates.json" target="_blank" rel="noopener">api/plates.json ↗</a>
           <a href=".well-known/mcp.json" target="_blank" rel="noopener">.well-known/mcp.json ↗</a>
@@ -5363,6 +5388,8 @@ __AGENT_CATALOG_HTML__
   const canonAttr = (document.querySelector('link[rel="canonical"]') || {getAttribute: () => ''}).getAttribute('href') || '';
   const SITE_BASE = (canonAttr.indexOf(SITE_TOKEN) === 0 || !canonAttr ? 'https://aimath.lookmom.art' : canonAttr).replace(/\/$/, '');
   const absUrl = (path) => SITE_BASE + '/' + path.replace(/^\//, '');
+  const originalsSectionEl = $('originalsSection'), originalsStatusEl = $('originalsStatus');
+  let originalsHostEl = $('originalsHost');
   const paperSourcesEl = $('paperSources'), paperRefEl = $('paperRef'), paperSupplementEl = $('paperSupplement'), paperRawSectionEl = $('paperRawSection'), paperExtraEl = $('paperExtra');
   const hostedPaperRenderedEl = $('hostedPaperRendered'), hostedPaperRawEl = $('hostedPaperRaw');
   const PAPERS_BY_ID = new Map();
@@ -5925,6 +5952,104 @@ __AGENT_CATALOG_HTML__
   }
   // Sideways-scrolling blocks inside the closed reference section are measured when it opens.
   paperRefEl.addEventListener('toggle', layoutPaper);
+
+  /* Original sources: mounted by the reader module only once the reader is heading for the sheet
+     (reading mode, /read, N, or a scroll that brings it near while paused). Autoplay and skipping never load a document. */
+  let originalsKey = '', originalsDue = '', originalsTimer = 0, originalsAbort = null, originalsGen = 0, originalsModule = null, originalsRaf = 0;
+  function wantOriginals() {
+    if (ui.readingMode) return true;
+    if (ui.playing || window.scrollY <= 8) return false;
+    return originalsSectionEl.getBoundingClientRect().top < (window.innerHeight || 800) * 1.25;
+  }
+  function originalsFallback(docs, message) {
+    originalsStatusEl.textContent = message;
+    originalsHostEl.textContent = '';
+    const ul = document.createElement('ul');
+    ul.className = 'originals-fallback';
+    for (const d of docs || []) {
+      if (!d || typeof d.url !== 'string' || d.url.indexOf('https://') !== 0) continue;
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = d.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = (d.kind ? d.kind + ' \u00b7 ' : '') + d.title + ' \u2197';
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+    if (ul.firstChild) originalsHostEl.appendChild(ul);
+  }
+  // Cancel the load and swap in a fresh empty host, so a late write from a cancelled reader lands on a detached node.
+  // Focus and height are read before anything is cancelled or emptied; focus that was inside returns to the section heading.
+  function unmountOriginals(keepHeight) {
+    clearTimeout(originalsTimer);
+    originalsDue = '';
+    const old = originalsHostEl;
+    const hadFocus = old.contains(document.activeElement);
+    const height = keepHeight ? old.offsetHeight : 0;
+    originalsGen++;
+    if (originalsAbort) { originalsAbort.abort(); originalsAbort = null; }
+    const fresh = document.createElement('div');
+    fresh.id = 'originalsHost';
+    fresh.className = 'originals-host';
+    if (height) fresh.style.minHeight = height + 'px';
+    old.replaceWith(fresh);
+    originalsHostEl = fresh;
+    originalsStatusEl.textContent = '';
+    originalsKey = '';
+    if (hadFocus) notesHeading.focus({ preventScroll: true });
+  }
+  function mountOriginals(id) {
+    originalsDue = '';
+    if (originalsKey === id) return;
+    unmountOriginals(true);
+    const rec = PAPERS_BY_ID.get(id);
+    const docs = rec && Array.isArray(rec.documents) ? rec.documents : [];
+    originalsKey = id;
+    const host = originalsHostEl;
+    if (!docs.length) {
+      host.style.minHeight = '';
+      originalsFallback([], 'No hosted copy of the original document is available for this plate. Use the source links in the studio summary below.');
+      return;
+    }
+    const ac = new AbortController();
+    originalsAbort = ac;
+    const gen = ++originalsGen;
+    host.setAttribute('aria-busy', 'true');
+    originalsStatusEl.textContent = 'Loading the original source' + (docs.length > 1 ? 's' : '') + '\u2026';
+    if (!originalsModule) originalsModule = import('./reader/originals.js').catch((err) => { originalsModule = null; throw err; });
+    originalsModule.then((m) => {
+      if (ac.signal.aborted || gen !== originalsGen) return;
+      return m.showOriginals(host, docs, ac.signal);
+    }).then(() => {
+      if (ac.signal.aborted || gen !== originalsGen) return;
+      originalsStatusEl.textContent = '';
+    }).catch(() => {
+      if (ac.signal.aborted || gen !== originalsGen) return;
+      originalsFallback(docs, 'The reader could not load here. Open the original source directly:');
+    }).then(() => {
+      if (gen !== originalsGen) return;
+      host.removeAttribute('aria-busy');
+      host.style.minHeight = '';
+    });
+  }
+  function syncOriginals() {
+    const id = plate().id;
+    if (!wantOriginals()) {
+      // Returning to the same paper should not download a large publication twice.
+      if (originalsKey && originalsKey !== id) unmountOriginals(false);
+      else if (originalsDue) { clearTimeout(originalsTimer); originalsDue = ''; }
+      return;
+    }
+    if (originalsKey === id || originalsDue === id) return;
+    clearTimeout(originalsTimer);
+    if (ui.readingMode) { mountOriginals(id); return; }
+    originalsDue = id;
+    originalsTimer = setTimeout(() => { if (wantOriginals() && plate().id === id) mountOriginals(id); else originalsDue = ''; }, 300);
+  }
+  window.addEventListener('scroll', () => {
+    if (originalsRaf) return;
+    originalsRaf = requestAnimationFrame(() => { originalsRaf = 0; syncOriginals(); });
+  }, { passive: true });
   function populateMcpPapersList() {
     mcpPapersListEl.textContent = '';
     for (const id of MANIFEST) {
@@ -5936,12 +6061,14 @@ __AGENT_CATALOG_HTML__
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = pad2(MANIFEST.indexOf(id) + 1) + ' \u00b7 ' + rec.paper_title + ' \u2197';
+      a.setAttribute('aria-label', 'Studio dossier, Markdown: ' + rec.paper_title);
       const j = document.createElement('a');
       j.href = 'api/papers/' + rec.id + '.json';
       j.target = '_blank';
       j.rel = 'noopener';
       j.className = 'mcp-json-link';
       j.textContent = 'JSON \u2197';
+      j.setAttribute('aria-label', 'Studio dossier, JSON: ' + rec.paper_title);
       li.append(a, j);
       mcpPapersListEl.appendChild(li);
     }
@@ -5981,6 +6108,7 @@ __AGENT_CATALOG_HTML__
   function enterPaper(focusHeading) {
     setReadingMode(true);
     syncBarH();
+    syncOriginals();
     layoutStage(); // the stage height above the paper is final before measuring
     alignPaper();
     if (focusHeading) notesHeading.focus({ preventScroll: true });
@@ -5988,6 +6116,7 @@ __AGENT_CATALOG_HTML__
   function leavePaper(restoreFocus) {
     setReadingMode(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
+    syncOriginals();
     if (!restoreFocus) return;
     notesBtn.focus({ preventScroll: true });
   }
@@ -6140,6 +6269,7 @@ __AGENT_CATALOG_HTML__
     buildRuler(pl);
     notesEl.innerHTML = pl.getNotesHTML();
     renderHostedPaper(pl);
+    syncOriginals();
     for (const k in cache) cache[k] = '';
     cache.mark = -1;
     if (updateHash) {

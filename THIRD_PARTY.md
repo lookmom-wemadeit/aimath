@@ -1,6 +1,6 @@
 # Third-party code
 
-The 65-plate site ships zero third-party JavaScript, CSS or font libraries. All WebGL2 shaders, numerical routines, 2D drafting overlays and Web Audio synthesizers are self-contained in `index.html`. The same notice is written into the build as `THIRD-PARTY-NOTICES.txt`.
+The plates, WebGL2 shaders, numerical routines, drafting overlays and Web Audio synthesizers are self-contained in `index.html`. The separate reader uses [PDF.js 5.4.624](https://www.npmjs.com/package/pdfjs-dist/v/5.4.624) (Apache 2.0) and [Temml 0.14.1](https://www.npmjs.com/package/temml/v/0.14.1) (MIT). The text-layer styles are adapted from PDF.js. [Reader notices](reader/NOTICES.txt) cover the software, fonts, image codecs and licensed documents.
 
 Embedded mathematical witness data and upstream attributions:
 
@@ -13,6 +13,8 @@ Embedded mathematical witness data and upstream attributions:
 Plate numbers are those of the 65-plate edition, in date order. The other plates implement published formulas and explicit constructions, cited in each plate’s research summary.
 
 ## Research sources and rights
+
+The reader displays source pages separately from studio text and drawings. Where the source allows redistribution, the site can serve a byte-identical copy. Other documents load from the author, publisher or repository with attribution and version details on the plate. A freely accessible preprint is not necessarily the published edition. The source's own licence and any figure-specific credit lines apply.
 
 - The hosted Markdown and JSON dossiers are the studio’s own summaries and bibliographic records, not the authors’ texts. Each links to its primary publication, repository or source. Papers, results, names and any quoted titles remain the property of their authors and publishers; nothing here transfers or licenses those rights.
 - The selection and date order of the 65 entries follow the public list of mathematical discoveries made with artificial intelligence, plus four plates from the original 13-plate edition. Only the facts of dates, titles and sources are used; the list itself is not reproduced.

@@ -1,0 +1,1474 @@
+{
+  "ramanujan_machine": [
+    {
+      "title": "The Ramanujan Machine: Automatically Generated Conjectures on Fundamental Constants",
+      "kind": "Author preprint · arXiv 1907.00205v4",
+      "url": "https://arxiv.org/pdf/1907.00205v4",
+      "pageCount": 28,
+      "format": "pdf",
+      "sha256": "0a7a08e259f31d85ec20e1159dafa8aff2694518220cc7bcb0361cfaaa371ffa",
+      "aspect": 0.7727273,
+      "note": "The authors’ complete arXiv text. The title and text differ from the subscription edition in Nature."
+    }
+  ],
+  "deepmind_knots": [
+    {
+      "title": "Advancing mathematics by guiding human intuition with AI",
+      "kind": "Paper",
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8636249.1/PMC8636249.1.pdf",
+      "pageCount": 10,
+      "format": "pdf",
+      "sha256": "47ffaaae32c1fac1b4cd3813ba717659188fb983b8cb5b71f8b72d27bc8f10df",
+      "src": "originals/47ffaaae32c1fac1b4cd3813ba717659188fb983b8cb5b71f8b72d27bc8f10df.pdf",
+      "license": "CC BY 4.0",
+      "aspect": 0.7526888
+    },
+    {
+      "title": "The signature and cusp geometry of hyperbolic knots",
+      "kind": "Preprint · arXiv 2111.15323v3",
+      "url": "https://arxiv.org/pdf/2111.15323v3",
+      "pageCount": 28,
+      "format": "pdf",
+      "sha256": "a3ff9b28747a9c71b13743ceb9a35e8af9bbbd26fec64fda83becb172035635e",
+      "aspect": 0.7727273,
+      "note": "Knot theory companion to the Nature article."
+    },
+    {
+      "title": "Towards combinatorial invariance for Kazhdan-Lusztig polynomials",
+      "kind": "Preprint · arXiv 2111.15161v1",
+      "url": "https://arxiv.org/pdf/2111.15161v1",
+      "pageCount": 47,
+      "format": "pdf",
+      "sha256": "4fd39dd363d92f5528d216a197b1c97b8418b3eeb9d535b42d1a93e32c339b8d",
+      "aspect": 0.7727273,
+      "note": "Representation theory companion to the Nature article."
+    }
+  ],
+  "alphatensor": [
+    {
+      "title": "Discovering faster matrix multiplication algorithms with reinforcement learning",
+      "kind": "Paper",
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9534758.1/PMC9534758.1.pdf",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "42aea3994792b42358ca5d9d4c95cb3eac15f28254850a11d082b995aed8d401",
+      "src": "originals/42aea3994792b42358ca5d9d4c95cb3eac15f28254850a11d082b995aed8d401.pdf",
+      "license": "CC BY 4.0",
+      "aspect": 0.7526888
+    }
+  ],
+  "funsearch": [
+    {
+      "title": "Mathematical discoveries from program search with large language models",
+      "kind": "Paper",
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10794145.1/PMC10794145.1.pdf",
+      "pageCount": 14,
+      "format": "pdf",
+      "sha256": "ed64cc4af49a8010ec0313c166b622e75a1c1d548b71d5a582f934d6ed0df635",
+      "src": "originals/ed64cc4af49a8010ec0313c166b622e75a1c1d548b71d5a582f934d6ed0df635.pdf",
+      "license": "CC BY 4.0",
+      "aspect": 0.7526888
+    }
+  ],
+  "meta_lyapunov": [
+    {
+      "title": "Global Lyapunov functions: a long-standing open problem in mathematics, with symbolic transformers",
+      "kind": "Preprint · arXiv 2410.08304v1",
+      "url": "https://arxiv.org/pdf/2410.08304v1",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "41f47209bf0875311838e87cdee95de11b402ba6d8bf0be58fa95a2e24bae208",
+      "aspect": 0.7727273
+    }
+  ],
+  "alphaevolve": [
+    {
+      "title": "AlphaEvolve: A coding agent for scientific and algorithmic discovery",
+      "kind": "Report · arXiv 2506.13131v1",
+      "url": "https://arxiv.org/pdf/2506.13131v1",
+      "pageCount": 44,
+      "format": "pdf",
+      "sha256": "eae1f3c56d13ebc4966e4efc57d40ee27cbb4af55329770c113dedf14460970b",
+      "aspect": 0.707071
+    }
+  ],
+  "gauss_pnt": [
+    {
+      "title": "Strong PNT",
+      "kind": "Proof blueprint",
+      "url": "https://math-inc.github.io/strongpnt/blueprint.pdf",
+      "pageCount": 84,
+      "format": "pdf",
+      "sha256": "4cbe7b55e56bfdb1c3d6f7767710fd2e28b8dfcfce344e98b8632538a4667ac4",
+      "aspect": 0.7070758,
+      "note": "The project’s mathematical outline of the Lean proof, not the proof code itself."
+    }
+  ],
+  "rl_kissing15": [
+    {
+      "title": "Finding Kissing Numbers with Game-theoretic Reinforcement Learning",
+      "kind": "Preprint · arXiv 2511.13391v5",
+      "url": "https://arxiv.org/pdf/2511.13391v5",
+      "pageCount": 128,
+      "format": "pdf",
+      "sha256": "74d66e1fa99c02cf23eccfb2053b10d52ad1a109d5dd7dfa04b83036e814e4ce",
+      "aspect": 0.7727273
+    }
+  ],
+  "gemini_erdos700": [
+    {
+      "title": "Semi-Autonomous Mathematics Discovery with Gemini: A Case Study on the Erdős Problems",
+      "kind": "Preprint · arXiv 2601.22401v3",
+      "url": "https://arxiv.org/pdf/2601.22401v3",
+      "pageCount": 42,
+      "format": "pdf",
+      "sha256": "fa2afcd192e6209183f44840f11632b266f2b973b722bb0b346ee39e3edee76e",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Towards Autonomous Mathematics Research",
+      "kind": "Preprint · arXiv 2602.10177v3",
+      "url": "https://arxiv.org/pdf/2602.10177v3",
+      "pageCount": 42,
+      "format": "pdf",
+      "sha256": "760f19e2700097765b4c9736bc469f3800ea49b81d12b3de926b13dadeaef0fb",
+      "aspect": 0.707071,
+      "note": "Companion report on the Aletheia agent."
+    }
+  ],
+  "gauss_viazovska": [
+    {
+      "title": "Progress in Formalizing Sphere Packing in Dimension 8",
+      "kind": "Report · arXiv 2604.23468v3",
+      "url": "https://arxiv.org/pdf/2604.23468v3",
+      "pageCount": 9,
+      "format": "pdf",
+      "sha256": "3d4edd548308e32fb2903010a8c2fb1a72caa8d09e770864ecc44f7ee2e6cff0",
+      "aspect": 0.7727273,
+      "note": "This report covers progress in dimension 8. The release record below describes the subsequent work in dimensions 8 and 24."
+    },
+    {
+      "title": "Sphere packing in Lean · Math Inc. release",
+      "kind": "Project record",
+      "url": "https://raw.githubusercontent.com/math-inc/Sphere-Packing-Lean/1e98fb493088948ca7bbf47d7faed49cc5b39fc4/README.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "7c8ee1afc496812d78bc5f23dbe7252036e291216ab2c6abf467761a2c4c5354",
+      "note": "The project’s own record of the formalization. The full development is Lean code."
+    },
+    {
+      "title": "Sphere Packing in Lean",
+      "kind": "Proof blueprint",
+      "url": "https://thefundamentaltheor3m.github.io/Sphere-Packing-Lean/blueprint.pdf",
+      "pageCount": 64,
+      "format": "pdf",
+      "sha256": "a82bbeb1fc783b6fa228f20a9584feb9d4305a69736d7c4e22841dd5297c46b8",
+      "aspect": 0.7070758
+    },
+    {
+      "title": "The sphere packing problem in dimension 8",
+      "kind": "Preprint · arXiv 1603.04246v2",
+      "url": "https://arxiv.org/pdf/1603.04246v2",
+      "pageCount": 24,
+      "format": "pdf",
+      "sha256": "f9f3a16da44702bb812d8db28ef5cb53bd4904fc6815a9be9ea80b653e341ac7",
+      "aspect": 0.707071
+    },
+    {
+      "title": "The sphere packing problem in dimension 24",
+      "kind": "Preprint · arXiv 1603.06518v4",
+      "url": "https://arxiv.org/pdf/1603.06518v4",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "d89ce08365eb2d4720ad332d36c6fb890b742b6e12e519ccf5b5e9cd0b3b283a",
+      "aspect": 0.7727273
+    }
+  ],
+  "cycles": [
+    {
+      "title": "Claude's Cycles",
+      "kind": "Research note",
+      "url": "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf",
+      "pageCount": 6,
+      "format": "frame",
+      "aspect": 0.7727273,
+      "note": "Author’s revision of 14 April 2026."
+    }
+  ],
+  "alphaevolve_ramsey": [
+    {
+      "title": "Reinforced Generation of Combinatorial Structures: Ramsey Numbers",
+      "kind": "Preprint · arXiv 2603.09172v5",
+      "url": "https://arxiv.org/pdf/2603.09172v5",
+      "pageCount": 22,
+      "format": "pdf",
+      "sha256": "f133fe6f2b7db15fad214164359359f0e5ecbc0656b81bb6917c5c40df402ded",
+      "aspect": 0.7727273
+    }
+  ],
+  "openai_unit_distance": [
+    {
+      "title": "Planar Point Sets with Many Unit Distances",
+      "kind": "Proof",
+      "url": "https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-proof.pdf",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "62b5de8cacdfbc0f13ae1940aa81659cd233e6945b936612fbeab0ab8ab3d383",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Remarks on the disproof of the unit distance conjecture",
+      "kind": "Preprint · arXiv 2605.20695v1",
+      "url": "https://arxiv.org/pdf/2605.20695v1",
+      "pageCount": 19,
+      "format": "pdf",
+      "sha256": "c00042707168d1f208e4830ebb9f80b17fdd1913c6e27a5ba4afd0a9aeaa4053",
+      "aspect": 0.7727273,
+      "note": "Independent commentary on the first proof."
+    }
+  ],
+  "deepmind_erdos_oeis": [
+    {
+      "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+      "kind": "Preprint · arXiv 2605.22763v2",
+      "url": "https://arxiv.org/pdf/2605.22763v2",
+      "pageCount": 60,
+      "format": "pdf",
+      "sha256": "d71b78f1ea764ea0489b7fdec3c53d394cf99cd2ac2a22c1d61e744618e9573d",
+      "aspect": 0.707071
+    },
+    {
+      "title": "OEIS Open: How many conjectures can language models turn into theorems?",
+      "kind": "Preprint · arXiv 2608.11941v2",
+      "url": "https://arxiv.org/pdf/2608.11941v2",
+      "pageCount": 27,
+      "format": "pdf",
+      "sha256": "5d6ac6ae7c91ad7a93fdf7052e36fb382bb1059e3fd74087eae61008c022333e",
+      "aspect": 0.7727273,
+      "note": "A separate study of the OEIS benchmark."
+    }
+  ],
+  "borsuk_63": [
+    {
+      "title": "A 63-dimensional counterexample to Borsuk's conjecture",
+      "kind": "Proof",
+      "url": "https://raw.githubusercontent.com/maaxgrin/borsuk-63-counterexample/cdcdbeac2e692b8641218c70ce9f414522e125e5/borsuk_63_counterexample.pdf",
+      "pageCount": 6,
+      "format": "pdf",
+      "sha256": "d6c39e45399362e080aee3ea6a99e82152f7e0f8c6963cc9a815ef8337527734",
+      "aspect": 0.7727273
+    }
+  ],
+  "cycle_double_cover": [
+    {
+      "title": "A Proof of the Cycle Double Cover Conjecture",
+      "kind": "Proof",
+      "url": "https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf",
+      "pageCount": 3,
+      "format": "pdf",
+      "sha256": "b4797f5053d9067329b3dcfcbf913f8bb40d13467453b1300f6d78d08460fc13",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "A proof of the cycle double cover conjecture by OpenAI: An exposition",
+      "kind": "Preprint · arXiv 2607.16356v3",
+      "url": "https://arxiv.org/pdf/2607.16356v3",
+      "pageCount": 10,
+      "format": "pdf",
+      "sha256": "b7f924c39b543cf3788e67583c2cbca900896a2b1865c1352cc99e5a22a29f2e",
+      "aspect": 0.707071,
+      "note": "Sang-il Oum’s exposition of the preceding argument."
+    }
+  ],
+  "jacobian": [
+    {
+      "title": "Formal Verification of an Explicit Counterexample to the Jacobian Conjecture",
+      "kind": "Formal proof",
+      "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+      "pageCount": 19,
+      "format": "pdf",
+      "sha256": "bc31a1e0e7e2f4d590797f7e6398dcbcff01625cefbb28fdc717e7e545e129aa",
+      "src": "originals/bc31a1e0e7e2f4d590797f7e6398dcbcff01625cefbb28fdc717e7e545e129aa.pdf",
+      "license": "BSD",
+      "aspect": 0.707071,
+      "note": "The original announcement was a post. This is the complete Isabelle/HOL verification by Freitas Ramos, Barros Hulak and de Queiroz."
+    }
+  ],
+  "dinitz_garg_goemans": [
+    {
+      "title": "A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture",
+      "kind": "Formal proof",
+      "url": "https://isa-afp.org/browser_info/current/AFP/Dinitz_Garg_Goemans_Counterexample/document.pdf",
+      "pageCount": 14,
+      "format": "pdf",
+      "sha256": "e62d6b78131e07cabd8d06d79bdf8d0fcf11fb2826afe5dfb9c3bb2663b548b8",
+      "src": "originals/e62d6b78131e07cabd8d06d79bdf8d0fcf11fb2826afe5dfb9c3bb2663b548b8.pdf",
+      "license": "BSD",
+      "aspect": 0.707071,
+      "note": "The original announcement was a post. This is the complete Isabelle/HOL verification by Freitas Ramos, Barros Hulak and de Queiroz."
+    }
+  ],
+  "crouzeix": [
+    {
+      "title": "The numerical range is a 2-spectral set",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/jinshanmu/CrouzeixConjecture/f9d5c8d39bece41ceedf6346ef50ad1fb393260e/AnnMath/the_numerical_range_is_a_2_spectral_set.pdf",
+      "pageCount": 19,
+      "format": "pdf",
+      "sha256": "c47d8e1193f340e1d448cdc20e0f9e350d99c4f09db5243c7b59ad9412a94a40",
+      "aspect": 0.7727273,
+      "note": "Author’s manuscript in the edition cited by the study."
+    },
+    {
+      "title": "A solution to Crouzeix's conjecture",
+      "kind": "Preprint · arXiv 2608.03841v2",
+      "url": "https://arxiv.org/pdf/2608.03841v2",
+      "pageCount": 7,
+      "format": "pdf",
+      "sha256": "0494cdd7f90df651523397190446bb476e90fa195c4e5c9616e01db872223f54",
+      "aspect": 0.707071,
+      "note": "Independent proof by Lorist and Schwenninger."
+    }
+  ],
+  "non_sofic": [
+    {
+      "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "kind": "Report",
+      "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
+      "pageCount": 253,
+      "format": "pdf",
+      "sha256": "ebc561ab5c53dbd240e17a8fdb6fffeb648591eca85dbfc7466f563638f8c566",
+      "aspect": 0.7070758,
+      "section": 82,
+      "note": "Chapter 3 · PDF pages 82–99. The entire volume is reproduced in order."
+    }
+  ],
+  "ehrhart_volume": [
+    {
+      "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "kind": "Report",
+      "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
+      "pageCount": 253,
+      "format": "pdf",
+      "sha256": "ebc561ab5c53dbd240e17a8fdb6fffeb648591eca85dbfc7466f563638f8c566",
+      "aspect": 0.7070758,
+      "section": 223,
+      "note": "Chapter 8 · PDF pages 223–232. The entire volume is reproduced in order."
+    },
+    {
+      "title": "The equality case of Ehrhart's volume conjecture",
+      "kind": "Preprint · arXiv 2608.01040v2",
+      "url": "https://arxiv.org/pdf/2608.01040v2",
+      "pageCount": 30,
+      "format": "pdf",
+      "sha256": "06dc16e8ac8dadcc7af6e9f72f8efa2c67a41b51e22efed038d0011cb026b360",
+      "aspect": 0.707071,
+      "note": "A separate proof of the equality case."
+    }
+  ],
+  "gap_cvp": [
+    {
+      "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "kind": "Report",
+      "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
+      "pageCount": 253,
+      "format": "pdf",
+      "sha256": "ebc561ab5c53dbd240e17a8fdb6fffeb648591eca85dbfc7466f563638f8c566",
+      "aspect": 0.7070758,
+      "section": 187,
+      "note": "Chapter 7 · PDF pages 187–222. The entire volume is reproduced in order."
+    }
+  ],
+  "sendov": [
+    {
+      "title": "A Computer-Assisted Proof of Sendov's Conjecture",
+      "kind": "Manuscript",
+      "url": "https://www.proofatlas.ai/papers/sendov-conjecture/SENDOV_CONJECTURE_PROOF_AUGUST_5_2026.pdf",
+      "pageCount": 19,
+      "format": "link",
+      "sha256": "313d38ce6992180630f8509bfb7e5ef285ff4120bab3bf69b92f7d9671e955cc",
+      "aspect": 0.7070758,
+      "note": "ProofAtlas does not permit embedding this manuscript. The formal development and independent exposition are separate works, not a reproduction of the paper."
+    },
+    {
+      "title": "Sendov’s conjecture in Lean",
+      "kind": "Independent formalization",
+      "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/README.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "f24582c2d2fe024e762656a7d175e1743e65fb034acce2fb2a43ab2b5cfe3229",
+      "note": "Terence Tao’s project describes a separate formalization of his exposition of Mazur’s argument."
+    },
+    {
+      "title": "The large-degree argument",
+      "kind": "Technical companion",
+      "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/docs/proof-large-degree.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "8721f28f94b2472b513e46317b88efbeadc1f0e316b6d4e04bf59c26284c1450"
+    },
+    {
+      "title": "The finite-range check",
+      "kind": "Technical companion",
+      "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/docs/finite-range.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "102cd3f0287fae34e3a4c7252c64a6fa1188800d38e296605a0088fd55e9bc0a"
+    },
+    {
+      "format": "figure",
+      "pageCount": 0,
+      "title": "Polar inequality · feasibility region",
+      "kind": "Figure from Terence Tao’s exposition",
+      "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/polar-region.png",
+      "note": "From the independent exposition, not a figure in Mazur’s paper."
+    },
+    {
+      "format": "figure",
+      "pageCount": 0,
+      "title": "Origin inequality · feasibility region",
+      "kind": "Figure from Terence Tao’s exposition",
+      "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/origin-region.png",
+      "note": "From the independent exposition, not a figure in Mazur’s paper."
+    },
+    {
+      "format": "figure",
+      "pageCount": 0,
+      "title": "Finite-range calculation · n = 53",
+      "kind": "Figure from Terence Tao’s exposition",
+      "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/screenshot-2026-08-11-215406.png",
+      "note": "From the independent exposition, not a figure in Mazur’s paper."
+    },
+    {
+      "title": "Sendov’s conjecture · complete first-party Lean source",
+      "kind": "Formal proof",
+      "url": "https://www.proofatlas.ai/sources/sendov-conjecture/",
+      "src": "reader/sendov.lean.txt",
+      "sha256": "7101e15ccdbb7fce6a10135ca7019fb27ed5bc903af0fa8aab517a4df581dba8",
+      "license": "Apache 2.0",
+      "format": "text",
+      "pageCount": 0,
+      "note": "ProofAtlas release f8b7164 · 1,160 source files, with the statement and theorem first. The Lean development is not a line-by-line proof of the manuscript. External libraries are not included."
+    }
+  ],
+  "zeta_6725": [
+    {
+      "title": "More than two thirds of the zeros of the Riemann zeta function are simple and on the critical line",
+      "kind": "Paper",
+      "url": "https://assets.claude.com/95c246936988e43127bc6b2ceb7077c1dad2d68e.pdf",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "19f827bee5834d61aa6dd756cdaea582492703ddbfd6bdc2058de10b93f7e814",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "More than two thirds of the zeta zeros are simple and on the critical line",
+      "kind": "Preprint · arXiv 2608.13637v2",
+      "url": "https://arxiv.org/pdf/2608.13637v2",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "6de3b156342e7b4a802c34f8ef40432567e9dabe006938da04233f19fc4ef444",
+      "aspect": 0.7727273,
+      "note": "The separate arXiv account by Alpöge and Furman."
+    }
+  ],
+  "hadamard_12": [
+    {
+      "title": "Recent progress in the construction of Hadamard matrices",
+      "kind": "Survey · arXiv 2610.27175v2",
+      "url": "https://arxiv.org/pdf/2610.27175v2",
+      "pageCount": 19,
+      "format": "pdf",
+      "sha256": "4b575c3055fcd8c2c2419d30f669b2c55d749351ecbbba50da8d6dedc5072322",
+      "aspect": 0.7727273,
+      "note": "The original constructions were announced in a post. This paper surveys and independently checks them."
+    }
+  ],
+  "elliptic_rank31": [
+    {
+      "title": "Curve 302 · rank at least 31",
+      "kind": "Record",
+      "url": "https://elliptic-rank.icarm.cloud/curve/302",
+      "pageCount": 0,
+      "format": "record",
+      "record": {
+        "id": 302,
+        "rank_lower_bound": 31,
+        "ainvs": [
+          "1",
+          "1",
+          "1",
+          "-1284727764113567728281797636015784768866707681415849262157224232063",
+          "560368321454261339256859338901915312332769858684945406858043869199456710681989058863306170127006181"
+        ],
+        "torsion": [],
+        "conductor": "9058040138868690262858791849730511364320517732812998655982537144987090191789878126630171056773171491466723174687496041392810438595512770829603147288102844437462050",
+        "discriminant": "56986667162894850943626331069759320443067423220527305082244725946223212417010574363800489149279120357391198820328667683955054948591887684940751932057558936585975074155693048247805850350226862080000",
+        "bad_primes": [
+          "2",
+          "3",
+          "5",
+          "7",
+          "11",
+          "13",
+          "19",
+          "23",
+          "29",
+          "37",
+          "41",
+          "73",
+          "131",
+          "167",
+          "7547",
+          "632881",
+          "966509",
+          "18145679437533309132469",
+          "767028866604834801397681553",
+          "30580600452196904409276223329355584892025407195996968868775951126238056443210297"
+        ],
+        "naive_height": "468.277091963089",
+        "faltings_height": "36.74250427555862",
+        "regulator": "5520367374821893536678475926502746956624.072603230810343324240227195436655202216427344786535970988197",
+        "points": [
+          [
+            "-343746913367434053557936715792581",
+            "-31005994945795167281668477280091616990476695982462"
+          ],
+          [
+            "739387066521976456185309925500635",
+            "3830813927243125109605210052773411116315836476962"
+          ],
+          [
+            "794918160232596023344129483097739",
+            "6435806665987309972375508567418781686192466975138"
+          ],
+          [
+            "552229821725543064455253103966115",
+            "-4394327660511778936811414681478594663009127495638"
+          ],
+          [
+            "621111741565922967463663441261795",
+            "1421683191996488160880565213880200774834445145522"
+          ],
+          [
+            "672709190481033101277453068263195",
+            "739179814158401859498464392317452223287910224482"
+          ],
+          [
+            "821399009280840681555588652225649",
+            "-7699942068198872209289633789793873375706107955662"
+          ],
+          [
+            "765203485098820658379256355481245",
+            "-5034345308760298854369394902951465889284652680168"
+          ],
+          [
+            "5399595603851507511243908479925915",
+            "388654067273650918227195921742660550010310029109122"
+          ],
+          [
+            "752668954339285868300409092384315",
+            "4448429560131722871335630396999897920170009189762"
+          ],
+          [
+            "665267573831105472345147950403835",
+            "-339632380726246052348178275348181915170728600638"
+          ],
+          [
+            "2348702476455858806523697264250795",
+            "102466166054736815527265002023727452468648322685682"
+          ],
+          [
+            "-485301239340016399925702578908055",
+            "-32703997667874232639739344802658052943027850955518"
+          ],
+          [
+            "1671562150318197588290891477490065",
+            "-55528472789639333688258829014227823359584879796238"
+          ],
+          [
+            "533792265728561313885832952129951",
+            "-5165872676030535509137532850965718653070997396662"
+          ],
+          [
+            "8050101189939018648004785213625795/9",
+            "-304090504548899861983493167851611965128494136836666/27"
+          ],
+          [
+            "641126276756517817380587191947425",
+            "475393761225519880788251703870437551199359754892"
+          ],
+          [
+            "-28607312564278696457116932283279229/25",
+            "2883492798944948226520935391601885431994599305099066/125"
+          ],
+          [
+            "56549444812087071231733196839837255/4",
+            "13405577698133557868624072930089297336164276021592851/8"
+          ],
+          [
+            "1436747523773762064481823443661979",
+            "40991896134294415817647888149334972652525806317538"
+          ],
+          [
+            "-5064387018792502839844249474841045/9",
+            "897570094862437631568619794896775730629375504169894/27"
+          ],
+          [
+            "487104273264503086273608258117432335/484",
+            "-180314887995146178717423515157548125006198119570993099/10648"
+          ],
+          [
+            "25599342024506626201702677512314955",
+            "4091893764954118703319829997327215311497327967339042"
+          ],
+          [
+            "980266989498097787981788009573917995/961",
+            "-525575897314714907955968902277850024344706090034709538/29791"
+          ],
+          [
+            "5818507410725525932023407879789875/9",
+            "1789182708478717961552943758166081786352797832214/27"
+          ],
+          [
+            "19197683320190396803412613672365855/49",
+            "-3712724452088495818457900090458774587078999890353974/343"
+          ],
+          [
+            "887913128901643530184527456121547975/841",
+            "-475948997371817062287059043149845391545859899478008302/24389"
+          ],
+          [
+            "1816718417495680977851120075801270195/1849",
+            "1248545591609034704022269662335921779441905481482388694/79507"
+          ],
+          [
+            "4528903098191425769774358894938128668457595/3630906049",
+            "-6558125371552387528524400913253424783234119422079260125534495614/218787505794593"
+          ],
+          [
+            "33880100347989327554317013369507240405/52441",
+            "-1625428840401701290033088199518465040555146308891387272/12008989"
+          ],
+          [
+            "-11477003798992551861310315487329257523535/8922169",
+            "-244939776343182008186576362205394985355490153552116110249914/26650518803"
+          ]
+        ],
+        "specialization": "specialization at T = 164518/924945 of\r\ny^2 - (Lx+B)y = x(x+D)(x+E),\r\nwhere\r\nB = pq(L+p+q) - pE - qD,\r\nL = 446667T^2 + 471466T + 239031,\r\np = 318552T^2 + 368554T - 72570,\r\nq = 733413T^2 - 45082T - 14960,\r\nD = 5(7174492962T^4 - 7114589515T^3 - 22069002960T^2 + 3909144679T - 205134150),\r\nE = 882769396002T^4 + 811447034567T^3 - 1174040743T^2 - 32493137198T - 2386325360."
+      },
+      "note": "The published mathematical data, including all 31 witness points. There is no accompanying research paper."
+    },
+    {
+      "title": "Curve 273 · rank at least 30",
+      "kind": "Record",
+      "url": "https://elliptic-rank.icarm.cloud/curve/273",
+      "pageCount": 0,
+      "format": "record",
+      "record": {
+        "id": 273,
+        "rank_lower_bound": 30,
+        "ainvs": [
+          "1",
+          "0",
+          "0",
+          "-201769035260418549083594900060734240952308696994802735114305555",
+          "1151107939141058565733479426024323225135665982951300586808823640527729578307228357301072889377"
+        ],
+        "torsion": [],
+        "conductor": "2381958488309327728488641214562148525681586925734398576894288277390640894675828305511266759053188773997283310012808983216600083938367948090232306090",
+        "discriminant": "-46714661255308767314567688733841531918983356002159772613256840842851650254036518701100578342601553513579222272710220496887616034526983492843954090554197033638137245037791044053017600000000",
+        "bad_primes": [
+          "2",
+          "3",
+          "5",
+          "7",
+          "13",
+          "31",
+          "41",
+          "47",
+          "53",
+          "67",
+          "379",
+          "4349",
+          "25721454817",
+          "97018222656318846556561979214040553412450110580812087282349817173780902099339117104673990259247421230916714670243202937"
+        ],
+        "naive_height": "442.08542264233836",
+        "faltings_height": "34.77051188023562",
+        "regulator": "10720686604115654188358042985326663938.588084900092986474567459949780498792191278825612795832355129",
+        "points": [
+          [
+            "-4761204159891138283979053265906",
+            "44764265461782973805868732003346421827415264953"
+          ],
+          [
+            "-14158422539541566469588779426546",
+            "34199834254251713784176619895082644508395077433"
+          ],
+          [
+            "-11522667358396562420423130332066",
+            "-44115070023357103726405378140637465204943359607"
+          ],
+          [
+            "-204839531927226269712122049566",
+            "-34531574232452693997231136031282772551453427107"
+          ],
+          [
+            "3899324051227528532535432912094",
+            "20582352852872417675268569815574934013539218953"
+          ],
+          [
+            "149851368287976334870008075289384",
+            "-1826442728148288630645637436047625928557963231657"
+          ],
+          [
+            "240440240734591134232325971191694",
+            "3721941824016160691689265341458606456425791434553"
+          ],
+          [
+            "58446054919170749975942104376446/9",
+            "-289145377197241504032247540119122580900747897469/27"
+          ],
+          [
+            "25642661602146479458845459929344",
+            "-113306861325798987289137854129016658652160209297"
+          ],
+          [
+            "25720885078613923889202869994094",
+            "-113918565504468051036791617945007239588074855047"
+          ],
+          [
+            "4956414590296956229584100339596814",
+            "348939117745197814060339374812186839746231405619513"
+          ],
+          [
+            "725964821994104294477684670330094",
+            "-19556488133953913131900670560396205869420775943047"
+          ],
+          [
+            "20802191136944676997135829374",
+            "33866070189878993817062821320678356972094522793"
+          ],
+          [
+            "79052318332408565020526148386446/9",
+            "-202982221452031541387733280916787231176177841869/27"
+          ],
+          [
+            "-11232245340662775388535509780886",
+            "-44725045659073489550941507272219743508825024527"
+          ],
+          [
+            "8362456338772815315335239525614",
+            "-6972475614865802969141741730862843401376795527"
+          ],
+          [
+            "2011658715643038193607509024534",
+            "27447371869432010931671648582500375378543228993"
+          ],
+          [
+            "5027695440284894460797358334207726/529",
+            "-116678851641395817353208818767411586490893208148849/12167"
+          ],
+          [
+            "24649144267565165528439068441554",
+            "105612540318783792474731275264940719325335867213"
+          ],
+          [
+            "-12211389420609043025008816968566",
+            "42356225616159991618318584560811156010370207173"
+          ],
+          [
+            "7798692390172953821075781106768126/1369",
+            "-691870045568822811690292896396241871567834072004011/50653"
+          ],
+          [
+            "87157992815740534253438806045216/9",
+            "277139378791840529410298740802253693668472375061/27"
+          ],
+          [
+            "30786757706172245427369935940751/4",
+            "58841476683002984849182029306774218124047405249/8"
+          ],
+          [
+            "245309280348041323814668746104926/25",
+            "1346501028820415725958868015485008289981037919061/125"
+          ],
+          [
+            "-343878076324392159036619356326",
+            "-34934957027779219869199839566344035316624147307"
+          ],
+          [
+            "544211807917340289404451270094",
+            "-32271721754226832038590040491036826507284103047"
+          ],
+          [
+            "20286216384652039303944170492166526/9409",
+            "-24593234902246769413006506020777691495865223432164871/912673"
+          ],
+          [
+            "-25558163204018019740775243468600589874/1760929",
+            "74707049582033426178338768659390679551818201954095350999/2336752783"
+          ],
+          [
+            "4546264873863829383537112534021848799606/398521369",
+            "-145386763829319577901520209264368135012688669041886277075149/7955682089347"
+          ],
+          [
+            "1709164065046406773620054102684586/169",
+            "26450264171408287955631955124255640794301463854841/2197"
+          ]
+        ],
+        "specialization": "specialization at T=12473/32946 of \r\ny^2+(Lx+B)y=x(x+D)(x+E),\r\nwhere\r\nB = pE + qD + pq(L-p-q),\r\nL = -10340482T^2 + 48716518T - 4436170,\r\np = 1345905T^2 + 6071604T - 43997,\r\nq = 169(1757T^2 + 169808T + 10560),\r\nD = 11340016558200T^4 + 100399938810750T^3 + 94651330477309T^2 + 1291548172478T - 5344262336985,\r\nE = 5408(6409666485T^4 + 59220491056T^3 - 72530579204T^2 + 37829024608T + 5489594880).\r\n\r\nNote: the original submission silently dropped one of the witness points, possibly due to the parser bug fixed in https://github.com/icarm/elliptic-rank/commit/7717d4da140cd7ba4ef702c6f7841e00f3194c38."
+      },
+      "note": "The earlier record, including all 30 witness points."
+    }
+  ],
+  "sphere6_complex": [
+    {
+      "title": "A compact complex threefold fibred by tori over the projective line, and the six-sphere",
+      "kind": "Preprint",
+      "url": "https://alpo.ge/s6.pdf",
+      "pageCount": 108,
+      "format": "pdf",
+      "sha256": "283bba102dd1d5dc346af81b28145bdaaea6654398d5032e76e97bafb9a858f2",
+      "aspect": 0.7727273,
+      "note": "The title page follows two introductory pages."
+    },
+    {
+      "title": "Complex structures on S^6",
+      "kind": "Preprint · arXiv 2609.38442v1",
+      "url": "https://arxiv.org/pdf/2609.38442v1",
+      "pageCount": 25,
+      "format": "pdf",
+      "sha256": "5f7bc46bd47e7fc4a03e5dcab36a1c375be94bbdf065bd792673cd572547ac48",
+      "aspect": 0.7727273,
+      "note": "Philip Engel’s separate exposition."
+    }
+  ],
+  "erdos_rankin4": [
+    {
+      "title": "A Tilted Residue-Class Construction for Long Prime-Free Intervals",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/DottedCalculator/ai-math/0d80ce3de4bac2987e827bc88222aad48bf67386/Erdos_4_GPT_5.6_Sol.pdf",
+      "pageCount": 48,
+      "format": "pdf",
+      "sha256": "03af50fa63a9dd04a68bd1e4fdc5bbaa9bb1bedb3d649b7471e39f261f26992c",
+      "aspect": 0.7727273
+    }
+  ],
+  "dying_percolation": [
+    {
+      "title": "θ(p_c) = 0 for Bernoulli bond percolation on Z^d in all dimensions d ≥ 2: a guide to the Lean formalization",
+      "kind": "Report",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/795efb86f191735c5481675763537cfb4ff37e55/percolation/summary.pdf",
+      "pageCount": 15,
+      "format": "pdf",
+      "sha256": "5540fee046a4dfff0247410630aec8d6b42c8f3c074c19e98a3b66f8f9410a75",
+      "aspect": 0.7727273,
+      "note": "Guide to the formal development, not a standalone proof of the result."
+    },
+    {
+      "title": "Percolation · formalization guide",
+      "kind": "Project record",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/795efb86f191735c5481675763537cfb4ff37e55/percolation/README.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "c3d37f1ec669df14dae4a5d4b4932290dc7bf3efbee860df4c2f995da22757f8"
+    }
+  ],
+  "openai_prime_gaps": [
+    {
+      "title": "Improved short gaps between primes",
+      "kind": "Paper",
+      "url": "https://cdn.openai.com/pdf/51126fac-1b68-4128-9666-c908bcc16033/short_gaps.pdf",
+      "pageCount": 39,
+      "format": "pdf",
+      "sha256": "456f05e0a3ef589ebb0e9abcfd31f140f3c945adbf6950e00ef371a3c88b0930",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Numerical certificate for prime gaps at most 186",
+      "kind": "Report",
+      "url": "https://raw.githubusercontent.com/openai/PrimeGaps186/61340d0b74163003b32756bb16e91d9209a5e330/short_gaps_numerics.pdf",
+      "pageCount": 23,
+      "format": "pdf",
+      "sha256": "79190b2ca18cb8aca0645a7bf97c1fb48e8984af4785cf18079d9b4f74c90031",
+      "aspect": 0.7727273,
+      "note": "Numerical certificate accompanying the proof."
+    }
+  ],
+  "flt_lean4": [
+    {
+      "title": "The route of the proof",
+      "kind": "Proof guide",
+      "url": "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/6e837e75355538c7f80bab5b956861e86c4eacc2/PROOF-PATH.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "ada9b1b2f69184b9a9334d51ed9f2e2e241d16df364d9e53df418339748c6705",
+      "note": "The primary work is a Lean development. This is the project’s guide to the argument, not a prose substitute for the source code."
+    },
+    {
+      "title": "Fermat’s Last Theorem in Lean 4 · project record",
+      "kind": "Project record",
+      "url": "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/6e837e75355538c7f80bab5b956861e86c4eacc2/README.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "98b5a23ccd09ed697b7462cc6854280a6baddfbeebf4f90b2873ab585e87c3d0"
+    },
+    {
+      "title": "Formalizing Fermat's Last Theorem in Lean",
+      "kind": "Selected excerpts",
+      "url": "https://assets.claude.com/9e431dff043da6538d99d6c2d231b670aa3da263.pdf",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "0e469ae87a0318cef9aa9fc653aabaeead0d5ebd3e31f3f1fa9b077be746a118",
+      "aspect": 0.7727273,
+      "note": "The lab’s timeline and selected reasoning excerpts, not a proof manuscript."
+    },
+    {
+      "title": "Time progression of FLT formalization.",
+      "url": "https://assets.claude.com/6d5e1a90507ea4171510b907134139bf716b7d15.mp4",
+      "format": "figure",
+      "kind": "Figure from the lab’s announcement",
+      "pageCount": 0
+    },
+    {
+      "title": "DAG showing Claude formalizing sub-theorems on the way to FLT",
+      "url": "https://assets.claude.com/bd5445ef1c64fbdd1b07b15db94e89e501bc1075.png",
+      "format": "figure",
+      "kind": "Figure from the lab’s announcement",
+      "pageCount": 0
+    }
+  ],
+  "kothe_disproof": [
+    {
+      "title": "A counterexample to Köthe's conjecture and a question of Rowen",
+      "kind": "Preprint · arXiv 2609.07996v1",
+      "url": "https://arxiv.org/pdf/2609.07996v1",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "c0e3b7805d43243740f2643f791eaa1dbe9ae22dd61777b0e4c3d8bb1e8ab6ae",
+      "aspect": 0.7727273
+    }
+  ],
+  "phi_mixing_clt": [
+    {
+      "title": "Escaping variance in a stationary φ-mixing sequence",
+      "kind": "Proof",
+      "url": "https://raw.githubusercontent.com/tadamcz/phi-mixing-clt/a76c36c478e6e45cd97b32e1a535d6b588088b97/natural-language-argument.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "4afe07fca67731681a8e965920741978f9d84808cb0b478b5244849c0c6a8977"
+    }
+  ],
+  "n_conjecture4": [
+    {
+      "title": "The degree-nine construction",
+      "kind": "Proof",
+      "url": "https://raw.githubusercontent.com/tadamcz/n-conjecture-strong/1995779c1885912ad77a1141c877556736ab60ef/PROOF.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "03fc5a0d617b940a7cb445c9eb00322c43d19b8bbcac79b22e3c15c3ca6270b7"
+    },
+    {
+      "title": "Improved lower bounds for strong n-conjectures",
+      "kind": "Preprint · arXiv 2409.13439v2",
+      "url": "https://arxiv.org/pdf/2409.13439v2",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "051d74c026f12debdedaa4e3947157fa84dc0c87b435fa980141997925665b10",
+      "aspect": 0.7727273,
+      "note": "The original statement of the conjecture, distinct from the counterexample above."
+    }
+  ],
+  "eternal_domination": [
+    {
+      "title": "A Counterexample to an Eternal Domination Conjecture",
+      "kind": "Preprint · arXiv 2609.11500v1",
+      "url": "https://arxiv.org/pdf/2609.11500v1",
+      "pageCount": 5,
+      "format": "pdf",
+      "sha256": "a1ce9f1dc4f7b8de59b4e37124063e2f65a2815289d9fdbe5ada6c7c4e4f5a4c",
+      "aspect": 0.7727273
+    }
+  ],
+  "dittert": [
+    {
+      "title": "Proof of Dittert's conjecture",
+      "kind": "Proof",
+      "url": "https://raw.githubusercontent.com/tadamcz/dittert/24f99443fb899c486fe3eca36c4bf2c55a93569a/natural-language-argument.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "da195c84d681ca90afac561ab2dc83f352275d9182f305aebd143a3e1557e1b5"
+    }
+  ],
+  "subquad_3sum_apsp": [
+    {
+      "title": "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
+      "kind": "Preprint · arXiv 2610.06783v1",
+      "url": "https://arxiv.org/pdf/2610.06783v1",
+      "pageCount": 76,
+      "format": "pdf",
+      "sha256": "d91a79c5dbf1fc662f0c5c1bb2b690ac3d83d9ef5bf872bde4cdaf7cc9e76005",
+      "aspect": 0.7727273
+    }
+  ],
+  "openai_matmul_oct": [
+    {
+      "title": "An Upper Bound of 9/4 for the Matrix Multiplication Exponent",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/paper.pdf",
+      "pageCount": 13,
+      "format": "pdf",
+      "sha256": "9c430672ddf2a1d0d2335c55c03b0b1fdea72f5a000c586bf130c2e984f19ae6",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Exposition of OpenAI’s Matrix Multiplication in Exponent 9/4 (and an explicit algorithm)",
+      "kind": "Exposition",
+      "url": "https://eccc.weizmann.ac.il/report/2026/281/download",
+      "pageCount": 53,
+      "format": "link",
+      "sha256": "f269e3ef893e98b72e3023123a38a07fd9c4f647453cfc451d09f56fda012635",
+      "aspect": 0.7727273,
+      "note": "Amir Shpilka’s separate exposition is available from ECCC as a personal download only. The full original paper is above."
+    }
+  ],
+  "kakeya": [
+    {
+      "title": "Local smoothing for the Euclidean wave equation",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf",
+      "pageCount": 59,
+      "format": "pdf",
+      "sha256": "9ca156c552f2d940528f7131716326ef0d67a5829e723e1d294d74560c8636ff",
+      "aspect": 0.7727273,
+      "note": "The Kakeya and Nikodym consequences are part of this paper, also shown with the local smoothing study."
+    }
+  ],
+  "local_smoothing": [
+    {
+      "title": "Local smoothing for the Euclidean wave equation",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf",
+      "pageCount": 59,
+      "format": "pdf",
+      "sha256": "9ca156c552f2d940528f7131716326ef0d67a5829e723e1d294d74560c8636ff",
+      "aspect": 0.7727273
+    }
+  ],
+  "eth_disproof": [
+    {
+      "title": "The Exponential Time Hypothesis Is False",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf",
+      "pageCount": 67,
+      "format": "pdf",
+      "sha256": "5b1612dc2eebb2cad5b4cbe62d1fed2982f01ab1908c26f70010a651487e8123",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "A 2^{o(n)} Time Algorithm for 3-SAT",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth/paper.pdf",
+      "pageCount": 49,
+      "format": "pdf",
+      "sha256": "7af518b09342c967ea371c74b8989806684c5d02aabe5763ca08554aff5025a0",
+      "aspect": 0.7727273,
+      "note": "Independent manuscript from Anthropic."
+    }
+  ],
+  "yang_mills": [
+    {
+      "title": "Validation of the OpenAI Yang–Mills construction",
+      "kind": "Independent assessment",
+      "url": "https://raw.githubusercontent.com/yang-mills-group/YM/319ecd5274241200b27bb5b143a59133fd670ea6/docs/assessment-1.pdf",
+      "pageCount": 35,
+      "format": "pdf",
+      "sha256": "8e658c00900bf723cbe90436eb1f78fca4f287e008a85c21fdceaf59e61db219",
+      "aspect": 0.7727273,
+      "note": "The review group’s assessment of the formal submission, not a paper by the submitting team."
+    },
+    {
+      "title": "3rd Statement by the Shepherding Committee on Quantum Yang–Mills Theory",
+      "kind": "Committee statement",
+      "url": "https://www.kitp.ucsb.edu/sites/default/files/3rd-Statement-About-Quantum-YangMills-Theory_Nov-9.pdf",
+      "pageCount": 1,
+      "format": "frame",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Wilson Yang–Mills construction · submission record",
+      "kind": "Project record",
+      "url": "https://raw.githubusercontent.com/yang-mills-group/OpenAI-YM-20261028/3456e5e75cf8d4cd558955a5c7638fba2d68f464/README.md",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "5477aa6f388153d48125efa8810733fc4a2d05c9b685c7a19acd734436c28126",
+      "note": "The original submission consists of Lean code. This is its accompanying description, preserved by the review group."
+    }
+  ],
+  "aaronson_ambainis": [
+    {
+      "title": "A proof of the Aaronson–Ambainis conjecture",
+      "kind": "Preprint · arXiv 2611.09773v1",
+      "url": "https://arxiv.org/pdf/2611.09773v1",
+      "pageCount": 60,
+      "format": "pdf",
+      "sha256": "e990285f8f0e1c84b36daa8e2bd4d1293f17edb83296ca3eabf3a63d20b4ed9c",
+      "aspect": 0.7727273
+    },
+    {
+      "title": "Proof of the Aaronson–Ambainis Conjecture: An Exposition",
+      "kind": "Exposition · arXiv 2611.11626v1",
+      "url": "https://arxiv.org/pdf/2611.11626v1",
+      "pageCount": 32,
+      "format": "pdf",
+      "sha256": "dfd3d09f76577a97e1dff277ff83611f1b9985960a6c7fd01c9409c3c3ff97ef",
+      "aspect": 0.7727273,
+      "note": "Independent exposition by Blanc, Docter, Strassle and Tan."
+    }
+  ],
+  "navier_stokes": [
+    {
+      "title": "Finite-time blow-up for the Navier–Stokes equations",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/tristanbuckmaster/navier-stokes/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf",
+      "pageCount": 79,
+      "format": "pdf",
+      "sha256": "4a01929b2f8a595637bbbe1dfef9724e5de768d31283d62415ce045e2ed69901",
+      "aspect": 0.7727273
+    }
+  ],
+  "grh_anthropic": [
+    {
+      "title": "Note on the Riemann hypothesis and the Lean proof",
+      "kind": "Announcement",
+      "url": "https://alpo.ge/remark.pdf",
+      "pageCount": 4,
+      "format": "pdf",
+      "sha256": "3fc97784b71ddd44ff8aa0a177e99622a1c61b13cfa843a0989ee4a7a0cfeb8d",
+      "aspect": 0.7727273,
+      "note": "The author’s untitled announcement. The proof was released as Lean code, not an informal paper."
+    }
+  ],
+  "vp_neq_vnp": [
+    {
+      "title": "VP ≠ VNP over every field",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/paper.pdf",
+      "pageCount": 70,
+      "format": "pdf",
+      "sha256": "882f5eefb1e067cc8c99ddfe660c10d1d67f9fcee7b69364bd0bab06c0c1f97c",
+      "aspect": 0.707071,
+      "note": "Anthropic’s manuscript."
+    },
+    {
+      "title": "VP and VNP are different",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/VP-and-VNP-are-different-November-23-2026/paper.pdf",
+      "pageCount": 30,
+      "format": "pdf",
+      "sha256": "a5c07d8591d5d5cd93620c429e4ba4f9e86cf0ff5b6c3a5f213d36edcd94e811",
+      "aspect": 0.7727273,
+      "note": "OpenAI’s independent manuscript."
+    }
+  ],
+  "quantum_ip": [
+    {
+      "title": "Two messages suffice for quantum interactive proof systems",
+      "kind": "Preprint · arXiv 2611.31236v2",
+      "url": "https://arxiv.org/pdf/2611.31236v2",
+      "pageCount": 29,
+      "format": "pdf",
+      "sha256": "43ad160a03767e377399673d8e75ec0e14cd9c7f687170bb7db22e00d3e3b9b8",
+      "aspect": 0.707071
+    }
+  ],
+  "strassen_euclidean": [
+    {
+      "title": "Euclidean geometry in the asymptotic spectrum of tensors",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf",
+      "pageCount": 86,
+      "format": "pdf",
+      "sha256": "7800f8d812fefb03a080baf10662fa905cb932aaa3da94c8897eb8477fc385e5",
+      "aspect": 0.7727273
+    }
+  ],
+  "omega_nine_fourths": [
+    {
+      "title": "The matrix multiplication exponent is nine fourths",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf",
+      "pageCount": 111,
+      "format": "pdf",
+      "sha256": "ddde9ab7755596c6f0210c148985f9761f2c291582e4d0a045987ad1766e5a01",
+      "aspect": 0.7727273
+    }
+  ],
+  "polygon_vc6": [
+    {
+      "title": "The VC-Dimension of Visibility in Simple Polygons Is Six",
+      "kind": "Preprint · arXiv 2611.31760v1",
+      "url": "https://arxiv.org/pdf/2611.31760v1",
+      "pageCount": 28,
+      "format": "pdf",
+      "sha256": "77632c73ad1730dcfc7e37ff9e02c5521e5f24d0da949b3d066f091c04ef3941",
+      "aspect": 0.7727273
+    }
+  ],
+  "strongly_poly_lp": [
+    {
+      "title": "Strongly polynomial linear programming",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf",
+      "pageCount": 58,
+      "format": "pdf",
+      "sha256": "96ac1c55365364382fa2eb8cb2b3c674400e24149a9ed781f2e4a6ed27000f68",
+      "aspect": 0.7727273
+    }
+  ],
+  "poly_hirsch_disproof": [
+    {
+      "title": "Superpolynomial graph diameter of simple polytopes",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf",
+      "pageCount": 57,
+      "format": "pdf",
+      "sha256": "82b49afafdb3f08ff435a41b69a80884969454d02496fe5a3119b08200088548",
+      "aspect": 0.7727273
+    }
+  ],
+  "hadwiger_cover_3d": [
+    {
+      "title": "Hadwiger's Covering Conjecture in Three Dimensions",
+      "kind": "Preprint · arXiv 2611.32334v3",
+      "url": "https://arxiv.org/pdf/2611.32334v3",
+      "pageCount": 20,
+      "format": "pdf",
+      "sha256": "cef24f2cba2a14c5cf616b8d558cf994c8c26e971cff11c33478cf4755d56656",
+      "aspect": 0.7727273
+    }
+  ],
+  "google_factoring": [
+    {
+      "title": "Unconditional Integer Factorization in Time L_N[1/3, O(1)]",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/4f8b1d34ffe4f6440b4ed5a14af16b22699e8546/cogentic_research_papers/integer_factorization/paper.pdf",
+      "pageCount": 54,
+      "format": "pdf",
+      "sha256": "9ac07593ca90c0f315af0b0214320823a43e7c905e6700948261ebb09a4d537d",
+      "aspect": 0.7727273
+    }
+  ],
+  "quantum_lattices": [
+    {
+      "title": "Galactic quasi-polynomial quantum algorithms for integral and module lattices",
+      "kind": "Paper 1 of 4",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf",
+      "pageCount": 283,
+      "format": "pdf",
+      "sha256": "7b71950d47bea41760b3e32908c7f90f470074d2d8e289c5daec01c139559b22",
+      "aspect": 0.707071
+    },
+    {
+      "title": "Approximate search SVP reduces to SIS and SIVP and, quantumly, to LWE and GapSVP",
+      "kind": "Paper 2 of 4",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/02-search-svp-to-sis-and-lwe.pdf",
+      "pageCount": 114,
+      "format": "pdf",
+      "sha256": "98374475fc7853a167716b524bef3ac093ca60a5c93b27e9af8b3974aaa78eb3",
+      "aspect": 0.707071
+    },
+    {
+      "title": "A converse of the dual attack, and a quantum equivalence of SIVP and LWE at small noise rates",
+      "kind": "Paper 3 of 4",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/03-converse-of-the-dual-attack.pdf",
+      "pageCount": 95,
+      "format": "pdf",
+      "sha256": "e298dbf0ffcf6e514ae50ce96c83328e39e51865a25ec0fcac770d8b5367f29d",
+      "aspect": 0.707071
+    },
+    {
+      "title": "Public-key encryption from GapSVP within Õ(n), classically: an adaptive reduction to decision LWE in dimension kn with exponential modulus",
+      "kind": "Paper 4 of 4",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/04-pke-from-gapsvp-classical.pdf",
+      "pageCount": 49,
+      "format": "pdf",
+      "sha256": "a3722f255c79b4c4e604e0e5ec00971e133239b9bf83c14ed4bf6beb1bb38968",
+      "aspect": 0.707071
+    }
+  ],
+  "isp": [
+    {
+      "title": "A counterexample to the invariant subspace problem on ℓ²",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/paper.pdf",
+      "pageCount": 5,
+      "format": "pdf",
+      "sha256": "57bb73fb883701080af9beae9872bea6fed070ccf6ca69501d5713c4f51e0b5f",
+      "aspect": 0.7727273
+    }
+  ],
+  "cohenlenstra": [
+    {
+      "title": "The average 5-torsion in class groups of imaginary quadratic fields",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/google-deepmind/superhuman/40c1a885f5c9a8fee7fd857fce1d661ceb8210d9/cohen_lenstra/average_5_torsion.pdf",
+      "pageCount": 191,
+      "format": "pdf",
+      "sha256": "766b23298f7ff32fe18f603384f8cd30033207bc286e1d7cbdb53d11e0f312b3",
+      "aspect": 0.707071
+    }
+  ],
+  "cohenlenstra3": [
+    {
+      "title": "The second moment of the 3-torsion in class groups of quadratic fields is bounded",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/google-deepmind/superhuman/40c1a885f5c9a8fee7fd857fce1d661ceb8210d9/cohen_lenstra/second_moment_3_torsion.pdf",
+      "pageCount": 70,
+      "format": "pdf",
+      "sha256": "00d9bf0014513479d8c938495f937d2e114adffd74a9cc6f0fc4cb847b8c642c",
+      "aspect": 0.707071
+    }
+  ],
+  "exotic4": [
+    {
+      "title": "Exotic four-spheres detected by Khovanov homology",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
+      "pageCount": 177,
+      "format": "pdf",
+      "sha256": "fc2b9ce0c5a479ce7c5f6106cace0d3c5aa79b10eb64e9ee08b169982358961a",
+      "aspect": 0.7727273,
+      "note": "First approach · Khovanov homology."
+    },
+    {
+      "title": "Polynomial monopole degrees and infinitely many exotic four-spheres",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf",
+      "pageCount": 57,
+      "format": "pdf",
+      "sha256": "849f57b6c0224f7ef8532260edb41f5473f7e36f34e6e74edcfe1d9b01cadebc",
+      "aspect": 0.7727273,
+      "note": "Companion to the first approach."
+    },
+    {
+      "title": "The exact Yamabe invariant of an exotic four-sphere",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/paper.pdf",
+      "pageCount": 61,
+      "format": "pdf",
+      "sha256": "bf9023c8ef251774d71dd938545a05baf6e1807330e59e8bdca7cd46ce58d3b4",
+      "aspect": 0.7727273,
+      "note": "Companion to the first approach."
+    },
+    {
+      "title": "An exotic four-sphere from monopole equations",
+      "kind": "Overview",
+      "url": "https://raw.githubusercontent.com/manolesc/ExoticFourSphere/5845c7a2c1838138f1b73a862cb7225736977f77/outline.pdf",
+      "pageCount": 35,
+      "format": "pdf",
+      "sha256": "0a3cb8ecc68db2f9ab48a54e252f585613963316103075c1c472fa6525b94110",
+      "aspect": 0.7727273,
+      "note": "Second approach · independent outline using monopole equations."
+    },
+    {
+      "title": "An exotic 4-sphere",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/manolesc/ExoticFourSphere/5845c7a2c1838138f1b73a862cb7225736977f77/exotic4sphere.pdf",
+      "pageCount": 259,
+      "format": "pdf",
+      "sha256": "60a23c140c2418c5898da2251e18dd26fb0f48fe0b656cdf7f5f2c75ef0c1c46",
+      "aspect": 0.7727273,
+      "note": "The longer account of the second approach."
+    }
+  ],
+  "resolution_singularities": [
+    {
+      "title": "An overview of the Resolution Lean project: statements and structure of the proofs",
+      "kind": "Project overview",
+      "url": "https://www.math.ias.edu/~bhatt/resolutions/overview-2026-12-07.pdf",
+      "pageCount": 106,
+      "format": "link",
+      "sha256": "566a0f06cdbab351751e78465f34084f85bc2655cf72434ee635db573582bd11",
+      "aspect": 0.7727273,
+      "note": "The IAS host blocks embedding. This is a machine-generated overview, not the proof. The original project consists of eight Lean source archives."
+    },
+    {
+      "title": "Desingularization · definitions and statements",
+      "kind": "Lean source",
+      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/35194a3ea0eb25d45fab281b61c0c5dab68ecfb7/Desingularization/Statements.lean",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "4cf7036557e6f0e7408245019091c3936354645a682f85a6677c49a789dce4ad",
+      "note": "The project’s statement file via the Birkbeck mirror. These definitions and statements are not the entire Lean development."
+    },
+    {
+      "title": "Resolution over perfect fields",
+      "kind": "Lean source",
+      "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/35194a3ea0eb25d45fab281b61c0c5dab68ecfb7/Desingularization/ResolutionOverPerfectFields.lean",
+      "pageCount": 0,
+      "format": "text",
+      "sha256": "7588d1741e6e93d0c56c3264f87fe596092d0798ac36cc6aaf4f4867937ccf85",
+      "note": "Source module for the perfect-field statement from the same mirror."
+    }
+  ],
+  "riemann": [
+    {
+      "title": "The extended Riemann hypothesis for Dedekind zeta functions",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf",
+      "pageCount": 145,
+      "format": "pdf",
+      "sha256": "95af7eae4661b66b4a4b2e21ca84f96dcb7558a5cde6b7ef7611898bea903ac1",
+      "aspect": 0.7727273
+    }
+  ],
+  "abc": [
+    {
+      "title": "The abc conjecture",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/paper.pdf",
+      "pageCount": 82,
+      "format": "pdf",
+      "sha256": "6397398788d164cf8f11348445afe31452e764741f75aa04069867f339f36dbf",
+      "aspect": 0.7727273
+    }
+  ],
+  "schanuel": [
+    {
+      "title": "Schanuel's conjecture",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/paper.pdf",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "4b5ca366769736b4180acd575dfda50019d01c17b34af0d052d5cb83a38d7da9",
+      "aspect": 0.7727273
+    }
+  ],
+  "tensors": [
+    {
+      "title": "Arithmetic tensor geometry",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf",
+      "pageCount": 104,
+      "format": "pdf",
+      "sha256": "532b755b3da3966c6bcca40d8fc0ecbace19c87170c0ee0eb41456185f763a68",
+      "aspect": 0.7727273
+    }
+  ],
+  "vaught_disproof": [
+    {
+      "title": "Vaught's conjecture is false",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/MatthewHT/Vaughts-conjecture/7caf260bfc27d6bbb0c4fdc7f3f4072913dc6357/Vaught.pdf",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "3055981593c6b31942b383feeffa63054736b52c38e97757fb80f6d6454570a5",
+      "aspect": 0.7727273,
+      "note": "Author’s copy of the text catalogued as Hexagon 2612.01919v1, without the Hexagon cover stamp."
+    }
+  ]
+}
