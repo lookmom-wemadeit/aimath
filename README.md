@@ -6,7 +6,7 @@
 
 <p><samp><samp>65 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Open a drawing to play its score, or read the research summary and follow the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
 
-<details>
+<details open>
 <summary><samp><samp>2021–2025 · 01–08</samp></samp></summary>
 
 
@@ -45,7 +45,7 @@
 </details>
 
 
-<details>
+<details open>
 <summary><samp><samp>Early 2026 · 09–15</samp></samp></summary>
 
 
@@ -80,7 +80,7 @@
 </details>
 
 
-<details>
+<details open>
 <summary><samp><samp>Jul 2026 · 16–19</samp></samp></summary>
 
 

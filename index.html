@@ -8926,7 +8926,8 @@ function compileSuite(plates) {
   const xOfN = (n) => -L_ROD + 2 * L_ROD * n / S.nR;
   const arc = (t, keys) => { let s = 0; for (const [h, w, d] of keys) s += d * rush(t, h, w); return s; };
   const C0 = 24;
-  const film = makeFilm(S, 13, 3.6, 9, ['I · COUNT', 'II · ACCUMULATE', 'III · LIMIT'], ['cut'],
+  const COUNT_END = 3.6;
+  const film = makeFilm(S, 13, COUNT_END, 9, ['I · COUNT', 'II · ACCUMULATE', 'III · LIMIT'], ['cut'],
     -22, 2, .14, 3.8, [[.4, 2.4], [3.6, 2.8], [6.3, 2.2], [9, 2.8], [11.5, 2.8]], t => {
       const u = rush(t, 6.3, 2.7) - rush(t, 12.1, .9);
       S.cut = Math.exp(Math.log(C0) + (Math.log(N) - Math.log(C0)) * u);
@@ -8965,23 +8966,49 @@ function compileSuite(plates) {
     o.z = .34 * Math.sin(PI * v) * petal + .24 * r * Math.sin(2 * a);
     o.role = S.flowerRole;
   }
-  function flower(o, x, y, z, r, hero, blue, al) {
+  // COUNT-phase twist about the flower's own Z axis, from film time alone:
+  // Δ = −47 turns 12° over the whole phase; each smaller flower echoes
+  // 4–6° later, staggered, and is back at rest before ACCUMULATE.
+  const TWIST = new Float32Array(9);
+  function twist(hero, k) {
+    if (P.REDUCED_MOTION) return 0;
+    const t = film.time;
+    if (t >= COUNT_END) return 0;
+    const u = (t - (hero ? 0 : .45 + (k % 5) * .18)) / (hero ? COUNT_END : 2.2);
+    if (u <= 0 || u >= 1) return 0;
+    const s = Math.sin(PI * u);
+    return DEG * (hero ? 12 : 4 + k % 3) * s * s;
+  }
+  function flower(o, x, y, z, r, hero, blue, al, ang) {
     const pts = S.pts, col = blue ? C.sky : C.pink;
     const mesh = hero ? S.hero : S.flowers[blue ? 1 : 0], idx = hero ? S.heroIdx : S.flowerIdx;
     // Reuse resident unit cuts at each subgroup's own position and scale.
     const scale = o.scale, c = o.center, cy = c[1];
-    c[0] = -x / r; c[1] = (cy - y) / r; c[2] = -z / r; o.scale = scale * r;
+    let cs = 1, sn = 0, rot = null;
+    if (ang) {
+      // View × local Z turn; the centre is carried through the inverse turn.
+      cs = Math.cos(ang); sn = Math.sin(ang); rot = o.rotMat;
+      const R = rot, Q = TWIST;
+      Q[0] = cs * R[0] + sn * R[3]; Q[1] = cs * R[1] + sn * R[4]; Q[2] = cs * R[2] + sn * R[5];
+      Q[3] = cs * R[3] - sn * R[0]; Q[4] = cs * R[4] - sn * R[1]; Q[5] = cs * R[5] - sn * R[2];
+      Q[6] = R[6]; Q[7] = R[7]; Q[8] = R[8];
+      o.rotMat = Q;
+    }
+    const dy = y - cy;
+    c[0] = -(cs * x + sn * dy) / r; c[1] = (sn * x - cs * dy) / r; c[2] = -z / r; o.scale = scale * r;
     o.material = MATERIAL.petal; o.energy = al * (hero ? 1.12 : 1.04);
     o.section = -1.5 - .5 * Math.cos(PI * o.time * .5);
     G.drawSilkMesh(mesh, idx, idx.length, o);
     c[0] = c[2] = 0; c[1] = cy; o.scale = scale;
+    if (rot) o.rotMat = rot;
     pts.add(x, y, z, GOLD, 1.49 * al, hero ? 16 : 7 * S.density);
     pts.add(x, y, z, C.white, 2.5 * al, hero ? 37 : 15 * S.density);
     if (r < .09) return;
     const stride = hero ? 13 * 13 : 5 * 13, steps = hero ? 24 : 8;
     for (let j = 0; j < 5; j++) {
       const k = (j + .5) * steps * stride + stride - 13;
-      const tx = x + r * mesh[k], ty = y + r * mesh[k+1], tz = z + r * mesh[k+2];
+      const mx = mesh[k], my = mesh[k+1];
+      const tx = x + r * (cs * mx - sn * my), ty = y + r * (sn * mx + cs * my), tz = z + r * mesh[k+2];
       pts.add(tx, ty, tz, col, 1.46 * al, hero ? 10 : 4);
       S.lines.seg(x, y, z, tx, ty, tz, col, .68 * al);
     }
@@ -9005,7 +9032,7 @@ function compileSuite(plates) {
         const radius = hero ? .105 + .48 * shrink : (.18 + .075 * Math.cos(a)) * density;
         const fy = y + (hero ? .2 * shrink : .36 * Math.cos(a)), z = .23 + .21 * Math.sin(a);
         L.seg(x, y, 0, x, fy, z, C.floss, .84 * on * density);
-        flower(o, x, fy, z, radius, hero, ordinal % 2 === 0, on * (hero ? 1 : silk * compact));
+        flower(o, x, fy, z, radius, hero, ordinal % 2 === 0, on * (hero ? 1 : silk * compact), twist(hero, ordinal));
       }
     }
     const kx = xOfN(cut - .5), ky = meanY(cut);
