@@ -18,7 +18,7 @@ releases:
   - {"date":"2025-11-03","event":"Separate companion study, arXiv v1"}
 authors:
   - "Alexander Novikov"
-  - "Ngan Vu"
+  - "Ngân Vũ"
   - "Marvin Eisenberger"
   - "Emilien Dupont"
   - "Po-Sen Huang"

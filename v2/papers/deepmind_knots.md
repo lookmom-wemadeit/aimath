@@ -19,15 +19,15 @@ releases:
   - {"date":"2021-12-01","event":"Nature paper published (open access)"}
 authors:
   - "Alex Davies"
-  - "Petar Velickovic"
+  - "Petar Veličković"
   - "Lars Buesing"
   - "Sam Blackwell"
   - "Daniel Zheng"
-  - "Nenad Tomasev"
+  - "Nenad Tomašev"
   - "Richard Tanburn"
   - "Peter Battaglia"
   - "Charles Blundell"
-  - "Andras Juhasz"
+  - "András Juhász"
   - "Marc Lackenby"
   - "Geordie Williamson"
   - "Demis Hassabis"

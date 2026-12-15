@@ -2,6 +2,7 @@
   "ramanujan_machine": [
     {
       "title": "The Ramanujan Machine: Automatically Generated Conjectures on Fundamental Constants",
+      "credit": "Gal Raayoni · Shahar Gottlieb · George Pisha · Yoav Harris · Yahel Manor · Uri Mendlovic · Doron Haviv · Yaron Hadad · Ido Kaminer",
       "kind": "Author preprint · arXiv 1907.00205v4",
       "url": "https://arxiv.org/pdf/1907.00205v4",
       "pageCount": 28,
@@ -14,6 +15,7 @@
   "deepmind_knots": [
     {
       "title": "Advancing mathematics by guiding human intuition with AI",
+      "credit": "Alex Davies · Petar Veličković · Lars Buesing · Sam Blackwell · Daniel Zheng · Nenad Tomašev · Richard Tanburn · Peter Battaglia · Charles Blundell · András Juhász · Marc Lackenby · Geordie Williamson · Demis Hassabis · Pushmeet Kohli",
       "kind": "Paper",
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8636249.1/PMC8636249.1.pdf",
       "pageCount": 10,
@@ -25,6 +27,7 @@
     },
     {
       "title": "The signature and cusp geometry of hyperbolic knots",
+      "credit": "Alex Davies · András Juhász · Marc Lackenby · Nenad Tomašev",
       "kind": "Preprint · arXiv 2111.15323v3",
       "url": "https://arxiv.org/pdf/2111.15323v3",
       "pageCount": 28,
@@ -35,6 +38,7 @@
     },
     {
       "title": "Towards combinatorial invariance for Kazhdan-Lusztig polynomials",
+      "credit": "Charles Blundell · Lars Buesing · Alex Davies · Petar Veličković · Geordie Williamson",
       "kind": "Preprint · arXiv 2111.15161v1",
       "url": "https://arxiv.org/pdf/2111.15161v1",
       "pageCount": 47,
@@ -47,6 +51,7 @@
   "alphatensor": [
     {
       "title": "Discovering faster matrix multiplication algorithms with reinforcement learning",
+      "credit": "Alhussein Fawzi · Matej Balog · Aja Huang · Thomas Hubert · Bernardino Romera-Paredes · Mohammadamin Barekatain · Alexander Novikov · Francisco J. R. Ruiz · Julian Schrittwieser · Grzegorz Swirszcz · David Silver · Demis Hassabis · Pushmeet Kohli",
       "kind": "Paper",
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9534758.1/PMC9534758.1.pdf",
       "pageCount": 17,
@@ -60,6 +65,7 @@
   "funsearch": [
     {
       "title": "Mathematical discoveries from program search with large language models",
+      "credit": "Bernardino Romera-Paredes · Mohammadamin Barekatain · Alexander Novikov · Matej Balog · M. Pawan Kumar · Emilien Dupont · Francisco J. R. Ruiz · Jordan S. Ellenberg · Pengming Wang · Omar Fawzi · Pushmeet Kohli · Alhussein Fawzi",
       "kind": "Paper",
       "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10794145.1/PMC10794145.1.pdf",
       "pageCount": 14,
@@ -73,6 +79,7 @@
   "meta_lyapunov": [
     {
       "title": "Global Lyapunov functions: a long-standing open problem in mathematics, with symbolic transformers",
+      "credit": "Alberto Alfarano · François Charton · Amaury Hayat",
       "kind": "Preprint · arXiv 2410.08304v1",
       "url": "https://arxiv.org/pdf/2410.08304v1",
       "pageCount": 21,
@@ -84,6 +91,7 @@
   "alphaevolve": [
     {
       "title": "AlphaEvolve: A coding agent for scientific and algorithmic discovery",
+      "credit": "Alexander Novikov · Ngân Vũ · Marvin Eisenberger · Emilien Dupont · Po-Sen Huang · Adam Zsolt Wagner · Sergey Shirobokov · Borislav Kozlovskii · Francisco J. R. Ruiz · Abbas Mehrabian · M. Pawan Kumar · Abigail See · Swarat Chaudhuri · George Holland · Alex Davies · Sebastian Nowozin · Pushmeet Kohli · Matej Balog",
       "kind": "Report · arXiv 2506.13131v1",
       "url": "https://arxiv.org/pdf/2506.13131v1",
       "pageCount": 44,
@@ -95,6 +103,7 @@
   "gauss_pnt": [
     {
       "title": "Strong PNT",
+      "credit": "Math Inc.",
       "kind": "Proof blueprint",
       "url": "https://math-inc.github.io/strongpnt/blueprint.pdf",
       "pageCount": 84,
@@ -107,6 +116,7 @@
   "rl_kissing15": [
     {
       "title": "Finding Kissing Numbers with Game-theoretic Reinforcement Learning",
+      "credit": "Chengdong Ma · Théo Tao Zhaowei · Pengyu Li · Minghao Liu · Haojun Chen · Zihao Mao · Yuan Cheng · Yuan Qi · Yaodong Yang",
       "kind": "Preprint · arXiv 2511.13391v5",
       "url": "https://arxiv.org/pdf/2511.13391v5",
       "pageCount": 128,
@@ -118,6 +128,7 @@
   "gemini_erdos700": [
     {
       "title": "Semi-Autonomous Mathematics Discovery with Gemini: A Case Study on the Erdős Problems",
+      "credit": "Tony Feng · Trieu Trinh · Garrett Bingham · Jiwon Kang · Shengtong Zhang · Sang-hyun Kim · Kevin Barreto · Carl Schildkraut · Junehyuk Jung · Jaehyeon Seo · Carlo Pagano · Yuri Chervonyi · Dawsen Hwang · Kaiying Hou · Sergei Gukov · Cheng-Chiang Tsai · Hyunwoo Choi · Youngbeom Jin · Wei-Yuan Li · Hao-An Wu · Ruey-An Shiu · Yu-Sheng Shih · Quoc V. Le · Thang Luong",
       "kind": "Preprint · arXiv 2601.22401v3",
       "url": "https://arxiv.org/pdf/2601.22401v3",
       "pageCount": 42,
@@ -127,6 +138,7 @@
     },
     {
       "title": "Towards Autonomous Mathematics Research",
+      "credit": "Tony Feng · Trieu H. Trinh · Garrett Bingham · Dawsen Hwang · Yuri Chervonyi · Junehyuk Jung · Joonkyung Lee · Carlo Pagano · Sang-hyun Kim · Federico Pasqualotto · Sergei Gukov · Jonathan N. Lee · Junsu Kim · Kaiying Hou · Golnaz Ghiasi · Yi Tay · YaGuang Li · Chenkai Kuang · Yuan Liu · Hanzhao Lin · Evan Zheran Liu · Nigamaa Nayakanti · Xiaomeng Yang · Heng-Tze Cheng · Demis Hassabis · Koray Kavukcuoglu · Quoc V. Le · Thang Luong",
       "kind": "Preprint · arXiv 2602.10177v3",
       "url": "https://arxiv.org/pdf/2602.10177v3",
       "pageCount": 42,
@@ -139,6 +151,7 @@
   "gauss_viazovska": [
     {
       "title": "Progress in Formalizing Sphere Packing in Dimension 8",
+      "credit": "Sidharth Hariharan · Christopher Birkbeck · Seewoo Lee · Ho Kiu Gareth Ma · Bhavik Mehta · Auguste Poiroux · Maryna Viazovska",
       "kind": "Report · arXiv 2604.23468v3",
       "url": "https://arxiv.org/pdf/2604.23468v3",
       "pageCount": 9,
@@ -149,6 +162,7 @@
     },
     {
       "title": "Sphere packing in Lean · Math Inc. release",
+      "credit": "Math Inc. · Gauss autoformalization agent, building on the Sphere Packing in Lean project started by Maryna Viazovska and Sidharth Hariharan",
       "kind": "Project record",
       "url": "https://raw.githubusercontent.com/math-inc/Sphere-Packing-Lean/1e98fb493088948ca7bbf47d7faed49cc5b39fc4/README.md",
       "pageCount": 0,
@@ -158,6 +172,7 @@
     },
     {
       "title": "Sphere Packing in Lean",
+      "credit": "Christopher Birkbeck · Sidharth Hariharan · Seewoo Lee · Gareth Ma · Bhavik Mehta · Maryna Viazovska",
       "kind": "Proof blueprint",
       "url": "https://thefundamentaltheor3m.github.io/Sphere-Packing-Lean/blueprint.pdf",
       "pageCount": 64,
@@ -167,6 +182,7 @@
     },
     {
       "title": "The sphere packing problem in dimension 8",
+      "credit": "Maryna S. Viazovska",
       "kind": "Preprint · arXiv 1603.04246v2",
       "url": "https://arxiv.org/pdf/1603.04246v2",
       "pageCount": 24,
@@ -176,6 +192,7 @@
     },
     {
       "title": "The sphere packing problem in dimension 24",
+      "credit": "Henry Cohn · Abhinav Kumar · Stephen D. Miller · Danylo Radchenko · Maryna Viazovska",
       "kind": "Preprint · arXiv 1603.06518v4",
       "url": "https://arxiv.org/pdf/1603.06518v4",
       "pageCount": 17,
@@ -187,6 +204,7 @@
   "cycles": [
     {
       "title": "Claude's Cycles",
+      "credit": "Don Knuth",
       "kind": "Research note",
       "url": "https://cs.stanford.edu/~knuth/papers/claude-cycles.pdf",
       "pageCount": 6,
@@ -199,6 +217,7 @@
   "alphaevolve_ramsey": [
     {
       "title": "Reinforced Generation of Combinatorial Structures: Ramsey Numbers",
+      "credit": "Ansh Nagda · Prabhakar Raghavan · Abhradeep Thakurta",
       "kind": "Preprint · arXiv 2603.09172v5",
       "url": "https://arxiv.org/pdf/2603.09172v5",
       "pageCount": 22,
@@ -210,6 +229,7 @@
   "openai_unit_distance": [
     {
       "title": "Planar Point Sets with Many Unit Distances",
+      "credit": "OpenAI",
       "kind": "Proof",
       "url": "https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-proof.pdf",
       "pageCount": 18,
@@ -219,6 +239,7 @@
     },
     {
       "title": "Remarks on the disproof of the unit distance conjecture",
+      "credit": "Noga Alon · Thomas F. Bloom · W. T. Gowers · Daniel Litt · Will Sawin · Arul Shankar · Jacob Tsimerman · Victor Wang · Melanie Matchett Wood",
       "kind": "Preprint · arXiv 2605.20695v1",
       "url": "https://arxiv.org/pdf/2605.20695v1",
       "pageCount": 19,
@@ -231,6 +252,7 @@
   "deepmind_erdos_oeis": [
     {
       "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+      "credit": "George Tsoukalas · Anton Kovsharov · Sergey Shirobokov · Anja Surina · Moritz Firsching · Gergely Bérczi · Francisco J. R. Ruiz · Arun Suggala · Adam Zsolt Wagner · Eric Wieser · Lei Yu · Aja Huang · Miklós Z. Horváth · Andrew Ferraiuolo · Henryk Michalewski · Edward Lockhart · Codrut Grosu · Thomas Hubert · Matej Balog · Pushmeet Kohli · Swarat Chaudhuri",
       "kind": "Preprint · arXiv 2605.22763v2",
       "url": "https://arxiv.org/pdf/2605.22763v2",
       "pageCount": 60,
@@ -240,6 +262,7 @@
     },
     {
       "title": "OEIS Open: How many conjectures can language models turn into theorems?",
+      "credit": "Tom Adamczewski",
       "kind": "Preprint · arXiv 2608.11941v2",
       "url": "https://arxiv.org/pdf/2608.11941v2",
       "pageCount": 27,
@@ -252,6 +275,7 @@
   "borsuk_63": [
     {
       "title": "A 63-dimensional counterexample to Borsuk's conjecture",
+      "credit": "Max Grinsztajn",
       "kind": "Proof",
       "url": "https://raw.githubusercontent.com/maaxgrin/borsuk-63-counterexample/cdcdbeac2e692b8641218c70ce9f414522e125e5/borsuk_63_counterexample.pdf",
       "pageCount": 6,
@@ -263,6 +287,7 @@
   "cycle_double_cover": [
     {
       "title": "A Proof of the Cycle Double Cover Conjecture",
+      "credit": "OpenAI",
       "kind": "Proof",
       "url": "https://cdn.openai.com/pdf/04d1d1e4-bc75-476a-97cf-49055cd98d31/cdc_proof.pdf",
       "pageCount": 3,
@@ -272,6 +297,7 @@
     },
     {
       "title": "A proof of the cycle double cover conjecture by OpenAI: An exposition",
+      "credit": "Sang-il Oum",
       "kind": "Preprint · arXiv 2607.16356v3",
       "url": "https://arxiv.org/pdf/2607.16356v3",
       "pageCount": 10,
@@ -284,6 +310,7 @@
   "jacobian": [
     {
       "title": "Formal Verification of an Explicit Counterexample to the Jacobian Conjecture",
+      "credit": "Arthur Freitas Ramos · David Barros Hulak · Ruy J. G. B. de Queiroz",
       "kind": "Formal proof",
       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
       "pageCount": 19,
@@ -298,6 +325,7 @@
   "dinitz_garg_goemans": [
     {
       "title": "A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture",
+      "credit": "Arthur Freitas Ramos · David Barros Hulak · Ruy J. G. B. de Queiroz",
       "kind": "Formal proof",
       "url": "https://isa-afp.org/browser_info/current/AFP/Dinitz_Garg_Goemans_Counterexample/document.pdf",
       "pageCount": 14,
@@ -312,6 +340,7 @@
   "crouzeix": [
     {
       "title": "The numerical range is a 2-spectral set",
+      "credit": "Shanmu Jin",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/jinshanmu/CrouzeixConjecture/f9d5c8d39bece41ceedf6346ef50ad1fb393260e/AnnMath/the_numerical_range_is_a_2_spectral_set.pdf",
       "pageCount": 19,
@@ -322,6 +351,7 @@
     },
     {
       "title": "A solution to Crouzeix's conjecture",
+      "credit": "Emiel Lorist · Felix L. Schwenninger",
       "kind": "Preprint · arXiv 2608.03841v2",
       "url": "https://arxiv.org/pdf/2608.03841v2",
       "pageCount": 7,
@@ -334,6 +364,7 @@
   "non_sofic": [
     {
       "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "credit": "OpenAI",
       "kind": "Report",
       "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
       "pageCount": 253,
@@ -347,6 +378,7 @@
   "ehrhart_volume": [
     {
       "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "credit": "OpenAI",
       "kind": "Report",
       "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
       "pageCount": 253,
@@ -358,6 +390,7 @@
     },
     {
       "title": "The equality case of Ehrhart's volume conjecture",
+      "credit": "Jihao Liu",
       "kind": "Preprint · arXiv 2608.01040v2",
       "url": "https://arxiv.org/pdf/2608.01040v2",
       "pageCount": 30,
@@ -370,6 +403,7 @@
   "gap_cvp": [
     {
       "title": "Ten Advances in Mathematics and Theoretical Computer Science",
+      "credit": "OpenAI",
       "kind": "Report",
       "url": "https://cdn.openai.com/pdf/ten-proofs-oai.pdf",
       "pageCount": 253,
@@ -383,6 +417,7 @@
   "sendov": [
     {
       "title": "A Computer-Assisted Proof of Sendov's Conjecture",
+      "credit": "Lech Mazur",
       "kind": "Manuscript",
       "url": "https://www.proofatlas.ai/papers/sendov-conjecture/SENDOV_CONJECTURE_PROOF_AUGUST_5_2026.pdf",
       "pageCount": 19,
@@ -393,6 +428,7 @@
     },
     {
       "title": "Sendov’s conjecture · complete first-party Lean source",
+      "credit": "ProofAtlas · copyright Advameg, Inc.",
       "kind": "Formal proof",
       "url": "https://www.proofatlas.ai/sources/sendov-conjecture/",
       "src": "reader/sendov.lean.txt",
@@ -404,6 +440,7 @@
     },
     {
       "title": "Sendov’s conjecture in Lean",
+      "credit": "Terence Tao · written with Claude Opus 5",
       "kind": "Independent formalization",
       "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/README.md",
       "pageCount": 0,
@@ -413,6 +450,7 @@
     },
     {
       "title": "The large-degree argument",
+      "credit": "GPT (version not stated) · provided to Terence Tao’s project",
       "kind": "Technical companion",
       "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/docs/proof-large-degree.md",
       "pageCount": 0,
@@ -421,6 +459,7 @@
     },
     {
       "title": "The finite-range check",
+      "credit": "Terence Tao · written with Claude Opus 5",
       "kind": "Technical companion",
       "url": "https://raw.githubusercontent.com/teorth/sendov/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/docs/finite-range.md",
       "pageCount": 0,
@@ -431,6 +470,7 @@
       "format": "figure",
       "pageCount": 0,
       "title": "Polar inequality · feasibility region",
+      "credit": "Generated by Gemini for Terence Tao’s exposition",
       "kind": "Figure from Terence Tao’s exposition",
       "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/polar-region.png",
       "note": "From the independent exposition, not a figure in Mazur’s paper."
@@ -439,6 +479,7 @@
       "format": "figure",
       "pageCount": 0,
       "title": "Origin inequality · feasibility region",
+      "credit": "From “A digestion of the proof of Sendov’s conjecture” by Terence Tao",
       "kind": "Figure from Terence Tao’s exposition",
       "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/origin-region.png",
       "note": "From the independent exposition, not a figure in Mazur’s paper."
@@ -447,6 +488,7 @@
       "format": "figure",
       "pageCount": 0,
       "title": "Finite-range calculation · n = 53",
+      "credit": "From “A digestion of the proof of Sendov’s conjecture” by Terence Tao",
       "kind": "Figure from Terence Tao’s exposition",
       "url": "https://terrytao.wordpress.com/wp-content/uploads/2026/08/screenshot-2026-08-11-215406.png",
       "note": "From the independent exposition, not a figure in Mazur’s paper."
@@ -455,6 +497,7 @@
   "zeta_6725": [
     {
       "title": "More than two thirds of the zeros of the Riemann zeta function are simple and on the critical line",
+      "credit": "Claude (Anthropic) · problem posed and investigation guided by Jarred Sumner",
       "kind": "Paper",
       "url": "https://assets.claude.com/95c246936988e43127bc6b2ceb7077c1dad2d68e.pdf",
       "pageCount": 17,
@@ -464,6 +507,7 @@
     },
     {
       "title": "More than two thirds of the zeta zeros are simple and on the critical line",
+      "credit": "Levent Alpöge · Ralph Furman",
       "kind": "Preprint · arXiv 2608.13637v2",
       "url": "https://arxiv.org/pdf/2608.13637v2",
       "pageCount": 21,
@@ -476,6 +520,7 @@
   "hadamard_12": [
     {
       "title": "Recent progress in the construction of Hadamard matrices",
+      "credit": "Ronan Egan · Ilias S. Kotsireas · Stephen London · Pádraig Ó Catháin",
       "kind": "Survey · arXiv 2610.27175v2",
       "url": "https://arxiv.org/pdf/2610.27175v2",
       "pageCount": 19,
@@ -488,6 +533,7 @@
   "elliptic_rank31": [
     {
       "title": "Curve 302 · rank at least 31",
+      "credit": "Submitted by Ava Howell to the ICARM Elliptic Curve Rank Leaderboard",
       "kind": "Record",
       "url": "https://elliptic-rank.icarm.cloud/curve/302",
       "pageCount": 0,
@@ -662,6 +708,7 @@
     },
     {
       "title": "Curve 273 · rank at least 30",
+      "credit": "Submitted by ranksunbounded to the ICARM Elliptic Curve Rank Leaderboard",
       "kind": "Record",
       "url": "https://elliptic-rank.icarm.cloud/curve/273",
       "pageCount": 0,
@@ -828,6 +875,7 @@
   "sphere6_complex": [
     {
       "title": "A compact complex threefold fibred by tori over the projective line, and the six-sphere",
+      "credit": "Claude (Anthropic) · directed by Levent Alpöge",
       "kind": "Preprint",
       "url": "https://alpo.ge/s6.pdf",
       "pageCount": 108,
@@ -838,6 +886,7 @@
     },
     {
       "title": "Complex structures on S^6",
+      "credit": "Philip Engel",
       "kind": "Preprint · arXiv 2609.38442v1",
       "url": "https://arxiv.org/pdf/2609.38442v1",
       "pageCount": 25,
@@ -850,6 +899,7 @@
   "erdos_rankin4": [
     {
       "title": "A Tilted Residue-Class Construction for Long Prime-Free Intervals",
+      "credit": "GPT 5.6 Sol, prompted by Alexander Wang",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/DottedCalculator/ai-math/0d80ce3de4bac2987e827bc88222aad48bf67386/Erdos_4_GPT_5.6_Sol.pdf",
       "pageCount": 48,
@@ -861,6 +911,7 @@
   "dying_percolation": [
     {
       "title": "θ(p_c) = 0 for Bernoulli bond percolation on Z^d in all dimensions d ≥ 2: a guide to the Lean formalization",
+      "credit": "Justin Leder · guide and Lean code drafted by Claude under his direction",
       "kind": "Report",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/795efb86f191735c5481675763537cfb4ff37e55/percolation/summary.pdf",
       "pageCount": 15,
@@ -871,6 +922,7 @@
     },
     {
       "title": "Percolation · formalization guide",
+      "credit": "Justin Leder · Lean code written by Claude under his direction",
       "kind": "Project record",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/795efb86f191735c5481675763537cfb4ff37e55/percolation/README.md",
       "pageCount": 0,
@@ -881,6 +933,7 @@
   "openai_prime_gaps": [
     {
       "title": "Improved short gaps between primes",
+      "credit": "OpenAI · proof by GPT-6 Astra",
       "kind": "Paper",
       "url": "https://cdn.openai.com/pdf/51126fac-1b68-4128-9666-c908bcc16033/short_gaps.pdf",
       "pageCount": 39,
@@ -890,6 +943,7 @@
     },
     {
       "title": "Numerical certificate for prime gaps at most 186",
+      "credit": "OpenAI",
       "kind": "Report",
       "url": "https://raw.githubusercontent.com/openai/PrimeGaps186/61340d0b74163003b32756bb16e91d9209a5e330/short_gaps_numerics.pdf",
       "pageCount": 23,
@@ -902,6 +956,7 @@
   "flt_lean4": [
     {
       "title": "The route of the proof",
+      "credit": "Anthropic (project proof guide)",
       "kind": "Proof guide",
       "url": "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/6e837e75355538c7f80bab5b956861e86c4eacc2/PROOF-PATH.md",
       "pageCount": 0,
@@ -911,6 +966,7 @@
     },
     {
       "title": "Fermat’s Last Theorem in Lean 4 · project record",
+      "credit": "Anthropic (project record)",
       "kind": "Project record",
       "url": "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/6e837e75355538c7f80bab5b956861e86c4eacc2/README.md",
       "pageCount": 0,
@@ -919,6 +975,7 @@
     },
     {
       "title": "Formalizing Fermat's Last Theorem in Lean",
+      "credit": "Anthropic",
       "kind": "Selected excerpts",
       "url": "https://assets.claude.com/9e431dff043da6538d99d6c2d231b670aa3da263.pdf",
       "pageCount": 17,
@@ -929,6 +986,7 @@
     },
     {
       "title": "Time progression of FLT formalization.",
+      "credit": "Anthropic (announcement figure)",
       "url": "https://assets.claude.com/6d5e1a90507ea4171510b907134139bf716b7d15.mp4",
       "format": "figure",
       "kind": "Figure from the lab’s announcement",
@@ -936,6 +994,7 @@
     },
     {
       "title": "DAG showing Claude formalizing sub-theorems on the way to FLT",
+      "credit": "Anthropic (announcement figure)",
       "url": "https://assets.claude.com/bd5445ef1c64fbdd1b07b15db94e89e501bc1075.png",
       "format": "figure",
       "kind": "Figure from the lab’s announcement",
@@ -945,6 +1004,7 @@
   "kothe_disproof": [
     {
       "title": "A counterexample to Köthe's conjecture and a question of Rowen",
+      "credit": "Tom Adamczewski · Bernhard Böhmler · René Marczinzik",
       "kind": "Preprint · arXiv 2609.07996v1",
       "url": "https://arxiv.org/pdf/2609.07996v1",
       "pageCount": 21,
@@ -956,6 +1016,7 @@
   "phi_mixing_clt": [
     {
       "title": "Escaping variance in a stationary φ-mixing sequence",
+      "credit": "GPT-6 Astra (machine-written proof) · run directed by Tom Adamczewski",
       "kind": "Proof",
       "url": "https://raw.githubusercontent.com/tadamcz/phi-mixing-clt/a76c36c478e6e45cd97b32e1a535d6b588088b97/natural-language-argument.md",
       "pageCount": 0,
@@ -966,6 +1027,7 @@
   "n_conjecture4": [
     {
       "title": "The degree-nine construction",
+      "credit": "GPT-6 Astra (machine-written proof) · run directed by Tom Adamczewski",
       "kind": "Proof",
       "url": "https://raw.githubusercontent.com/tadamcz/n-conjecture-strong/1995779c1885912ad77a1141c877556736ab60ef/PROOF.md",
       "pageCount": 0,
@@ -974,6 +1036,7 @@
     },
     {
       "title": "Improved lower bounds for strong n-conjectures",
+      "credit": "Rupert Hölzl · Sören Kleine · Frank Stephan",
       "kind": "Preprint · arXiv 2409.13439v2",
       "url": "https://arxiv.org/pdf/2409.13439v2",
       "pageCount": 18,
@@ -986,6 +1049,7 @@
   "eternal_domination": [
     {
       "title": "A Counterexample to an Eternal Domination Conjecture",
+      "credit": "Tom Adamczewski · William F. Klostermeyer",
       "kind": "Preprint · arXiv 2609.11500v1",
       "url": "https://arxiv.org/pdf/2609.11500v1",
       "pageCount": 5,
@@ -997,6 +1061,7 @@
   "dittert": [
     {
       "title": "Proof of Dittert's conjecture",
+      "credit": "GPT-6 Astra (machine-written proof) · run directed by Tom Adamczewski",
       "kind": "Proof",
       "url": "https://raw.githubusercontent.com/tadamcz/dittert/24f99443fb899c486fe3eca36c4bf2c55a93569a/natural-language-argument.md",
       "pageCount": 0,
@@ -1007,6 +1072,7 @@
   "subquad_3sum_apsp": [
     {
       "title": "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
+      "credit": "Josh Alman · Virginia Vassilevska Williams",
       "kind": "Preprint · arXiv 2610.06783v1",
       "url": "https://arxiv.org/pdf/2610.06783v1",
       "pageCount": 76,
@@ -1018,6 +1084,7 @@
   "openai_matmul_oct": [
     {
       "title": "An Upper Bound of 9/4 for the Matrix Multiplication Exponent",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/paper.pdf",
       "pageCount": 13,
@@ -1027,6 +1094,7 @@
     },
     {
       "title": "Exposition of OpenAI’s Matrix Multiplication in Exponent 9/4 (and an explicit algorithm)",
+      "credit": "Amir Shpilka",
       "kind": "Exposition",
       "url": "https://eccc.weizmann.ac.il/report/2026/281/download",
       "pageCount": 53,
@@ -1039,6 +1107,7 @@
   "kakeya": [
     {
       "title": "Local smoothing for the Euclidean wave equation",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf",
       "pageCount": 59,
@@ -1051,6 +1120,7 @@
   "local_smoothing": [
     {
       "title": "Local smoothing for the Euclidean wave equation",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf",
       "pageCount": 59,
@@ -1062,6 +1132,7 @@
   "eth_disproof": [
     {
       "title": "The Exponential Time Hypothesis Is False",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf",
       "pageCount": 67,
@@ -1071,6 +1142,7 @@
     },
     {
       "title": "A 2^{o(n)} Time Algorithm for 3-SAT",
+      "credit": "Claude (Anthropic)",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth/paper.pdf",
       "pageCount": 49,
@@ -1083,6 +1155,7 @@
   "yang_mills": [
     {
       "title": "Validation of the OpenAI Yang–Mills construction",
+      "credit": "Yang–Mills group · prepared by Michael R. Douglas, Arthur Jaffe, Ron Nissim and Fred Rajasekaran",
       "kind": "Independent assessment",
       "url": "https://raw.githubusercontent.com/yang-mills-group/YM/319ecd5274241200b27bb5b143a59133fd670ea6/docs/assessment-1.pdf",
       "pageCount": 35,
@@ -1093,6 +1166,7 @@
     },
     {
       "title": "3rd Statement by the Shepherding Committee on Quantum Yang–Mills Theory",
+      "credit": "Shepherding Committee on Quantum Yang–Mills Theory · Michael R. Douglas · David J. Gross (Chair) · Arthur Jaffe · Igor R. Klebanov · Nikita Nekrasov",
       "kind": "Committee statement",
       "url": "https://www.kitp.ucsb.edu/sites/default/files/3rd-Statement-About-Quantum-YangMills-Theory_Nov-9.pdf",
       "pageCount": 1,
@@ -1102,6 +1176,7 @@
     },
     {
       "title": "Wilson Yang–Mills construction · submission record",
+      "credit": "OpenAI (Lean submission) · Yang–Mills group (preserved record)",
       "kind": "Project record",
       "url": "https://raw.githubusercontent.com/yang-mills-group/OpenAI-YM-20261028/3456e5e75cf8d4cd558955a5c7638fba2d68f464/README.md",
       "pageCount": 0,
@@ -1113,6 +1188,7 @@
   "aaronson_ambainis": [
     {
       "title": "A proof of the Aaronson–Ambainis conjecture",
+      "credit": "David Turturean",
       "kind": "Preprint · arXiv 2611.09773v1",
       "url": "https://arxiv.org/pdf/2611.09773v1",
       "pageCount": 60,
@@ -1122,6 +1198,7 @@
     },
     {
       "title": "Proof of the Aaronson–Ambainis Conjecture: An Exposition",
+      "credit": "Guy Blanc · Jordan Docter · Carmen Strassle · Li-Yang Tan",
       "kind": "Exposition · arXiv 2611.11626v1",
       "url": "https://arxiv.org/pdf/2611.11626v1",
       "pageCount": 32,
@@ -1134,6 +1211,7 @@
   "navier_stokes": [
     {
       "title": "Finite-time blow-up for the Navier–Stokes equations",
+      "credit": "Levent Alpöge · Tristan Buckmaster",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/tristanbuckmaster/navier-stokes/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf",
       "pageCount": 79,
@@ -1145,6 +1223,7 @@
   "grh_anthropic": [
     {
       "title": "Note on the Riemann hypothesis and the Lean proof",
+      "credit": "Unsigned note posted by Levent Alpöge",
       "kind": "Announcement",
       "url": "https://alpo.ge/remark.pdf",
       "pageCount": 4,
@@ -1157,6 +1236,7 @@
   "vp_neq_vnp": [
     {
       "title": "VP ≠ VNP over every field",
+      "credit": "Claude (Anthropic)",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/vp-vnp/paper.pdf",
       "pageCount": 70,
@@ -1167,6 +1247,7 @@
     },
     {
       "title": "VP and VNP are different",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/VP-and-VNP-are-different-November-23-2026/paper.pdf",
       "pageCount": 30,
@@ -1179,6 +1260,7 @@
   "quantum_ip": [
     {
       "title": "Two messages suffice for quantum interactive proof systems",
+      "credit": "Yupan Liu",
       "kind": "Preprint · arXiv 2611.31236v2",
       "url": "https://arxiv.org/pdf/2611.31236v2",
       "pageCount": 29,
@@ -1190,6 +1272,7 @@
   "strassen_euclidean": [
     {
       "title": "Euclidean geometry in the asymptotic spectrum of tensors",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf",
       "pageCount": 86,
@@ -1201,6 +1284,7 @@
   "omega_nine_fourths": [
     {
       "title": "The matrix multiplication exponent is nine fourths",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf",
       "pageCount": 111,
@@ -1212,6 +1296,7 @@
   "polygon_vc6": [
     {
       "title": "The VC-Dimension of Visibility in Simple Polygons Is Six",
+      "credit": "Dror Aiger · Sariel Har-Peled",
       "kind": "Preprint · arXiv 2611.31760v1",
       "url": "https://arxiv.org/pdf/2611.31760v1",
       "pageCount": 28,
@@ -1223,6 +1308,7 @@
   "strongly_poly_lp": [
     {
       "title": "Strongly polynomial linear programming",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf",
       "pageCount": 58,
@@ -1234,6 +1320,7 @@
   "poly_hirsch_disproof": [
     {
       "title": "Superpolynomial graph diameter of simple polytopes",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf",
       "pageCount": 57,
@@ -1245,6 +1332,7 @@
   "hadwiger_cover_3d": [
     {
       "title": "Hadwiger's Covering Conjecture in Three Dimensions",
+      "credit": "Dror Aiger · Sariel Har-Peled · Goran Žužić",
       "kind": "Preprint · arXiv 2611.32334v3",
       "url": "https://arxiv.org/pdf/2611.32334v3",
       "pageCount": 20,
@@ -1256,6 +1344,7 @@
   "google_factoring": [
     {
       "title": "Unconditional Integer Factorization in Time L_N[1/3, O(1)]",
+      "credit": "Cogentic agentic framework on Gemini 4 (Google) · harness built by Yang Cai · Vineet Gupta · Yanchen Jiang · Christopher Liaw · Aranyak Mehta · Grigoris Velegkas · Di Wang",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/google-research/google-research/4f8b1d34ffe4f6440b4ed5a14af16b22699e8546/cogentic_research_papers/integer_factorization/paper.pdf",
       "pageCount": 54,
@@ -1267,6 +1356,7 @@
   "quantum_lattices": [
     {
       "title": "Galactic quasi-polynomial quantum algorithms for integral and module lattices",
+      "credit": "Anthropic",
       "kind": "Paper 1 of 4",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf",
       "pageCount": 283,
@@ -1276,6 +1366,7 @@
     },
     {
       "title": "Approximate search SVP reduces to SIS and SIVP and, quantumly, to LWE and GapSVP",
+      "credit": "Anthropic",
       "kind": "Paper 2 of 4",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/02-search-svp-to-sis-and-lwe.pdf",
       "pageCount": 114,
@@ -1285,6 +1376,7 @@
     },
     {
       "title": "A converse of the dual attack, and a quantum equivalence of SIVP and LWE at small noise rates",
+      "credit": "Anthropic",
       "kind": "Paper 3 of 4",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/03-converse-of-the-dual-attack.pdf",
       "pageCount": 95,
@@ -1294,6 +1386,7 @@
     },
     {
       "title": "Public-key encryption from GapSVP within Õ(n), classically: an adaptive reduction to decision LWE in dimension kn with exponential modulus",
+      "credit": "Anthropic",
       "kind": "Paper 4 of 4",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/lattices/papers/04-pke-from-gapsvp-classical.pdf",
       "pageCount": 49,
@@ -1305,6 +1398,7 @@
   "isp": [
     {
       "title": "A counterexample to the invariant subspace problem on ℓ²",
+      "credit": "Claude (Anthropic)",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/anthropics/formal-math/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/paper.pdf",
       "pageCount": 5,
@@ -1316,6 +1410,7 @@
   "cohenlenstra": [
     {
       "title": "The average 5-torsion in class groups of imaginary quadratic fields",
+      "credit": "Carlo Pagano",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/google-deepmind/superhuman/40c1a885f5c9a8fee7fd857fce1d661ceb8210d9/cohen_lenstra/average_5_torsion.pdf",
       "pageCount": 191,
@@ -1327,6 +1422,7 @@
   "cohenlenstra3": [
     {
       "title": "The second moment of the 3-torsion in class groups of quadratic fields is bounded",
+      "credit": "Carlo Pagano",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/google-deepmind/superhuman/40c1a885f5c9a8fee7fd857fce1d661ceb8210d9/cohen_lenstra/second_moment_3_torsion.pdf",
       "pageCount": 70,
@@ -1338,6 +1434,7 @@
   "exotic4": [
     {
       "title": "Exotic four-spheres detected by Khovanov homology",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf",
       "pageCount": 177,
@@ -1348,6 +1445,7 @@
     },
     {
       "title": "Polynomial monopole degrees and infinitely many exotic four-spheres",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf",
       "pageCount": 57,
@@ -1358,6 +1456,7 @@
     },
     {
       "title": "The exact Yamabe invariant of an exotic four-sphere",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/paper.pdf",
       "pageCount": 61,
@@ -1368,6 +1467,7 @@
     },
     {
       "title": "An exotic four-sphere from monopole equations",
+      "credit": "Produced with Claude (Anthropic) · Lean code by Levent Alpöge (Anthropic) · posted by Ciprian Manolescu for a group of topologists",
       "kind": "Overview",
       "url": "https://raw.githubusercontent.com/manolesc/ExoticFourSphere/5845c7a2c1838138f1b73a862cb7225736977f77/outline.pdf",
       "pageCount": 35,
@@ -1378,6 +1478,7 @@
     },
     {
       "title": "An exotic 4-sphere",
+      "credit": "Produced with Claude (Anthropic) · Lean code by Levent Alpöge (Anthropic) · posted by Ciprian Manolescu for a group of topologists",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/manolesc/ExoticFourSphere/5845c7a2c1838138f1b73a862cb7225736977f77/exotic4sphere.pdf",
       "pageCount": 259,
@@ -1390,6 +1491,7 @@
   "resolution_singularities": [
     {
       "title": "Resolution over perfect fields · proof and full Lean project",
+      "credit": "Anonymous author · Lean 4 project shared by Bhargav Bhatt and János Kollár",
       "kind": "Formal source",
       "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/SemistableReduction/LocalRefinement/ResolutionOverPerfectFields.lean",
       "format": "text",
@@ -1405,6 +1507,7 @@
     },
     {
       "title": "Desingularization · definitions and statements",
+      "credit": "Anonymous author · Lean 4 project shared by Bhargav Bhatt and János Kollár",
       "kind": "Lean source",
       "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/Statements.lean",
       "pageCount": 0,
@@ -1413,6 +1516,7 @@
     },
     {
       "title": "Resolution over perfect fields · statement",
+      "credit": "Anonymous author · Lean 4 project shared by Bhargav Bhatt and János Kollár",
       "kind": "Lean source",
       "url": "https://raw.githubusercontent.com/CBirkbeck/resolutionOfSingularities/32627f6d12354ea639356e1ab151e8c55f4b5273/Desingularization/ResolutionOverPerfectFields.lean",
       "pageCount": 0,
@@ -1421,6 +1525,7 @@
     },
     {
       "title": "An overview of the Resolution Lean project: statements and structure of the proofs",
+      "credit": "Machine-generated exposition by an unnamed LLM from the anonymous Lean code · posted by Bhargav Bhatt and János Kollár",
       "kind": "Machine-generated overview",
       "url": "https://www.math.ias.edu/~bhatt/resolutions/overview-2026-12-07.pdf",
       "pageCount": 106,
@@ -1433,6 +1538,7 @@
   "riemann": [
     {
       "title": "The extended Riemann hypothesis for Dedekind zeta functions",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf",
       "pageCount": 145,
@@ -1444,6 +1550,7 @@
   "abc": [
     {
       "title": "The abc conjecture",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/paper.pdf",
       "pageCount": 82,
@@ -1455,6 +1562,7 @@
   "schanuel": [
     {
       "title": "Schanuel's conjecture",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/paper.pdf",
       "pageCount": 21,
@@ -1466,6 +1574,7 @@
   "tensors": [
     {
       "title": "Arithmetic tensor geometry",
+      "credit": "OpenAI",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/openai/math/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf",
       "pageCount": 104,
@@ -1477,6 +1586,7 @@
   "vaught_disproof": [
     {
       "title": "Vaught's conjecture is false",
+      "credit": "ChatGPT output produced by Gabe Conant, James Freitag, Matthew Harrison-Trainor and Caroline Terry",
       "kind": "Preprint",
       "url": "https://raw.githubusercontent.com/MatthewHT/Vaughts-conjecture/7caf260bfc27d6bbb0c4fdc7f3f4072913dc6357/Vaught.pdf",
       "pageCount": 17,

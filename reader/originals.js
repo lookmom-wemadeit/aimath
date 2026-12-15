@@ -299,11 +299,16 @@ class PdfView {
 
 /* ───────────── one document ───────────── */
 
-function mountDocument(host, doc, plateSignal) {
+function mountDocument(host, doc, plateSignal, index) {
   const section = el('section', 'orig-doc');
   const head = el('header', 'orig-head');
   const title = el('h3', 'orig-title');
   title.append(externalLink(doc.url, doc.title));
+  const credit = el('p', 'orig-credit', doc.credit);
+  title.id = `orig-title-${index}`;
+  credit.id = `orig-credit-${index}`;
+  section.setAttribute('aria-labelledby', title.id);
+  section.setAttribute('aria-describedby', credit.id);
   const meta = el('p', 'orig-meta');
   const parts = [doc.kind];
   if (doc.pageCount > 0) parts.push(`${doc.pageCount} ${doc.pageCount === 1 ? 'page' : 'pages'}`);
@@ -311,7 +316,7 @@ function mountDocument(host, doc, plateSignal) {
   const status = el('span', 'orig-status');
   status.setAttribute('role', 'status');
   meta.append(el('span', null, parts.filter(Boolean).join(' · ')), status);
-  head.append(title, meta);
+  head.append(title, credit, meta);
   if (doc.note) head.append(el('p', 'orig-note', doc.note));
   const body = el('div', 'orig-body');
   section.append(head, body);
@@ -488,7 +493,7 @@ export function showOriginals(host, documents, signal) {
   if (signal.aborted) return Promise.resolve();
   host.replaceChildren();
   host.classList.add('originals-host', 'originals');
-  const disposers = documents.map((d) => mountDocument(host, d, signal));
+  const disposers = documents.map((d, i) => mountDocument(host, d, signal, i));
   signal.addEventListener('abort', () => disposers.forEach((d) => d()), { once: true });
   return Promise.resolve();
 }

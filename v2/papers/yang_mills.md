@@ -22,7 +22,8 @@ releases:
   - {"date":"2026-11-09","event":"Third statement by the Shepherding Committee (KITP)"}
   - {"date":"2026-11-10","event":"Assessment 1 released in the group repository"}
 authors:
-  - "OpenAI"
+  - "Shepherding Committee on Quantum Yang–Mills Theory (statement)"
+  - "OpenAI (submission)"
 venue: "OpenAI announcement; KITP committee statement; GitHub repositories of the review group (yang-mills-group)"
 doi: null
 arxiv: null

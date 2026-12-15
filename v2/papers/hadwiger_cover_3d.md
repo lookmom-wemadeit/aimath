@@ -21,7 +21,7 @@ releases:
 authors:
   - "Dror Aiger"
   - "Sariel Har-Peled"
-  - "Goran Zuzic"
+  - "Goran Žužić"
 venue: "arXiv preprint (math.MG) with Lean 4 ancillary files"
 doi: null
 arxiv: "2611.32334"
@@ -55,7 +55,7 @@ One-line result: Every convex body in $\mathbb{R}^3$ can be covered by eight sma
 | Full text · primary link | https://arxiv.org/pdf/2611.32334 |
 | Further source 1 | https://arxiv.org/src/2611.32334v2/anc/README.txt |
 | Further source 2 | https://research.google/pubs/hadwigers-covering-conjecture-in-three-dimensions |
-| Authors (credited) | Dror Aiger, Sariel Har-Peled and Goran Zuzic |
+| Authors (credited) | Dror Aiger, Sariel Har-Peled and Goran Žužić |
 | Source guide | https://arxiv.org/pdf/2611.32334#page=3 (Thm 1.1 on p. 2; Fig. 1.1 and AI disclosure on p. 3); Lean ancillary files: https://arxiv.org/src/2611.32334v2/anc/README.txt (not inspected here) |
 | Figures | Fig. 1.1 (p. 3) the 2+6 illumination scheme; Fig. 2.1 (p. 5) illumination and covering; Fig. 2.2 (p. 6) a square pyramid and its central symmetral; Fig. 3.1 (p. 7) covering a short arc; Fig. 3.2 (p. 9) segment-free directions; Fig. 3.3 (p. 10) mean width in John's position; Fig. 3.4 (p. 12) polyhedral shadow-boundary average; Fig. 3.5 (p. 13) length transfer. Pages are from the v3 PDF (stamped 27 Nov 2026, title-page date 30 November 2026); figures are in the PDF only and none are reproduced here. Later pages were not read. |
 

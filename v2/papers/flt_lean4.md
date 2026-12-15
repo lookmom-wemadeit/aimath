@@ -17,7 +17,7 @@ ai_role: "An internal Anthropic research model, run in a multi-agent Claude Code
 releases:
   - {"date":"2026-09-04","event":"Anthropic announcement, source repository and excerpts PDF; Xena Project commentary"}
 authors:
-  - "Tianyi Peng (Anthropic; Columbia University)"
+  - "Tianyi Peng (project director, Anthropic and Columbia University)"
 venue: "Anthropic research page and repository (research artifact); Xena Project commentary by Kevin Buzzard"
 doi: null
 arxiv: null

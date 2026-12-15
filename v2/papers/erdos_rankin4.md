@@ -18,7 +18,7 @@ releases:
   - {"date":"2026-08-25","event":"The 48-page paper is dated"}
   - {"date":"2026-08-31","event":"Catalog date for the Erdős Problems proof-claims thread for problem 4; not verified here (page unreachable at check time)"}
 authors:
-  - "Alexander Wang"
+  - "GPT 5.6 Sol (prompted by Alexander Wang)"
 venue: "GitHub working paper; Erdős Problems forum; Lean repository; not journal-refereed"
 doi: null
 arxiv: null

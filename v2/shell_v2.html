@@ -220,27 +220,51 @@ a:hover{color:var(--active)}
   letter-spacing:.06em;
   white-space:nowrap;
 }
-/* One fixed 44px row: date and short lab code, then the source links */
+/* Equal side columns keep the study on axis with one or two source links. */
 .cap-l{
-  display:flex;
+  display:grid;
+  grid-template-columns:90px minmax(0,1fr) 90px;
   align-items:center;
-  justify-content:center;
-  gap:0 14px;
+  column-gap:8px;
   height:44px;
   margin-bottom:2px;
 }
+.plate-study{
+  min-width:0;
+  height:100%;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  text-align:center;
+  line-height:16px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.plate-study span{
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.plate-study .ps-c{color:var(--muted)}
+.plate-study:hover .ps-t,.plate-study:focus-visible .ps-t{color:var(--active)}
 .plate-meta{
   display:flex;
-  align-items:center;
-  gap:0 6px;
-  white-space:nowrap;
+  flex-direction:column;
+  align-items:flex-start;
+  line-height:16px;
   text-transform:uppercase;
   font-variant-numeric:tabular-nums;
   color:var(--muted);
 }
 .meta-lab{color:var(--ink)}
-.meta-sep{color:var(--edge)}
 .plate-papers{
+  justify-self:end;
   display:flex;
   align-items:center;
   margin:0;
@@ -681,6 +705,9 @@ a:hover{color:var(--active)}
   overflow-wrap:anywhere;
 }
 .paper-title-link:hover{color:var(--active)}
+.study-credits{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+.study-credits:empty,.paper-title-link[hidden]{display:none}
+.of-credit{color:var(--muted);overflow-wrap:anywhere}
 .notes-top-btn{
   min-height:44px;
   padding:0;
@@ -1436,7 +1463,8 @@ a:hover{color:var(--active)}
 }
 @media (max-width:480px){
   .reading-bar .theme-btn{padding-inline:8px;min-width:0}
-  #metaDate,#metaDateSep{display:none}
+  .cap-l{height:60px;column-gap:4px}
+  .plate-study .ps-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:32px}
 }
 @media (max-width:459px){
   .ix-word{display:none}
@@ -1487,7 +1515,8 @@ a:hover{color:var(--active)}
         </div>
       </div>
       <div class="cap-l" id="capL">
-        <div id="plateMeta" class="plate-meta"><span id="metaDate"></span><span id="metaDateSep" class="meta-sep">·</span><span id="metaLab" class="meta-lab"></span></div>
+        <div id="plateMeta" class="plate-meta"><span id="metaDate"></span><span id="metaLab" class="meta-lab"></span></div>
+        <button id="plateStudy" type="button" class="plate-study read-trigger" aria-expanded="false" aria-controls="notesSection"><span id="studyTitle" class="ps-t"></span><span id="studyCredit" class="ps-c"></span></button>
         <p id="platePapers" class="plate-papers">
           <a id="plateLink" class="plate-link" href="#" target="_blank" rel="noopener"></a><a id="plateLink2" class="plate-link" href="#" target="_blank" rel="noopener" hidden></a>
         </p>
@@ -1586,12 +1615,14 @@ a:hover{color:var(--active)}
 
     <section id="originalsSection" class="originals" aria-labelledby="notesHeading">
       <h2 id="notesHeading" class="notes-below-title" tabindex="-1"><span class="nh-ctx">Original sources</span></h2>
+      <p id="studyCredits" class="study-credits"></p>
       <p id="originalsStatus" class="originals-status" role="status"></p>
       <div id="originalsHost" class="originals-host"></div>
     </section>
 
     <div class="notes-below-head summary-head">
       <h2 id="summaryHeading" class="notes-below-title"><span class="nh-ctx">Studio summary</span><a id="paperTitleLink" class="paper-title-link" href="#" target="_blank" rel="noopener"></a></h2>
+      <a id="paperTitleLink2" class="paper-title-link" target="_blank" rel="noopener" hidden></a>
     </div>
 
     <article class="paper-host" aria-labelledby="summaryHeading">
@@ -5498,6 +5529,7 @@ __AGENT_CATALOG_HTML__
     }
   } catch (_) { /* optional inline papers payload */ }
   const plateTitleEl = $('plateTitle'), plateLinkEl = $('plateLink'), plateLink2El = $('plateLink2');
+  const plateStudyEl = $('plateStudy'), studyTitleEl = $('studyTitle'), studyCreditEl = $('studyCredit'), studyCreditsEl = $('studyCredits');
   const notesLeadEl = $('notesLead');
   const metaDateEl = $('metaDate'), metaLabEl = $('metaLab'), suiteNotesLine = $('suiteNotesLine');
   const rsHeadEl = $('rsHead'), rsProdEl = $('rsProd'), rsTapeEl = $('rsTape'), rsMarkEl = $('rsMark'), rstripEl = $('ruleStrip');
@@ -5528,7 +5560,8 @@ __AGENT_CATALOG_HTML__
     let o = infoCache.get(pl.id);
     if (o) return o;
     const rec = PAPERS_BY_ID.get(pl.id) || {}, v = V2_BY_ID.get(pl.id) || {};
-    const authors = Array.isArray(rec.authors) ? rec.authors.join(', ') : (rec.authors || '');
+    const names = rec.authors || [];
+    const authors = names.join(' · ');
     const labKey = String(rec.lab_code || pl.lab || '');
     const labs = labKey.split(/\s*[·,/&]\s*/).filter(Boolean).map((s) => LAB_NAMES[s] || s);
     o = {
@@ -5551,6 +5584,16 @@ __AGENT_CATALOG_HTML__
     o.dates = !o.date2 ? o.date
       : (o.date2.slice(0, 8) === o.date.slice(0, 8) ? o.date + ' / ' + o.date2.slice(8) : o.date + ' / ' + o.date2);
     o.papers = o.paperTitle2 ? o.paperTitle + ' · ' + o.paperTitle2 : o.paperTitle;
+    // The study's links and the reader's editions are different lists, not parallel arrays.
+    const docs = rec.documents || [];
+    o.creditShort = names.length > 2 && labKey !== 'DUAL' && labs.length === 1
+      ? names[0] + ' et al.' : authors;
+    o.sourceText = docs.map(d => d.title + ' ' + d.credit).join(' ');
+    // Start with the document itself when its heading already covers the study.
+    o.studyCredit = [
+      docs[0]?.title !== o.paperTitle ? 'Study: ' + o.paperTitle : '',
+      docs[0]?.credit !== authors && authors ? 'Study credits: ' + authors : ''
+    ].filter(Boolean).join('\n');
     infoCache.set(pl.id, o);
     return o;
   }
@@ -5807,7 +5850,8 @@ __AGENT_CATALOG_HTML__
       t.textContent = inf.title;
       const m = document.createElement('span');
       m.className = 'ix-meta';
-      m.textContent = inf.dates + (inf.lab ? ' · ' + inf.lab : '');
+      const lab = norm(inf.lab) === norm(inf.creditShort) ? '' : inf.lab;
+      m.textContent = [inf.dates, lab, inf.creditShort].filter(Boolean).join(' · ');
       main.append(t, m);
       a.append(no, main);
       li.appendChild(a);
@@ -5815,7 +5859,7 @@ __AGENT_CATALOG_HTML__
       a.dataset.g = String(ix.groups.length - 1);
       ix.rows.push(a); ix.items.push(li);
       const hay = norm([pad2(i + 1), String(i + 1), inf.title, inf.subtitle, inf.paperTitle, inf.paperTitle2, inf.system,
-        inf.lab, inf.labs.join(' '), inf.authors, inf.domain, pl.id, inf.era, inf.date, inf.date2, inf.family].join(' '));
+        inf.lab, inf.labs.join(' '), inf.authors, inf.sourceText, inf.domain, pl.id, inf.era, inf.date, inf.date2, inf.family].join(' '));
       ix.hay.push(hay);
       ix.words.push(new Set(hay.split(/[^a-z0-9]+/).filter(Boolean)));
       a.dataset.era = inf.era;
@@ -5982,7 +6026,15 @@ __AGENT_CATALOG_HTML__
     paperJsonLinkEl.href = 'api/papers/' + pl.id + '.json';
     studyFigureSvgEl.textContent = '';
     studyFigureEl.hidden = true;
-    // The heading names the source and opens it; the summary beside it is independent.
+    const companion = $('paperTitleLink2');
+    companion.hidden = !rec.paper_url_2;
+    if (rec.paper_url_2) {
+      companion.href = rec.paper_url_2;
+      companion.textContent = rec.paper_title_2 + ' ↗';
+    } else {
+      companion.removeAttribute('href');
+      companion.textContent = '';
+    }
     paperTitleLinkEl.href = rec.paper_url;
     paperTitleLinkEl.innerHTML = escHtml(rec.paper_title) + '<span aria-hidden="true"> \u2197</span>' +
       '<span class="sr-only"> (original source, opens in a new tab)</span>';
@@ -6071,6 +6123,12 @@ __AGENT_CATALOG_HTML__
       a.rel = 'noopener';
       a.textContent = (d.kind ? d.kind + ' \u00b7 ' : '') + d.title + ' \u2197';
       li.appendChild(a);
+      if (d.credit) {
+        const c = document.createElement('span');
+        c.className = 'of-credit';
+        c.textContent = ' \u00b7 ' + d.credit;
+        li.appendChild(c);
+      }
       ul.appendChild(li);
     }
     if (ul.firstChild) originalsHostEl.appendChild(ul);
@@ -6423,7 +6481,7 @@ __AGENT_CATALOG_HTML__
   closeIndexBtn.addEventListener('click', () => openIndex(false));
   closeFigBtn.addEventListener('click', () => openFigure(false));
   studyZoomBtn.addEventListener('click', () => openFigure(true));
-  for (const b of readTriggers) b.addEventListener('click', () => openNotes(true, true, true));
+  for (const b of readTriggers) b.addEventListener('click', () => openNotes(true, true, b !== plateStudyEl));
   backToVizBtn.addEventListener('click', () => openNotes(false, true));
   mcpBtn.addEventListener('click', () => openMcp(true, true, mcpBtn));
   openMcpFromNotes.addEventListener('click', () => openMcp(true, true, openMcpFromNotes));
@@ -6523,7 +6581,11 @@ __AGENT_CATALOG_HTML__
     if (!arriving || P.REDUCED_MOTION) G.clearTrails();
     const inf = info(pl);
     plateTitleEl.textContent = inf.title;
-    // Source actions are short; the full paper titles live in the accessible name, the tooltip and the reader.
+    studyTitleEl.textContent = inf.paperTitle;
+    studyCreditEl.textContent = inf.creditShort;
+    plateStudyEl.title = inf.papers + '\n' + inf.authors;
+    plateStudyEl.setAttribute('aria-label', 'Read ' + inf.papers + '. Study credits: ' + inf.authors);
+    studyCreditsEl.textContent = inf.studyCredit;
     const dual = !!inf.paperUrl2;
     plateLinkEl.textContent = dual ? '01' : 'Source';
     plateLinkEl.href = inf.paperUrl;

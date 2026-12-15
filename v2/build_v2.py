@@ -67,14 +67,14 @@ READER_FILES = [
         'Serif', 'SerifBold', 'SerifBoldItalic', 'SerifItalic', 'Symbol')),
     *('reader/standard_fonts/LiberationSans-' + name + '.ttf' for name in ('Regular', 'Bold', 'Italic', 'BoldItalic')),
 ]
-DOC_KEYS = ('title', 'kind', 'url', 'pageCount', 'format', 'src', 'note', 'sha256', 'aspect',
+DOC_KEYS = ('title', 'credit', 'kind', 'url', 'pageCount', 'format', 'src', 'note', 'sha256', 'aspect',
             'section', 'license', 'record', 'modules')
 MODULES_KEYS = {'src', 'sha256', 'root', 'count'}
 MODULES_SRC = 'reader/resolution-modules.txt'
 MODULES_ROOT_RE = re.compile(r'https://raw\.githubusercontent\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[0-9a-f]{40}/')
 MODULE_LINE_RE = re.compile(r'([0-9a-f]{64}) (.+)')
 MODULE_SEG_RE = re.compile(r'[^\x00-\x20\x7f\\/?#%"\'<>:*|]+')
-DOC_REQUIRED = ('title', 'kind', 'url', 'pageCount', 'format')
+DOC_REQUIRED = ('title', 'credit', 'kind', 'url', 'pageCount', 'format')
 
 WARNINGS = []
 
@@ -208,7 +208,7 @@ def check_document(pid, i, d):
     if extra or missing:
         die(f'{at}: ' + '; '.join(m for m in (f'unexpected keys {sorted(extra)}' if extra else '',
                                               f'missing keys {missing}' if missing else '') if m))
-    for k in ('title', 'kind', 'note', 'license'):
+    for k in ('title', 'credit', 'kind', 'note', 'license'):
         if k in d and not (isinstance(d[k], str) and d[k].strip() and d[k] == d[k].strip()
                            and not re.search(r'[\x00-\x1f\x7f]', d[k])):
             die(f'{at}: {k} must be a nonempty single-line string without edge whitespace')
@@ -589,6 +589,10 @@ def build_records(cat, art, studies, site):
                 need_str(meta, k, pid)
             if not meta['paper_url'].startswith(('https://', 'http://')):
                 die(f'{pid}: paper_url must be http(s)')
+            names = meta.get('authors')
+            if not (isinstance(names, list) and names and all(
+                    isinstance(a, str) and a.strip() and not re.search(r'[\x00-\x1f\x7f]', a) for a in names)):
+                die(f'{pid}: authors must be a list of one or more nonblank single-line name strings')
             audio_school, dur = (bs.AUDIO_SCHOOLS[pid] if legacy else (None, study['duration']))
             rec = {
                 'id': pid, 'plate': n, 'era': e['era'],
@@ -598,7 +602,7 @@ def build_records(cat, art, studies, site):
                 'paper_title_2': meta.get('paper_title_2'), 'paper_url_2': meta.get('paper_url_2'),
                 'date': str(meta['date']), 'date_2': str(meta['date_2']) if meta.get('date_2') else None,
                 'lab': meta['lab'], 'lab_code': meta['lab_code'], 'system': meta['system'],
-                'authors': meta.get('authors') or [], 'venue': meta.get('venue') or '',
+                'authors': names, 'venue': meta.get('venue') or '',
                 'doi': meta.get('doi'), 'arxiv': meta.get('arxiv'),
                 'peer_reviewed': bool(meta.get('peer_reviewed', False)),
                 'formalization': meta.get('formalization') or '', 'status': meta.get('status') or '',
@@ -751,6 +755,7 @@ def build_agent_catalog(site, recs):
     for r in recs:
         items.append(
             f'<li><a href="papers/{esc(r["id"])}.md">{esc(r["paper_title"])}</a> '
+            f'{esc(" · ".join(r["authors"]))} '
             f'({esc(r["date"])} · {esc(r["lab"])} · {esc(r["status"])}) Reported result: {esc(r["result"])} · '
             f'<a href="api/papers/{esc(r["id"])}.json">Research record</a> · '
             f'<a href="{esc(r["paper_url"])}" rel="noopener">Primary source</a> · '

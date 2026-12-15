@@ -29,6 +29,11 @@
   text-underline-offset:5px;
 }
 .orig-title a:hover,.orig-title a:focus-visible{color:var(--active,#fff)}
+.orig-credit{
+  margin:-6px 0 4px;
+  color:var(--ink,#eeeae4);
+  overflow-wrap:anywhere;
+}
 .orig-meta,.orig-note{
   margin:0;
   color:var(--muted,#a0a0a9);
