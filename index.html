@@ -458,24 +458,6 @@ a:hover{color:var(--active)}
 .start-hint{color:var(--muted)}
 .start-btn:hover,.start-btn:focus-visible{color:var(--active)}
 .start-btn:focus-visible{outline-offset:-2px}
-/* Leave the focal point exposed before playback. */
-.stage.caustic #startBtn{
-  inset:0 auto auto 0;
-  transform:none;
-  width:fit-content;
-  max-width:100%;
-  padding:8px 12px;
-  grid-template-columns:20px auto;
-  column-gap:8px;
-  justify-items:start;
-  background:var(--bg);
-  text-align:left;
-}
-.stage.caustic #startBtn .play-icon{grid-row:1/3;width:20px;height:20px;margin:0;align-self:center}
-.stage.caustic #startBtn:is(:hover,:focus-visible) .start-hint{color:inherit}
-.stage.caustic #startBtn.mini{width:44px;height:44px;padding:0;grid-template-columns:1fr;place-items:center}
-.stage.caustic #startBtn.mini .play-icon{grid-row:auto;color:currentColor}
-.stage.caustic #startBtn.mini span{display:none}
 .stage.caustic #cv{cursor:crosshair;-webkit-touch-callout:none}
 
 /* Live formula & tape strip beneath the stage floor */
@@ -6678,8 +6660,6 @@ a:hover{color:var(--active)}
     notesLeadEl.textContent = inf.subtitle;
     stageEl.setAttribute('aria-label', 'Plate ' + pad2(idx + 1) + ': ' + inf.title);
     stageEl.classList.toggle('caustic', !!pl.caustic);
-    syncStart();
-    $('startHint').textContent = pl.caustic ? 'HOLD THE FIELD OR H' : '← → KEYS TO SWITCH PLATES';
     soundBtn.title = pl.caustic ? 'Toggle scan sound (S)' : 'Toggle harmonic sound (S)';
     stageDescEl.textContent = inf.title + '. ' + inf.subtitle + (pl.caustic
       ? ' Hold the field or the H key to focus. Release for a private rule on the same keys. Use the ruler to inspect a query.'
@@ -6846,11 +6826,8 @@ a:hover{color:var(--active)}
   }
   document.addEventListener('fullscreenchange', syncFsButton);
   document.addEventListener('webkitfullscreenchange', syncFsButton);
-  // The Caustic keeps a compact resume target off the focal point while paused.
   function syncStart() {
-    const mini = ui.started && !ui.playing && !!plate().caustic;
-    startBtn.classList.toggle('mini', mini);
-    const hide = (ui.started && !mini) || ui.orbiting || focusSource !== null;
+    const hide = ui.started || ui.orbiting || focusSource !== null;
     if (startBtn.hidden === hide) return;
     if (hide && document.activeElement === startBtn) playBtn.focus({ preventScroll: true });
     startBtn.hidden = hide;
@@ -7570,7 +7547,7 @@ a:hover{color:var(--active)}
       idx: ui.idx, id: pl.id, title: pl.title, count: P.PLATES.length,
       param: pl.getParam(), paramFrac: ruleFrac, playing: ui.playing, soundOn: ui.soundOn,
       userMuted: ui.userMuted, audioState: A.ctx ? A.ctx.state : 'none', dissolve: ui.dissolve,
-      startVisible: pl.caustic ? !startBtn.hidden : !ui.started, startMini: ui.started && !ui.playing,
+      startVisible: !startBtn.hidden, startMini: ui.started && !ui.playing,
       suiteAuto: !ui.hold, cyclesLeft: ui.cyclesLeft, manualHold: !!ui.hold,
       holdCycles: ui.cyclesLeft === null ? null : HOLD_CYCLES,
       transitioning: ui.trans.active || ui.bridge > 0, bridge: ui.bridge, hash: location.hash,
