@@ -46,7 +46,7 @@
 <link rel="alternate" type="application/json" title="Plates JSON API" href="api/plates.json">
 <link rel="alternate" type="application/json" title="Research papers JSON API: results, releases, sources" href="api/papers.json">
 <link rel="alternate" type="text/plain" title="Full dossier corpus" href="llms-full.txt">
-<link rel="alternate" type="application/json" title="MCP discovery card (65 papers)" href=".well-known/mcp.json">
+<link rel="alternate" type="application/json" title="MCP discovery card (__PLATE_COUNT__ papers)" href=".well-known/mcp.json">
 __JSONLD__
 <style>
 :root{
@@ -297,7 +297,7 @@ a:hover{color:var(--active)}
 }
 .plate-link:hover::after,.plate-link:focus-visible::after{color:var(--active)}
 
-/* Chronological rail: one 44px target, 65 decorative dots, era notches and a solid pin on a short stem */
+/* Chronological rail: one 44px target, one decorative dot per plate, era notches and a solid pin on a short stem */
 .rail-wrap{margin:2px 0 4px}
 .rail{
   position:relative;
@@ -458,6 +458,25 @@ a:hover{color:var(--active)}
 .start-hint{color:var(--muted)}
 .start-btn:hover,.start-btn:focus-visible{color:var(--active)}
 .start-btn:focus-visible{outline-offset:-2px}
+/* Leave the focal point exposed before playback. */
+.stage.caustic #startBtn{
+  inset:0 auto auto 0;
+  transform:none;
+  width:fit-content;
+  max-width:100%;
+  padding:8px 12px;
+  grid-template-columns:20px auto;
+  column-gap:8px;
+  justify-items:start;
+  background:var(--bg);
+  text-align:left;
+}
+.stage.caustic #startBtn .play-icon{grid-row:1/3;width:20px;height:20px;margin:0;align-self:center}
+.stage.caustic #startBtn:is(:hover,:focus-visible) .start-hint{color:inherit}
+.stage.caustic #startBtn.mini{width:44px;height:44px;padding:0;grid-template-columns:1fr;place-items:center}
+.stage.caustic #startBtn.mini .play-icon{grid-row:auto;color:currentColor}
+.stage.caustic #startBtn.mini span{display:none}
+.stage.caustic #cv{cursor:crosshair;-webkit-touch-callout:none}
 
 /* Live formula & tape strip beneath the stage floor */
 .rstrip{
@@ -1425,6 +1444,13 @@ a:hover{color:var(--active)}
   .ub-l{grid-column:1;grid-row:1}
   .ub-r{grid-column:2;grid-row:1}
   .intro h1{grid-column:1/-1;grid-row:2;height:24px;line-height:24px}
+  /* Reserve two title lines and one credit line so changing studies never moves the viewer. */
+  .cap-l{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 48px;height:auto}
+  .plate-meta{flex-direction:row;gap:12px;white-space:nowrap}
+  .meta-lab{overflow:hidden;text-overflow:ellipsis}
+  .plate-papers{grid-column:2;grid-row:1}
+  .plate-study{grid-column:1/-1;grid-row:2}
+  .plate-study .ps-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:32px}
   .idx-trigger{padding:0 4px}
   .theme-btn{margin-left:0;min-width:calc(5ch + 24px);padding:0 10px}
   .reading-bar .th-long{display:none}
@@ -1463,8 +1489,8 @@ a:hover{color:var(--active)}
 }
 @media (max-width:480px){
   .reading-bar .theme-btn{padding-inline:8px;min-width:0}
-  .cap-l{height:60px;column-gap:4px}
-  .plate-study .ps-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:32px}
+  /* Give the caption 18px gutters without changing the stage or controls. */
+  .cap-l{width:auto;margin-inline:calc(max(18px,env(safe-area-inset-left,0px)) - var(--inset-l)) calc(max(18px,env(safe-area-inset-right,0px)) - var(--inset-r))}
 }
 @media (max-width:459px){
   .ix-word{display:none}
@@ -1501,7 +1527,7 @@ a:hover{color:var(--active)}
     <header class="intro" id="intro">
       <div class="utilbar">
         <div class="ub-l">
-          <button id="indexBtn" type="button" class="idx-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexOverlay" title="Open the index (I)"><span class="ix-word">INDEX </span><span id="indexNum">01 / 65</span> ↗</button>
+          <button id="indexBtn" type="button" class="idx-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexOverlay" title="Open the index (I)"><span class="ix-word">INDEX </span><span id="indexNum">01 / __PLATE_COUNT__</span> ↗</button>
           <nav class="plate-nav mono" aria-label="Plates">
             <button id="prevPlate" type="button" class="nav-btn" aria-label="Previous plate" title="Previous plate (←)">←</button>
             <button id="nextPlate" type="button" class="nav-btn" aria-label="Next plate" title="Next plate (→)">→</button>
@@ -1527,7 +1553,7 @@ a:hover{color:var(--active)}
       <div class="viewer" id="viewer">
 
         <div class="rail-wrap">
-          <div id="plateRail" class="rail" role="slider" tabindex="0" aria-label="Chronological plate" aria-valuemin="1" aria-valuemax="65" aria-valuenow="1" aria-valuetext="Plate 1 of 65">
+          <div id="plateRail" class="rail" role="slider" tabindex="0" aria-label="Chronological plate" aria-valuemin="1" aria-valuemax="__PLATE_COUNT__" aria-valuenow="1" aria-valuetext="Plate 1 of __PLATE_COUNT__">
             <div class="rail-track" id="railTrack" aria-hidden="true"><div class="rail-pin" id="railPin"></div></div>
             <div class="rail-tip" id="railTip" aria-hidden="true"></div>
           </div>
@@ -1701,7 +1727,7 @@ __AGENT_CATALOG_HTML__
   <div class="scrim" id="indexScrim"></div>
   <section id="indexDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="indexHeading">
     <div class="drawer-head">
-      <h2 id="indexHeading" class="sheet-title">INDEX · <span id="indexHeadCount">65</span> PLATES</h2>
+      <h2 id="indexHeading" class="sheet-title">INDEX · <span id="indexHeadCount">__PLATE_COUNT__</span> PLATES</h2>
       <button id="closeIndexBtn" type="button" class="sheet-close" aria-label="Close index">CLOSE ×</button>
     </div>
     <div class="drawer-body" id="indexBody">
@@ -1745,7 +1771,7 @@ __AGENT_CATALOG_HTML__
   <div class="sheet-body">
     <div class="sheet-inner">
       <div class="mcp-block mcp-start" id="mcpResearchAccess">
-        <p class="notes-lead">All 65 studio dossiers are available as static files and over MCP. Give your agent the index URL: it can read the results, release history and verification limits without an MCP client. Each studio dossier is a summary written for this site and links to the original sources.</p>
+        <p class="notes-lead">All __PLATE_COUNT__ studio dossiers are available as static files and over MCP. Give your agent the index URL: it can read the results, release history and verification limits without an MCP client. Each studio dossier is a summary written for this site and links to the original sources.</p>
         <div class="mcp-row-head"><span class="mcp-row-title">Agent index (llms.txt)</span></div>
         <div class="mcp-endpoint-line">
           <code class="mcp-url" id="agentIndexUrl">__SITE_URL__/llms.txt</code>
@@ -1756,7 +1782,7 @@ __AGENT_CATALOG_HTML__
           <code class="mcp-url" id="papersApiUrl">__SITE_URL__/api/papers.json</code>
           <button type="button" class="ag-btn" id="copyPapersApiBtn" data-copy-target="papersApiUrl">COPY URL</button>
         </div>
-        <div class="mcp-row-head"><span class="mcp-row-title">Full dossier corpus (all 65, Markdown)</span></div>
+        <div class="mcp-row-head"><span class="mcp-row-title">Full dossier corpus (all __PLATE_COUNT__, Markdown)</span></div>
         <div class="mcp-endpoint-line">
           <code class="mcp-url" id="corpusUrl">__SITE_URL__/llms-full.txt</code>
           <button type="button" class="ag-btn" id="copyCorpusBtn" data-copy-target="corpusUrl">COPY URL</button>
@@ -1772,8 +1798,8 @@ __AGENT_CATALOG_HTML__
       </div>
 
       <div class="mcp-block">
-        <div class="mcp-row-head"><span class="mcp-row-title">Hosted MCP · all 65 papers</span></div>
-        <p class="mcp-callout">All 65 plates and their papers are available over <code>__SITE_URL__/mcp</code>. Streamable HTTP (JSON-RPC 2.0), read-only, no authentication. Nothing on this page contacts it automatically. Discovery card: <code>__SITE_URL__/.well-known/mcp.json</code>.</p>
+        <div class="mcp-row-head"><span class="mcp-row-title">Hosted MCP · all __PLATE_COUNT__ papers</span></div>
+        <p class="mcp-callout">All __PLATE_COUNT__ plates and their papers are available over <code>__SITE_URL__/mcp</code>. Streamable HTTP (JSON-RPC 2.0), read-only, no authentication. Nothing on this page contacts it automatically. Discovery card: <code>__SITE_URL__/.well-known/mcp.json</code>.</p>
         <div class="mcp-endpoint-line">
           <code class="mcp-url" id="mcpEndpointUrl">__SITE_URL__/mcp</code>
           <button type="button" class="ag-btn" data-copy-target="mcpEndpointUrl">COPY URL</button>
@@ -1822,11 +1848,11 @@ __AGENT_CATALOG_HTML__
           <tbody>
             <tr><td><code>list_plates</code></td><td><code>lab?</code>, <code>year?</code>, <code>peer_reviewed?</code>, <code>formalized?</code></td><td>Chronological metadata for matching plates</td></tr>
             <tr><td><code>list_papers</code></td><td><code>lab?</code>, <code>year?</code>, <code>peer_reviewed?</code>, <code>formalized?</code></td><td>Research index: result, AI role, releases, sources, JSON URL</td></tr>
-            <tr><td><code>get_plate</code></td><td><code>id</code> or <code>plate</code> (1–65)</td><td>Structured record, witness spec, audio school, BibTeX</td></tr>
+            <tr><td><code>get_plate</code></td><td><code>id</code> or <code>plate</code> (1–__PLATE_COUNT__)</td><td>Structured record, witness spec, audio school, BibTeX</td></tr>
             <tr><td><code>get_paper</code></td><td><code>id</code> or <code>plate</code>, <code>section?</code>, <code>format?</code></td><td>Markdown dossier (full or one section); <code>format:'json'</code> for the structured record, BibTeX, sections and browser study</td></tr>
-            <tr><td><code>search_papers</code></td><td><code>query</code>, <code>limit?</code>, <code>lab?</code></td><td>Ranked excerpts and matched sections across all 65 papers</td></tr>
+            <tr><td><code>search_papers</code></td><td><code>query</code>, <code>limit?</code>, <code>lab?</code></td><td>Ranked excerpts and matched sections across all __PLATE_COUNT__ papers</td></tr>
             <tr><td><code>compare_plates</code></td><td><code>ids?</code> or <code>lab?</code></td><td>Side-by-side matrix of dates, formalizations, domains</td></tr>
-            <tr><td><code>get_citations</code></td><td><code>id?</code>, <code>format?</code></td><td>BibTeX, Markdown, or JSON citations (one or all 65)</td></tr>
+            <tr><td><code>get_citations</code></td><td><code>id?</code>, <code>format?</code></td><td>BibTeX, Markdown, or JSON citations (one or all __PLATE_COUNT__)</td></tr>
           </tbody>
         </table>
       </div>
@@ -1836,9 +1862,9 @@ __AGENT_CATALOG_HTML__
         <table class="mcp-table">
           <thead><tr><th>URI / Prompt</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>aimath://index</code></td><td>Standard <code>llms.txt</code> directory of the 65 plates and endpoints</td></tr>
-            <tr><td><code>aimath://plates</code></td><td>Structured JSON manifest of the 65 plates</td></tr>
-            <tr><td><code>aimath://papers</code></td><td>Research index JSON for the 65 papers: results, releases, sources</td></tr>
+            <tr><td><code>aimath://index</code></td><td>Standard <code>llms.txt</code> directory of the __PLATE_COUNT__ plates and endpoints</td></tr>
+            <tr><td><code>aimath://plates</code></td><td>Structured JSON manifest of the __PLATE_COUNT__ plates</td></tr>
+            <tr><td><code>aimath://papers</code></td><td>Research index JSON for the __PLATE_COUNT__ papers: results, releases, sources</td></tr>
             <tr><td><code>aimath://paper/{id}</code></td><td>Complete hosted Markdown dossier for plate <code>{id}</code></td></tr>
             <tr><td><code>brief_plate</code> · <code>compare_breakthroughs</code> · <code>verify_witness</code></td><td>Reusable MCP prompt templates preloaded with verified dossiers</td></tr>
           </tbody>
@@ -1850,7 +1876,7 @@ __AGENT_CATALOG_HTML__
         <p class="mcp-start-note">Dossiers by paper title (Markdown · JSON). Each is an analysis for this site, not the original publication. Every record is also an MCP resource.</p>
         <div class="mcp-links">
           <a href="llms.txt" target="_blank" rel="noopener">llms.txt ↗</a>
-          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all 65 studio dossiers) ↗</a>
+          <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt (all __PLATE_COUNT__ studio dossiers) ↗</a>
           <a href="api/papers.json" target="_blank" rel="noopener">api/papers.json ↗</a>
           <a href="api/plates.json" target="_blank" rel="noopener">api/plates.json ↗</a>
           <a href=".well-known/mcp.json" target="_blank" rel="noopener">.well-known/mcp.json ↗</a>
@@ -1879,7 +1905,7 @@ __AGENT_CATALOG_HTML__
   const MASTER_CEIL = 0.42;
   const LIVE_MASTER = 1.34;
 
-  // Chronological catalog (all 65 ids, era for each; new plates add their art direction and study fields).
+  // Chronological catalog (every plate id, era for each; new plates add their art direction and study fields).
   const V2 = __V2_CATALOG_JSON__;
   const MANIFEST = V2.map(r => r.id);
   const V2_BY_ID = new Map(V2.map(r => [r.id, r]));
@@ -3800,7 +3826,7 @@ __AGENT_CATALOG_HTML__
   /* =========================================================================
      2. Shared quadrature bank, plate voices and measured stereo sum (P.audio)
      ========================================================================= */
-  const A = { ctx: null, level: 0, lineT: null, lastBell: null, strikes: 0, bgSuspended: false };
+  const A = { ctx: null, level: 0, scanLevel: 0, lineT: null, lastBell: null, strikes: 0, bgSuspended: false };
   P.audio = A;
 
   const REF = F0/2, TONAL = .72, TARGET_RMS = .205, BASS_TRIM_F1 = .62, BASS_TRIM_SUB = .58, BASS_TRIM_LOW = .82;
@@ -5118,10 +5144,32 @@ __AGENT_CATALOG_HTML__
   }
   A.ensure = ensureAudio;
 
+  function quietScan() {
+    A.scanLevel = 0;
+    causticScore.quiet();
+  }
+
   function updateAudio(spec, audible) {
     const ctx = A.ctx;
     if (!ctx || document.hidden || A.bgSuspended) return;
     const bank = A.bank, now = Math.max(bank.start, ctx.currentTime);
+    const field = plate().caustic;
+    if (field) {
+      // Scans feed the shared reading filters and limiter directly, never the drone bed.
+      if (A.level) {
+        A.level = 0;
+        bank.silenceExtras(now);
+        followZeros(bank, null, now);
+        bank.master.gain.cancelScheduledValues(now);
+        bank.master.gain.setTargetAtTime(0, now, .010);
+        bank.master.gain.setValueAtTime(0, now + .040);
+      }
+      if (audible && rolling() && ctx.state === 'running') {
+        A.scanLevel = ui.trans.active ? ui.dissolve : 1 - ui.bridge;
+        causticScore.tick(ctx, A.lofi.lp, field.sample(), A.scanLevel);
+      } else quietScan();
+      return;
+    }
     if (audible) bank.tune(spec,now,ui.bridge,ui.melody);
     else bank.silenceExtras(now);
     followZeros(bank,audible && !ui.trans.active ? spec : null,now);
@@ -5141,6 +5189,7 @@ __AGENT_CATALOG_HTML__
     clearTimeout(bgSuspendTimer);
     if (hidden) {
       A.bgSuspended = true;
+      if (plate().caustic) { quietScan(); upStage(); endScrub(); }
       twinkleBuf.fill(0);
       const ctx = A.ctx, bank = A.bank;
       if (ctx && bank) {
@@ -5184,6 +5233,7 @@ __AGENT_CATALOG_HTML__
     if (!OAC) return { ok: false, error: 'OfflineAudioContext unavailable' };
     const plate = P.PLATES[plateIdx === undefined ? ui.idx : plateIdx];
     if (!plate) return { ok: false, error: 'no such plate' };
+    if (plate.caustic) return causticScore.verify();
     ensurePlateInit(plate);
     // Snapshot before yielding: the film reuses its weights on the next frame.
     const spec = structuredClone(plate.getSpectrum());
@@ -5346,10 +5396,7 @@ __AGENT_CATALOG_HTML__
     const totalDur = segments.reduce((s, seg) => s + seg.durSec, 0);
     const totalN = Math.max(1, Math.ceil(totalDur * SR));
     const octx = new OAC(2, totalN, SR);
-    const firstPl = segments.map(seg => P.PLATES[seg.plateIdx]).find(Boolean);
-    if (!firstPl) return { ok: false, error: 'no such plate' };
-    ensurePlateInit(firstPl);
-    const bank = makeBank(octx, null, arpProfileFor(firstPl));
+    let bank;
     const lim = octx.createDynamicsCompressor();
     lim.threshold.value = -4.0;
     lim.knee.value = 8;
@@ -5358,8 +5405,7 @@ __AGENT_CATALOG_HTML__
     lim.release.value = 0.095;
     const ceil = octx.createGain();
     ceil.gain.value = 0.88;
-    bank.master.connect(lim).connect(ceil).connect(octx.destination);
-    bank.master.gain.setValueAtTime(0, 0);
+    lim.connect(ceil).connect(octx.destination);
 
     let cursor = 0;
     const prevIdx = ui.idx;
@@ -5367,7 +5413,17 @@ __AGENT_CATALOG_HTML__
       const seg = segments[si];
       const pl = P.PLATES[seg.plateIdx];
       if (!pl) continue;
+      if (pl.caustic) {
+        causticScore.offline(octx, lim, seg, cursor);
+        cursor += seg.durSec;
+        continue;
+      }
       ensurePlateInit(pl);
+      if (!bank) {
+        bank = makeBank(octx, null, arpProfileFor(pl));
+        bank.master.connect(lim);
+        bank.master.gain.setValueAtTime(0, 0);
+      }
       ui.idx = seg.plateIdx;
       const pr = arpProfileFor(pl);
       const t0 = cursor, t1 = cursor + seg.durSec;
@@ -5377,10 +5433,10 @@ __AGENT_CATALOG_HTML__
       const startFilm = seg.startFilmSec ?? (pl.film.duration * 0.28);
       const dur = pl.film.duration;
       // Master envelope across segment
-      bank.master.gain.setValueAtTime(si === 0 ? 0 : LIVE_MASTER * 0.45, t0);
+      bank.master.gain.setValueAtTime(si === 0 || P.PLATES[segments[si-1].plateIdx]?.caustic ? 0 : LIVE_MASTER * 0.45, t0);
       bank.master.gain.linearRampToValueAtTime(LIVE_MASTER, t0 + Math.min(fadeIn, seg.durSec * 0.35));
       bank.master.gain.setValueAtTime(LIVE_MASTER, Math.max(t0 + fadeIn, t1 - fadeOut));
-      bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 ? 0 : LIVE_MASTER * 0.45, t1);
+      bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 || P.PLATES[segments[si+1].plateIdx]?.caustic ? 0 : LIVE_MASTER * 0.45, t1);
 
       // Step film spectrum + 16-bar voice-led chords + moving bass + faint drone bed
       for (let dt = 0; dt < seg.durSec; dt += stepDt) {
@@ -5441,6 +5497,7 @@ __AGENT_CATALOG_HTML__
       cursor = t1;
     }
     ui.idx = prevIdx;
+    if (cursor === 0) return { ok: false, error: 'no such plate' };
 
     const buf = await octx.startRendering();
     const L = buf.getChannelData(0), R = buf.getChannelData(1);
@@ -5627,6 +5684,7 @@ __AGENT_CATALOG_HTML__
     return m;
   }
   function openModal(name, opener, focusEl) {
+    if (focusSource !== null) upStage();
     const wasPlaying = modal.name ? dismissModal().wasPlaying : ui.playing;
     if (ui.playing) togglePlay(false);
     const def = MODALS[name];
@@ -5765,7 +5823,11 @@ __AGENT_CATALOG_HTML__
     railDrag = null;
     railEl.classList.remove('previewing');
     const base = ui.trans.active ? ui.trans.target : ui.idx;
-    if (i !== base) switchPlate(i, true, true); else placePin(ui.idx);
+    if (i !== base) switchPlate(i, true, true);
+    else {
+      placePin(ui.idx);
+      if (!ui.trans.active && plate().caustic) protectCycle();
+    }
   });
   railEl.addEventListener('pointercancel', railCancel);
   railEl.addEventListener('lostpointercapture', () => { if (railDrag) railCancel(); });
@@ -5784,6 +5846,7 @@ __AGENT_CATALOG_HTML__
     e.preventDefault();
     target = clampN(target, 0, n - 1);
     if (target !== base) switchPlate(target, true, true);
+    else if (!ui.trans.active && plate().caustic) protectCycle();
   });
   // Horizontal wheel/trackpad only: a vertical wheel always scrolls the page.
   let wheelAcc = 0, wheelDir = 0, wheelLockUntil = 0;
@@ -6562,18 +6625,27 @@ __AGENT_CATALOG_HTML__
     ruleEl.setAttribute('aria-label', pl.paramLabel || 'Plate parameter');
   }
 
+  // A chosen Caustic has no countdown. A suite visit still lasts one pass.
+  function setCycles(hold, remaining = hold || 1) {
+    ui.hold = hold;
+    ui.cyclesLeft = hold && plate().caustic ? null : remaining;
+  }
+
   function applyPlate(idx, updateHash, hold = 0, arriving = false) {
     upStage();
     endScrub();
+    if (plate().caustic) {
+      quietScan();
+      plate().caustic.capture(null);
+    }
     ui.idx = idx;
     const pl = P.PLATES[idx];
+    setScoreSec(pl, 0);
     ensurePlateInit(pl);
-    ui.hold = hold;
-    ui.cyclesLeft = hold || 1;
+    setCycles(hold);
     ui.arriving = arriving;
     if (!arriving) ui.carry = 0;
     pl.film.seek(0);
-    setScoreSec(pl, 0);
     preview = false;
     lensBlend = ui.playing ? 1 : 0;
     lastDrawn = null;
@@ -6605,7 +6677,13 @@ __AGENT_CATALOG_HTML__
     metaLabEl.textContent = inf.labs.length > 1 ? 'DUAL' : (inf.labs[0] || inf.lab || '');
     notesLeadEl.textContent = inf.subtitle;
     stageEl.setAttribute('aria-label', 'Plate ' + pad2(idx + 1) + ': ' + inf.title);
-    stageDescEl.textContent = inf.title + '. ' + inf.subtitle + ' An interactive optical field computed in the browser: drag to turn it, use the ruler beneath to change its parameter. Light and sound are interpretations, not proofs.';
+    stageEl.classList.toggle('caustic', !!pl.caustic);
+    syncStart();
+    $('startHint').textContent = pl.caustic ? 'HOLD THE FIELD OR H' : '← → KEYS TO SWITCH PLATES';
+    soundBtn.title = pl.caustic ? 'Toggle scan sound (S)' : 'Toggle harmonic sound (S)';
+    stageDescEl.textContent = inf.title + '. ' + inf.subtitle + (pl.caustic
+      ? ' Hold the field or the H key to focus. Release for a private rule on the same keys. Use the ruler to inspect a query.'
+      : ' An interactive optical field computed in the browser: drag to turn it, use the ruler beneath to change its parameter.') + ' Light and sound are interpretations, not proofs.';
     if (readingBarTitleEl) readingBarTitleEl.textContent = pad2(idx + 1) + ' · ' + inf.title;
     if (readingBarEl) readingBarEl.setAttribute('aria-label', 'Reading controls, plate ' + pad2(idx + 1) + ': ' + inf.title);
     document.title = 'What AI Math Looks Like · ' + inf.title;
@@ -6668,10 +6746,7 @@ __AGENT_CATALOG_HTML__
   function protectCycle() {
     if (!ui.started) return;
     ui.arriving = false;
-    if (ui.cyclesLeft === 1) {
-      ui.cyclesLeft = 2;
-      if (!ui.hold) ui.hold = 2;
-    }
+    if (ui.cyclesLeft === 1) setCycles(ui.hold || 2, 2);
     lastDrawn = null;
   }
 
@@ -6684,7 +6759,7 @@ __AGENT_CATALOG_HTML__
     advanceScoreSec(pl, stepDt);
     ui.carry = 0;
     // Lock current plate when scrolled below into the paper dossier so it never switches mid-read
-    if (ui.readingMode) return;
+    if (ui.readingMode || ui.cyclesLeft === null) return;
     ui.cyclesLeft -= wraps;
     if (ui.cyclesLeft) return;
     ui.carry = pl.film.time;
@@ -6730,10 +6805,11 @@ __AGENT_CATALOG_HTML__
   }
   function togglePlay(force) {
     const next = typeof force === 'boolean' ? force : !ui.playing;
-    if (next !== ui.playing) { preview = !next; lastDrawn = null; }
+    if (next !== ui.playing) { preview = !next && !plate().caustic; lastDrawn = null; }
     ui.playing = next;
     if (next) {
       ui.started = true;
+      if (plate().caustic) plate().caustic.capture(null);
       if (!ui.userMuted) setSound(true);
     } else if (ui.soundOn && !ui.userMuted) {
       setSound(false);
@@ -6770,9 +6846,11 @@ __AGENT_CATALOG_HTML__
   }
   document.addEventListener('fullscreenchange', syncFsButton);
   document.addEventListener('webkitfullscreenchange', syncFsButton);
-  // The start affordance is shown until the first play from any path; it also steps aside while orbiting.
+  // The Caustic keeps a compact resume target off the focal point while paused.
   function syncStart() {
-    const hide = ui.started || ui.orbiting;
+    const mini = ui.started && !ui.playing && !!plate().caustic;
+    startBtn.classList.toggle('mini', mini);
+    const hide = (ui.started && !mini) || ui.orbiting || focusSource !== null;
     if (startBtn.hidden === hide) return;
     if (hide && document.activeElement === startBtn) playBtn.focus({ preventScroll: true });
     startBtn.hidden = hide;
@@ -6800,6 +6878,7 @@ __AGENT_CATALOG_HTML__
   function setReadingMode(on) {
     const next = !!on;
     if (next === ui.readingMode) return;
+    if (next && focusSource !== null) upStage();
     if (next) settleTransition();
     ui.readingMode = next;
     ui.notesOpen = next;
@@ -6819,6 +6898,7 @@ __AGENT_CATALOG_HTML__
   }
   window.addEventListener('scroll', updateReadingMode, { passive: true });
   if (rbPlayBtn) rbPlayBtn.addEventListener('click', () => {
+    if (plate().caustic) { togglePlay(); return; }
     if (!ui.playing) {
       ui.userMuted = false;
       togglePlay(true);
@@ -6906,8 +6986,9 @@ __AGENT_CATALOG_HTML__
     upStage();
     endScrub();
     if (A.ctx) followZeros(A.bank,null,A.ctx.currentTime);
-    plate().reset();
+    if (plate().caustic) quietScan();
     setScoreSec(plate(), 0);
+    plate().reset();
     ui.carry = 0;
     ui.arriving = false;
     preview = false;
@@ -6937,6 +7018,9 @@ __AGENT_CATALOG_HTML__
       if (tag === 'SUMMARY' || tag === 'A' || tag === 'BUTTON') return;
       e.preventDefault();
       if (!e.repeat) togglePlay();
+    } else if (plate().caustic && !reading && (e.key === 'h' || e.key === 'H')) {
+      e.preventDefault();
+      if (!e.repeat) focusField('h', cvCanvas.clientWidth / 2, cvCanvas.clientHeight / 2, e);
     } else if (e.key === 's' || e.key === 'S') {
       toggleSound();
     } else if (e.key === 'f' || e.key === 'F') {
@@ -6959,7 +7043,10 @@ __AGENT_CATALOG_HTML__
     const r = parseRoute();
     if (r.idx < 0) return;
     const instant = () => {
-      if (r.idx === ui.idx && !ui.trans.active) return;
+      if (r.idx === ui.idx && !ui.trans.active) {
+        if (plate().caustic) protectCycle();
+        return;
+      }
       ui.trans.active = false; ui.dissolve = 1; ui.bridge = 0; ui.arriving = false;
       applyPlate(r.idx, false, HOLD_CYCLES);
     };
@@ -6969,12 +7056,30 @@ __AGENT_CATALOG_HTML__
   });
 
   /* Stage pointer routing */
+  // The lens concentrates a running scan; unlike an orbit it never stops the score.
+  let focusSource = null;
+  function focusField(source, x, y, event) {
+    if (focusSource !== null || ui.trans.active || ui.scrub) return;
+    focusSource = source;
+    preview = false;
+    protectCycle();
+    plate().onPointerDown(x, y, cvCanvas.clientWidth, cvCanvas.clientHeight, event);
+    syncStart();
+    lastDrawn = null;
+  }
   function stageXY(e) {
     const r = cvCanvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top, W: r.width, H: r.height };
   }
   cvCanvas.addEventListener('pointerdown', (e) => {
     const p = stageXY(e);
+    if (plate().caustic) {
+      if (e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      focusField(e.pointerId, p.x, p.y, e);
+      if (focusSource === e.pointerId) cvCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
     ui.lastX = p.x; ui.lastY = p.y;
     ui.orbiting = true;
     syncStart();
@@ -6990,7 +7095,17 @@ __AGENT_CATALOG_HTML__
     if (ui.captured) pl.onPointerMove(p.x, p.y, dx, dy, p.W, p.H, e);
     else if (pl.onOrbit) pl.onOrbit(dx, dy);
   });
-  const upStage = () => {
+  const upStage = (e) => {
+    if (focusSource !== null) {
+      if (e && e.pointerId !== focusSource) return;
+      const source = focusSource;
+      focusSource = null;
+      if (typeof source === 'number' && cvCanvas.hasPointerCapture(source)) cvCanvas.releasePointerCapture(source);
+      plate().onPointerUp();
+      syncStart();
+      lastDrawn = null;
+      return;
+    }
     if (!ui.orbiting) return;
     ui.orbiting = false;
     syncStart();
@@ -7003,7 +7118,12 @@ __AGENT_CATALOG_HTML__
   cvCanvas.addEventListener('pointerup', upStage);
   cvCanvas.addEventListener('pointercancel', upStage);
   cvCanvas.addEventListener('lostpointercapture', upStage);
-  cvCanvas.addEventListener('dblclick', resetPlate);
+  cvCanvas.addEventListener('dblclick', () => { if (!plate().caustic) resetPlate(); });
+  cvCanvas.addEventListener('contextmenu', e => { if (plate().caustic) e.preventDefault(); });
+  window.addEventListener('keyup', e => {
+    if (focusSource === 'h' && (e.key === 'h' || e.key === 'H')) upStage();
+  });
+  window.addEventListener('blur', () => { if (focusSource !== null) upStage(); });
 
   /* =========================================================================
      5. 2D floor datum, calibrated live oscilloscope & 3-circle optical seed orb
@@ -7023,16 +7143,23 @@ __AGENT_CATALOG_HTML__
 
   // Lock one reference/output pair before either renderer touches the frame.
   function prepareScope(pl,spec) {
-    const live = ui.soundOn && A.ctx && A.ctx.state === 'running' && A.outAnalyser && A.refAnalyser;
+    const live = ui.soundOn && (!pl.caustic || A.scanLevel > 0) && A.ctx && A.ctx.state === 'running' && A.outAnalyser && A.refAnalyser;
     let startIdx = -1, periodSamp = 0, outPeak = 0, refPeak = 0;
     if (live) {
+      // The bank's mono tap does not carry the independent stereo scan.
+      if (pl.caustic && !A.scanAnalyser) {
+        A.scanAnalyser = A.ctx.createAnalyser();
+        A.scanAnalyser.fftSize = A.outBuf.length;
+        A.lofi.trim.connect(A.scanAnalyser);
+      }
+      const tap = pl.caustic ? A.scanAnalyser : A.outAnalyser;
       let stamp = A.ctx.currentTime;
-      A.outAnalyser.getFloatTimeDomainData(A.outBuf);
+      tap.getFloatTimeDomainData(A.outBuf);
       A.refAnalyser.getFloatTimeDomainData(A.refBuf);
       // If the audio thread advanced between reads, pair the buffers again.
       if (stamp !== A.ctx.currentTime) {
         stamp = A.ctx.currentTime;
-        A.outAnalyser.getFloatTimeDomainData(A.outBuf);
+        tap.getFloatTimeDomainData(A.outBuf);
         A.refAnalyser.getFloatTimeDomainData(A.refBuf);
       }
       periodSamp = A.ctx.sampleRate / F0;
@@ -7261,6 +7388,12 @@ __AGENT_CATALOG_HTML__
     const span=x1-x0;
     const light=G.light, T=toneNow();
     ctx2d.clearRect(0,0,W,H);
+    if (pl.caustic && ui.dissolve) {
+      ctx2d.save();
+      ctx2d.globalAlpha = ui.dissolve;
+      pl.caustic.render(ctx2d, W, H, dpr, light, P.REDUCED_MOTION || (!ui.playing && !preview));
+      ctx2d.restore();
+    }
     ctx2d.save();
     // Floor datum: pixel-aligned hairline; faint ruled line on paper, plate rule on dark.
     const flw = Math.max(1, Math.round(dpr));
@@ -7300,7 +7433,7 @@ __AGENT_CATALOG_HTML__
     ctx2d.stroke();
     ctx2d.restore();
 
-    if (ui.dissolve) {
+    if (ui.dissolve && !pl.caustic) {
       ctx2d.save();
       draft.begin(ctx2d,W,H,dpr,yFloor);
       pl.drawOverlayExtra(draft);
@@ -7348,7 +7481,9 @@ __AGENT_CATALOG_HTML__
     if (force || ro.tapePost !== cache.post) { sp[2].textContent = ro.tapePost; cache.post = ro.tapePost; }
     const markCh = typeof ro.markCh === 'number' ? ro.markCh : Math.max(0, (ro.tapePre || '').length - 0.25);
     if (force || markCh !== cache.mark) { rsMarkEl.style.left = markCh + 'ch'; cache.mark = markCh; }
-    const coord = rolling() ? pl.film.title + (ui.hold ? ` · ${ui.hold-ui.cyclesLeft+1}/${ui.hold}` : '') : ro.coordName;
+    const coord = pl.caustic
+      ? ro.coordName + (focusSource === null ? ' · H' : '')
+      : rolling() ? pl.film.title + (ui.hold ? ` · ${ui.hold-ui.cyclesLeft+1}/${ui.hold}` : '') : ro.coordName;
     if (force || coord !== cache.coord) { coordNameEl.textContent = coord; cache.coord = coord; }
     if (force || ro.ariaLabel !== cache.aria) { ruleEl.setAttribute('aria-valuetext', ro.ariaLabel); cache.aria = ro.ariaLabel; }
 
@@ -7387,7 +7522,7 @@ __AGENT_CATALOG_HTML__
     const nowSec = ts / 1000;
     const dt = Math.min(1, ui.lastFrame ? nowSec - ui.lastFrame : 0);
     ui.lastFrame = nowSec;
-    if (!resizeDirty && lastDrawn===plate() && !ui.playing && !ui.soundOn &&
+    if (!resizeDirty && lastDrawn===plate() && !ui.playing && (!ui.soundOn || plate().caustic) &&
         !ui.trans.active && !ui.orbiting && !ui.scrub) {
       requestAnimationFrame(frame);
       return;
@@ -7397,22 +7532,34 @@ __AGENT_CATALOG_HTML__
     draw(plate(),dt,ts);
     requestAnimationFrame(frame);
   }
-  function draw(pl,dt,frameTsMs = 0) {
+  function draw(pl,dt,frameTsMs = 0, capture = false) {
     scoreBridge(pl.film);
     G.perspective = mix(pl.orthographic ? 0 : .18, pl.film.lens, sm(lensBlend));
     G.energy = pl.film.energy;
     G.still = !dt || (!ui.playing && !ui.orbiting && !ui.scrub && !ui.soundOn && !ui.trans.active);
     const spec = pl.getSpectrum();
-    if (A.ctx) updateAudio(spec, ui.soundOn);
-    stepArp(pl, spec, dt, ui.soundOn, frameTsMs);
+    if (A.ctx && !(capture && pl.caustic)) updateAudio(spec, ui.soundOn);
+    if (!pl.caustic) stepArp(pl, spec, dt, ui.soundOn, frameTsMs);
     syncUI(false);
-    G.resize(); resizeDirty=false;
+    const resized = G.resize();
+    resizeDirty = false;
     prepareScope(pl,spec);
-    G.beginFrame();
-    // Four complete silk-drift cycles per reel, including the return frame.
-    pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
-    if (!ui.playing && !ui.orbiting && !ui.scrub) trailPrimed = false;
-    G.endFrame(ui.dissolve, dt);
+    if (pl.caustic) {
+      // The native 2D layer carries the entire image above a clean paper or glass ground.
+      if (lastDrawn !== pl || resized) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        if (G.light) gl.clearColor(243/255, 239/255, 230/255, 1);
+        else gl.clearColor(16/255, 17/255, 18/255, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        trailPrimed = false;
+      }
+    } else {
+      G.beginFrame();
+      // Four complete silk-drift cycles per reel, including the return frame.
+      pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
+      if (!ui.playing && !ui.orbiting && !ui.scrub) trailPrimed = false;
+      G.endFrame(ui.dissolve, dt);
+    }
     drawFloor2D(pl, spec);
     lastDrawn = pl;
   }
@@ -7423,8 +7570,9 @@ __AGENT_CATALOG_HTML__
       idx: ui.idx, id: pl.id, title: pl.title, count: P.PLATES.length,
       param: pl.getParam(), paramFrac: ruleFrac, playing: ui.playing, soundOn: ui.soundOn,
       userMuted: ui.userMuted, audioState: A.ctx ? A.ctx.state : 'none', dissolve: ui.dissolve,
-      startVisible: !ui.started, startMini: ui.started && !ui.playing,
-      suiteAuto: !ui.hold, cyclesLeft: ui.cyclesLeft, manualHold: !!ui.hold, holdCycles: HOLD_CYCLES,
+      startVisible: pl.caustic ? !startBtn.hidden : !ui.started, startMini: ui.started && !ui.playing,
+      suiteAuto: !ui.hold, cyclesLeft: ui.cyclesLeft, manualHold: !!ui.hold,
+      holdCycles: ui.cyclesLeft === null ? null : HOLD_CYCLES,
       transitioning: ui.trans.active || ui.bridge > 0, bridge: ui.bridge, hash: location.hash,
       scrollHeight: document.documentElement.scrollHeight, innerHeight: window.innerHeight,
       scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth,
@@ -7455,6 +7603,7 @@ __AGENT_CATALOG_HTML__
     seekFilm(seconds) {
       if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
       const pl = plate();
+      if (pl.caustic) { upStage(); quietScan(); pl.caustic.capture(null); }
       pl.film.seek(seconds);
       setScoreSec(pl, seconds);
       ui.carry = 0;
@@ -7464,9 +7613,13 @@ __AGENT_CATALOG_HTML__
       draw(pl,0);
       return pl.getDebugMetrics();
     },
-    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false, scoredAudio = true) {
+    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false, scoredAudio = true, slopes = null) {
       if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
       const pl = plate();
+      if (pl.caustic) {
+        upStage();
+        pl.caustic.capture(slopes);
+      }
       pl.film.seek(seconds);
       setScoreSec(pl, seconds);
       ui.carry = 0;
@@ -7479,16 +7632,26 @@ __AGENT_CATALOG_HTML__
       ui.playing = true;
       ui.trans.active = dissolve < 1;
       ui.captureMode = !!scoredAudio;
-      draw(pl, dt, seconds * 1000);
-      ui.playing = wasPlaying;
-      ui.trans.active = wasTrans;
-      ui.captureMode = wasCap;
+      try {
+        draw(pl, dt, seconds * 1000, true);
+      } finally {
+        ui.playing = wasPlaying;
+        ui.trans.active = wasTrans;
+        ui.captureMode = wasCap;
+      }
     },
     setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
     getScopeState: () => Object.assign({}, lastScope),
     getAudioState() {
       const pl = plate(), pr = arpProfileFor(pl), sp = pl.getSpectrum(), b = A.bank;
       const scoreSec = getScoreSec(pl);
+      if (pl.caustic) {
+        const { table, privateMode, held, pair, serial, pass, progress, index, slot, cost } = pl.caustic.sample();
+        return { profile: pr.synth, scoreSec, master: A.scanLevel, bgSuspended: A.bgSuspended,
+          arp: { profile: pr.name, scoreSec, bgSuspended: A.bgSuspended },
+          caustic: { a: table.a, b: table.b, c: table.c, d: table.d, occupied: table.occupied, total: table.total,
+            privateMode, held, pair, serial, pass, progress, index, slot, cost } };
+      }
       const barIdx = motifBarIdx(pr, scoreSec);
       const curBar = pr.bars[barIdx] || null;
       return { voices:sp.voices.map(({name,hz,pan,c,s})=>({name,hz,pan,c,s})),
@@ -7528,7 +7691,7 @@ __AGENT_CATALOG_HTML__
     const count = P.PLATES.length;
     ui.totalDur = Math.round(P.PLATES.reduce((s, p) => s + p.film.duration, 0));
     suiteNotesLine.textContent = count + ' plates play in a ~' + Math.max(1, Math.round(ui.totalDur / 60)) +
-      '-minute loop. Choose one from the index or the chronological rail, the arrows, or its URL fragment to hold three full cycles. After a drag or ruler adjustment, at least one whole cycle remains.';
+      '-minute loop. Choose a plate from the index, rail, arrows or its URL fragment to hold it for three cycles. Choose The Caustic to keep it playing until you move on. After a drag or ruler adjustment, at least one whole cycle remains.';
     applyTheme(isLight(), false);
     buildIndex();
     buildRail();

@@ -4,7 +4,7 @@
 
 <p><a href="https://aimath.lookmom.art/#schanuel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/schanuel-dark.webp"><img src="docs/sketches/schanuel-light.webp" width="698" alt="Five Paths, One Period. Five lifts to e, -1, e^pi, pi and pi^e. One turn adds 2*pi*i."></picture></a></p>
 
-<p><samp><samp>65 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
+<p><samp><samp>66 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
 
 <details open>
 <summary><samp><samp>2021–2025 · 01–08</samp></samp></summary>
@@ -276,7 +276,7 @@
 
 
 <details>
-<summary><samp><samp>Dec 2026 · 56–65</samp></samp></summary>
+<summary><samp><samp>Dec 2026 · 56–66</samp></samp></summary>
 
 
 <p><a href="https://aimath.lookmom.art/#isp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/isp-dark.webp"><img src="docs/sketches/isp-light.webp" width="698" alt="No Invariant Plane. A finite nilpotent block leaks the plane that every finite block must keep somewhere."></picture></a></p>
@@ -319,19 +319,25 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#vaught_disproof">65 · Same Structure, New Labels</a><br><a href="https://aimath.lookmom.art/#vaught_disproof/read">Vaught's conjecture is false</a><br>Study credits: Gabriel Conant · James Freitag · Matthew Harrison Trainor · Caroline Terry</samp></samp></p>
 
+<p><a href="https://aimath.lookmom.art/#dynamic_dictionaries"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/dynamic_dictionaries-dark.webp"><img src="docs/sketches/dynamic_dictionaries-light.webp" width="698" alt="The Caustic. Fine waves converge at one point on the centre line, where all 127 keys share an address."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#dynamic_dictionaries">66 · The Caustic</a><br><a href="https://aimath.lookmom.art/#dynamic_dictionaries/read">Constant-Time Dynamic Dictionaries Need Randomness</a><br>Study credits: Sorrachai Yingchareonthawornchai (ETH Zurich) · Goran Zuzic (Google Research)</samp></samp></p>
+
 </details>
 
 
 <details>
 <summary><samp><samp>Controls and sound</samp></samp></summary>
 
-<p><samp><samp>Drag a plate to orbit it and scrub the timeline. Space plays or pauses, ← and → change plates, S toggles sound, F is fullscreen, R resets, I opens the index, N opens the reader or returns to the plate, and M shows agent access. While reading, the arrow keys and Space scroll the page.</samp></samp></p>
+<p><samp><samp>Drag most drawings to orbit them. Scrub the ruler to inspect a step. Space plays or pauses, ← and → change plates, S toggles sound, F is fullscreen, R resets, I opens the index, N opens the reader or returns to the plate, and M shows agent access. While reading, the arrow keys and Space scroll the page.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#dynamic_dictionaries">The Caustic</a>, hold the drawing to hear the search through 127 keys at one address. Release to try a private rule on the same keys in the same order. Of 127 possible rules, 126 spread the keys across the line, one tap per lookup. One brings back the same bright point.</samp></samp></p>
 
 <p><samp><samp>Type a page number and press Enter to jump. Switch sources to reach a companion paper, or use Notes to skip to the studio summary. Return to the drawing and resume where you left off in this tab. For long formal proofs, search by file name in <a href="https://aimath.lookmom.art/#sendov/read">Sendov</a> or <a href="https://aimath.lookmom.art/#resolution_singularities/read">Resolution</a>.</samp></samp></p>
 
 <p><samp><samp>The drawings use WebGL2 and follow your system theme until you switch it. Press Play to start the live Web Audio score. A small black cross marks each sounding point on paper. In the dark, the point itself lights up. You can mute the score at any time. It pauses when you leave the tab.</samp></samp></p>
 
-<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 65 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
+<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 66 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
 
 </details>
 
@@ -341,7 +347,7 @@
 
 <p><samp><samp>The reader shows original publications, preprints and technical records, with the version or format identified at the top. PDF pages keep their typography, equations and figures in both themes. Some discoveries have only a formal development or a data release. Where an original cannot be embedded, its entry explains the limit. The Markdown and JSON dossiers are studio summaries, not the authors’ texts. Cite the sources, not the summaries.</samp></samp></p>
 
-<p><samp><samp>The 65 entries begin from the public list of mathematical discoveries made with artificial intelligence, followed in date order, plus four plates from the original edition. Selection and order are ours; the list is not an endorsement or a complete record.</samp></samp></p>
+<p><samp><samp>The first 65 entries begin from the public list of mathematical discoveries made with artificial intelligence, followed in date order, plus four plates from the original edition. Plate 66 is a later addition made directly from Google Research’s announcement of 15 December 2026 and the credited preprint submitted on 9 December. Selection and order are ours; the list is not an endorsement or a complete record.</samp></samp></p>
 
 <p><samp><samp>Verification status (peer-reviewed, formalised, preprint) is copied from the cited sources as read at the time of writing. Preprints and posted formalisations are not peer review. A browser check of a finite witness does not establish a general theorem.</samp></samp></p>
 
@@ -353,7 +359,7 @@
 <details>
 <summary><samp><samp>For AI agents and researchers</samp></samp></summary>
 
-<p><samp><samp>All 65 results are documented independently of the art: the result, the AI’s role, dated releases, primary sources, and what is and is not verified, as 65 Markdown dossiers and 65 JSON records plus indexes.</samp></samp></p>
+<p><samp><samp>All 66 results are documented independently of the art: the result, the AI’s role, dated releases, primary sources, and what is and is not verified, as 66 Markdown dossiers and 66 JSON records plus indexes.</samp></samp></p>
 
 <p><samp><samp>Agent index: <a href="https://aimath.lookmom.art/llms.txt">llms.txt</a><br>All papers (JSON): <a href="https://aimath.lookmom.art/api/papers.json">/api/papers.json</a><br>All plates (JSON): <a href="https://aimath.lookmom.art/api/plates.json">/api/plates.json</a><br>One paper (JSON, with BibTeX and sections): /api/papers/{id}.json, e.g. <a href="https://aimath.lookmom.art/api/papers/schanuel.json">schanuel</a><br>One dossier (Markdown): /papers/{id}.md, e.g. <a href="https://aimath.lookmom.art/papers/schanuel.md">schanuel</a><br>Full corpus: <a href="https://aimath.lookmom.art/llms-full.txt">llms-full.txt</a><br>MCP discovery card: <a href="https://aimath.lookmom.art/.well-known/mcp.json">/.well-known/mcp.json</a><br>MCP endpoint (resources aimath://index, aimath://plates, aimath://papers, aimath://paper/{id}): <a href="https://aimath.lookmom.art/mcp">/mcp</a></samp></samp></p>
 
@@ -388,4 +394,4 @@
 
 <p><samp><samp>Credits and licence</samp></samp></p>
 
-<p><samp><samp>Made by the studio lookmom (lookmom@lookmom.art). An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Anthropic, OpenAI or any author or lab named in the records. Research results, names and papers belong to their authors and publishers, and each dossier links to its source. Third-party code, witness data and upstream attributions are listed in <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. To cite, see <a href="CITATION.cff">CITATION.cff</a>. Code, pictures and sound made by the studio are under the <a href="LICENSE">MIT licence</a>.</samp></samp></p>
+<p><samp><samp>Made by the studio lookmom (lookmom@lookmom.art). An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Google Research, Anthropic, OpenAI or any author or lab named in the records. Research results, names and papers belong to their authors and publishers, and each dossier links to its source. Third-party code, witness data and upstream attributions are listed in <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. To cite, see <a href="CITATION.cff">CITATION.cff</a>. Code, pictures and sound made by the studio are under the <a href="LICENSE">MIT licence</a>.</samp></samp></p>

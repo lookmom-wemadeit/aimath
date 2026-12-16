@@ -3,7 +3,7 @@
 
     python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist [--write-root-index]
 
-The 65-plate site itself is built by v2/build_v2.py (production mode); this module keeps the dossier parser,
+The plate site itself is built by v2/build_v2.py (production mode); this module keeps the dossier parser,
 the v1 manifest and its constants, the MCP discovery card and the writer of functions/_data.js.
 """
 import argparse
@@ -78,12 +78,12 @@ PAPER_FIELDS = ('id plate title era batch paper_title paper_title_2 date date_2 
 
 MCP_TOOLS_SUMMARY = [
     {'name': 'list_papers', 'description': 'Find research results, release timelines, AI contributions, publication status and original sources by lab, year, peer review or formalization.'},
-    {'name': 'list_plates', 'description': 'List all 65 chronological AI math plates with optional lab, year, peer-review, or formalization filters.'},
+    {'name': 'list_plates', 'description': 'List all chronological AI math plates with optional lab, year, peer-review, or formalization filters.'},
     {'name': 'get_plate', 'description': 'Return structured metadata, witness summary, audio architecture, primary links, and BibTeX for one plate.'},
     {'name': 'get_paper', 'description': 'Retrieve one research dossier or section by id. Use format=json for the structured research record and sections.'},
-    {'name': 'search_papers', 'description': 'Full-text ranked search across all 65 paper dossiers returning matched sections and snippets.'},
+    {'name': 'search_papers', 'description': 'Full-text ranked search across all paper dossiers returning matched sections and snippets.'},
     {'name': 'compare_plates', 'description': 'Side-by-side comparison across selected plates or a specific frontier lab.'},
-    {'name': 'get_citations', 'description': 'Return BibTeX, Markdown, or JSON citations for one plate or the full 65-plate corpus.'},
+    {'name': 'get_citations', 'description': 'Return BibTeX, Markdown, or JSON citations for one plate or the full plate corpus.'},
 ]
 
 
@@ -220,7 +220,7 @@ def write_text_atomic(path, text):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Build the production site (65 plates, APIs, MCP data) into --out.')
+    ap = argparse.ArgumentParser(description='Build the production site (all plates, APIs, MCP data) into --out.')
     ap.add_argument('--site-url', required=True, help='Canonical site URL (no trailing slash)')
     ap.add_argument('--out', default='dist',
                     help='Output directory: dist or dist-* (not dist-v2*) in the repository; absent, empty or an earlier build')

@@ -10,7 +10,7 @@ Embedded mathematical witness data and upstream attributions:
 | FunSearch 512-point cap set generator in F₃⁸ | Apache-2.0 | https://github.com/google-deepmind/funsearch | Plate 04 (original edition: 02), ported generator |
 | AlphaEvolve 593 kissing spheres in R¹¹ and rank-48 complex ⟨4,4,4⟩ decomposition | Apache-2.0 | https://github.com/google-deepmind/alphaevolve_results | Plate 06 (original edition: 03), derived witness data |
 
-Plate numbers are those of the 65-plate edition, in date order. The other plates implement published formulas and explicit constructions, cited in each plate’s research summary.
+Plate numbers are those of the 66-plate edition, in date order; the first 65 are unchanged by the later addition of plate 66. The other plates implement published formulas and explicit constructions, cited in each plate’s research summary.
 
 ## Research sources and rights
 
@@ -18,10 +18,11 @@ The reader displays source pages separately from studio text and drawings. Where
 
 - The hosted Markdown and JSON dossiers are the studio’s own summaries and bibliographic records, not the authors’ texts. Each links to its primary publication, repository or source. Papers, results, names and any quoted titles remain the property of their authors and publishers; nothing here transfers or licenses those rights.
 - [Resolution](https://www.math.ias.edu/~bhatt/resolutions/index.html) is an anonymous Lean project shared by Bhargav Bhatt and János Kollár. The file index records paths and SHA-256 checksums for the 38,409 Lean modules in the [original-release mirror](https://github.com/CBirkbeck/resolutionOfSingularities/tree/32627f6d12354ea639356e1ab151e8c55f4b5273). The reader requests individual files directly from that mirror, not from the later port. No licence for redistributing the project is implied. The accompanying machine-generated overview is not the formal proof.
-- The selection and date order of the 65 entries follow the public list of mathematical discoveries made with artificial intelligence, plus four plates from the original 13-plate edition. Only the facts of dates, titles and sources are used; the list itself is not reproduced.
+- Plate 66, “The Caustic”, is a primary-source addition, not part of that list. It is based on Google Research’s announcement of 15 December 2026 and the preprint “Constant-Time Dynamic Dictionaries Need Randomness” by Sorrachai Yingchareonthawornchai (ETH Zurich) and Goran Zuzic (Google Research), submitted on 9 December 2026 (arXiv:2612.15100) and licensed CC BY 4.0. The studio’s summary, drawing and sound are original; the paper’s text and figures are not reproduced, and the licence applies to the paper, not to this site.
+- The selection and date order of the first 65 entries follow the public list of mathematical discoveries made with artificial intelligence, plus four plates from the original 13-plate edition. Only the facts of dates, titles and sources are used; the list itself is not reproduced.
 - The studio’s MIT licence covers its own code, pictures and sound. It does not cover third-party research, the sources above, or the lab names, which are used only to identify the work.
 
-An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Anthropic or OpenAI.
+An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Google Research, Anthropic or OpenAI.
 
 ## Apache License 2.0
 

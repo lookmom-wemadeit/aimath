@@ -46,5 +46,17 @@
     "acts": ["Fork six times", "Pull orbits together", "Fold one handle"],
     "witness": "The ruler m is a six-bit mask saying which of the six possible edges of a simple graph on four vertices are present, with the edges in the order 01, 02, 03, 12, 13, 23. The page applies all 24 relabellings of the vertices to the mask, takes the smallest resulting mask as the canonical one, and counts the distinct masks reached, which is the number of labellings of that graph. Over all 64 masks this gives 11 isomorphism classes of graphs. For m = 13 the graph is a path, its canonical mask is 13, and it has 12 labellings. This is a finite count of graph isomorphism classes on four vertices. It does not model countable models of a first-order theory, the perfect-set or counting formulations of Vaught's conjecture, or the claimed disproof, which is pending independent review.",
     "illustration": "A binary tree with six levels branches on the six edges in order, so its 64 leaves are the 64 masks. In the second act a silk curtain pulls the leaves of each class onto one narrow loop, giving 11 handles, and the chosen class lights its leaves and the paths to them. In the last act that handle is turned edge-on. The chosen graph is drawn as four pins at the right, and its canonical form below the handle. Positions, loops and colours are artistic; the classes and orbit sizes are computed."
+  },
+  "dynamic_dictionaries": {
+    "label": "query",
+    "min": 0,
+    "max": 126,
+    "step": 1,
+    "start": 0,
+    "duration": 9.6,
+    "tempo": 2.4,
+    "acts": ["Known rule", "Keep the keys", "Private rule"],
+    "witness": "For query i = 0…126, set t = i−63. Work modulo 127. The key has y = 2t+1 and x = c−ay, so its address under slope b is x+by = c+(b−a)y. Insert in increasing order at the head of each chain, then look up every key, oldest first. With the known slope b = a all keys land at c. The searches take 127, 126, …, 1 key comparisons, totalling 8128. Fix both orders and draw b uniformly once for the whole table. Each of the 126 other slopes gives distinct addresses and 127 comparisons in total. The remaining draw repeats the collision. Averaged over the draw and the full scan, the cost is 190/127 comparisons per lookup. These are not cell probes or a proof of the paper’s lower bound.",
+    "illustration": "Hold the field to keep scanning the concentrated table. Release to draw a private rule for the same keys. Each scan takes 4.8 seconds. The ruler selects a query; its mark shows the address. The phase F(t) = (b−a)t² + ct advances by that address modulo 127. At the integer addresses on the centre line, diffraction intensity equals the number of keys there. The surrounding waves are a studio interpretation. Listen for a long rasp as the search works through a chain, or one tap when the first key matches."
   }
 }

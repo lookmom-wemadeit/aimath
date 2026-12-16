@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builder for the 65-plate aimath site. Standard library only.
+"""Builder for the aimath plate site. Standard library only.
 
     python3 v2/build_v2.py --out dist-v2                                   isolated local preview
     python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist [--write-root-index]   production
@@ -39,6 +39,8 @@ import tex_mathml  # noqa: E402
 
 PRODUCTION_URL = 'https://aimath.lookmom.art'
 BATCHES = ['pre2026', 'jul_aug', 'sep_oct', 'nov', 'dec']
+CAUSTIC_ID = 'dynamic_dictionaries'
+REGISTRATION_RE = re.compile(r'''\bP\.registerPlate\(\s*(makeStudy|makeCausticStudy)\(\s*(['"])([a-z0-9_]+)\2''')
 NOTICE_TITLE = 'What AI Math Looks Like (aimath.lookmom.art)\n'
 # Earlier preview builds opened their notices with this title; they stay refreshable.
 OLD_NOTICE_TITLE = 'What AI Math Looks Like - v2 staging build\n'
@@ -47,7 +49,10 @@ SITE_RE = re.compile(r'https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~\-]+)*')
 # Paths of the builder's machine must never reach an output file.
 PRIVATE_MARKERS = [p for p in {ROOT, os.path.expanduser('~')} if len(p) >= 3]
 
-TOKEN_RE = re.compile(r'__(SITE_URL|JSONLD|AGENT_CATALOG_HTML|PAPERS_INLINE_JSON|V2_CATALOG_JSON)__')
+# Catalog sources: v1 plates are the original hand-built set; wiki plates follow the public list of AI mathematics;
+# primary plates are added directly from a lab's own announcement and have no list index.
+NEW_SOURCES = ('wiki', 'primary')
+TOKEN_RE = re.compile(r'__(SITE_URL|JSONLD|AGENT_CATALOG_HTML|PAPERS_INLINE_JSON|V2_CATALOG_JSON|PLATE_COUNT)__')
 STUDY_KEYS = ['label', 'min', 'max', 'step', 'start', 'duration', 'tempo', 'acts', 'witness', 'illustration']
 FM_RE = re.compile(r'^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$')
 WITNESS_HEADING = '## ' + bs.SECTIONS['witness']
@@ -251,7 +256,7 @@ def check_document(pid, i, d):
 
 
 def load_documents(cat):
-    """v2/documents.json: original publications per plate, keyed by exactly the 65 catalog ids."""
+    """v2/documents.json: original publications per plate, keyed by exactly the catalog ids."""
     raw = load_json(os.path.join(V2_DIR, 'documents.json'), 'originals list')
     ids = [e['id'] for e in cat]
     if not isinstance(raw, dict) or set(raw) != set(ids):
@@ -269,8 +274,8 @@ def load_documents(cat):
 # ------------------------------------------------------------------ catalog, art direction, studies
 def load_catalog():
     cat = load_json(os.path.join(V2_DIR, 'catalog.json'), 'catalog')
-    if not isinstance(cat, list) or len(cat) != 65:
-        die('catalog.json must contain the 65 study records')
+    if not isinstance(cat, list) or not cat:
+        die('catalog.json must be a nonempty list of study records')
     ids = [e.get('id') for e in cat]
     if len(set(ids)) != len(ids) or not all(isinstance(i, str) and re.fullmatch(r'[a-z0-9_]+', i) for i in ids):
         die('catalog ids must be unique lowercase [a-z0-9_] strings')
@@ -279,11 +284,13 @@ def load_catalog():
         die('catalog source=v1 ids must be exactly the v1 manifest ids; difference: '
             + ', '.join(sorted(set(legacy) ^ set(bs.MANIFEST))))
     for e in cat:
-        if e.get('source') not in ('v1', 'wiki'):
-            die(f'catalog entry {e["id"]}: source must be v1 or wiki')
+        if e.get('source') not in ('v1',) + NEW_SOURCES:
+            die(f'catalog entry {e["id"]}: source must be v1, wiki or primary')
         if not e.get('era'):
             die(f'catalog entry {e["id"]}: missing era')
-        if e['source'] == 'wiki':
+        if e['source'] == 'primary' and 'wikiIdx' in e:
+            die(f'catalog entry {e["id"]}: a primary plate has no wikiIdx')
+        if e['source'] in NEW_SOURCES:
             if e.get('batch') not in BATCHES:
                 die(f'catalog entry {e["id"]}: batch must be one of {BATCHES}')
             if not e.get('domain'):
@@ -300,14 +307,17 @@ def load_catalog():
 
 def load_art(cat):
     art = load_json(os.path.join(V2_DIR, 'art_direction.json'), 'art direction')
-    wiki = [e['id'] for e in cat if e['source'] == 'wiki']
+    wiki = [e['id'] for e in cat if e['source'] in NEW_SOURCES]
     if sorted(art) != sorted(wiki):
-        die('art_direction.json keys must equal the catalog source=wiki ids; difference: '
+        die('art_direction.json keys must equal the catalog source=wiki and source=primary ids; difference: '
             + ', '.join(sorted(set(art) ^ set(wiki))))
     for pid in wiki:
         for k in ('title', 'subtitle', 'accent', 'family'):
             if not isinstance(art[pid].get(k), str) or not art[pid][k].strip():
                 die(f'art_direction.json {pid}: missing {k}')
+        school = art[pid].get('audioSchool')
+        if school is not None and not (isinstance(school, str) and school.strip() and school == one_line(school)):
+            die(f'art_direction.json {pid}: audioSchool must be a nonempty single-line string')
     return art
 
 
@@ -328,7 +338,10 @@ def check_study(pid, s):
         die(f'study {pid}: acts must be three non-empty strings')
     if any(len(a) > 20 for a in s['acts']):
         warn(f'study {pid}: an act cue is longer than 20 characters')
-    if not 11 <= s['duration'] <= 14:
+    if pid == CAUSTIC_ID:
+        if s['tempo'] != 2.4 or s['duration'] != 4 * s['tempo']:
+            warn(f'study {pid}: expected two scans of two bars each at 100 BPM')
+    elif not 11 <= s['duration'] <= 14:
         warn(f'study {pid}: duration {s["duration"]} outside about 11.5-13.5 s')
     if not 1.45 <= s['tempo'] <= 2.8:
         warn(f'study {pid}: tempo {s["tempo"]} outside 1.45-2.8 s per bar')
@@ -341,7 +354,7 @@ def check_study(pid, s):
 def load_studies(cat):
     studies = {}
     for batch in BATCHES:
-        ids = [e['id'] for e in cat if e['source'] == 'wiki' and e['batch'] == batch]
+        ids = [e['id'] for e in cat if e['source'] in NEW_SOURCES and e['batch'] == batch]
         if not ids:
             continue
         jpath = os.path.join(V2_DIR, f'studies_{batch}.json')
@@ -358,12 +371,17 @@ def load_plate_scripts(cat):
     """v2/plates_v2_<batch>.js in batch order; each batch must register exactly its ids."""
     parts = []
     for batch in BATCHES:
-        ids = [e['id'] for e in cat if e['source'] == 'wiki' and e['batch'] == batch]
+        ids = [e['id'] for e in cat if e['source'] in NEW_SOURCES and e['batch'] == batch]
         if not ids:
             continue
         path = os.path.join(V2_DIR, f'plates_v2_{batch}.js')
         text = read_text(path)
-        found = [m[1] for m in re.findall(r'makeStudy\(\s*([\'"])([a-z0-9_]+)\1', text)]
+        found = []
+        for factory, _, pid in REGISTRATION_RE.findall(text):
+            expected = 'makeCausticStudy' if pid == CAUSTIC_ID else 'makeStudy'
+            if factory != expected:
+                die(f'plates_v2_{batch}.js: {pid} must use {expected}')
+            found.append(pid)
         if sorted(found) != sorted(ids):
             die(f'plates_v2_{batch}.js must register each batch id exactly once; missing or unexpected: '
                 + ', '.join(sorted(set(found) ^ set(ids))))
@@ -593,7 +611,7 @@ def build_records(cat, art, studies, site):
             if not (isinstance(names, list) and names and all(
                     isinstance(a, str) and a.strip() and not re.search(r'[\x00-\x1f\x7f]', a) for a in names)):
                 die(f'{pid}: authors must be a list of one or more nonblank single-line name strings')
-            audio_school, dur = (bs.AUDIO_SCHOOLS[pid] if legacy else (None, study['duration']))
+            audio_school, dur = (bs.AUDIO_SCHOOLS[pid] if legacy else (art[pid].get('audioSchool'), study['duration']))
             rec = {
                 'id': pid, 'plate': n, 'era': e['era'],
                 'title': meta['title'] if legacy else title,
@@ -636,7 +654,7 @@ def v2_catalog(cat, art, studies):
     out = []
     for e in cat:
         r = {'id': e['id'], 'era': e['era']}
-        if e['source'] == 'wiki':
+        if e['source'] in NEW_SOURCES:
             a = art[e['id']]
             r.update(title=a['title'], subtitle=a['subtitle'], accent=a['accent'], family=a['family'],
                      domain=e['domain'], ints=e['ints'])
@@ -803,11 +821,14 @@ def build_notices(recs):
         '- AlphaEvolve 593 kissing spheres in R^11 and rank-48 complex <4,4,4>\n'
         f'  decomposition ({plate("alphaevolve")}): derived from google-deepmind/alphaevolve_results\n'
         '  (Apache License 2.0).\n'
+        f'- {plate("dynamic_dictionaries")} is based on a Google Research announcement and the preprint of Yingchareonthawornchai (ETH Zurich)\n'
+        '  and Zuzic (Google Research), licensed CC BY 4.0; the plate and its dossier are original and reproduce no\n'
+        '  text or figures of the paper.\n'
         '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
         '  technical summaries and bibliographic records linking to each primary\n'
         '  publication, repository, and formalization.\n'
         'Independent artistic and mathematical study; not affiliated with or\n'
-        'endorsed by Google DeepMind, Anthropic, or OpenAI.\n' + licence_blocks())
+        'endorsed by Google DeepMind, Google Research, Anthropic, or OpenAI.\n' + licence_blocks())
 
 
 NOT_FOUND = (
@@ -904,6 +925,7 @@ def assemble_html(plate_scripts):
             text = patch_existing(text)
         pieces.append(text)
     pieces.append(read_text(os.path.join(V2_DIR, 'study.js')))
+    pieces.append(read_text(os.path.join(V2_DIR, 'caustic.js')))
     pieces += plate_scripts
     return '\n'.join(pieces) + bs.FOOTER
 
@@ -1038,13 +1060,15 @@ def build(site, out_arg, production, write_root_index=False):
     plate_scripts = load_plate_scripts(cat)
     recs, texts, sections, htmls, figures = build_records(cat, art, studies, site)
     page = assemble_html(plate_scripts)
-    for tok in ('__SITE_URL__', '__PAPERS_INLINE_JSON__', '__V2_CATALOG_JSON__', '__JSONLD__', '__AGENT_CATALOG_HTML__'):
+    for tok in ('__SITE_URL__', '__PAPERS_INLINE_JSON__', '__V2_CATALOG_JSON__', '__JSONLD__', '__AGENT_CATALOG_HTML__',
+                '__PLATE_COUNT__'):
         if tok not in page:
             die(f'{tok} placeholder missing from shell_v2.html')
     repl = {
         'SITE_URL': site,
         'JSONLD': build_jsonld(site, recs),
         'AGENT_CATALOG_HTML': build_agent_catalog(site, recs),
+        'PLATE_COUNT': str(len(recs)),
         'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures, documents)),
         'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies)),
     }
@@ -1077,7 +1101,7 @@ def build(site, out_arg, production, write_root_index=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Build the isolated 65-plate local preview (dist-v2*).')
+    ap = argparse.ArgumentParser(description='Build the isolated local preview (dist-v2*).')
     ap.add_argument('--out', default='dist-v2', help='output directory (dist-v2* inside the project root)')
     ap.add_argument('--site-url', default=PRODUCTION_URL, help='canonical site URL (no trailing slash)')
     args = ap.parse_args()

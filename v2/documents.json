@@ -1595,5 +1595,18 @@
       "aspect": 0.7727273,
       "note": "Author’s copy of the text catalogued as Hexagon 2612.01919v1, without the Hexagon cover stamp."
     }
+  ],
+  "dynamic_dictionaries": [
+    {
+      "title": "Constant-Time Dynamic Dictionaries Need Randomness",
+      "credit": "Sorrachai Yingchareonthawornchai · Goran Zuzic",
+      "kind": "Author preprint · arXiv 2612.15100v1",
+      "url": "https://arxiv.org/pdf/2612.15100v1",
+      "pageCount": 30,
+      "format": "pdf",
+      "sha256": "5ddaa01ab17bab702e57e96bebc063147abd42cce3379998febac536c92f9f65",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
   ]
 }

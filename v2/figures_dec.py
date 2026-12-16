@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser-study illustrations for the dec batch (4 plates), 640x240 monochrome SVG figures.
+"""Browser-study illustrations for the dec batch (5 plates), 640x240 monochrome SVG figures.
 
 Each d_<id>() returns one <figure class="paper-fig"> built with tools/paper_diagrams.py primitives. Numbers are
 computed here from the stated finite objects. ASCII only; no raw TeX.
@@ -267,3 +267,38 @@ def d_vaught_disproof():
                   'least edge mask. Counts finite four-vertex graphs only; it does not model countable models of a first-order theory or any form of '
                   'Vaught conjecture, and the claimed disproof is pending independent review.',
                   'Two labelled paths and a star on four vertices beside a bar chart of the eleven class sizes summing to sixty-four')
+
+
+# ------------------------------------------------------------------ 66 The Caustic
+def d_dynamic_dictionaries():
+    s = Svg()
+    p, a, c = 127, 7, 0
+    half = p // 2
+    # One representative of each outcome for the opening keys.
+    for row, b in enumerate((a, a + 1)):
+        slots = [0] * p
+        for t in range(-half, half + 1):
+            y = (2 * t + 1) % p
+            x = (c - a * y) % p
+            slots[(x + b * y) % p] += 1
+        # Searching every member of a chain once visits each depth once.
+        comparisons = sum(k * (k + 1) // 2 for k in slots)
+        occupied = sum(k > 0 for k in slots)
+        top = 61 + 80 * row
+        s.text(20, top, 'b = a' if b == a else 'b != a', INK, 24)
+        s.text(220, top, '1 slot' if occupied == 1 else '%d slots' % occupied, INK, 24, 'middle')
+        s.text(620, top, f'{comparisons:,} comparisons', INK, 24, 'end')
+        axis = top + 28
+        s.text(54, axis + 7, '-63', SEC, 20, 'end')
+        s.text(586, axis + 7, '+63', SEC, 20)
+        s.line(68, axis, 572, axis, SEC, 2)
+        s.path(' '.join('M%d %dv24' % (320 + 4 * u, axis - 12)
+                        for u in range(-half, half + 1) if slots[u % p]), INK, 1.8)
+    s.line(16, 193, 624, 193, GRID, 1)
+    s.text(320, 224, 'Private draw: 1 in %d matches a' % p, INK, 24, 'middle')
+    return figure('PLATE 66 / THE CAUSTIC', s,
+                  NOTE + 'Opening keys: a = 7, c = 0. Each tick marks an occupied address on the centre line. '
+                  'Before shading, the optical intensity there equals the key count: 127 at address 0 alone for the known rule, '
+                  'or one at every address for any of the 126 other rules. Totals count key comparisons across 127 successful lookups, not cell probes.',
+                  'The known rule puts all keys at address 0: 8,128 comparisons. One private draw in 127 does the same. '
+                  'All other draws fill 127 addresses with one key each: 127 comparisons.')

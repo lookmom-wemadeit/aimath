@@ -1,4 +1,4 @@
-// v2 dec batch: quantum_lattices, cohenlenstra3, resolution_singularities, vaught_disproof.
+// v2 dec batch: quantum_lattices, cohenlenstra3, resolution_singularities, vaught_disproof, dynamic_dictionaries.
 // Joined inside the shell IIFE after makeStudy; every plate keeps its tables and scratch in init(g).
 
 // 55 Reciprocal Grids: B has columns (2,0),(k,2); its dual B^-T is found by the 2x2 adjugate and the four pairings b_i . d_j are summed.
@@ -381,3 +381,6 @@
     };
   };
 })); }
+
+// 66 The Caustic
+P.registerPlate(makeCausticStudy('dynamic_dictionaries'));

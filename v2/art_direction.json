@@ -1246,5 +1246,30 @@
       "effect": "Labelled edge mask; display its canonical mask and number of distinct labellings."
     },
     "diagramBrief": "Draw two differently labelled paths on four vertices and one star. Group the paths, then show 64 labelled → 11 unlabelled."
+  },
+  "dynamic_dictionaries": {
+    "title": "The Caustic",
+    "subtitle": "127 keys meet at one address. What if the table chooses its rule after the keys are fixed?",
+    "accent": "sky",
+    "family": "lens",
+    "audioSchool": "Granular diffraction · 100 BPM",
+    "silhouette3s": "Fine wavefronts converge to a single bright point on the centre line. A different slope opens the point into a comb of 127 equally weighted teeth.",
+    "silkForm": "Use the quadratic phase F(t) = (b−a)t² + ct. Its forward difference modulo 127 gives the address. The diffraction field extends above and below the table.",
+    "lineWork": "Keep address zero at the centre, with signed residues from −63 to 63. Start at a = 7, c = 0. Move the focus by at most three addresses per pair within −20 to 20.",
+    "crystalTargets": "Mark the address of the current lookup. Each comparison adds a grain to its sound, from the rasp of a long chain to a single tap.",
+    "threeActs": [
+      "Choose keys that collide under the known rule",
+      "Keep the same keys, insertion order and search order",
+      "Draw one private slope for the whole table and search again, even if the slope repeats"
+    ],
+    "param": {
+      "label": "query",
+      "min": 0,
+      "max": 126,
+      "step": 1,
+      "default": 0,
+      "effect": "Select a lookup from oldest to newest and show its address and key comparisons."
+    },
+    "diagramBrief": "Show how the same 127 keys form one chain under the known slope or occupy distinct addresses under any other slope. Count comparisons over both scans and include the one private draw that repeats the collision."
   }
 }
