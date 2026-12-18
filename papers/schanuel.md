@@ -16,14 +16,15 @@ releases:
   - {"date":"2026-12-09","event":"Manuscript date"}
   - {"date":"2026-12-11","event":"Preprint edition"}
   - {"date":"2026-12-12","event":"OpenAI Math release, family 382; independent audit updated"}
+  - {"date":"2026-12-14","event":"Andrew Sutherland reports that all nine challenges passed their individual checks. One separate replay of the full dependency tree ran out of memory."}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 382); manuscript dated 2026-12-09, edition 2026-12-11, released 2026-12-12; unrefereed"
 doi: null
 arxiv: null
 peer_reviewed: false
-formalization: "Lean 4 Comparator challenges for complex Schanuel and consequences (e.g. Schanuel.lean, SchanuelDiscrepancies.lean, FourExponentials.lean); independent MIT audit (Andrew Sutherland, 2026-12-12): 9/9 challenges pass lake comparator and external kernels; whole-closure leanchecker --fresh still running at last update; decidability of the real exponential field not in Comparator"
-status: "Claimed proof of Schanuel’s conjecture over C; Lean statements pass independent audit (9/9); unrefereed preprint"
+formalization: "On 14 December 2026, Andrew Sutherland (MIT) reported that all nine Lean challenges passed every per-challenge check. For the full dependency tree, lean4lean passed; leanchecker ran out of memory without rejecting a declaration. The challenges exclude decidability of the real exponential field."
+status: "Unrefereed preprint claiming a proof of Schanuel’s conjecture over C. All nine formal challenges passed their individual checks. One separate full replay ended without a verdict."
 domain: "Transcendental number theory; exponential field; arithmetic monodromy and periods"
 plate_url: "https://aimath.lookmom.art/#schanuel"
 dossier_url: "https://aimath.lookmom.art/papers/schanuel.md"
@@ -53,7 +54,7 @@ One-line result: for every $z \in \mathbb{C}^m$, $\operatorname{trdeg}_\mathbb{Q
 | Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Dependencies | Family 382: *Monodromy and algebraic relations among periods*, *Adelic comparison for tensors and Hodge filtrations*, *Arithmetic tensor geometry* |
 | Lean documentation | `lean/docs/382.md` |
-| Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/schanuel/ , updated 2026-12-12 22:01 UTC |
+| Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/schanuel/ , updated 2026-12-14 01:05 UTC |
 | Peer review | None. Unrefereed preprint. |
 
 Repository-wide provenance and disclaimers: The `openai/math` repository states that its manuscripts are best understood as raw research data rather than polished academic papers, and that it defers to the mathematical community completely on matters of credit, precedence and concurrent work. The results were produced by an unnamed internal OpenAI model (reported average: about three hours of ChatGPT Pro thinking compute per result, across roughly 4,000 posed problems). Not every manuscript has a Lean formalization, and `history.md` records withdrawn and revised manuscripts. No manuscript in the repository has been through journal peer review.
@@ -65,7 +66,7 @@ Schanuel's conjecture is a central open problem in transcendental number theory:
 Key facts for agents:
 
 - Claim type: Schanuel's conjecture for all $m$ and all $z\in\mathbb{C}^m$ (full complex form), with $p$-adic variants in companion Family 382 papers.
-- Audit verdict: 9 of 9 challenges pass `lake comparator` and the listed kernels; one whole-closure checker was still running at the last update.
+- Audit: all nine challenges passed their individual checks. Of the two full replays, `lean4lean` passed and `leanchecker` ran out of memory.
 - Not covered by Comparator: decidability of $(\mathbb{R},<,+,\cdot,\exp)$.
 - Status: unrefereed; the plate shows only the exact period identity for five lifted paths.
 
@@ -106,10 +107,10 @@ Sections: 1 Introduction (1.1 Differential independence on the exponential graph
 
 **Explicit scope omissions (`lean/docs/382.md`).** The Comparator statements do not state decidability of the real exponential field (Corollary 1.4), Gross's leading-term formula, or the local dimension formula for the $p$-adic exponential graph.
 
-**Independent audit by Andrew Sutherland (MIT), updated 2026-12-12 22:01 UTC.** Commit `0a7d702ba75d`, Lean v4.34.1, Mathlib `d13f23b7`; 5,993 modules, 1,410,020 lines across the 9 audited Schanuel/exponential/logarithm challenges.
+**Independent audit by Andrew Sutherland (MIT), updated 2026-12-14 01:05 UTC.** Commit `0a7d702ba75d`, Lean v4.34.1, Mathlib `d13f23b7`; 5,993 modules, 1,410,020 lines across the 9 audited Schanuel/exponential/logarithm challenges.
 
 - **9 of 9 challenges pass:** sandboxed build (4,891 s, 0 errors, 0 panics); `#print axioms` (14 of 14 theorems use only `propext`, `Classical.choice`, `Quot.sound`); `con-leche`; `con-ron`; `nanoda`; `leanchecker --from-export`; `leanchecker-paranoid`; `lake comparator` (v4.36.0, "Your solution is okay!" on all 9); whole-closure `lean4lean --fresh` (passed in 1 h 5 min).
-- **Pending at last update:** whole-closure `leanchecker --fresh` was listed as "running" (the per-challenge export-based `leanchecker` and `leanchecker-paranoid` runs had already passed on all 9). Its final outcome after 22:01 UTC was not yet posted at the time of inspection.
+- The separate `leanchecker --fresh` replay of the entire dependency tree ran out of memory and stopped after 24 hours and 35 minutes. It did not reject a declaration or reach a verdict.
 - Auditor's stated limit: the statements checked are those in OpenAI's challenge files; whether they say what the papers claim is a separate question.
 
 ## In-Browser Witness & Illustration
@@ -135,7 +136,7 @@ From the plate's `getNotesHTML()` (source: Corollary 1.2 and the path integrals 
 - The proof depends on the Family 382 monodromy and adelic-comparison manuscripts, whose general tensor, Hodge-filtration and monodromy theorems are outside the Comparator statements (see `tensors`).
 - The manuscript's internal date (2026-12-09) differs from the directory edition (2026-12-11) and release (2026-12-12).
 - The five exponentials in Corollary 1.2 are $e, -1, e^\pi, \pi, \pi^e$; the number $-1$ is algebraic, so the algebraic independence claim concerns $e, \pi, \log\pi, e^\pi, \pi^e$ (not five endpoint values).
-- Whole-closure `leanchecker --fresh` was incomplete at the last audit update.
+- The incomplete `leanchecker` replay is neither a pass nor a rejection.
 
 ## BibTeX
 

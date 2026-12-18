@@ -63,42 +63,28 @@ def d_ramanujan_machine():
 # ------------------------------------------------------------------ 02 Slope and signature
 def d_deepmind_knots():
     s = Svg()
-    x0, x1, y0, y1 = 40, 340, 62, 188
-    s.rect(x0, y0, x1 - x0, y1 - y0, 'none', SEC, 1)
-    s.text(x0, 46, 'tube unrolled: length t by angle psi', INK, 10)
-    for k in range(1, 4):
-        yy = y0 + (y1 - y0) * k / 4
-        s.line(x0, yy, x1, yy, GRID)
-    xm = (x0 + x1) / 2
-    s.line(x0, y1, x1, y1, GUIDE, 1, '4 3')
-    # k = 0 seam (dashed) and k = 2 seam
-    s.line(x0, y1 - 0.2 * (y1 - y0), x1, y1 - 0.2 * (y1 - y0), GUIDE, 1, '4 3')
-    s.text(x1 + 4, y1 - 0.2 * (y1 - y0) + 3, 'k=0', SEC, 9)
-    s.line(x0, y1, xm, y0, INK, 1.8)
-    s.line(xm, y1, x1, y0, INK, 1.8)
-    s.text(x1 + 4, y0 + 8, 'k=2', INK, 9)
-    s.text(x0, y1 + 14, 't = 0', SEC, 9)
-    s.text(x1, y1 + 14, 't = 2 pi', SEC, 9, 'end')
-    s.text(x0 - 6, y0 + 4, '2pi', SEC, 9, 'end')
-    s.text(x0 - 6, y1 + 4, '0', SEC, 9, 'end')
-    s.text(xm, 216, 'left edge = right edge (frame closed)', SEC, 10, 'middle')
-    s.text(xm, 230, 'seam winds k turns across the roll', SEC, 10, 'middle')
-    # crossing detail
-    cx, cy = 480, 130
-    s.line(430, cy + 52, 530, cy - 52, INK, 2.6)
-    s.line(530, cy + 52, cx + 10, cy + 8, SEC, 2.6)
-    s.line(cx - 10, cy - 8, 430, cy - 52, SEC, 2.6)
-    s.arrow(512, cy - 34, 528, cy - 50, INK, 1.2, 5)
-    s.arrow(448, cy - 34, 432, cy - 50, SEC, 1.2, 5)
-    s.text(536, cy - 46, 'over', INK, 10)
-    s.text(424, cy - 46, 'under', SEC, 10, 'end')
-    s.text(cx, 52, 'diagram crossing', INK, 10, 'middle')
-    s.text(cx, 206, 'sign = + if cross(over, under) > 0', SEC, 10, 'middle')
-    s.text(cx, 222, 'lk = half the sum of signs', SEC, 10, 'middle')
+    s.text(28, 53, 'Natural slope = Re(lambda / mu)', INK)
+    s.text(28, 75, 'B = c x volume / (injectivity radius)^3', SEC)
+    s.text(612, 53, 'Absolute gap <= B', INK, 11, 'end')
+    s.text(612, 75, 'Trial gap / B = k/2', SEC, 11, 'end')
+    s.line(50, 139, 590, 139, GUIDE, 1, '3 4')
+    s.line(140, 139, 500, 139, INK, 2)
+    for k in range(-3, 4):
+        x = 320 + 90 * k
+        allowed = abs(k) <= 2
+        s.line(x, 126, x, 152, INK if abs(k) == 2 else SEC)
+        if allowed:
+            s.dot(x, 139, 3.5)
+        else:
+            s.cross(x, 139, 5, INK, 1.5)
+        s.text(x, 171, '%g' % (k / 2), INK, 11, 'middle')
+    for x, name in ((140, '2 sigma - B'), (320, '2 sigma'), (500, '2 sigma + B')):
+        s.text(x, 112, name, INK, 11, 'middle')
+    s.text(320, 201, 'Signed trial gap = natural slope - 2 sigma', INK, 11, 'middle')
+    s.text(320, 220, 'Crosses are outside the bound, not observed knots.', SEC, 11, 'middle')
     return figure('PLATE 02 / SLOPE AND SIGNATURE', s,
-                  NOTE + 'The tube cut open is a rectangle with its ends identified; a seam of k turns is k diagonals. '
-                  'The crossing sign rule gives the seam-core linking number, which is frame winding, not the knot signature.',
-                  'Unrolled tube rectangle with a seam winding twice and a signed crossing detail')
+                  NOTE + 'The solid interval includes both endpoints. At k = 2 the trial gap equals B; at k = 3 it exceeds B by half a radius. No knot measurements are assumed.',
+                  'Seven hypothetical signed gaps in units of the bound, with five inside or on the permitted interval')
 
 
 # ------------------------------------------------------------------ 05 Global descent
@@ -153,42 +139,42 @@ def d_meta_lyapunov():
 # ------------------------------------------------------------------ 07 Prime stair
 def d_gauss_pnt():
     s = Svg()
-    pr = [p for p in range(2, 40) if all(p % d for d in range(2, int(p ** 0.5) + 1))]
-    pi = lambda x: sum(1 for p in pr if p <= x)
-    X0, X1 = 70, 580
-    px = lambda x: X0 + (x - 10) / 21 * (X1 - X0)
-    py = lambda c: 206 - (c - 3.5) * 19
-    s.axes(X0, 206, X1 + 10, 48)
-    for c in range(4, 12):
-        s.line(X0 - 3, py(c), X0, py(c), SEC)
-        s.text(X0 - 7, py(c) + 3, str(c), SEC, 9, 'end')
-    for x in (10, 15, 20, 25, 30):
-        s.line(px(x), 206, px(x), 210, SEC)
-        s.text(px(x), 222, str(x), SEC, 9, 'middle')
-    jumps = [p for p in pr if 10 < p <= 31]
-    assert len(jumps) == 7
-    pts = [(px(10), py(pi(10)))]
-    for p in jumps:
-        pts.append((px(p), py(pi(p) - 1)))
-        pts.append((px(p), py(pi(p))))
-    pts.append((px(31), py(pi(31))))
-    s.poly(pts, INK, 1.8)
-    for p in jumps:
-        s.dot(px(p), py(pi(p)), 2.6)
-    s.poly([(px(10 + 21 * i / 60), py((10 + 21 * i / 60) / math.log(10 + 21 * i / 60))) for i in range(61)], SEC, 1.3, dash='4 3')
-    x = 29
-    est = x / math.log(x)
-    s.line(px(x), py(pi(x)), px(x), py(est), INK, 2.2)
-    s.line(px(x) - 4, py(est), px(x) + 4, py(est), INK, 1.2)
-    s.text(px(x) - 8, py(pi(x)) - 8, 'pi(29) = %d' % pi(x), INK, 10, 'end')
-    s.text(px(x) + 8, py(est) + 16, 'x/ln x = %.2f' % est, SEC, 10)
-    s.text(px(x) + 8, (py(pi(x)) + py(est)) / 2 + 3, 'gap %.2f' % (pi(x) - est), INK, 10)
-    s.text(X0 + 6, 52, 'solid: pi(x) jumps at 11, 13, 17, 19, 23, 29, 31', INK, 10)
-    s.text(X0 + 6, 66, 'dashed: x / ln x', SEC, 10)
+    powers = {}
+    for p in range(2, 32):
+        if all(p % d for d in range(2, math.isqrt(p) + 1)):
+            v = p
+            while v <= 31:
+                powers[v] = p
+                v *= p
+    px = lambda t: 60 + 26 * (t - 10)
+    py = lambda e: 87 - 19 * e
+    s.text(22, 49, 'psi(t) - t', INK)
+    s.text(610, 49, 'Dots: primes     Forks: higher powers', SEC, 11, 'end')
+    for e in (0, -2, -4, -6):
+        s.line(px(10), py(e), px(31), py(e), SEC if e == 0 else GRID)
+        s.text(49, py(e) + 4, str(e), SEC, 11, 'end')
+    psi = sum(math.log(p) for v, p in powers.items() if v <= 10)
+    path = [(px(10), py(psi - 10))]
+    for v in sorted(powers):
+        if v <= 10:
+            continue
+        p = powers[v]
+        x = px(v)
+        path.append((x, py(psi - v)))
+        psi += math.log(p)
+        y = py(psi - v)
+        path.append((x, y))
+        if p == v:
+            s.dot(x, y, 2.4)
+        else:
+            s.poly([(x - 5, y - 7), (x, y), (x + 5, y - 7)], INK, 1.5)
+            s.text(x, y - 13, 'ln %d' % p, INK, 10, 'middle')
+        s.text(x, 225, str(v), SEC, 11, 'middle')
+    s.poly(path, INK, 1.6)
+    s.text(px(10), 225, '10', SEC, 11, 'middle')
     return figure('PLATE 07 / THE PRIME STAIR', s,
-                  NOTE + 'The prime counting staircase from 10 to 31 has seven jumps; the dashed curve is x / ln x, '
-                  'and the vertical bar at 29 is pi(29) minus its estimate. A numerical picture, not a statement about a proof.',
-                  'Prime counting staircase from 10 to 31 with a smooth estimate curve and the gap at 29')
+                  NOTE + 'From 10 to 31, seven primes and three higher powers contribute. The jumps at 16, 25 and 27 weigh ln 2, ln 5 and ln 3. At 31 the signed error is %.3f.' % (psi - 31),
+                  'Chebyshev error from 10 to 31, with the three higher prime powers marked separately')
 
 
 # ------------------------------------------------------------------ 08 Contact collar
@@ -236,38 +222,23 @@ def d_rl_kissing15():
 # ------------------------------------------------------------------ 09 Seven hundred problems
 def d_gemini_erdos700():
     s = Svg()
-    bx, bw, gp = 24, 80, 6
-    for b in range(7):
-        x = bx + b * (bw + gp)
-        hot = b == 3
-        s.rect(x, 40, bw, 26, 'none', INK if hot else SEC, 1.8 if hot else 1)
-        s.text(x + bw / 2, 57, '%d-%d' % (100 * b + 1, 100 * b + 100), INK if hot else SEC, 10, 'middle')
-    g0, cell = 70, 12
-    gy = 104
-    s.line(bx + 3 * (bw + gp), 66, g0, gy, GUIDE, 1, '2 3')
-    s.line(bx + 3 * (bw + gp) + bw, 66, g0 + 10 * cell, gy, GUIDE, 1, '2 3')
-    for r in range(10):
-        for c in range(10):
-            hot = r == 4 and c == 6
-            s.rect(g0 + c * cell, gy + r * cell, cell, cell, INK if hot else 'none', INK if hot else GRID, 1)
-    s.rect(g0, gy + 4 * cell, 10 * cell, cell, 'none', INK, 1.4)
-    s.text(g0 - 6, gy + 4 * cell + 10, 'r=4', SEC, 9, 'end')
-    s.text(g0 + 6 * cell + cell / 2, gy - 4, 'c=6', SEC, 9, 'middle')
-    i = 347
-    k = i - 1
-    b, r, c = k // 100, (k % 100) // 10, k % 10
-    assert (b, r, c) == (3, 4, 6)
-    tx = 232
-    s.text(tx, 112, 'bank b = 3 holds 301-400 (fourth group)', INK, 10)
-    s.text(tx, 132, 'i - 1 = 346 = 3 x 100 + 4 x 10 + 6', INK, 10)
-    s.text(tx, 152, 'leaf r = 4: fifth leaf', SEC, 10)
-    s.text(tx, 168, 'slot c = 6: seventh slot', SEC, 10)
-    s.text(tx, 188, 'i = 100b + 10r + c + 1 = %d' % (100 * b + 10 * r + c + 1), INK, 10)
-    s.text(tx, 212, 'an ordinal, not a problem number', SEC, 10)
+    counts = (700, 212, 200, 63, 13, 2)
+    names = ('flagged', 'graded', 'technical', 'meaningful', 'autonomous')
+    other = ('unflagged', 'ambiguous', 'flawed', 'vacuous', 'other meaningful')
+    s.text(22, 50, 'Retained / prior count', SEC)
+    s.text(319, 50, 'Each bar resets to 100%', SEC, 11, 'middle')
+    s.text(462, 50, 'Remainder', SEC)
+    for j, name in enumerate(names):
+        n, take = counts[j:j + 2]
+        y = 72 + 29 * j
+        s.text(22, y + 4, '%s %d/%d' % (name, take, n), INK)
+        s.rect(194, y - 6, 250, 12, 'none', SEC)
+        s.rect(194, y - 6, 250 * take / n, 12, INK, INK)
+        s.text(462, y + 4, '%d %s' % (n - take, other[j]), INK)
+    s.text(22, 221, 'Other meaningful: 2 partial + 4 rediscoveries + 5 literature identifications.', SEC)
     return figure('PLATE 09 / SEVEN HUNDRED PROBLEMS', s,
-                  NOTE + 'Seven banks of one hundred ordinals; the fourth bank is enlarged as ten leaves of ten slots. '
-                  'Ordinal 347 decodes to bank 4, leaf 5, slot 7 counting from one. It numbers positions only.',
-                  'Seven blocks of one hundred with the fourth enlarged as a ten by ten grid and cell 347 marked')
+                  NOTE + 'The denominator changes at each stage. Of 212 flagged responses, 12 were ambiguous. Of the 200 definitively graded, 13 were meaningful and 2 were autonomous solutions in the detailed v3 breakdown.',
+                  'Five conditional shares from 700 attempts to two autonomous solutions with the remainder at each stage')
 
 
 # ------------------------------------------------------------------ 10 Eight and twenty-four
@@ -405,38 +376,22 @@ def d_openai_unit_distance():
 # ------------------------------------------------------------------ 14 Sequence and proof
 def d_deepmind_erdos_oeis():
     s = Svg()
-    a = [i ** 3 for i in range(5)]
-    rows = [a]
-    for _ in range(3):
-        rows.append([rows[-1][i + 1] - rows[-1][i] for i in range(len(rows[-1]) - 1)])
-    assert rows[1] == [1, 7, 19, 37] and rows[2] == [6, 12, 18] and rows[3] == [6, 6]
-    pitch, x0 = 70, 100
-    ys = [66, 108, 150, 192]
-    names = ['a = i^3', 'D', 'D^2', 'D^3']
-    for r, row in enumerate(rows):
-        s.text(24, ys[r] + 4, names[r], SEC, 10)
-        for i, v in enumerate(row):
-            x = x0 + (i + r / 2) * pitch
-            hot = r == 3
-            s.text(x, ys[r] + 4, str(v), INK if r in (0, 3) else SEC, 13 if hot else 12, 'middle')
-            if r < 3:
-                xc = x0 + (i + (r + 1) / 2) * pitch
-                if i < len(rows[r + 1]):
-                    xp0 = x0 + (i + r / 2) * pitch
-                    xp1 = x0 + (i + 1 + r / 2) * pitch
-                    s.line(xp0 + 6, ys[r] + 10, xc - 6, ys[r + 1] - 12, GUIDE, 1)
-                    s.line(xp1 - 6, ys[r] + 10, xc + 6, ys[r + 1] - 12, GUIDE, 1)
-    s.rect(x0 + 1.5 * pitch - 28, ys[3] - 15, pitch + 56, 26, 'none', INK, 1.4)
-    s.text(410, 70, 'each entry: right neighbour', INK, 10)
-    s.text(410, 84, 'minus left neighbour', INK, 10)
-    s.text(410, 114, 'row d is the constant d!', SEC, 10)
-    s.text(410, 130, 'here d = 3: 6, 6, ...', SEC, 10)
-    s.text(410, 160, 'row d + 1 is all zero', SEC, 10)
-    s.text(410, 196, '3! = %d' % math.factorial(3), INK, 12)
+    for x, name, total, solved in ((24, 'Erdos', 353, 9), (330, 'OEIS', 492, 44)):
+        s.text(x, 50, '%s: %d / %d reported' % (name, solved, total), INK)
+        for row in range(math.ceil(total / 100)):
+            y = 65 + 24 * row
+            length = min(100, total - 100 * row)
+            s.rect(x, y, length * 2.3, 14, 'none', SEC)
+            if row == 0:
+                s.rect(x, y, solved * 2.3, 14, INK, INK)
+            for c in range(10, length, 10):
+                s.line(x + 2.3 * c, y, x + 2.3 * c, y + 14, BG if row == 0 and c < solved else SEC)
+            s.text(x + 242, y + 11, str(length), SEC)
+        s.text(x, 199, '%d + %d = %d' % (solved, total - solved, total), INK)
+    s.text(24, 222, 'One full row = 100 statements. Filled portions count reported successes.', SEC)
     return figure('PLATE 14 / SEQUENCE AND PROOF', s,
-                  NOTE + 'Forward differences of the cubes 0, 1, 8, 27, 64 shrink by one entry per row until the third row is constant at 3! = 6. '
-                  'A worked sequence example, not a proof method from the source.',
-                  'Triangular table of cubes with successive differences ending in a constant row of six')
+                  NOTE + 'The Erd\u0151s and OEIS totals are independent. The authors report Lean-checked proofs; these bars count outcomes and do not verify the statements or proofs.',
+                  'Separate tally sheets for nine of 353 Erdos problems and 44 of 492 OEIS conjectures')
 
 
 # ------------------------------------------------------------------ 15 Sixty-four corners

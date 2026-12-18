@@ -11,18 +11,19 @@ date_2: null
 lab: "OpenAI"
 lab_code: "OPENAI"
 system: "openai/math F383"
-ai_role: "OpenAI attributes the argument to an unnamed internal model. Independent checks of the four abc challenges report different outcomes for the kernel and Comparator."
+ai_role: "OpenAI attributes the argument to an unnamed internal model."
 releases:
   - {"date":"2026-12-11","event":"Manuscript date"}
   - {"date":"2026-12-12","event":"OpenAI Math release, family 383; independent audit updated"}
+  - {"date":"2026-12-15","event":"Andrew Sutherland reports all four abc challenges pass after an auxiliary change to the fourth challenge file; the proofs are unchanged."}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint (repository openai/math, Family 383); manuscript dated 2026-12-11, released 2026-12-12; unrefereed"
 doi: null
 arxiv: null
 peer_reviewed: false
-formalization: "Lean 4: 4 abc-group Comparator challenges (ClassicalABC, EffectiveABC, SharpHigherABC, MinimalFourTermException); independent MIT audit (Andrew Sutherland, 2026-12-12): 3/4 pass lake comparator and all kernel checkers; MinimalFourTermException fails Comparator on an auxiliary type-class proof term but passes all kernels and statement comparators"
-status: "Claimed effective proof of the abc conjecture with a tower-type constant; Lean statements mostly audited (3 of 4 pass Comparator); unrefereed preprint"
+formalization: "Andrew Sutherland (MIT) reports that ClassicalABC, EffectiveABC, SharpHigherABC and MinimalFourTermException passed all checks at revision d8a83e95f278 on 15 December 2026. OpenAI adjusted an auxiliary instance in the last challenge file, not the proofs."
+status: "Unrefereed preprint claiming an effective abc inequality with a tower-type constant. All four abc Lean challenges passed the independent checks; those checks do not assess the manuscript."
 domain: "Diophantine geometry; abc conjecture; Vojta-type inequalities; arithmetic tensor geometry"
 plate_url: "https://aimath.lookmom.art/#abc"
 dossier_url: "https://aimath.lookmom.art/papers/abc.md"
@@ -52,7 +53,7 @@ One-line result: an effective abc inequality $c \le \max\{\operatorname{tow}_6(1
 | Release history | https://raw.githubusercontent.com/openai/math/main/history.md |
 | Same family | *Vojta's conjecture and strong Bombieri-Lang*; *Effective Zilber-Pink for mixed Shimura varieties* |
 | Lean documentation | `lean/docs/383.md` (14 Comparator links for the family, 4 for abc) |
-| Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/abc/ , updated 2026-12-12 21:39 UTC |
+| Independent audit | Andrew Sutherland (MIT), https://math.mit.edu/~drew/abc/ , updated 2026-12-15 14:23 UTC |
 | Peer review | None. Unrefereed preprint. |
 
 Repository-wide provenance and disclaimers: The `openai/math` repository states that its manuscripts are best understood as raw research data rather than polished academic papers, and that it defers to the mathematical community completely on matters of credit, precedence and concurrent work. The results were produced by an unnamed internal OpenAI model (reported average: about three hours of ChatGPT Pro thinking compute per result, across roughly 4,000 posed problems). Not every manuscript has a Lean formalization, and `history.md` records withdrawn and revised manuscripts. No manuscript in the repository has been through journal peer review.
@@ -112,10 +113,10 @@ Effective bound (Theorem A): invoke the companion *Vojta's conjecture and strong
 3. `SharpHigherABC.lean`: 1 theorem (`sharp_higher_abc`); 883 modules, 192,941 lines.
 4. `MinimalFourTermException.lean`: 1 theorem (`minimal_four_term_exception`); 850 modules, 177,368 lines.
 
-**Independent audit by Andrew Sutherland (MIT), updated 2026-12-12 21:39 UTC.** Commit `0a7d702ba75d`, Lean v4.34.1, Mathlib `d13f23b7`; 1,189 modules and 248,201 lines across the 4 challenges.
+**Independent audit by Andrew Sutherland (MIT), updated 2026-12-15 14:23 UTC.** Commit `d8a83e95f278`, Lean v4.34.1, Mathlib `d13f23b7`; 1,189 modules and 248,201 lines across the four challenges.
 
-- **3 of 4 challenges pass every check:** `ClassicalABC`, `EffectiveABC`, `SharpHigherABC` pass `lake comparator` (v4.36.0), standalone Comparator (v4.34.0), `leanchecker`, `lean4lean`, `con-leche`, `con-ron`, `nanoda` and `leanchecker-paranoid`.
-- **`MinimalFourTermException` fails `lake comparator` and standalone Comparator** with "Const does not match between challenge and target" on the auxiliary type-class proof term `OAI.NumberTheory.Vojta.Unbounded.Four.Curve.instIsPrimePolyIdeal` (7,881 characters in the challenge versus 7,688 in the solution): same statement, different instance-search proof term. By proof irrelevance this does not alter the theorem statement; `con-leche --compare`, `con-ron --compare`, `leanchecker`, `lean4lean`, `nanoda` and `leanchecker-paranoid` all pass.
+- All four challenges passed every check in the new run, including the statement comparisons, kernel replays and `lake comparator`.
+- On 12 December, two comparators had rejected `MinimalFourTermException` because an auxiliary type-class instance used different proof terms in the challenge and solution. OpenAI changed instance selection in the challenge file. The proof modules and all four solution exports are unchanged.
 - All 11 of 11 theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
 - Auditor's stated limit: the statements checked are those in OpenAI's challenge files; whether they say what the papers claim is a separate question.
 
@@ -137,7 +138,7 @@ From the plate's `getNotesHTML()` (source: Family 383, lines 158-206).
 ## Caveats & Scope Boundaries
 
 - Unrefereed raw research data; the repository defers on credit and precedence. Formal checking is not journal peer review.
-- The audit exception is on a *comparator-level* proof-term mismatch for `MinimalFourTermException`; the auditor reports all other checkers pass. Do not describe the repository as "4 of 4 Comparator-verified" for abc.
+- The four checked challenges do not cover every result in family 383.
 - Theorem A is effective but of tower type ($\operatorname{tow}_6$); it implies no practical bound. Theorems B and C are not claimed effective in their error terms.
 - Lean-level constants in `EffectiveABC.lean` use a different explicit tower packaging from the paper statement; compare both before quoting a constant.
 - The extremal family shows exponent 1 cannot be taken with a uniform constant; it does not bear on $\varepsilon > 0$.

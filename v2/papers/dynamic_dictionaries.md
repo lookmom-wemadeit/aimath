@@ -1,6 +1,6 @@
 ---
 id: "dynamic_dictionaries"
-plate: 66
+plate: 69
 title: "The Caustic"
 paper_title: "Constant-Time Dynamic Dictionaries Need Randomness"
 paper_url: "https://arxiv.org/abs/2612.15100"
@@ -32,7 +32,7 @@ source_url: "https://arxiv.org/pdf/2612.15100v1#page=7"
 source_locator: "arXiv v1 PDF p. 7 (Section 1.5: organization, formal verification and AI disclosure); p. 30 (Appendix B, checking process and Table 3); Theorems 1.1-1.3 on pp. 2-3, Section 3.4 on p. 12, Lemma 4.3 on pp. 15-17, Theorem 5.1 on p. 17, Theorem 6.1 on p. 23. The six figures of the paper are on pp. 4, 5, 11, 14, 16 and 20; the Lean sources were not opened."
 ---
 
-# Constant-Time Dynamic Dictionaries Need Randomness (Plate 66, "The Caustic")
+# Constant-Time Dynamic Dictionaries Need Randomness (Plate 69, "The Caustic")
 
 One-line result: A dictionary that holds up to $N$ keys of $2\lceil\log_2 N\rceil$ bits in $O(N)$ words of memory cannot guarantee constant time for both insertions and lookups without randomness, even when the cost is averaged over a sequence of operations.
 
@@ -40,7 +40,7 @@ One-line result: A dictionary that holds up to $N$ keys of $2\lceil\log_2 N\rcei
 
 | Field | Value |
 | --- | --- |
-| Plate | 66 of 66 |
+| Plate | 69 of 72 |
 | Plate title | The Caustic |
 | Plate date | 2026-12-15 (public announcement; the arXiv submission is dated 2026-12-09) |
 | Lab / system | Google Research with ETH Zurich / automated proof-search system, identified in a coauthor's post as a harness on top of Gemini 4 Neon |

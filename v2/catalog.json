@@ -64,5 +64,11 @@
 {"id":"schanuel","source":"v1","batch":"v1","plateNum":63,"date":"2026-12-12","era":"Dec 2026","domain":"logic"},
 {"id":"tensors","source":"v1","batch":"v1","plateNum":64,"date":"2026-12-12","era":"Dec 2026","domain":"algebra"},
 {"id":"vaught_disproof","source":"wiki","batch":"dec","plateNum":65,"date":"2026-12-14","era":"Dec 2026","domain":"logic","wikiIdx":61,"ints":[14,12,2]},
-{"id":"dynamic_dictionaries","source":"primary","batch":"dec","plateNum":66,"date":"2026-12-15","era":"Dec 2026","domain":"complexity","ints":[127,8128,127]}
+{"id":"three_body","source":"primary","batch":"dec","plateNum":66,"date":"2026-12-15","era":"Dec 2026","domain":"complexity","ints":[3,4,16,8,4,2,1]},
+{"id":"beal","source":"primary","batch":"dec","plateNum":67,"date":"2026-12-15","era":"Dec 2026","domain":"number_theory","ints":[3,6,3,3,3,5]},
+{"id":"flexible_atom","source":"primary","batch":"dec","plateNum":68,"date":"2026-12-15","era":"Dec 2026","domain":"algebra","ints":[29,1,7,16,20,23,24,25]},
+{"id":"dynamic_dictionaries","source":"primary","batch":"dec","plateNum":69,"date":"2026-12-15","era":"Dec 2026","domain":"complexity","ints":[127,8128,127]},
+{"id":"renorm","source":"primary","batch":"dec","plateNum":70,"date":"2026-12-17","era":"Dec 2026","domain":"analysis","ints":[1,50,5,4,1,100,2,5]},
+{"id":"untwist","source":"primary","batch":"dec","plateNum":71,"date":"2026-12-17","era":"Dec 2026","domain":"geometry","ints":[2,5,1,2]},
+{"id":"colours","source":"primary","batch":"dec","plateNum":72,"date":"2026-12-17","era":"Dec 2026","domain":"combinatorics","ints":[3,7,10,11]}
 ]

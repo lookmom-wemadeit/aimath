@@ -48,7 +48,8 @@ def d_flt_lean4():
     s.text(X(4) + 9, Y(3) + 4, '(4,3)', INK, 9)
     # right-hand arithmetic
     x0 = 300
-    s.text(x0, 56, 'integer test, lattice points 1..4', SEC, 10)
+    s.text(x0, 38, '6 to 3: (a,b,c) goes to (a^2,b^2,c^2)', INK, 10)
+    s.text(x0, 55, '4^6 + 4^6 = 16^3 + 16^3 < 25^3', SEC, 10)
     s.text(x0, 80, '3^2 + 4^2 = %d = 5^2' % (9 + 16), INK, 11)
     s.text(x0, 100, '3^3 + 4^3 = %d  <  %d = 5^3' % (27 + 64, 125), INK, 11)
     s.text(x0, 120, '4^3 + 4^3 = %d  >  %d' % (128, 125), INK, 11)
@@ -69,7 +70,7 @@ def d_flt_lean4():
                INK if hits else SEC, 10)
     return figure('PLATE 31 / FERMAT IN LEAN', s,
                   NOTE + 'The arcs x^n + y^n = 5^n for n = 2 and 3 overlap; of the sixteen lattice points 1..4 only (3,4) and (4,3) '
-                  'land on the n = 2 arc. The table repeats the integer test for n = 2 to 7.',
+                  'land on the n = 2 arc. The table keeps c = 5. Reducing exponent 6 to 3 squares all three entries, so the reduced test has c = 25.',
                   'Quarter plane with the n = 2 circle and n = 3 curve through lattice points and a table of integer gaps')
 
 
@@ -116,11 +117,13 @@ def d_kothe_disproof():
     s.text(536, 114, '[1 0][1 0] = [0 1]', INK, 11, 'middle')
     s.text(536, 150, 'S^k e1 = e1 if k even', SEC, 10, 'middle')
     s.text(536, 164, 'S^k e1 = e2 if k odd', SEC, 10, 'middle')
-    s.text(536, 200, 'not a Koethe counterexample', SEC, 10, 'middle')
+    s.text(456, 190, 'H = [[0,E12],[E21,0]]', INK, 10, 'middle')
+    s.text(456, 205, 'H(e1,e2) = (e1,e2)', INK, 10, 'middle')
+    s.text(456, 220, 'E12 E21 = E11: no common nil ideal', SEC, 10, 'middle')
     return figure('PLATE 32 / THE NON-NIL SUM', s,
                   NOTE + 'Each matrix unit E12, E21 squares to zero, but their sum swaps the two basis vectors and squares to the identity. '
-                  'This is a finite 2 by 2 example, not the Koethe conjecture or its disproof.',
-                  'Two one-way elbow diagrams that each end in a dead end, joined into a two-port swap whose square is the identity')
+                  'The block matrix fixes a nonzero vector but its entries generate a nonzero idempotent. This is not a Koethe counterexample.',
+                  'Two square-zero elbows joined into a swap; the block action fixes the sum of the two port states')
 
 
 # ------------------------------------------------------------------ 33 Dependent steps
@@ -158,6 +161,11 @@ def d_phi_mixing_clt():
         s.text(x0 + (m + 0.5) * bw, yb + 14, str(2 * m - 16), SEC, 9, 'middle')
     s.text(x0, 48, 'law of the sum of 16 signs, p = 0.8', INK, 10)
     s.text(x0, 62, 'dashed: independent, p = 0.5', SEC, 10)
+    q = 1 - p
+    Q = 1 / math.sqrt(2 * q)
+    s.text(x0, 84, 'Separate spike law: q = %.1f, Q = %.3f' % (q, Q), INK, 10)
+    s.text(x0, 99, 'P(0) = %.1f, P(+Q) = P(-Q) = %.1f' % (p, q / 2), SEC, 10)
+    s.text(x0, 114, 'q Q^2 = %.1f; normalized tips at +/-%.3f' % (q * Q * Q, 1 / math.sqrt(q)), SEC, 10)
     s.text(x1 - 6, yb - ys * h[16] - 6, '%.4f' % h[16], INK, 9, 'end')
     # two-state chain
     cx1, cx2, cy = 470, 570, 110
@@ -178,7 +186,7 @@ def d_phi_mixing_clt():
     s.text(520, 204, 'finite 16-step law only', SEC, 10, 'middle')
     return figure('PLATE 33 / DEPENDENT STEPS', s,
                   NOTE + 'Exact law of the sum of sixteen signs from a symmetric two-state chain with persistence p = 0.8, over the binomial '
-                  'outline for p = 0.5. This finite comparison is not a central limit counterexample.',
+                  'outline for p = 0.5. A separate three-atom law keeps variance 1/2 in its tails. Neither is a central limit counterexample.',
                   'Bar chart of the sum of sixteen dependent signs with a dashed independent outline and a two-state transition diagram')
 
 
@@ -219,10 +227,13 @@ def d_n_conjecture4():
     s.text(rx + 100, 200, 'rad(216) = 2 * 3 = 6', INK, 12, 'middle')
     s.rect(rx + 26, 206, 28, 11, INK, INK, 1)
     s.rect(rx + 106, 206, 28, 11, INK, INK, 1)
-    s.text(x0, 200, 'k+3 = 12  versus  rad = 6', SEC, 10)
+    s.text(x0, 187, '2 divides both 2 and 12', SEC, 10)
+    s.text(x0, 205, 'Separate coprime seed, u = 19:', INK, 10)
+    seed = 11**5 * 1021**2 + 105 * 35**6 - 19**9
+    s.text(x0, 221, '19^9 + %d = 11^5*1021^2 + 105*35^6' % seed, INK, 10)
     return figure('PLATE 34 / FOUR TERMS TO ZERO', s,
                   NOTE + 'At k = 9 the terms 1, 2, 9 and 12 balance. The product 216 factors as 2^3 * 3^3 and its radical collapses '
-                  'repeated primes to 6. One arithmetic instance only; no claim about the N conjecture.',
+                  'repeated primes to 6. The common factor 2 disqualifies this tuple. The separate seed is one instance of the degree-nine identity, not a limit argument.',
                   'Three short bars equal to one long bar of length 12 and a prime rail where repeated factors of 216 merge to radical 6')
 
 
@@ -417,6 +428,7 @@ def d_local_smoothing():
     s.text(X(0), T(3) - 6, 'window |x| <= 1', SEC, 9, 'middle')
     s.text(ox + w + 8, oy + 14, 'x', SEC, 9, 'end')
     s.text(ox - 6, oy - h - 12, 't', SEC, 9)
+    s.text(ox, 231, "E'(t) = u(-1,t)^2 - u(1,t)^2", INK, 10)
     for tv in (-2, 0, 2):
         s.line(X(-3), T(tv), X(3), T(tv), GUIDE, 1, '2 3')
         s.text(X(-3) - 6, T(tv) + 3, '%d' % tv, SEC, 9, 'end')
@@ -460,7 +472,7 @@ def d_eth_disproof():
                     s.line(x, y, x2, y + dy, SEC, 1)
             s.dot(x, y, 2.5 if l < 3 else 2)
     s.text(cx, 44, 'complete binary tree', INK, 10, 'middle')
-    s.text(cx, 214, 'excerpt: 3 of 8 tiers', SEC, 9, 'middle')
+    s.text(cx, 214, 'excerpt: 3 of 7 splits', SEC, 9, 'middle')
     # growth panel
     ox, oy, w, h = 270, 204, 320.0, 140.0
     X = lambda v: ox + v / 100 * w
@@ -471,7 +483,11 @@ def d_eth_disproof():
     s.line(X(0), Y(0), X(100), Y(100), INK, 1.4)
     s.poly([(X(v), Y(math.sqrt(v))) for v in [100 * i / 50 for i in range(51)]], SEC, 1.4)
     s.text(X(70), Y(70) - 8, 'n  (work 2^n)', INK, 10)
-    s.text(X(55), Y(math.sqrt(55)) - 12, 'sqrt(n)  (work 2^sqrt(n))', SEC, 10)
+    for den in (4, 8):
+        s.line(X(0), Y(0), X(100), Y(100 / den), SEC, 1, '3 3')
+        s.dot(X(den * den), Y(den), 2.3)
+    s.text(X(8), Y(82), 'sqrt(n) meets n/4 at 16', SEC, 10)
+    s.text(X(8), Y(71), 'and n/8 at 64', SEC, 10)
     nn = 36
     sq = math.sqrt(nn)
     s.line(X(nn), Y(sq), X(nn), Y(nn), INK, 1.2)
@@ -482,10 +498,10 @@ def d_eth_disproof():
     s.text(X(nn) + 8, Y(nn) + 3, '36', INK, 10)
     s.text(X(nn) + 8, Y(sq) + 12, '6', INK, 10)
     s.text(X(nn) - 8, oy + 14, '36', SEC, 9, 'middle')
-    s.text(ox + w - 4, oy - 8, 'growth example, not an algorithm', SEC, 9, 'end')
+    s.text(X(55), Y(36), 'sqrt(n)  (work 2^sqrt(n))', SEC, 10)
     return figure('PLATE 41 / THE EXPONENTIAL QUESTION', s,
                   NOTE + 'Two growth rates compared as bits of work: n and sqrt(n); at n = 36 they are 36 and 6. A binary tree excerpt '
-                  'stands beside them. No algorithm or claim about the Exponential Time Hypothesis is drawn.',
+                  'stands beside them. The dashed lines mark two fixed slopes that eventually exceed the square root. No algorithm is drawn.',
                   'A small binary tree beside two growth curves n and square root of n with a bracket at n equals 36')
 
 
@@ -502,11 +518,18 @@ def d_yang_mills():
     s.text(205, 134, 'U2', SEC, 11)
     s.text(130, 62, 'U3', SEC, 11, 'middle')
     s.text(48, 134, 'U4', SEC, 11, 'end')
-    s.text(130, 134, 'plaquette', GUIDE, 10, 'middle')
-    s.text(60, 209, 'start', SEC, 9, 'end')
-    x0 = 270
     t = 60
     ct = math.cos(math.radians(t))
+    dx, dy = 38 * ct, 38 * math.sin(math.radians(t))
+    s.circle(130, 130, 38, 'none', SEC)
+    s.line(130 + dx, 130 - dy, 130 + dx, 130 + dy, SEC, 1)
+    for sign in (-1, 1):
+        s.line(130, 130, 130 + dx, 130 + sign * dy, INK, 1.2)
+    s.line(130 + dx, 130, 168, 130, INK, 1.5)
+    s.dot(130 + dx, 130, 2.4)
+    s.text(60, 209, 'start', SEC, 9, 'end')
+    x0 = 270
+    s.text(x0, 96, 'g = 1: relative weight exp(-2(1-cos t)) = %.3f at 60' % math.exp(2 * (ct - 1)), SEC, 10)
     s.text(x0, 54, 'U1 = diag(e^(it), e^(-it)),  U2 = U3 = U4 = I', INK, 10)
     s.text(x0, 80, '1/2 tr(U1 U2 U3 U4) = cos t', INK, 13)
     # cos t over [0,180]
@@ -526,5 +549,5 @@ def d_yang_mills():
     s.text(x0, 226, 'lattice illustration only; no mass gap claim', SEC, 9)
     return figure('PLATE 42 / AROUND A PLAQUETTE', s,
                   NOTE + 'Four oriented links U1 to U4 around a square, one carrying a phase and three the identity, so half the trace of the product '
-                  'is cos t; at t = 60 degrees it equals 0.5. A lattice illustration, not confinement or a mass gap.',
+                  'is cos t; at 60 degrees it equals 0.5 and the relative weight at unit coupling is exp(-1). No mass gap is claimed.',
                   'Square loop with four numbered oriented links and a cosine curve of the half trace of their product')

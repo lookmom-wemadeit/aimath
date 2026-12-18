@@ -9,7 +9,7 @@
     "tempo": 2.1,
     "acts": ["Find 3-4-5 contacts", "Tighten the shoulder", "Sight missed pins"],
     "witness": "The page draws the finite curves x^n + y^n = 5^n for x, y >= 0 and n = 2 to 7, using x = 5 cos(t)^(2/n) and y = 5 sin(t)^(2/n). The ruler n picks the highlighted exponent. At n = 2 the curve is the circle of radius 5, and exact integer arithmetic over the sixteen lattice points (a, b) with 1 <= a, b <= 4 finds the two hits 3^2 + 4^2 = 25 and 4^2 + 3^2 = 25. For n >= 3 the same integer test is repeated with a^n + b^n against 5^n and finds no hit; the readout names the lattice pair whose sum comes closest to 5^n and the gap. This is a tiny finite check of one squared-off family. It is not a proof or a summary of the Lean formalization, and nothing here searches for solutions.",
-    "illustration": "Six stacked sections, one per exponent, form a silk sail whose shoulder squares off as n rises; the section for the chosen n is brightest. Sixteen thin vertical pins stand over the lattice points and the exact hits at n = 2 are ringed and struck. Heights, stacking order and colours are artistic; the curves and integer sums are computed. Crystals sit on the sections and on the pins."
+    "illustration": "The sail stacks six sections. Diamonds mark exact hits; short radial bars show geometric clearance, not the integer gap. Choose 6 or 3 to see the exponent reduction: squaring each coordinate sends x^6 + y^6 = 5^6 to X^3 + Y^3 = 25^3. Five threads join corresponding points, with each section drawn in units of its own radius. The blue pin at (4,4) maps to (16,16) in the cubic scale of 25, not to a hit on the radius-5 cubic. A sixth-power solution would give a cubic solution; checking one box cannot exclude all such solutions."
   },
   "kothe_disproof": {
     "label": "k",
@@ -20,8 +20,8 @@
     "duration": 12.2,
     "tempo": 1.75,
     "acts": ["Run each elbow twice", "Join the switch", "Alternate to return"],
-    "witness": "The page uses the 2 by 2 matrix units E12 (sends the second basis vector to the first) and E21 (sends the first to the second). It multiplies them out to check that E12 squared and E21 squared are both the zero matrix, adds them to S = E12 + E21 = [[0,1],[1,0]], and multiplies S by itself k times, reporting S^k and the image of the first basis vector. S squared is the identity, so the vector returns to its start when k is even and sits at the second port when k is odd. This is a finite matrix example showing that a sum of two nilpotent elements need not be nilpotent. It is not the Kothe conjecture, which concerns nil one-sided ideals, and not the disproof.",
-    "illustration": "Two ports sit left and right. One elbow carries port 2 to port 1 above the axis and the other carries port 1 to port 2 below it; separate dead-end copies stand behind, where a second application meets a cross. A ribbon winds k alternating elbows in front, one step per width of silk. Crystals are stations along each elbow, and the elbow just used lights up. Layout, spacing and colours are artistic."
+    "witness": "Over the two-element field, E12 sends e2 to e1 and kills e1; E21 does the reverse. The page checks both squares vanish and computes powers of S = E12 + E21. Now put those units in the off-diagonal blocks of H = [[0,E12],[E21,0]]. On the two states (e1,0) and (0,e2), H acts exactly as S: it exchanges them. Their sum (e1,e2) is fixed and nonzero, so no power of H vanishes. This illustrates the fixed-vector obstruction. Unlike the source construction, these entries cannot lie together in a nil ideal: their product E12 E21 = E11 is a nonzero idempotent. This is not a Koethe counterexample.",
+    "illustration": "Each isolated elbow ends at a cross: applying the same unit again gives zero. The silk tracks the first state, marked with one tooth, and the fine strand tracks the second, marked with a fork. Compare the last two bars, one step apart. The states exchange ports but their sum stays fixed. A short tie joins visits to the same port two steps apart."
   },
   "phi_mixing_clt": {
     "label": "p",
@@ -32,8 +32,8 @@
     "duration": 13.1,
     "tempo": 2.3,
     "acts": ["Independent steps", "Raise persistence", "Catch extreme sums"],
-    "witness": "The page computes the exact distribution of S = X1 + ... + X16 for a symmetric two-state chain on signs. X1 is plus or minus one with equal odds, and each later sign repeats the previous one with probability p. A table over last sign and number of plus signs is updated sixteen times to give the 17 probabilities for S = -16, -14, ..., 16. At p = 0.5 this is the binomial law. Bar heights, the variance of S, and the exact edge value P(S = 16) = p^15 / 2 are reported; the variance is also checked against 16 + 2 times the sum over k of (16 - k)(2p - 1)^k. This is a finite sixteen-step comparison only. It is not a counterexample to any central limit statement.",
-    "illustration": "Seventeen slabs of silk rise over the possible sums; the faint outline is the independent p = 0.5 law at the same scale. As p grows, mass moves to the two end bars while the middle sinks. Crystals ride the lip of each bar and the tallest bars, ties included, are struck. Slab depth and the vertical scale are artistic choices."
+    "witness": "The ruler drives two separate laws. Above, put probability p at zero and split q = 1-p equally between -Q and Q. Choose Q = 1/sqrt(2q), so q Q^2 = 1/2 as in a single rare-spike variance budget. In standard deviation units the tips are at +/-1/sqrt(q). Each contributes (q/2)(1/q) = 1/2 to the second moment even as its probability shrinks. Below, a chain starts on either sign with equal odds and repeats its last sign with probability p. The page tracks last sign and plus count through fifteen transitions to compute the law of the sum S of sixteen signs. Its edge mass is p^15/2 and its variance is 16 + 2 times the sum of (16-k)(2p-1)^k for k = 1 to 15. Neither calculation constructs the source process or refutes a central limit theorem.",
+    "illustration": "The three upper stems share a fixed baseline, with two short marks at probability one. Watch the tips spread and shrink while the centre rises. The seventeen bars below show the chain against the independent p = 0.5 outline. The gauge spans one standard deviation on either side of zero; the readout and struck peaks refer only to this lower law."
   },
   "n_conjecture4": {
     "label": "k",
@@ -45,7 +45,7 @@
     "tempo": 2.4,
     "acts": ["Close four-term sum", "Separate primes", "Merge repeated marks"],
     "witness": "For the ruler value k the page takes the four integers 1, 2, k and -(k+3), checks that they sum to zero, forms the product 2k(k+3) in absolute value, factors it by trial division and reports its radical, the product of its distinct primes. At k = 9 the terms are 1, 2, 9, -12, the product is 216 = 2^3 * 3^3 and the radical is 6. The long arm has length k+3 and the three short arms have lengths 1, 2 and k. This is a one-parameter arithmetic example of the radical of a four-term zero sum. It is not the counterexample from the source and makes no claim about the N conjecture.",
-    "illustration": "Three short arms are stacked along a long arm of the same total length, so their lengths visibly add to it, with notches at 1 and 3. Below, a rail has one notch per distinct prime; repeated factors rise as short posts that melt into one mark in the third act. Arm angles, spacing and scale are artistic; lengths are drawn proportional to the integers."
+    "illustration": "Seams at 1 and 3 split the long arm into the three positive lengths. A fan gathers repeated factors at each prime. Two threads meet at 2: the term 2 and whichever of k and -(k+3) is even. The toy sum is never pairwise coprime. The two fixed scales at right refer instead to the reported pairwise coprime subsequence. Count nine intervals for the height bound H ≥ u^9 and eight for the radical bound R ≤ C u^8, with C constant. These are powers, not values at k. They give a lower bound of 9/8 on the limiting superior of log H / log R, not an equality."
   },
   "eternal_domination": {
     "label": "k",
@@ -81,7 +81,7 @@
     "tempo": 2.2,
     "acts": ["Open the thin waist", "Trace two-step paths", "Close queried edge"],
     "witness": "The page builds two small zero-one matrices: A with eight rows and three columns, A[i][k] = 1 unless (i + k) mod 3 = 0, and B with three rows and eight columns, B[k][j] = 1 when (2j + k) mod 4 is 0 or 1. For the ruler row i it computes the single product entry C[i][i], the sum over k = 0, 1, 2 of A[i][k] times B[k][i]. Each k with both factors equal to one is a two-step path left i, middle k, right i, and with the output edge i to i it closes one triangle. The readout lists the closing k and the total over all eight diagonal entries, which is 7 for these matrices. This is a toy about counting triangles through a thin middle index. It does not implement or summarize the 3SUM or shortest-path algorithms of the source.",
-    "illustration": "Eight left pegs and eight right pegs flank a narrow silk shuttle with three eyes for the three middle indices. Faint lines show every edge of A and B; the chosen row lights its two-step paths and a triangle of silk closes over each matching middle eye. Crystals ring all nineteen anchors, and each matching middle pin is struck once per triangle. Spacing, depth and colours are artistic."
+    "illustration": "Eight left pegs and eight right pegs flank a silk shuttle with three eyes, one per middle index. Each selected factor contributes half an eye. A lone edge stops short; a matching pair closes the eye and forms a triangle with the blue query line. Matches light the middle pins. With no match the two ends of the query line carry the light instead."
   },
   "openai_matmul_oct": {
     "label": "alpha",
@@ -93,7 +93,7 @@
     "tempo": 2.5,
     "acts": ["Set cubic scale", "Lower model ceiling", "Look through gap"],
     "witness": "The page draws, on axes of log2 of the matrix size n against log2 of the number of operations, three lines: the output-size line y = 2x, the schoolbook cubic line y = 3x, and a movable roof y = alpha x, where x = log2 n runs from 0 to 12. The ruler alpha, from 2.25 to 3, is an illustrative exponent chosen by the reader and is not a value from the source. At n = 1024 (x = 10) the readout gives the roof at 2^(10 alpha), the cubic at 2^30, the output size at 2^20, and their ratios. A roof such as this only states an upper bound on cost; the open interval between output size and the roof is not excluded or resolved here.",
-    "illustration": "A translucent roof tilts above a ruled empty chamber that lies between the output line and the roof, with the cubic guide above. Thirty-two crossbeams carry six pins each and the pin on the roof is struck. A vertical ruler at n = 1024 shows the gaps. Axis scaling and colours are artistic and nothing drawn is a measured running time."
+    "illustration": "A translucent roof tilts above the output line, with the cubic guide above. Thirty-two crossbeams carry six pins each. On the ruler at n = 1024 each interval is one doubling. The split notch marks the reference slope 9/4 at 22.5; the moving mark gives 10 times the chosen slope. The ratio compares the cubic with this model roof, not measured running times."
   },
   "local_smoothing": {
     "label": "t",
@@ -105,7 +105,7 @@
     "tempo": 2.6,
     "acts": ["Approach from left", "Thread the window", "Leave energy trace"],
     "witness": "The page evaluates the one-dimensional travelling packet u(x, s) = exp(-(x - s)^2) cos(6(x - s)) and its energy in the fixed window |x| <= 1, E(s) = integral of u squared dx over [-1, 1], by composite Simpson integration on 200 intervals. The ruler t is the current time s; the belt shows u at that time and the trace shows E(s) for all s from -3 to t, with the running time integral of E reported by trapezoid sums. E peaks near 0.60 when the packet sits in the window. This is a plain transport computation in one dimension. It is not a local smoothing estimate for the wave equation or any part of the source proof.",
-    "illustration": "A rippled belt of silk slides through a square gate; crests inside the gate are struck. Below the gate a separate raised footprint records the window energy accumulated so far. Horizontal scale, belt width and heights are artistic."
+    "illustration": "A rippled belt passes through a fixed gate. The teeth on its floor sample u squared, so negative troughs contribute too. For this translation the density and its current are both u squared. The two end teeth are the incoming and outgoing flux: E'(t) = u(-1,t)^2 - u(1,t)^2. Their difference tilts the tangent at the end of the lower energy trace. This elementary conservation law is not the auxiliary current of the higher-dimensional proof."
   },
   "eth_disproof": {
     "label": "n",
@@ -117,7 +117,7 @@
     "tempo": 2.3,
     "acts": ["Split one decision", "Fill seven levels", "Pull back to compare"],
     "witness": "The page draws a complete binary decision tree with eight tiers, levels 0 to 7, so 255 nodes and 128 leaves; this excerpt has seven splits for any input size. Separately, for the ruler input size n it compares two growth rates on a log2 scale: work 2^n has log2 work n, and work 2^(sqrt n) has log2 work sqrt n. At n = 36 these are 36 and 6 bits, a ratio of 6. These are pure growth curves for illustration. No algorithm, satisfiability solver or claim about the Exponential Time Hypothesis is computed or implied, and the tree does not depend on n.",
-    "illustration": "A folded silk tree of ruled forks stands left, and a panel of two curves with a bracket at n stands right. The leaves under one three-bit prefix, chosen from n mod 8, are struck. Tree size, fold depth and panel scale are artistic; the two curves are computed."
+    "illustration": "The chosen three-bit prefix n mod 8 leads to sixteen leaves. Separately, the bracket measures n in steps of sqrt(n). Two straight guides compare sqrt(n) with delta n for delta = 1/4 and 1/8. The positive crossings are at n = 16 and 64. For any fixed delta > 0, sqrt(n) falls below delta n once n > 1/delta^2. These are examples of the quantifier in subexponential growth, not running times from either paper."
   },
   "yang_mills": {
     "label": "t",
@@ -129,6 +129,6 @@
     "tempo": 2.0,
     "acts": ["Set reference vane", "Walk four links", "Compare return"],
     "witness": "The page treats one square plaquette of a lattice with four oriented links. One link carries the 2 by 2 unitary U = diag(e^(it), e^(-it)) and the other three carry the identity. It multiplies the four complex matrices around the loop and reads off one half of the trace, which is cos t, with t in degrees on the ruler. A phase vane is carried round: it turns by t along the special link and stays put elsewhere, so on return it differs from its start by angle t. Plaquette defect 1 - cos t is also reported. This is one Abelian-looking lattice example and says nothing about confinement, the mass gap or the existence proof in the source.",
-    "illustration": "Four flat straps form a hinged square; vanes sit at points along the loop and turn through the special strap. The start vane is white and the returned vane is pink with an arc between them. Crystals mark ticks on each link and the shared corner is struck. Strap size, vane length and colours are artistic."
+    "illustration": "The vanes turn on the first strap. Inside the square the two conjugate phases meet the unit circle. The midpoint of their chord is cos t; its distance from 1 is the displayed defect. Both diagonal entries contribute, so Re tr(I-U) = 2(1-cos t). At coupling g = 1 the inner rail beside the first link shows the relative Wilson weight exp(-2(1-cos t)), full length at identity. This is a single factor, not a probability or a continuum limit."
   }
 }

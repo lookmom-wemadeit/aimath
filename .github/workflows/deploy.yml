@@ -59,8 +59,14 @@ jobs:
           rm "$export_dir/.github/audit-site.sh"
           bash .github/audit-site.sh --tree "$export_dir"
 
+      - name: Fetch and verify the release films
+        run: python3 tools/fetch_clips.py
+
       - name: Build the site
-        run: python3 tools/build_site.py --site-url "$SITE_URL" --out dist
+        run: |
+          python3 tools/build_site.py --site-url "$SITE_URL" --out dist
+          cmp index.html dist/index.html
+          git diff --exit-code --quiet -- functions/_data.js
 
       - name: Audit the site
         env:

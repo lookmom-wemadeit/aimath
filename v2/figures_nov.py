@@ -295,12 +295,10 @@ def d_omega_nine_fourths():
     s.text(ox + K * ux + 10, oy + 30, 'k = log2 n', SEC, 10, 'end')
     s.text(ox + 8, 34, 'log2 cost', SEC, 10)
     # staircase floor(9k/4)
-    pts = []
-    for i in range(0, K * 4 + 1):
-        k = i / 4.0
-        pts.append((ox + k * ux, oy - math.floor(2.25 * k + 1e-9) * uy))
-        if i < K * 4:
-            pts.append((ox + (i + 1) / 4.0 * ux, oy - math.floor(2.25 * i / 4.0 + 1e-9) * uy))
+    pts = [(ox, oy)]
+    for level in range(1, 9 * K // 4 + 1):
+        x = ox + 4 * level * ux / 9
+        pts.extend(((x, oy - (level - 1) * uy), (x, oy - level * uy)))
     s.poly(pts, GUIDE, 1)
     s.line(ox, oy, ox + K * ux, oy - 2.25 * K * uy, INK, 1.8)
     s.line(ox, oy, ox + K * ux, oy - 3 * K * uy, SEC, 1.2, '5 4')
@@ -343,7 +341,7 @@ def d_polygon_vc6():
     bits = ''
     for j in range(3, 9):
         x2 = ex - (ex - 1) / (j - 1.0)
-        vis = x2 <= 2 + 1e-12
+        vis = ex <= (2 * j - 3) / (j - 2)
         bits += '1' if vis else '0'
         if vis:
             s.line(X(ex), Y(1), X(1), Y(j), INK, 1)
@@ -361,10 +359,10 @@ def d_polygon_vc6():
     s.line(tx, 80, 620, 80, GRID)
     s.text(tx, 96, 'j   threshold   at x = 2.3', SEC, 10)
     for q, j in enumerate(range(3, 9)):
-        thr = (2 * j - 3) / (j - 2.0)
+        thr = '3' if j == 3 else '%d/%d' % (2 * j - 3, j - 2)
         y = 116 + q * 18
         s.text(tx, y, str(j), INK, 11)
-        s.text(tx + 34, y, '%.3f' % thr, INK, 11)
+        s.text(tx + 34, y, thr, INK, 11)
         s.text(tx + 120, y, 'seen' if bits[q] == '1' else 'blocked', INK if bits[q] == '1' else SEC, 11)
     s.text(tx, 232, 'one sweep gives 7 sets, not all 64', SEC, 10)
     return figure('PLATE 50 / SIX SIGHTLINES / L-SHAPED POLYGON',
@@ -501,7 +499,7 @@ def d_hadwiger_cover_3d():
     return figure('PLATE 53 / EIGHT SMALLER CUBES / HALF-SIZE COPIES',
                   s,
                   'Fig. 53. Left: the 2 x 2 plan section of eight cubes of side 1/2 anchored at the corners of the unit cube. Right: the same eight copies pulled apart in an oblique view. '
-                  'At s = 1/2 they tile exactly; below it a central gap with diagonal sqrt3(1 - 2s) opens. One example only.',
+                  'At s = 1/2 they tile exactly. Below that scale the three intersecting slabs left uncovered cut a segment of length sqrt(3)(1 - 2s) from the body diagonal. This example is a cube.',
                   'Plan of four squares in a two by two arrangement with corner dots and an oblique view of eight separated cubes')
 
 

@@ -210,6 +210,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     for (let i = 0; i <= NU; i++) heights[i] = t + (2*i/NU-1)*WIN;
     for (const z of windowZeros) {
       const i = Math.round((1+(z.t-t)/WIN)*NU/2);
+      z.row = i;
       if (i>0 && i<NU) heights[i] = z.t;
     }
     for (let i = 0; i <= NU; i++) {
@@ -233,7 +234,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const relief=Math.sin(TAU*v)**2*sm(Math.abs(y)*14);
         const r=S.R[k][i]*(inner ? .835+.032*flute : 1-.016*(1-flute)*relief);
         o.x=r*Math.cos(a); o.y=y; o.z=r*Math.sin(a);
-        o.alpha=sm((1-Math.abs(y))*6)*(.81+.19*flute);
+        // Keep a narrow dry interval for the measured section. The phase
+        // threads and the two actual cross-sections continue across the cut.
+        o.alpha=sm((1-Math.abs(y))*6)*(.81+.19*flute)*(.16+.84*sm(Math.abs(y)*19));
         o.role=k===1 ? 3 : k===2 ? 1 : inner ? 2 : 0;
       }
       gfx.fillGridVerts(NU,NV,(u,v,o)=>spindle(u,v,o,false),verts,false,false);
@@ -276,7 +279,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
   }
   function phaseDust(now) {
     dust.clear(); sparks.clear();
-    const size=jewelScale(), lock=1-sm(Math.abs(S.sigma-.5)/.085);
+    const size=jewelScale();
     for(let k=0;k<3;k++) {
       const grid=S.verts[k], stride=13*(NV+1);
       for(let i=0;i<960;i++) {
@@ -295,20 +298,22 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       const y=(z.t-S.t)/S.win, fade=sm((1-Math.abs(y))*6);
       if(!fade) continue;
       const c=colors[z.kind==='L' ? 2 : 1], near=Math.exp(-y*y*110);
-      dust.add(0,y,0,c,fade*(.44+lock*(1.62+.48*near)),size*(5+lock*(11+5*near)));
-      if(!lock) continue;
-      const r=(.052+.035*near)*(1.75-.75*lock), al=fade*lock;
-      dust.add(0,y,0,c,.19*al,size*(30+12*near));
-      let x=r, zz=0;
-      for(let i=1;i<=48;i++) {
-        const a=TAU*i/48, xx=r*Math.cos(a), next=r*Math.sin(a);
-        sparks.seg(x,y,zz,xx,y,next,c,al*(1.42+.71*Math.cos(4*a-now*PI)));
-        if(i%12===0) {
-          sparks.seg(xx,y,next,0,y+r*.5,0,c,.76*al);
-          sparks.seg(xx,y,next,0,y-r*.5,0,c,.76*al);
-          dust.add(xx,y,next,c,1.64*al,6.2*size);
-        }
-        x=xx; zz=next;
+      if(z.row<=0 || z.row>=NU) continue;
+      // All three phase threads were sampled at this same refined height.
+      // Off the line the ruler still marks the height, not a zero on the axis.
+      const light=fade*(.66+.94*near);
+      for(let k=0;k<3;k++) {
+        const f=S.fil[k], j=7*z.row, x=f[j], zz=f[j+2];
+        const open=sm(S.R[k][z.row]/.035);
+        if(!open) continue;
+        const survivor=k && S.sigma===.5 && (k===1)===(z.kind==='L');
+        sparks.seg(0,y,0,x,y,zz,colors[k],light*open*(survivor ? 1+.72*near : 1));
+        sparks.seg(x,y-.026,zz,x,y+.026,zz,colors[k],1.3*light*open);
+        dust.add(x,y,zz,colors[k],1.36*light*open,size*(6+4*near));
+      }
+      if(S.sigma===.5) {
+        dust.add(0,y,0,c,fade*(1.8+.65*near),size*(13+5*near));
+        dust.add(0,y,0,c,.19*fade,size*(26+10*near));
       }
     }
   }
@@ -443,6 +448,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         : L ? 'L(½+it) ≈ 0 → ζ_K pinches · ζ survives'
             : 'ζ(½+it) ≈ 0 → ζ_K pinches · L survives',
         off || !near ? muted : L ? floss : ice,sm(off ? off/.04 : Math.abs(distance-.025)/.025));
+      if(d.small) d.x-=24;
       const v=S.view, x=d.x;
       const a=project(v,0,1,0,d.point).cssY, b=project(v,0,-1,0,d.point).cssY;
       const origin=project(v,0,0,0,d.point), t=origin.cssY, tx=origin.cssX;
@@ -676,6 +682,21 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         hairline(flutes,grid,i*(NV+1),1,NV,sh.col,edge ? 1.4 : .36);
       }
     }
+    // Measure G = 1/2 at the handle radius. The ten short reeds are fixed
+    // directions; their ends meet the collar exactly at half transmission.
+    const half=alphaHalf(), ca=.85*Math.cos(half), sa=.85*Math.sin(half);
+    let px=ca*w[0]+sa*u1[0], py=ca*w[1]+sa*u1[1], pz=ca*w[2]+sa*u1[2];
+    for(let i=1;i<=NV;i++) {
+      const a=TAU*i/NV, c=sa*Math.cos(a), s=sa*Math.sin(a);
+      const x=ca*w[0]+c*u1[0]+s*u2[0], y=ca*w[1]+c*u1[1]+s*u2[1], z=ca*w[2]+c*u1[2]+s*u2[2];
+      flutes.seg(px,py,pz,x,y,z,P.COLORS.ice,1.58);
+      px=x; py=y; pz=z;
+    }
+    for(let k=0;k<CAP.length;k+=3) {
+      const g=Gof(S.ell,w,CAP,k), r=.85+.26*(g-.5);
+      const x=CAP[k], y=CAP[k+1], z=CAP[k+2];
+      flutes.seg(.85*x,.85*y,.85*z,r*x,r*y,r*z,g>=.5 ? P.COLORS.foam : P.COLORS.pink,1.1+.53*g);
+    }
     // Equal solid-angle samples over q in [0,4], weighted by the directional filter.
     for(let i=0;i<MIST;i++) {
       const q = 4*((i*1619)%MIST+.5)/MIST, x = 1-q/(S.ell*N);
@@ -702,8 +723,9 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       const b=offsets[i], r=dt+b, d=Math.abs(r), k=i*8, j=i*3;
       const x=rays[j], y=rays[j+1], z=rays[j+2];
       mist[k]=r*x; mist[k+1]=r*y; mist[k+2]=r*z;
-      // Fade at the finite stage boundary, never teleport to the other end.
-      if (d>=1) { mist[k+6]=mist[k+7]=0; continue; }
+      // Keep the same tracer and point class past the unit boundary.
+      // Size zero selects ambient dust, which still prints at zero strength.
+      if (d>=1) { mist[k+6]=0; mist[k+7]=1.6; continue; }
       const crest=sm(1-Math.abs(b)*N/2);
       // Only rays within the displacement bound can cross the relief.
       const shell=Math.abs(b)<reach ? sm(1-Math.abs(r-radius(x,y,z))/.045) : 0;
@@ -945,7 +967,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
                : 'T > 1.5 · the wavefront emerges inverted',
         focus ? foam : muted,sm(Math.abs(Math.abs(dt)-.03)/.025));
       // G runs horizontally; the ordinate is angle from the steering axis.
-      const x=d.x, width=d.small ? 14 : 24, top=Math.max(.29*d.w,d.top), span=.32*d.w;
+      const x=d.x, width=d.small ? 14 : 24;
+      // Keep room below the three gain levels even on wide, short stages.
+      const room=d.bottom-d.top-2*d.step, span=Math.min(.32*d.w,.72*room);
+      const top=Math.min(Math.max(.29*d.w,d.top),d.top+room-span);
       const reach=Math.max(24*DEG,alphaOfQ(3)*1.12);
       const half=alphaHalf(), y=top+span*half/reach;
       d.line(x,top,x,top+span,muted);
@@ -966,7 +991,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       }
       d.flush();
       d.line(x-width/2,y,x,y,ink,1);
-      d.label('α₁/₂ ≈ '+(half/DEG).toFixed(1)+'°',d.right,top+span+d.step,ice,1,true);
+      d.label('α₁/₂ ≈ '+(half/DEG).toFixed(1)+'°',d.right,d.small ? d.bottom : top+span+d.step,ice,1,true);
       if(!d.small) {
         const p=d.at(S.view,S.pts,(NR+1)*8);
         d.row(p.cssY-36,'ω',mint,p,1,'steering axis');
@@ -1000,15 +1025,16 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     getReadout(compact) {
       omegaOf(S.az, S.el, S.w);
       const ah = alphaHalf() * 180 / Math.PI, dT = S.T - 1.5, mg = meanG();
+      const time = S.T.toFixed(3), tapeCur = 'T=' + time;
       return {
         head: compact ? 'U(T) = exp(−iT|D|) · n = 3 · pᶜ = 3' : 'U(T) = exp(−iT|D|) · n = 3 · p_c = 3',
         prod: 'l = ' + S.ell.toFixed(2) + ' · Ḡ ≈ ' + mg.toFixed(2) + ' · α₁/₂ ≈ ' + ah.toFixed(1) + '°',
         tapePre: 'l=' + S.ell.toFixed(2) + ' · ',
-        tapeCur: 'T=' + S.T.toFixed(3),
+        tapeCur,
         tapePost: ' · ΔT=' + (dT >= 0 ? '+' : '') + dT.toFixed(3),
         markCh: ('l=' + S.ell.toFixed(2) + ' · ').length - 0.25,
-        coordName: Math.abs(dT) < 0.03 ? 'FOCAL WAIST · T=1.50' : ('WAVEFRONT T=' + S.T.toFixed(2)),
-        ariaLabel: 'The Imaginary Searchlight. Time T ' + S.T.toFixed(3) + ', ell ' + S.ell.toFixed(2) + ', half-maximum cone angle ' + ah.toFixed(1) + ' degrees.'
+        coordName: (Math.abs(dT) < 0.03 ? 'FOCAL WAIST · ' : 'WAVEFRONT ') + tapeCur,
+        ariaLabel: 'The Imaginary Searchlight. Time T ' + time + ', ell ' + S.ell.toFixed(2) + ', half-maximum cone angle ' + ah.toFixed(1) + ' degrees.'
       };
     },
     getNotesHTML() {
@@ -1190,6 +1216,29 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         previous.x=x; previous.y=y; previous.z=z;
       }
     }
+    // Split the outer circumference by the same log masses as the sheath.
+    // Each prime keeps its first division; the v-1 others shrink to zero.
+    function primeCuts(m, start, logP, count, total) {
+      const r=S.rings[m], radius=ringRadii[m], phase=S.turn/TAU;
+      const col=m===1 ? P.COLORS.floss : P.COLORS.foam;
+      for(let k=0;k<count;k++) {
+        const weight=k ? (1-S.mu)**2 : 1;
+        if(!weight) break;
+        const u=phase+(start+k*(1-S.mu)*logP)/total;
+        caneAt(r,u,0,radius,canePoint);
+        caneAt(r,u,0,k ? radius*.64 : 0,previous);
+        canes.seg(previous.x,previous.y,previous.z,canePoint.x,canePoint.y,canePoint.z,col,1.75*weight);
+        jewels.add(canePoint.x,canePoint.y,canePoint.z,col,(k ? 1.46 : 2.14)*weight,(k ? 7 : 11)*jewelScale());
+        // One transverse collar remains per prime, even at full truncation.
+        if(!k) {
+          for(let j=1;j<=24;j++) {
+            const x=canePoint.x, y=canePoint.y, z=canePoint.z;
+            caneAt(r,u,TAU*j/24,radius,canePoint);
+            canes.seg(x,y,z,canePoint.x,canePoint.y,canePoint.z,RGB[m],1.25+.73*S.mu);
+          }
+        }
+      }
+    }
     function multiplicity(m,copies) {
       if(S.mu===1) return;
       const size=jewelScale(), r=S.rings[m], dir=m===1 ? 1 : -1;
@@ -1202,7 +1251,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const u=phase-dir*tail*.145, angle=TAU*(seed+dir*3*u+.13*grain)+2*S.turn;
           const radius=ringRadii[m]+.009+grain*.037+peel*(.095+.075*grain);
           caneAt(r,u,angle,radius,canePoint);
-          const al=(1-peel)*(1-tail)*Math.min(1,3/Math.sqrt(copies));
+          const al=(1-peel)*(1-tail)**2*Math.min(1,3/Math.sqrt(copies));
           jewels.add(canePoint.x,canePoint.y,canePoint.z,RGB[m],al*(j ? .8+grain : 2.1),size*(j ? 2.9+2.3*grain : 9));
         }
       }
@@ -1324,10 +1373,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           // A power sheath contributes two crossings per wall. Compensate
           // for the stacked inner reflections before they bleach the link.
           const list=m===1 ? F.bp : F.cp, gain=(.59+.55*S.mu)/Math.pow(list.length,.76);
+          const totalLog=m===1 ? mix(F.logB,F.logRadB,S.mu) : mix(F.e,1,S.mu)*Math.log(3);
           for(const [p,v] of list) {
-            A+=((1-S.mu)*v+S.mu)*Math.log(p);
+            const logP=Math.log(p);
+            primeCuts(m,A,logP,v,totalLog);
+            A+=((1-S.mu)*v+S.mu)*logP;
             const R=scale*Math.sqrt(A), turns=1+Math.floor(Math.log2(p));
-            const inside=mix(Rprev,R,.63), phase=TAU*fract(Math.log(p))+S.turn;
+            const inside=mix(Rprev,R,.63), phase=TAU*fract(logP)+S.turn;
             sheath(gfx,m,inside,.52*gain,o,-turns);
             sheath(gfx,m,R,gain,o,turns);
             cane(m,inside,-turns,-phase,1.25*gain);
@@ -1361,6 +1413,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           : mu===1 ? 'μ = 1 · radical core · each prime counted once'
           : '0 < μ < 1 · blend away the repeated 2s and 3s',
           mu===0 ? floss : mu===1 ? foam : muted,mu===0 || mu===1 ? 1 : sm(Math.min(mu,1-mu)/.14));
+        if(d.small) d.x-=11;
         const x=d.x, bottom=Math.min(d.bottom,.68*d.w), span=bottom-.25*d.w;
         const top=bottom-span, rad=bottom-span*F.radical/F.full, y=bottom-span*weight/F.full;
         d.line(x,top,x,bottom,muted);
@@ -1433,7 +1486,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           '<p>A correction the manuscript makes: the projective height of the pair is h(a : b) = log max(a, b), not log c. The paper gives h(P) ≥ log c − log 2 for the point P.</p>' +
           '<p>Sound: each distinct prime has weight log p and pitch 110 p / 2<sup>⌊log₂ p⌋</sup> Hz. Starting with 2 and 3, successive steps add 5; 41; 17 and 193; then 21523361. Listen for 193 beating against 3 at 0.859375 Hz. The 2 tone has phase 2θ; 3 puts 72% at 165 Hz and 28% at 220 Hz with phase 2β. Other prime tones are cosines. Only 2 and 3 repeat. Each sends 36% of (1 − μ)(v_p − 1) log p to a 55 Hz cosine and the rest evenly to harmonics 3…10 at phase π/2 − nφ for 2 or π/2 + nφ for 3. Multiply all by 0.84 divided by the blended log weight. At μ = 1 the bass and combs fall away; every distinct prime stays.</p>' +
           '<p class="mono">1 + (3<sup>2<sup>j</sup></sup> − 1) = 3<sup>2<sup>j</sup></sup><br>c / rad(abc) ≥ 2<sup>j+1</sup> / 3<br>h(a : b) = log max(a, b)</p>' +
-          '<p>Status, Dec 12, 2026: <a href="https://math.mit.edu/~drew/abc/" target="_blank" rel="noopener">MIT abc audit</a> reports 3 of 4 challenges passing Lean kernels and comparator (ClassicalABC, EffectiveABC, SharpHigherABC), while MinimalFourTermException had an auxiliary type-class comparator mismatch while passing kernels. Unrefereed preprint: <a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math</a>, Family 383.</p>';
+          '<p>Status, Dec 15, 2026: the <a href="https://math.mit.edu/~drew/abc/" target="_blank" rel="noopener">MIT abc audit</a> reports all four challenges passed after OpenAI adjusted an auxiliary instance in the fourth challenge file. The proofs were unchanged. Unrefereed preprint: <a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math</a>, Family 383.</p>';
       },
       getDebugMetrics() {
         const F = fam();
@@ -1464,8 +1517,10 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
     const hues=[sky,pink,mint,ice,floss];
     const floors=['−2','−1','0','+1','+2'];
     const turns=floors.map(k=>k==='0' ? k : k+' × 2πi');
+    const compactTurns=floors.map(k=>k==='0' ? k : k+'×2πi');
     const endpoints=PATHS.map(p=>[p.expName,...floors.map(k=>p.expName+' · k='+k)]);
     const destinations=endpoints.map(names=>names.map(name=>'→ '+name));
+    const compactWindings=PATHS.map(p=>floors.map(k=>p.expName+' k='+k));
     // Corollary 1.2 lists constants, not five transcendental endpoints.
     const constants = [Math.E, PI, Math.exp(PI), Math.log(PI), Math.pow(PI,Math.E)];
     const voices = constants.map((x,j)=>tone(['e','π','e^π','log π','π^e'][j],foldHz(x,220),.32*(j-2),true));
@@ -1678,6 +1733,14 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
         const L = S.lines; L.clear();
         for (let j = 0; j < 5; j++) {
           const blade=S.verts[j], stride=NV+1, traced=Math.floor(tip(j)*NU);
+          // At zero the five tips coincide. Expose the empty ruled hems
+          // as construction lines, fading them as the actual silk fills.
+          if(S.s<.26) {
+            const light=1-sm(S.s/.26), color=PATHS[j].rgb;
+            hairline(L,blade,traced*stride,stride,NU-traced,color,.82*light);
+            hairline(L,blade,traced*stride+NV,stride,NU-traced,color,.54*light);
+            for(let i=16;i<NU;i+=16) if(i>traced) hairline(L,blade,i*stride,1,NV,color,.32*light);
+          }
           for(let i=8;i<=traced;i+=8) hairline(L,blade,i*stride,1,NV,PATHS[j].rgb,.68);
           for(let v=6;v<=NV;v+=6) hairline(L,blade,v,stride,traced,PATHS[j].rgb,v===NV ? .92 : .38);
           const rgb = PATHS[j].rgb, sel = j === S.sel;
@@ -1703,6 +1766,17 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           // vertical drop filament
           lifted(j, s, hp);
           L.seg(hp[0], hp[1], hp[2], hp[0], 0, hp[2], rgb, sel ? 1.85 : 1.38);
+          // Only completed paths share an endpoint across windings. Count
+          // from Im(z), not the floor: the unwound iπ path lands half a turn up.
+          if(sel && s===1 && S.ks[j]) {
+            const base=hgt(PATHS[j].im), step=Math.sign(S.ks[j])*S.pitchHeight;
+            const m=o.rotMat, light=sm(Math.abs(m[4])/.32);
+            for(let k=0;k<=Math.abs(S.ks[j]);k++) {
+              const y=base+k*step, dx=.036*m[0], dz=.036*m[6];
+              L.seg(hp[0]-dx,y,hp[2]-dz,hp[0]+dx,y,hp[2]+dz,rgb,1.94*light);
+              if(k) L.seg(hp[0],y-step,hp[2],hp[0],y,hp[2],rgb,.86*light);
+            }
+          }
         }
         // mint unit-period circle |γ| = 1
         o.material=MATERIAL.tube; o.section=3; o.energy=1.26;
@@ -1743,11 +1817,13 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       },
       drawOverlayExtra(d) {
         const v=S.view, done=S.s===1, plan=1-sm(Math.abs(v.rotMat[4])/.32);
-        d.caption('γⱼ(τ) = exp[τ(zⱼ + 2πikⱼ) + B] · ∫[γⱼ] du/u = zⱼ + 2πikⱼ',
-          done ? 's = 1 · +2πik shifts the lift · exp(zⱼ) stays fixed'
+        d.caption(d.small ? 'γⱼ(τ)=exp[τ(zⱼ+2πikⱼ)+B] · ∫[γⱼ]du/u=zⱼ+2πikⱼ'
+          : 'γⱼ(τ) = exp[τ(zⱼ + 2πikⱼ) + B] · ∫[γⱼ] du/u = zⱼ + 2πikⱼ',
+          done ? (d.small ? 's=1 · lift +2πikⱼ · exp(zⱼ) stays fixed' : 's = 1 · +2πik shifts the lift · exp(zⱼ) stays fixed')
           : film.act===3 ? 'Whole 2πi turns fold back onto one period'
-          : 'Five lifts from 1 · B returns to zero, so ∫dB = 0',
+          : d.small ? 'Five lifts from 1 · B returns to 0 · ∫dB=0' : 'Five lifts from 1 · B returns to zero, so ∫dB = 0',
           done ? foam : muted,done ? 1 : sm((1-S.s)/.08));
+        if(d.small) d.x-=5;
         const x=d.x, alpha=d.opacity;
         if(plan<1) {
           d.opacity=alpha*(1-plan);
@@ -1757,7 +1833,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for(let k=-2;k<=2;k++) {
             const y=project(v,0,k*S.pitchHeight,0,d.point).cssY;
             d.tick(y,k ? muted : ink);
-            d.row(y,turns[k+2],k ? muted : ink);
+            d.row(y,(d.small ? compactTurns : turns)[k+2],k ? muted : ink);
           }
           d.flush();
           // Tick the actual unwrapped argument, including the half turn of iπ.
@@ -1773,7 +1849,8 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           const sel=j===S.sel;
           if(!sel && d.small && !plan) continue;
           const p=d.at(v,S.pts,j*8);
-          const str=(done ? endpoints : destinations)[j][sel ? S.ks[j]+3 : 0];
+          const str=d.small && sel ? compactWindings[j][S.ks[j]+2]
+            : (done ? endpoints : destinations)[j][sel ? S.ks[j]+3 : 0];
           const fade=sel ? 1 : .87*(d.small ? plan : sm(S.s/.22));
           if(!fade) continue;
           d.row(p.cssY,str,sel ? ink : hues[j],p,fade);
@@ -1828,7 +1905,7 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           '<p>Sound: path j uses harmonics 2j − 1 and 2j. With b = |γ|/(1 + |γ|) and a = τ(Im z + 2πk), their weights are 0.36 b [1 + 0.25 k sin(πτ)] e<sup>ia</sup> and 0.18 b (1 − e<sup>ia</sup>). A third voice takes 0.72 times the odd weight, panned by 0.32(j − 3). Its pitch is 220 x / 2<sup>⌊log₂ x⌋</sup> Hz with x = e, π, e<sup>π</sup>, log π, π<sup>e</sup> respectively. These are the five constants of the manuscript’s Corollary 1.2, not five endpoint values: in particular the second endpoint is −1. In Act II each travelling light multiplies its trio by 1 + 0.42 times its fade fraction times b at the light. Only radius enters this accent. At s = 1 whole turns change none of the weights. This illustrates periodicity, not algebraic independence.</p>' +
           '<p>As the integration light travels, the five third voices ring in ascending pitch: log π, e, π<sup>e</sup>, e<sup>π</sup>, π. At progress p, multiply each by 1 + 3 F max(0, 1 − ((p − q)/0.24)²)³, with F the light’s fade fraction and q = 0, ¼, ½, ¾, 1 respectively. The last note lands at the endpoint. All accents precede the common gain limit.</p>' +
           '<p class="mono">γ<sub>j</sub>(τ) = exp[τ(z<sub>j</sub> + 2πi k<sub>j</sub>) + B]<br>∫ du/u = z<sub>j</sub> + 2πi k<sub>j</sub></p>' +
-          '<p>Status, Dec 12, 2026: see <a href="https://math.mit.edu/~drew/schanuel/" target="_blank" rel="noopener">MIT Schanuel challenge audit</a> (9/9 formal challenge statements passed; formal checking is not journal peer review). Related research data: <a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math</a>, Family 382.</p>';
+          '<p>Status, Dec 14, 2026: the <a href="https://math.mit.edu/~drew/schanuel/" target="_blank" rel="noopener">MIT Schanuel audit</a> reports all nine challenges passed their individual checks. One separate full replay ran out of memory without a verdict. Formal checking is not journal peer review. Related research data: <a href="https://github.com/openai/math" target="_blank" rel="noopener">openai/math</a>, Family 382.</p>';
       },
       getDebugMetrics() {
         let inv = 0;
@@ -1994,6 +2071,29 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
       sail(a,0,h,p); sail(a,1,h,q);
       L.seg(p.x,p.y,p.z,q.x,q.y,q.z,FLOSS,al);
     }
+    // Reflect the bound, not an inferred value of P(U). Intersect the
+    // rendered crown at that height, including its travelling relief.
+    function boundSection(L,g,light) {
+      const row=NV*g.BU/g.CY, i=Math.floor(row), f=row-i, z=-S.zB;
+      for(let a=0;a<3;a++) {
+        const mesh=S.panels[a], stride=13*(NV+1);
+        let px, py;
+        for(let j=0;j<=NU;j++) {
+          const b=j*stride+13*i;
+          const x=mix(mesh[b],mesh[b+13],f), y=mix(mesh[b+1],mesh[b+14],f);
+          if(j) L.seg(px,py,z,x,y,z,FLOSS,1.68*light);
+          else {
+            let u=x, v=y, w=z;
+            for(let k=i+1;k<=NV;k++) {
+              const p=13*k;
+              L.seg(u,v,w,mesh[p],mesh[p+1],mesh[p+2],FOAM,2.12*light);
+              u=mesh[p]; v=mesh[p+1]; w=mesh[p+2];
+            }
+          }
+          px=x; py=y;
+        }
+      }
+    }
     function upperTri(L, h, zCY, c, al) {
       const t = taper(h), z = h * zCY * H_SC;
       for (let k = 0; k < 3; k++) {
@@ -2123,6 +2223,12 @@ const jewelScale = ()=>Math.min(1,G.cssW/540);
           for(let a=0;a<3;a++) crossbar(L,a,h,h>g.hj ? .11 : .32);
         }
         upperTri(L,g.hj,g.CY,ICE,2.2);
+        if(g.hj===1 && !S.manualCut && film.act===3) {
+          // Keep the comparison on the full crown while the view levels,
+          // including the shoulders of the shorter ruler cue.
+          const reveal=sm((film.time-9.23)/.48);
+          if(reveal) boundSection(L,g,reveal);
+        }
         let n=0;
         const bead=(x,y,z,color,size,strength)=>{
           const k=n++*8, pts=S.pts;

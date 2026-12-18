@@ -4,7 +4,10 @@
 //
 //   P.registerPlate(makeStudy(id, function init(g) { ...; return function update(x, u, act) {...}; }));
 //
-// A study supplies only mathematics and emitted geometry (g.line, g.point, g.mesh). This runtime owns
+// Optional third argument: { yaw: [-18, 10], pitch: [13, 18] } in degrees at opening and midpoint.
+// With byParam: true the angles instead correspond to the ruler's minimum and maximum.
+// axis: 2–4 increasing input values from min to max. axisLabel(v) formats only the vertical dial.
+// A study supplies mathematics and emitted geometry (g.line, g.point, g.mesh). This runtime owns
 // the film, camera fit, controls, readout, spectrum, notes and debug surface, so a plate behaves like
 // every other plate in the suite.
 let makeStudy;
@@ -17,9 +20,8 @@ let makeStudy;
   const LINE_GAIN = 1.5, LINE_MAX = 2, POINT_GAIN = 1.6, POINT_MAX = 1.45;
   const SIZE_GAIN = 1.35, SIZE_MIN = 1.6, SIZE_MAX = 14;
   const MESH_ENERGY = 2.6;
-  const YAW0 = -26;
-  const STABLE_YAWS = 8, STABLE_HEADROOM = 2.2, CLOUD_VERTS = 1600, SCALE_CAP = 8, BIG = 64;
-  const RISE_TAU = .6, CENTER_TAU = .35, TRACK_TAU = .5;
+  const SCALE_CAP = 8, BIG = 64;
+  const RISE_TAU = .35, CENTER_TAU = .35, TRACK_TAU = .5;
   // v1's whip schedule (sums to one 12 s reel), stretched to the plate's own duration.
   const BEATS = [[.35, 2], [3.2, 2.6], [6, 2.2], [8.8, 2.6], [11.3, 2.6]];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -36,7 +38,7 @@ let makeStudy;
     return idx;
   };
 
-  makeStudy = function (id, initFn) {
+  makeStudy = function (id, initFn, { yaw = [-18, 10], pitch = [13, 18], byParam = false, axis, axisLabel } = {}) {
     const rec = V2.find((r) => r.id === id);
     if (!rec || !(rec.max > rec.min)) throw new Error('makeStudy: no study record for ' + id);
     const pp = PAPERS_BY_ID.get(id) || {};
@@ -47,6 +49,10 @@ let makeStudy;
     const label = clip(rec.label, 24);
 
     const fmt = (v) => Number.isInteger(v) ? String(v) : String(+v.toPrecision(4));
+    const formatTick = axisLabel ?? fmt;
+    const axisTicks = (axis ?? [min, max]).map(v => ({
+      pos: (v - min) / range, label: clip(formatTick(v), 10)
+    }));
     const valueOf = (u) => {
       let v = min + clamp(u, 0, 1) * range;
       if (step > 0) v = Math.min(max, +(min + Math.round((v - min) / step) * step).toFixed(9));
@@ -54,7 +60,7 @@ let makeStudy;
     };
 
     const S = {
-      yaw: 0, pitch: .26, roll: 0, lens: .2, energy: 1, track: 1, u: u0,
+      yaw: yaw[0] * DEG, pitch: pitch[0] * DEG, roll: 0, lens: .18, energy: 1, track: 1, u: u0,
       userYaw: 0, userPitch: 0,
       view: null
     };
@@ -65,13 +71,9 @@ let makeStudy;
     if (Math.abs(e2 - u0) < .12) e2 = .5;
     const film = makeFilm(S, D, .27 * D, .73 * D,
       rec.acts.map((a, i) => ROMAN[i] + ' \u00b7 ' + clip(a, 20).toUpperCase()), ['u'],
-      YAW0, 1, .14, 3.8, BEATS.map(([h, tr]) => [h * D / 12, tr * D / 12]), (t) => {
+      yaw[0], 0, .14, 3.8, BEATS.map(([h, tr]) => [h * D / 12, tr * D / 12]), (t) => {
         S.u = u0 + (hi - u0) * rush(t, .17 * D, .085 * D) + (e2 - hi) * rush(t, .5 * D, .17 * D)
             + (u0 - e2) * rush(t, .83 * D, .085 * D);
-        const ph = TAU * t / D, mid = bank(t, .5 * D, .22 * D);
-        S.pitch = DEG * (15 + 5 * Math.sin(ph) + 3 * mid);
-        S.roll = DEG * (-3 + 3 * Math.sin(2 * ph + 1));
-        S.lens = .18 + .1 * mid;
         S.energy = .96 + .1 * bank(t, .5 * D, .3 * D);
       });
 
@@ -147,11 +149,9 @@ let makeStudy;
     };
     function finish(x, u, act, res) {
       res = res || {};
-      let ticks = Array.isArray(res.ticks) ? res.ticks.slice(0, 4).map((t) => clip(t, 10)) : null;
-      if (!ticks || ticks.length < 2) ticks = [fmt(min), fmt(max)];
       ro = {
         formula: clip(res.formula, 41), detail: clip(res.detail, 45), value: clip(res.value, 18),
-        metrics: cleanMetrics(res.metrics), ticks
+        metrics: cleanMetrics(res.metrics)
       };
 
       // World bounds, orbit centre and the first crystal (the tether anchor).
@@ -206,7 +206,7 @@ let makeStudy;
       curX = x; curU = u; curAct = act;
     }
     function boot() {
-      S.view = { center: [0, 0, 0], rotMat: G.buildRotMat(0, 0, 0), scale: 1, cyNdc: 0 };
+      S.view = { center: [0, 0, 0], scale: 1, cyNdc: 0, studyWeave: true };
       L = new LineBuf(1200);
       pts = new PtBuf(600);
       tg = new Int32Array(600);
@@ -228,67 +228,78 @@ let makeStudy;
 
     // ---- camera: fit the real projected bounds of everything emitted ----
     const cam = { t: -1, scale: 0, track: 1, cx: 0, cy: 0, cz: 0, exact: 0, stable: 0 };
-    const fitS = { yaw: 0, userYaw: 0, pitch: 0, userPitch: 0, roll: 0, track: 1, view: null };
     const tmp = {};
-    function scan(v, dec) {
+    function scan(v) {
       v.scale = BIG;
       const la = L.a;
       for (let i = 0, o = 0; i < L.n; i++, o += 7) fit(v, la[o], la[o + 1], la[o + 2]);
       const pa = pts.a;
       for (let i = 0, o = 0; i < pts.n; i++, o += 8) fit(v, pa[o], pa[o + 1], pa[o + 2]);
       for (let m = 0; m < meshN; m++) {
-        const s = pool[m], vv = s.verts, cv = s.nv + 1;
-        if (!dec) {
-          for (let o = 0, e = (s.nu + 1) * cv * 13; o < e; o += 13) fit(v, vv[o], vv[o + 1], vv[o + 2]);
-          continue;
-        }
-        for (let iu = 0; ; iu += dec) {
-          if (iu > s.nu) iu = s.nu;
-          for (let iv = 0; ; iv += dec) {
-            if (iv > s.nv) iv = s.nv;
-            const o = (iu * cv + iv) * 13;
-            fit(v, vv[o], vv[o + 1], vv[o + 2]);
-            if (iv === s.nv) break;
-          }
-          if (iu === s.nu) break;
-        }
+        const vv = pool[m].verts;
+        for (let o = 0; o < vv.length; o += 13) fit(v, vv[o], vv[o + 1], vv[o + 2]);
       }
       return v.scale;
     }
+
+    // A stable scale for the actual arc, not the back of the object. Only
+    // the current pose needs an exact vertex scan (including manual turns).
+    const arcViews = [0, .5, 1].map(t => G.buildRotMat(
+      DEG * mix(yaw[0], yaw[1], t), DEG * mix(pitch[0], pitch[1], t), 0));
+    function arcFit(v) {
+      const current = v.rotMat;
+      v.scale = BIG;
+      for (let k = 0; k < arcViews.length; k++) {
+        v.rotMat = arcViews[k];
+        for (let i = 0; i < 8; i++) {
+          fit(v, bbox[i & 1 ? 3 : 0], bbox[i & 2 ? 4 : 1], bbox[i & 4 ? 5 : 2]);
+        }
+      }
+      v.rotMat = current;
+      return v.scale;
+    }
     function camera(drift) {
+      // Read the ruler after scrubbing and film handoff. The automatic view
+      // follows the displayed lift, while aim adds the full manual orbit.
+      const arc = byParam ? sm(P.REDUCED_MOTION ? u0 : S.u)
+        : P.REDUCED_MOTION ? 0 : .5 - .5 * Math.cos(TAU * film.time / D);
+      S.yaw = DEG * mix(yaw[0], yaw[1], arc);
+      S.pitch = DEG * mix(pitch[0], pitch[1], arc);
       let dt = film.time - cam.t;
       if (dt < -D / 2) dt += D;
-      const live = cam.t >= 0 && dt > 0 && dt < .3;
+      const live = !G.still && cam.t >= 0 && dt > 0 && dt < .3;
       cam.t = film.time;
-      // Playing, the figure spreads under the drafting margins; paused, it leaves them room.
+      // Fade the drafting scale without changing the aperture on pause.
       cam.track = live ? cam.track * Math.exp(-dt / TRACK_TAU) : 1;
       S.track = cam.track;
       const kc = live ? 1 - Math.exp(-dt / CENTER_TAU) : 1;
       const tx = (bbox[0] + bbox[3]) / 2, ty = (bbox[1] + bbox[4]) / 2, tz = (bbox[2] + bbox[5]) / 2;
-      if (!cam.scale) { cam.cx = tx; cam.cy = ty; cam.cz = tz; }
+      if (!live || !cam.scale) { cam.cx = tx; cam.cy = ty; cam.cz = tz; }
       else { cam.cx += (tx - cam.cx) * kc; cam.cy += (ty - cam.cy) * kc; cam.cz += (tz - cam.cz) * kc; }
       // In fullscreen the lower readout is outside the stage, so the canvas takes it back.
-      const bead = Math.max(6, maxSize), h = G.cssH;
-      const top = Math.min(.94, 1 - Math.max(isFullscreen() ? 132 : 48, 1.38 * bead + 4) / h);
-      S.topNdc = fitS.topNdc = top;
+      const bead = Math.max(6, maxSize), w = G.cssW, h = G.cssH, full = isFullscreen();
+      const top = Math.min(.94, 1 - Math.max(full ? 132 : 48, 1.38 * bead + 4) / h);
+      S.topNdc = top;
       const bottom = P.WALL_Y_NDC + 2 * Math.min(38 / h, .1);
       const cyNdc = (top + bottom) / 2;
       const v = aim(S, BIG, cam.cx, cam.cy, cam.cz, cyNdc, false, bead);
-      const exact = scan(v, 0);
-      let stable = BIG;
-      const dec = Math.max(1, Math.ceil(Math.sqrt(meshVerts / CLOUD_VERTS)));
-      fitS.pitch = S.pitch + S.userPitch; fitS.roll = S.roll; fitS.track = S.track;
-      for (let k = 0; k < STABLE_YAWS; k++) {
-        fitS.yaw = k * TAU / STABLE_YAWS;
-        const s = scan(aim(fitS, BIG, cam.cx, cam.cy, cam.cz, cyNdc, false, bead), dec);
-        if (s < stable) stable = s;
-      }
-      const target = Math.min(exact, STABLE_HEADROOM * stable, SCALE_CAP);
+      // Only the right side carries a ruler. Share the offset with the GL
+      // projection, struck points and the seed leader, in CSS pixels.
+      const left = Math.max(14, .04 * w);
+      const right = Math.max(.127 * w, w <= 640 ? 69 : full ? 125 : 94) + 12;
+      v.cxNdc = (left - right) / w;
+      v.side = G.aspectX / (1 - (left + right) / w);
+      const exact = scan(v);
+      // Ease the framing back with the last 15° of the manual orbit. A
+      // sloping sheet may leave most box corners empty; limit that penalty.
+      const manual = P.REDUCED_MOTION ? 1 : sm((Math.abs(S.userYaw) + Math.abs(S.userPitch)) / (15 * DEG));
+      const stable = manual === 1 ? exact : arcFit(v);
+      const target = Math.min(exact, mix(Math.max(stable, .9 * exact), exact, manual), SCALE_CAP);
       if (!live || !cam.scale || target < cam.scale) cam.scale = target;
       else cam.scale += (target - cam.scale) * (1 - Math.exp(-dt / RISE_TAU));
       cam.exact = exact; cam.stable = stable;
       v.scale = Math.min(cam.scale, exact, SCALE_CAP);
-      v.time = drift;
+      v.time = P.REDUCED_MOTION ? 0 : drift;
       return v;
     }
 
@@ -344,7 +355,7 @@ let makeStudy;
         o.arpTargets = tgView;
         PP.gfx.drawPoints(pts.a, pts.n, o);
         if (pts.n) {
-          const pr = project(o, pts.a[0], pts.a[1], pts.a[2], tmp);
+          const pr = G.project3D(pts.a[0], pts.a[1], pts.a[2], o.rotMat, o.center, o.scale, o.cxNdc, o.cyNdc, tmp);
           PP.gfx.drawTetherNDC(pr.ndcX, pr.ndcY, accentRGB, .55);
         }
       },
@@ -352,16 +363,16 @@ let makeStudy;
       drawOverlayExtra(d) {
         refresh();
         if (isFullscreen()) d.caption(ro.formula, ro.detail, accentCss, 1);
-        const yBot = d.bottom - 4, yTop = d.top + 22, n = ro.ticks.length;
-        if (yBot - yTop < 4 * d.step) return;
+        const yBot = d.bottom - 4, yTop = d.top + 22, span = yBot - yTop;
+        if (span < 4 * d.step) return;
         const a = .45 + .55 * S.track;
         d.line(d.x, yBot, d.x, yTop, muted, .7 * a);
-        for (let i = 0; i < n; i++) {
-          const y = yBot - (yBot - yTop) * i / (n - 1);
+        for (let i = 0; i < axisTicks.length; i++) {
+          const tick = axisTicks[i], y = yBot - span * tick.pos;
           d.tick(y, muted, 4);
-          d.row(y, ro.ticks[i], muted, null, a);
+          d.row(y, tick.label, muted, null, a);
         }
-        const yv = yBot - (yBot - yTop) * clamp(curU, 0, 1);
+        const yv = yBot - span * clamp(curU, 0, 1);
         d.tick(yv, accentCss, 7);
         d.flush();
         d.label(ro.value, d.right, yTop - 10, accentCss, 1, true);

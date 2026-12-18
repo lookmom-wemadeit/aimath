@@ -192,7 +192,7 @@ https://aimath.lookmom.art/#abc
 
 **Paper:** [openai/math F383 · The abc conjecture](https://github.com/openai/math/tree/main/preprints/The-abc-conjecture-December-11-2026)
 
-**Sketch note:** Computed exactly (j = 1…5): a + b = c, gcd(a, b) = 1, the prime factorisation of b, and the family bound c/rad(abc) ≥ 2^(j+1)/3. Illustration: the Hopf link of the marked points is a geometric picture, not a computation about them, and only μ = 0 and μ = 1 of the multiplicity blend are exact endpoints. Status: Lean checked preprint (3 of 4 MIT audit challenges passed kernels and comparator).
+**Sketch note:** Computed exactly (j = 1…5): a + b = c, gcd(a, b) = 1, the prime factorisation of b, and the family bound c/rad(abc) ≥ 2^(j+1)/3. Illustration: the Hopf link of the marked points is a geometric picture, not a computation about them, and only μ = 0 and μ = 1 of the multiplicity blend are exact endpoints. Status: unrefereed preprint. All four formal challenges passed the [15 December audit](https://math.mit.edu/~drew/abc/).
 
 ## Plate 12 — Five Paths, One Period (2026-12-12 · OpenAI · openai/math F382)
 
@@ -207,7 +207,7 @@ https://aimath.lookmom.art/#schanuel
 
 **Paper:** [openai/math F382 · Schanuel's conjecture](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)
 
-**Sketch note:** Exact: the five arguments, their endpoints, the period 2πi and the integral identity ∫ du/u = z + 2πik. The windings are chosen representatives and the radial log(1+|γ|) is a graphical device. The plate does not compute transcendence degree or algebraic independence. Status: Lean checked preprint (9 of 9 MIT audit statements passed).
+**Sketch note:** Exact: the five arguments, their endpoints, the period 2πi and the integral identity ∫ du/u = z + 2πik. The windings are chosen representatives and the radial log(1+|γ|) is a graphical device. The plate does not compute transcendence degree or algebraic independence. Status: unrefereed preprint. All nine formal challenges passed their individual checks; one separate replay ran out of memory in the [14 December audit](https://math.mit.edu/~drew/schanuel/).
 
 ## Plate 13 — Same Rank, Different Cost (2026-12-12 · OpenAI · openai/math F382)
 

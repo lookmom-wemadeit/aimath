@@ -4,7 +4,9 @@
 
 <p><a href="https://aimath.lookmom.art/#schanuel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/schanuel-dark.webp"><img src="docs/sketches/schanuel-light.webp" width="698" alt="Five Paths, One Period. Five lifts to e, -1, e^pi, pi and pi^e. One turn adds 2*pi*i."></picture></a></p>
 
-<p><samp><samp>66 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
+<p><samp><samp>72 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
+
+<p><samp><samp>Choose Share on X for an editable summary with links to the drawing and the code. Where a film is available, it opens in 4K UHD (3840 × 2160) in the current theme with the drawing’s own music. Choose the 1080p copy for X if needed. Send the video and text through your device’s share sheet, or save the MP4, open the draft on X and attach the file. You decide whether to post.</samp></samp></p>
 
 <details open>
 <summary><samp><samp>2021–2025 · 01–08</samp></samp></summary>
@@ -14,7 +16,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#ramanujan_machine">01 · Continued Fractions</a><br><a href="https://aimath.lookmom.art/#ramanujan_machine/read">Generating conjectures on fundamental constants with the Ramanujan Machine</a><br>Study credits: Gal Raayoni · Shahar Gottlieb · Yahel Manor · George Pisha · Yoav Harris · Uri Mendlovic · Doron Haviv · Yaron Hadad · Ido Kaminer</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#deepmind_knots"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/deepmind_knots-dark.webp"><img src="docs/sketches/deepmind_knots-light.webp" width="698" alt="Slope &amp; Signature. A push-off winds twice around a figure-eight knot."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#deepmind_knots"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/deepmind_knots-dark.webp"><img src="docs/sketches/deepmind_knots-light.webp" width="698" alt="Slope &amp; Signature. A trial thread tests the bound on the gap between natural slope and twice the signature."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#deepmind_knots">02 · Slope &amp; Signature</a><br><a href="https://aimath.lookmom.art/#deepmind_knots/read">Advancing mathematics by guiding human intuition with AI</a><br>Study credits: Alex Davies · Petar Veličković · Lars Buesing · Sam Blackwell · Daniel Zheng · Nenad Tomašev · Richard Tanburn · Peter Battaglia · Charles Blundell · András Juhász · Marc Lackenby · Geordie Williamson · Demis Hassabis · Pushmeet Kohli</samp></samp></p>
 
@@ -34,7 +36,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#alphaevolve">06 · 593 Kissing Spheres</a><br><a href="https://aimath.lookmom.art/#alphaevolve/read">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a><br>Study credits: Alexander Novikov · Ngân Vũ · Marvin Eisenberger · Emilien Dupont · Po-Sen Huang · Adam Zsolt Wagner · Sergey Shirobokov · Borislav Kozlovskii · Francisco J. R. Ruiz · Abbas Mehrabian · M. Pawan Kumar · Abigail See · Swarat Chaudhuri · George Holland · Alex Davies · Sebastian Nowozin · Pushmeet Kohli · Matej Balog</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#gauss_pnt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/gauss_pnt-dark.webp"><img src="docs/sketches/gauss_pnt-light.webp" width="698" alt="The Prime Stair. Prime counts rise by ones against a smooth estimate."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#gauss_pnt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/gauss_pnt-dark.webp"><img src="docs/sketches/gauss_pnt-light.webp" width="698" alt="The Prime Stair. Each prime power adds ln p to the Chebyshev stair; the error falls between jumps."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#gauss_pnt">07 · The Prime Stair</a><br><a href="https://aimath.lookmom.art/#gauss_pnt/read">Introducing Gauss, an agent for autoformalization</a><br>Study credits: Math Inc. (Gauss)</samp></samp></p>
 
@@ -49,7 +51,7 @@
 <summary><samp><samp>Early 2026 · 09–15</samp></samp></summary>
 
 
-<p><a href="https://aimath.lookmom.art/#gemini_erdos700"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/gemini_erdos700-dark.webp"><img src="docs/sketches/gemini_erdos700-light.webp" width="698" alt="Seven Hundred Problems. Seven hundred indexed slips open like a hand of cards."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#gemini_erdos700"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/gemini_erdos700-dark.webp"><img src="docs/sketches/gemini_erdos700-light.webp" width="698" alt="Seven Hundred Problems. Five shares trace the reported grading of 700 attempts down to two autonomous solutions."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#gemini_erdos700">09 · Seven Hundred Problems</a><br><a href="https://aimath.lookmom.art/#gemini_erdos700/read">Semi-Autonomous Mathematics Discovery with Gemini: A Case Study on the Erdős Problems</a><br>Study credits: Tony Feng · Trieu Trinh · Garrett Bingham · Jiwon Kang · Shengtong Zhang · Sang-hyun Kim · Kevin Barreto · Carl Schildkraut · Junehyuk Jung · Jaehyeon Seo · Carlo Pagano · Yuri Chervonyi · Dawsen Hwang · Kaiying Hou · Sergei Gukov · Cheng-Chiang Tsai · Hyunwoo Choi · Youngbeom Jin · Wei-Yuan Li · Hao-An Wu · Ruey-An Shiu · Yu-Sheng Shih · Quoc V. Le · Thang Luong</samp></samp></p>
 
@@ -69,7 +71,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#openai_unit_distance">13 · One Unit Apart</a><br><a href="https://aimath.lookmom.art/#openai_unit_distance/read">Planar Point Sets with Many Unit Distances</a><br>Study credits: OpenAI</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#deepmind_erdos_oeis"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/deepmind_erdos_oeis-dark.webp"><img src="docs/sketches/deepmind_erdos_oeis-light.webp" width="698" alt="Sequence &amp; Proof. A difference table peels a sequence down to a constant."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#deepmind_erdos_oeis"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/deepmind_erdos_oeis-dark.webp"><img src="docs/sketches/deepmind_erdos_oeis-light.webp" width="698" alt="Sequence &amp; Proof. Two folded ledgers hold the reported Erdős and OEIS outcomes: 9/353 and 44/492."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#deepmind_erdos_oeis">14 · Sequence &amp; Proof</a><br><a href="https://aimath.lookmom.art/#deepmind_erdos_oeis/read">Advancing Mathematics Research with AI-Driven Formal Proof Search</a><br>Study credits: George Tsoukalas · Anton Kovsharov · Sergey Shirobokov · Anja Surina · Moritz Firsching · Gergely Bérczi · Francisco J. R. Ruiz · Arun Suggala · Adam Zsolt Wagner · Eric Wieser · Lei Yu · Aja Huang · Miklós Z. Horváth · Andrew Ferraiuolo · Henryk Michalewski · Edward Lockhart · Codrut Grosu · Thomas Hubert · Matej Balog · Pushmeet Kohli · Swarat Chaudhuri</samp></samp></p>
 
@@ -92,7 +94,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#jacobian">17 · Three Sheets, One Point</a><br><a href="https://aimath.lookmom.art/#jacobian/read">Counterexample to the Jacobian conjecture in dimension 3 (announcement by Levent Alpöge)</a><br>Study credits: Levent Alpöge</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#dinitz_garg_goemans"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/dinitz_garg_goemans-dark.webp"><img src="docs/sketches/dinitz_garg_goemans-light.webp" width="698" alt="One Demand, Two Routes. A cheap narrow path can take half a unit, but never the whole demand."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#dinitz_garg_goemans"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/dinitz_garg_goemans-dark.webp"><img src="docs/sketches/dinitz_garg_goemans-light.webp" width="698" alt="One Demand, Two Routes. Separate scales compare the fractional cost of 58 to an unsplit cost of at least 60."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#dinitz_garg_goemans">18 · One Demand, Two Routes</a><br><a href="https://aimath.lookmom.art/#dinitz_garg_goemans/read">Formal counterexample to the Dinitz–Garg–Goemans cost-preserving rounding question</a><br>Study credits: Dmitry Rybin</samp></samp></p>
 
@@ -107,7 +109,7 @@
 <summary><samp><samp>Aug 2026 · 20–30</samp></samp></summary>
 
 
-<p><a href="https://aimath.lookmom.art/#non_sofic"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/non_sofic-dark.webp"><img src="docs/sketches/non_sofic-light.webp" width="698" alt="Closing a Word. A finite permutation closes a long walk that stays open on the integer line."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#non_sofic"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/non_sofic-dark.webp"><img src="docs/sketches/non_sofic-light.webp" width="698" alt="Closing a Word. One step before closing, every residue moves. One step later, all are fixed."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#non_sofic">20 · Closing a Word</a><br><a href="https://aimath.lookmom.art/#non_sofic/read">Ten advances in mathematics and theoretical computer science (Chapter 3: a non-sofic group)</a><br>Study credits: OpenAI</samp></samp></p>
 
@@ -131,11 +133,11 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#hadamard_12">25 · Hadamard Signs</a><br><a href="https://aimath.lookmom.art/#hadamard_12/read">Hadamard matrices of orders 668, 716, 892, 1132, 1244, 1388, 1436, 1676, 1772, 1916, 1948 and 1964 (announcement)</a><br>Study credits: Levent Alpöge · Philippe Voinov · Saul Reynolds-Haertle</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#elliptic_rank31"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/elliptic_rank31-dark.webp"><img src="docs/sketches/elliptic_rank31-light.webp" width="698" alt="Third Intersection. A chord meets an elliptic curve a third time. Reflection gives the sum."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#elliptic_rank31"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/elliptic_rank31-dark.webp"><img src="docs/sketches/elliptic_rank31-light.webp" width="698" alt="Third Intersection. The chord models addition. Separate tallies show 30 and 31 points reported on other curves."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#elliptic_rank31">26 · Third Intersection</a><br><a href="https://aimath.lookmom.art/#elliptic_rank31/read">Elliptic curve over Q with rank at least 31 (Elliptic Curve Rank Leaderboard, curve 302)</a><br>Study credits: Levent Alpöge · Ava Howell</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#sphere6_complex"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/sphere6_complex-dark.webp"><img src="docs/sketches/sphere6_complex-light.webp" width="698" alt="Six Tangent Directions. Three quarter-turns pair the six directions in one tangent space."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#sphere6_complex"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/sphere6_complex-dark.webp"><img src="docs/sketches/sphere6_complex-light.webp" width="698" alt="Six Tangent Directions. Two complex directions follow the torus fibre. A third projects to the base."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#sphere6_complex">27 · Six Tangent Directions</a><br><a href="https://aimath.lookmom.art/#sphere6_complex/read">A compact complex threefold fibred by tori over the projective line, and the six-sphere</a><br>Study credits: Claude (Anthropic) · Levent Alpöge</samp></samp></p>
 
@@ -147,7 +149,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#dying_percolation">29 · Last Open Bond</a><br><a href="https://aimath.lookmom.art/#dying_percolation/read">θ(p_c) = 0 for Bernoulli bond percolation on Z^d in all dimensions d ≥ 2, in Lean 4 / Mathlib</a><br>Study credits: Justin Leder · Claude (Anthropic)</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#openai_prime_gaps"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/openai_prime_gaps-dark.webp"><img src="docs/sketches/openai_prime_gaps-light.webp" width="698" alt="Short Prime Clusters. Slide a fixed-width window to catch neighbouring primes."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#openai_prime_gaps"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/openai_prime_gaps-dark.webp"><img src="docs/sketches/openai_prime_gaps-light.webp" width="698" alt="Short Prime Clusters. 40 offsets span 186. Count primes in a separate window of seven integers."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#openai_prime_gaps">30 · Short Prime Clusters</a><br><a href="https://aimath.lookmom.art/#openai_prime_gaps/read">Improved short gaps between primes</a><br>Study credits: OpenAI</samp></samp></p>
 
@@ -158,19 +160,19 @@
 <summary><samp><samp>Sep 2026 · 31–36</samp></samp></summary>
 
 
-<p><a href="https://aimath.lookmom.art/#flt_lean4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/flt_lean4-dark.webp"><img src="docs/sketches/flt_lean4-light.webp" width="698" alt="Fermat in Lean. A circle through (3,4) squares its shoulders as the exponent rises."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#flt_lean4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/flt_lean4-dark.webp"><img src="docs/sketches/flt_lean4-light.webp" width="698" alt="Fermat in Lean. Squaring all three entries takes a sixth-power equation to a cubic."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#flt_lean4">31 · Fermat in Lean</a><br><a href="https://aimath.lookmom.art/#flt_lean4/read">Formalizing Fermat's Last Theorem</a><br>Study credits: Tianyi Peng (project director, Anthropic and Columbia University)</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#kothe_disproof"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/kothe_disproof-dark.webp"><img src="docs/sketches/kothe_disproof-light.webp" width="698" alt="The Non-Nil Sum. Two square-zero matrices can add to a matrix whose square is the identity."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#kothe_disproof"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/kothe_disproof-dark.webp"><img src="docs/sketches/kothe_disproof-light.webp" width="698" alt="The Non-Nil Sum. The sum of two square-zero matrices swaps two states and fixes their sum."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#kothe_disproof">32 · The Non-Nil Sum</a><br><a href="https://aimath.lookmom.art/#kothe_disproof/read">Lean disproof of the Köthe conjecture (Formal Conjectures statement)</a><br>Study credits: Tom Adamczewski · Bernhard Böhmler · René Marczinzik</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#phi_mixing_clt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/phi_mixing_clt-dark.webp"><img src="docs/sketches/phi_mixing_clt-light.webp" width="698" alt="Dependent Steps. Persistence changes the shape of the sum of sixteen signs."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#phi_mixing_clt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/phi_mixing_clt-dark.webp"><img src="docs/sketches/phi_mixing_clt-light.webp" width="698" alt="Dependent Steps. In the separate three-point law, two rare spikes carry all the variance."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#phi_mixing_clt">33 · Dependent Steps</a><br><a href="https://aimath.lookmom.art/#phi_mixing_clt/read">Counterexample to the central limit theorem conjecture for phi-mixing sequences (Ibragimov)</a><br>Study credits: Tom Adamczewski (run operator)</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#n_conjecture4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/n_conjecture4-dark.webp"><img src="docs/sketches/n_conjecture4-light.webp" width="698" alt="Four Terms to Zero. Three positive terms balance a fourth; repeated prime factors count only once."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#n_conjecture4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/n_conjecture4-dark.webp"><img src="docs/sketches/n_conjecture4-light.webp" width="698" alt="Four Terms to Zero. The lengths balance, but two terms always share the prime 2."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#n_conjecture4">34 · Four Terms to Zero</a><br><a href="https://aimath.lookmom.art/#n_conjecture4/read">Counterexample to the strong n-conjecture for n = 4</a><br>Study credits: Tom Adamczewski (run operator)</samp></samp></p>
 
@@ -201,15 +203,15 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#kakeya">39 · The Imaginary Searchlight</a><br><a href="https://aimath.lookmom.art/#kakeya/read">Local smoothing for the Euclidean wave equation</a><br>Study credits: OpenAI</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#local_smoothing"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/local_smoothing-dark.webp"><img src="docs/sketches/local_smoothing-light.webp" width="698" alt="Local Smoothing. A wave packet crosses a fixed window; the window remembers its passage."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#local_smoothing"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/local_smoothing-dark.webp"><img src="docs/sketches/local_smoothing-light.webp" width="698" alt="Local Smoothing. The difference between incoming and outgoing flux tilts the energy trace."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#local_smoothing">40 · Local Smoothing</a><br><a href="https://aimath.lookmom.art/#local_smoothing/read">Local smoothing for the Euclidean wave equation</a><br>Study credits: OpenAI</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#eth_disproof"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/eth_disproof-dark.webp"><img src="docs/sketches/eth_disproof-light.webp" width="698" alt="The Exponential Question. A decision tree and a slower growth curve share the same input scale."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#eth_disproof"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/eth_disproof-dark.webp"><img src="docs/sketches/eth_disproof-light.webp" width="698" alt="The Exponential Question. The square-root curve crosses n/4 at 16 and n/8 at 64."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#eth_disproof">41 · The Exponential Question</a><br><a href="https://aimath.lookmom.art/#eth_disproof/read">The Exponential Time Hypothesis is False (OpenAI)</a><br>Study credits: OpenAI · Anthropic (Claude)</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#yang_mills"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/yang_mills-dark.webp"><img src="docs/sketches/yang_mills-light.webp" width="698" alt="Around a Plaquette. Four directed transports return a frame to its starting point, turned."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#yang_mills"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/yang_mills-dark.webp"><img src="docs/sketches/yang_mills-light.webp" width="698" alt="Around a Plaquette. The returning phase sets the relative Wilson weight of one lattice square."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#yang_mills">42 · Around a Plaquette</a><br><a href="https://aimath.lookmom.art/#yang_mills/read">Third statement by the Shepherding Committee on quantum Yang-Mills theory (9 November 2026)</a><br>Study credits: Shepherding Committee on Quantum Yang–Mills Theory (statement) · OpenAI (submission)</samp></samp></p>
 
@@ -236,7 +238,7 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#vp_neq_vnp">46 · Determinant vs Permanent</a><br><a href="https://aimath.lookmom.art/#vp_neq_vnp/read">VP != VNP over every field (Anthropic) and VP and VNP are different (OpenAI)</a><br>Study credits: Claude (Anthropic) · OpenAI (preprint credited to the organization)</samp></samp></p>
 
-<p><a href="https://aimath.lookmom.art/#quantum_ip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/quantum_ip-dark.webp"><img src="docs/sketches/quantum_ip-light.webp" width="698" alt="Return Channel. A verifier sends a qubit and tests one rotated reply."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#quantum_ip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/quantum_ip-dark.webp"><img src="docs/sketches/quantum_ip-light.webp" width="698" alt="Return Channel. Rotate one qubit and compare its two outcome probabilities with an even split."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#quantum_ip">47 · Return Channel</a><br><a href="https://aimath.lookmom.art/#quantum_ip/read">Two messages suffice for quantum interactive proof systems</a><br>Study credits: Yupan Liu</samp></samp></p>
 
@@ -276,10 +278,10 @@
 
 
 <details>
-<summary><samp><samp>Dec 2026 · 56–66</samp></samp></summary>
+<summary><samp><samp>Dec 2026 · 56–72</samp></samp></summary>
 
 
-<p><a href="https://aimath.lookmom.art/#isp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/isp-dark.webp"><img src="docs/sketches/isp-light.webp" width="698" alt="No Invariant Plane. A finite nilpotent block leaks the plane that every finite block must keep somewhere."></picture></a></p>
+<p><a href="https://aimath.lookmom.art/#isp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/isp-dark.webp"><img src="docs/sketches/isp-light.webp" width="698" alt="No Invariant Plane. This finite operator has invariant subspaces even when the chosen plane leaks."></picture></a></p>
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#isp">56 · No Invariant Plane</a><br><a href="https://aimath.lookmom.art/#isp/read">Invariant subspaces in Hilbert space (formal-math)</a><br>Study credits: Claude (Anthropic)</samp></samp></p>
 
@@ -319,9 +321,33 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#vaught_disproof">65 · Same Structure, New Labels</a><br><a href="https://aimath.lookmom.art/#vaught_disproof/read">Vaught's conjecture is false</a><br>Study credits: Gabriel Conant · James Freitag · Matthew Harrison Trainor · Caroline Terry</samp></samp></p>
 
+<p><a href="https://aimath.lookmom.art/#three_body"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/three_body-dark.webp"><img src="docs/sketches/three_body-light.webp" width="698" alt="The Last Quantifier. Two lighter bodies trace fine arcs around a third as the drawing tests sixteen ways to set four bits."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#three_body">66 · The Last Quantifier</a><br><a href="https://aimath.lookmom.art/#three_body/read">The Three-Body Problem is Computationally Hard</a><br>Study credits: Ilan Doron-Arad (MIT) · Elchanan Mossel (MIT)</samp></samp></p>
+
+<p><a href="https://aimath.lookmom.art/#beal"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/beal-dark.webp"><img src="docs/sketches/beal-light.webp" width="698" alt="A Common Prime. Three standing waves braid around one axis, narrowing to a single point at each shared node."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#beal">67 · A Common Prime</a><br><a href="https://aimath.lookmom.art/#beal/read">Beal’s conjecture and primes of order three</a><br>Study credits: OpenAI</samp></samp></p>
+
+<p><a href="https://aimath.lookmom.art/#flexible_atom"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/flexible_atom-dark.webp"><img src="docs/sketches/flexible_atom-light.webp" width="698" alt="Seven Against Seven. Forty-nine pairs of marks thread through the twenty-nine possible differences modulo 29."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#flexible_atom">68 · Seven Against Seven</a><br><a href="https://aimath.lookmom.art/#flexible_atom/read">A Proof of the Flexible Atom Conjecture</a><br>Study credits: Paul Winkler</samp></samp></p>
+
 <p><a href="https://aimath.lookmom.art/#dynamic_dictionaries"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/dynamic_dictionaries-dark.webp"><img src="docs/sketches/dynamic_dictionaries-light.webp" width="698" alt="The Caustic. Fine waves converge at one point on the centre line, where all 127 keys share an address."></picture></a></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#dynamic_dictionaries">66 · The Caustic</a><br><a href="https://aimath.lookmom.art/#dynamic_dictionaries/read">Constant-Time Dynamic Dictionaries Need Randomness</a><br>Study credits: Sorrachai Yingchareonthawornchai (ETH Zurich) · Goran Zuzic (Google Research)</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#dynamic_dictionaries">69 · The Caustic</a><br><a href="https://aimath.lookmom.art/#dynamic_dictionaries/read">Constant-Time Dynamic Dictionaries Need Randomness</a><br>Study credits: Sorrachai Yingchareonthawornchai (ETH Zurich) · Goran Zuzic (Google Research)</samp></samp></p>
+
+<p><a href="https://aimath.lookmom.art/#renorm"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/renorm-dark.webp"><img src="docs/sketches/renorm-light.webp" width="698" alt="A Second Ruler. Two fine fans converge where the ordinary and renormed measurements agree."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#renorm">70 · A Second Ruler</a><br><a href="https://aimath.lookmom.art/#renorm/read">A renorming of c₀ with the fixed point property</a><br>Study credits: Cleon S. Barroso</samp></samp></p>
+
+<p><a href="https://aimath.lookmom.art/#untwist"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/untwist-dark.webp"><img src="docs/sketches/untwist-light.webp" width="698" alt="The Vanishing Normal. Five marked bends on a closed torus knot approach zero curvature."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#untwist">71 · The Vanishing Normal</a><br><a href="https://aimath.lookmom.art/#untwist/read">Curve shortening flow untwists twisted curves</a><br>Study credits: Gabriel Khan</samp></samp></p>
+
+<p><a href="https://aimath.lookmom.art/#colours"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/colours-dark.webp"><img src="docs/sketches/colours-light.webp" width="698" alt="The Double Fan. Two colour palettes meet on one path through a ladder graph."></picture></a></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#colours">72 · The Double Fan</a><br><a href="https://aimath.lookmom.art/#colours/read">3t−2 colours suffice</a><br>Study credits: Sergey Norin</samp></samp></p>
 
 </details>
 
@@ -331,13 +357,21 @@
 
 <p><samp><samp>Drag most drawings to orbit them. Scrub the ruler to inspect a step. Space plays or pauses, ← and → change plates, S toggles sound, F is fullscreen, R resets, I opens the index, N opens the reader or returns to the plate, and M shows agent access. While reading, the arrow keys and Space scroll the page.</samp></samp></p>
 
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#three_body">The Last Quantifier</a>, listen for two notes in the last second of each eight-second pass. Hold the drawing or H to change “some” to “both” for the last bit. The two bodies finish closer together and the interval shrinks from a major sixth to a semitone. Pause and choose step 20 on the ruler to compare the two distances.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#beal">A Common Prime</a>, hold the drawing or H to hear only the places where all three waves meet. Count three pulses in the first five-second sweep. Choose example 7 on the ruler to hear fifteen: both 3 and 5 divide all three bases.</samp></samp></p>
+
 <p><samp><samp>In <a href="https://aimath.lookmom.art/#dynamic_dictionaries">The Caustic</a>, hold the drawing to hear the search through 127 keys at one address. Release to try a private rule on the same keys in the same order. Of 127 possible rules, 126 spread the keys across the line, one tap per lookup. One brings back the same bright point.</samp></samp></p>
+
+<p><samp><samp>Hold the drawing or H to compare two cases at the same instant. In <a href="https://aimath.lookmom.art/#renorm">A Second Ruler</a>, the two readings agree while you hold. In <a href="https://aimath.lookmom.art/#untwist">The Vanishing Normal</a>, five bends flatten together at nine seconds. Pause at step 36. The five tangents frame a pentagon, but the knot itself stays smooth. Hold to try the unknotted curve with two marked bends.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#colours">The Double Fan</a>, hold to add one edge and change the colour of the last vertex. In <a href="https://aimath.lookmom.art/#flexible_atom">Seven Against Seven</a>, the same seven numbers reach all 29 positions by subtraction. Hold to add instead: eight positions fall silent.</samp></samp></p>
 
 <p><samp><samp>Type a page number and press Enter to jump. Switch sources to reach a companion paper, or use Notes to skip to the studio summary. Return to the drawing and resume where you left off in this tab. For long formal proofs, search by file name in <a href="https://aimath.lookmom.art/#sendov/read">Sendov</a> or <a href="https://aimath.lookmom.art/#resolution_singularities/read">Resolution</a>.</samp></samp></p>
 
 <p><samp><samp>The drawings use WebGL2 and follow your system theme until you switch it. Press Play to start the live Web Audio score. A small black cross marks each sounding point on paper. In the dark, the point itself lights up. You can mute the score at any time. It pauses when you leave the tab.</samp></samp></p>
 
-<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 66 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
+<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 72 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
 
 </details>
 
@@ -347,7 +381,15 @@
 
 <p><samp><samp>The reader shows original publications, preprints and technical records, with the version or format identified at the top. PDF pages keep their typography, equations and figures in both themes. Some discoveries have only a formal development or a data release. Where an original cannot be embedded, its entry explains the limit. The Markdown and JSON dossiers are studio summaries, not the authors’ texts. Cite the sources, not the summaries.</samp></samp></p>
 
-<p><samp><samp>The first 65 entries begin from the public list of mathematical discoveries made with artificial intelligence, followed in date order, plus four plates from the original edition. Plate 66 is a later addition made directly from Google Research’s announcement of 15 December 2026 and the credited preprint submitted on 9 December. Selection and order are ours; the list is not an endorsement or a complete record.</samp></samp></p>
+<p><samp><samp>The first 65 entries begin from the public list of mathematical discoveries made with artificial intelligence, followed in date order, plus four plates from the original edition. Selection and order are ours; the list is not an endorsement or a complete record.</samp></samp></p>
+
+<p><samp><samp>Plates 66–69 follow the public announcements on 15 December 2026, in UTC order. The <a href="https://arxiv.org/abs/2612.22767v1">three-body preprint</a>, submitted on 14 December, appeared in the arXiv announcements first. OpenAI <a href="https://github.com/openai/math/pull/9">released the 14 December Beal manuscript</a> at 07:46. Paul Winkler <a href="https://github.com/paulwinkler1/flexible-atom-conjecture/tree/394b95af2cdf8afc3ff93ccb8ffbc85d70189e61">published a proof of the Flexible Atom Conjecture</a> at 12:03. Goran Zuzic announced the dictionary result at 12:12, followed by Google Research at 19:38. The dictionary preprint was submitted on 9 December.</samp></samp></p>
+
+<p><samp><samp>Doron-Arad and Mossel report that even a coarse estimate of the distance between two of three gravitating bodies can be PSPACE-hard to compute. They report verifying the main theorem in Lean. The cited sources do not establish independent verification or peer review. The drawing evaluates the two formulas in Figure 1C and 1D. Its paths are illustrations, not a simulation of gravity.</samp></samp></p>
+
+<p><samp><samp>OpenAI’s Beal preprint reports that whenever A<sup>x</sup> + B<sup>y</sup> = C<sup>z</sup> for positive integers with x, y, z ≥ 3, a prime divides all three bases. OpenAI also reports formal proofs of this claim and Fermat’s Last Theorem by a different argument from the manuscript. The preprint has not been peer reviewed, and the studio has not independently checked the Lean proofs.</samp></samp></p>
+
+<p><samp><samp>The 17 December arXiv announcements include Winkler’s revised preprint and plates 70–72, ordered by submission time. Their original PDFs load from arXiv. In <a href="https://arxiv.org/abs/2612.26293v1">Khan’s paper</a>, Theorem 1.1 says that some point on a closed twisted curve reaches zero curvature before the flow becomes singular. The two starting curves here are reconstructions of Figure 1. The number and timing of their inflections come from the studio’s numerical examples, not the theorem.</samp></samp></p>
 
 <p><samp><samp>Verification status (peer-reviewed, formalised, preprint) is copied from the cited sources as read at the time of writing. Preprints and posted formalisations are not peer review. A browser check of a finite witness does not establish a general theorem.</samp></samp></p>
 
@@ -359,7 +401,7 @@
 <details>
 <summary><samp><samp>For AI agents and researchers</samp></samp></summary>
 
-<p><samp><samp>All 66 results are documented independently of the art: the result, the AI’s role, dated releases, primary sources, and what is and is not verified, as 66 Markdown dossiers and 66 JSON records plus indexes.</samp></samp></p>
+<p><samp><samp>Each of the 72 results has a Markdown dossier and a JSON record documenting the result, the AI’s role, dated releases, primary sources and verification status independently of the art.</samp></samp></p>
 
 <p><samp><samp>Agent index: <a href="https://aimath.lookmom.art/llms.txt">llms.txt</a><br>All papers (JSON): <a href="https://aimath.lookmom.art/api/papers.json">/api/papers.json</a><br>All plates (JSON): <a href="https://aimath.lookmom.art/api/plates.json">/api/plates.json</a><br>One paper (JSON, with BibTeX and sections): /api/papers/{id}.json, e.g. <a href="https://aimath.lookmom.art/api/papers/schanuel.json">schanuel</a><br>One dossier (Markdown): /papers/{id}.md, e.g. <a href="https://aimath.lookmom.art/papers/schanuel.md">schanuel</a><br>Full corpus: <a href="https://aimath.lookmom.art/llms-full.txt">llms-full.txt</a><br>MCP discovery card: <a href="https://aimath.lookmom.art/.well-known/mcp.json">/.well-known/mcp.json</a><br>MCP endpoint (resources aimath://index, aimath://plates, aimath://papers, aimath://paper/{id}): <a href="https://aimath.lookmom.art/mcp">/mcp</a></samp></samp></p>
 
@@ -373,11 +415,15 @@
 <details>
 <summary><samp><samp>Build and view</samp></samp></summary>
 
-<p><samp><samp>The build needs only the Python standard library. From a clean checkout:<br>python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist --write-root-index<br>.github/audit-site.sh dist</samp></samp></p>
+<p><samp><samp>To run the drawings without downloading the films, use python3 v2/build_v2.py --render-source --out dist-v2-render and serve dist-v2-render. This omits video sharing.</samp></samp></p>
+
+<p><samp><samp>For the full site, start with a clean checkout and Python 3.9 or newer. The films live in <a href="https://github.com/lookmom-wemadeit/aimath/releases/tag/plates-72-uhd">GitHub Releases</a>, not in the clone. The first command downloads the published films and verifies their dimensions and SHA-256 against v2/share_films.json. Run it again to resume.<br>python3 tools/fetch_clips.py<br>python3 tools/build_site.py --site-url https://aimath.lookmom.art --out dist --write-root-index<br>.github/audit-site.sh dist</samp></samp></p>
 
 <p><samp><samp>The output directory must be dist or a dist-* directory (not dist-v2*) directly in the repository, absent, empty or holding an earlier build. Nothing is deleted, files are replaced one by one, and a directory with other files is refused, so build releases in a clean tree. --write-root-index also writes the production index.html to the repository root. The same command regenerates functions/_data.js, the data module imported by the Cloudflare Pages functions (/mcp and the middleware); do not edit it by hand.</samp></samp></p>
 
 <p><samp><samp>To view the page, point any static host at the output, for example python3 -m http.server 8000 --directory dist, and open <a href="http://localhost:8000/">http://localhost:8000/</a>. The reader needs a secure context or localhost and access to source hosts. A static host serves the drawings and dossiers. The /mcp endpoint and the licensed document routes under /originals/ use Cloudflare Pages Functions.</samp></samp></p>
+
+<p><samp><samp>New studies need a summary in v2/share_posts.json. Record both themes at native 4K with Playwright, Chromium and FFmpeg. Each take produces a 4K master and a 1080p copy with the same soundtrack. Start in a fresh output directory for a new recording. For publication, add the verified MP4s as release assets and list their filenames and SHA-256 hashes under the release tag in v2/share_films.json.<br>python3 v2/build_v2.py --render-source --out dist-v2-render<br>python3 tools/render_clips.py --site dist-v2-render --out clips --ids untwist</samp></samp></p>
 
 </details>
 

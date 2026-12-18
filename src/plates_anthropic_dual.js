@@ -134,12 +134,12 @@
             // Fan the three families onto successive faces. Nearer lanes turn
             // first; deeper lanes pass around them instead of sharing a rail.
             const d = ax[n], l = (d + 1) % 3, side = p[l] < 0 ? -1 : 1;
-            const depth = half - Math.abs(p[l]), e = .37 + .42 * depth;
-            const crown = side * (half + .32 + .5 * depth);
+            const depth = half - Math.abs(p[l]), e = .23 + .25 * depth;
+            const crown = side * (half + .23 + .32 * depth);
             const b = p.slice();
             b[d] += e; ctl.push(...b);
             b[l] = crown; ctl.push(...b);
-            b[d] = 0; b[l] += side * .19; ctl.push(...b);
+            b[d] = 0; b[l] += side * .12; ctl.push(...b);
             b[d] = -half - e; b[l] = crown; ctl.push(...b);
             b[l] = p[l]; ctl.push(...b);
           }
@@ -236,7 +236,7 @@
         // Vertex positions on the centreline, for picking and beads.
         const vp = new Float32Array(3 * N);
         for (let n = 0; n < N; n++) { bsp(ctlF, Cn, cidx[n], tmpA); vp[3 * n] = tmpA[0]; vp[3 * n + 1] = tmpA[1]; vp[3 * n + 2] = tmpA[2]; }
-        const cyc = { ctl: ctlF, Cn, cidx, Ns, verts, idx, vp, Qp, wall, wallIdx, nu, evalTube, offset: NaN };
+        const cyc = { ctl: ctlF, Cn, cidx, Ns, verts, idx, vp, Qp, wall, wallIdx, nu, evalTube, offset: NaN, site: -1 };
         g.cyc.push(cyc);
       }
       return g;
@@ -259,7 +259,7 @@
     const S = {
       P: null, idx: 1, h0: 0, h1: 0, h2: 0, lap: 0, lit: 1, manual: false, scrub: 0, drag: -1,
       userYaw: 0, userPitch: 0, view: null,
-      lines: new LineBuf(256), pts: new Float32Array(8 * 8), bpos: [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
+      lines: new LineBuf(2 * (3 * WAKE * SUBS[0] + 32)), pts: new Float32Array((7 + MS[MS.length - 1]) * 8), bpos: [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
       spec: { c: new Float32Array(11), s: new Float32Array(11), accent: 'pink', voices: [] }
     };
     S.view = { center: [0, 0, 0], scale: 1, cyNdc: .075, rotMat: null, side: 1, top: 1, bottom: 1 };
@@ -275,6 +275,7 @@
         S.lap = rush(t, 10.0, 1.48);
         S.lit = 1 - rush(t, 12.02, .48);
         S.pitch = DEG * (24 + 22 * bank(t, 5.2, 3.0) + 12 * bank(t, 10.4, 2.0));
+        S.yaw += .31 * bank(t, 11.44, 1.04);
         S.roll = DEG * (-5 + 16 * bank(t, 3.3, 1.5) - 18 * bank(t, 6.3, 1.5) + 11 * bank(t, 10.2, 1.8));
         S.zoom = 1.0;
         S.lens = .18 + .12 * bank(t, 6.0, 3.0) + .06 * bank(t, 10.5, 1.7);
@@ -297,6 +298,31 @@
       return S.manual ? S.scrub * g.N : (Math.min(1, heads[c]()) < 1 ? heads[c]() : 1) * g.N + S.lap * g.N;
     }
     function counter(g, c) { return S.manual ? Math.floor(S.scrub * g.N) : Math.round(Math.min(1, heads[c]()) * g.N); }
+
+    // Compare the three exits at ONE lattice site, before the spline rounds
+    // the corners. A wrap starts in the positive direction just like any arc.
+    const fork = { x: 0, y: 0, z: 0 };
+    function exits(g, L, lit) {
+      const c = S.manual ? S.picked : 0, n = S.manual ? Math.round(S.scrub * g.N) % g.N : 0;
+      const i = g.cert.vi[c][n], j = g.cert.vj[c][n], k = g.cert.vk[c][n];
+      const d = word(g.m, i, j, k);
+      const x = fork.x = i * g.h - g.half, y = fork.y = j * g.h - g.half, z = fork.z = k * g.h - g.half;
+      for (let a = 0; a < 3; a++) {
+        const axis = d.charCodeAt(a) - 48, col = COLS[a];
+        const gain = a && !S.manual ? lit * sm(heads[a]() * 14) : 1;
+        if (!gain) continue;
+        const wraps = (axis === 0 ? i : axis === 1 ? j : k) === g.m - 1;
+        const r = Math.min(wraps ? .21 : .45, g.h);
+        const dx = axis === 0 ? r : 0, dy = axis === 1 ? r : 0, dz = axis === 2 ? r : 0;
+        const u = x + dx, v = y + dy, w = z + dz;
+        L.seg(x, y, z, u, v, w, col, 2.12 * gain);
+        for (let sign = -1; sign <= 1; sign += 2) {
+          const b = .19 * sign;
+          L.seg(u, v, w, u - .27*dx + b*dz, v - .27*dy + b*dx, w - .27*dz + b*dy, col, 2.2 * gain);
+        }
+      }
+      return (i * g.m + j) * g.m + k;
+    }
 
     P.registerPlate({
       id: 'cycles', title: "Claude's Cycles",
@@ -346,7 +372,7 @@
           const d = (pr.cssX - x) ** 2 + (pr.cssY - y) ** 2;
           if (d < bd) { bd = d; bi = n; }
         }
-        S.manual = true; S.scrub = bi / N;
+        S.manual = true; S.picked = S.drag; S.scrub = bi / N;
       },
       onPointerUp() { S.drag = -1; },
       onOrbit(dx, dy) {
@@ -362,7 +388,9 @@
           for (let k = 0; k < 3 * cy.Ns; k += 3 * g.sub) fit(o, p[k], p[k+1], p[k+2], g.rad + .04);
         }
         o.time = now; o.section = 4;
+        const L = S.lines; L.clear();
         const lit = S.manual ? 1 : S.lit;
+        const site = exits(g, L, lit), step = Math.min(.45, g.h), step2 = step * step;
         o.material = MATERIAL.tube;
         for (let c = 0; c < 3; c++) {
           const cy = g.cyc[c], head = beadAt(g, c, beadX(g, c), S.bpos[c]);
@@ -371,14 +399,31 @@
           gfx.drawSilkMesh(cy.wall, cy.wallIdx, cy.wallIdx.length, o);
           if (gate === 0) continue;
           const offset = head * g.sub - cy.nu;
-          if (offset !== cy.offset) {
-            cy.offset = offset;
+          const fresh = offset !== cy.offset || site !== cy.site;
+          if (fresh) {
+            cy.offset = offset; cy.site = site;
             gfx.fillGridVerts(cy.nu, NV, cy.evalTube, cy.verts, false, true);
           }
+          // Opposite samples of the tube give its true centre, including wraps.
+          const stride = 13 * (NV + 1), opposite = 13 * NV / 2, mesh = cy.verts;
+          let px, py, pz;
+          for (let j = 0; j <= cy.nu; j++) {
+            const a = j * stride, b = a + opposite;
+            const x = (mesh[a] + mesh[b]) * .5, y = (mesh[a+1] + mesh[b+1]) * .5, z = (mesh[a+2] + mesh[b+2]) * .5;
+            // Leave the first step to the straight arrows. Fade a whole ring
+            // at once, only on a fresh mesh, so a held fork never darkens again.
+            const dx = x - fork.x, dy = y - fork.y, dz = z - fork.z;
+            const clear = sm(((dx*dx + dy*dy + dz*dz) / step2 - .86) / 1.55);
+            if (fresh && clear < 1) {
+              const transmission = .018 + .982 * clear;
+              for (let k = a + 11; k < a + stride; k += 13) mesh[k] *= transmission;
+            }
+            if (j) L.seg(px, py, pz, x, y, z, COLS[c], gate * sm(2.4 * j / cy.nu) * (G.light ? 1.95 : .98) * (.09 + .91 * clear));
+            px = x; py = y; pz = z;
+          }
           o.energy = (c === 1 ? 1.68 : 1.48) * gate;
-          gfx.drawSilkMesh(cy.verts, cy.idx, cy.idx.length, o);
+          gfx.drawSilkMesh(mesh, cy.idx, cy.idx.length, o);
         }
-        const L = S.lines; L.clear();
         const cube = (h, al) => {
           for (let a = 0; a < 8; a++) for (let d = 0; d < 3; d++) if (!(a >> d & 1)) {
             const b = a | (1 << d), s = (n, k) => (n >> k & 1 ? h : -h);
@@ -386,7 +431,9 @@
           }
         };
         cube(g.half, .24);
+        o.lineWidth = G.light ? 1.32 : 1.14;
         gfx.drawLines(L.a, L.n, 'LINES', o);
+        o.lineWidth = 1.05;
         gfx.drawLines(g.ticks.a, g.ticks.n, 'LINES', o);
         gfx.drawPoints(g.nodes, g.nNodes, o);
         // beads
@@ -400,8 +447,18 @@
           const dist = hyp3(p[0] + g.half, p[1] + g.half, p[2] + g.half);
           const flare = vis * sm(dist / .16);
           setBead(S.pts, n++, p[0], p[1], p[2], COLS[c], 40, .38 * flare);
-          setBead(S.pts, n++, p[0], p[1], p[2], WHITE, 28 * flare, flare > .04 ? 2.6 : 0);
+          setBead(S.pts, n++, p[0], p[1], p[2], WHITE, flare > .04 ? 28 * flare : 28, flare > .04 ? 2.6 : 0);
           if (c === (S.drag >= 0 ? S.drag : 0)) { const pr = project(o, p[0], p[1], p[2], {}); tx = pr.ndcX; ty = pr.ndcY; }
+        }
+        // Cycle zero's first block returns to s=0 every m steps, in k-order
+        // 0,2,4,... modulo m. Mark those actual sites, not chords between them.
+        const firstLap = S.manual ? S.scrub * g.N : S.h0 * g.N;
+        const block = S.manual ? 1 : 1 - sm(6 * S.h1);
+        if (block) for (let step = g.m; step < g.m * g.m; step += g.m) {
+          const j = g.cert.vj[0][step], k = g.cert.vk[0][step];
+          const reached = sm((firstLap - step + 1) / 1.5);
+          setBead(S.pts, n++, -g.half, j*g.h - g.half, k*g.h - g.half, C.sky,
+            6 + 5*reached, block * (.5 + 1.62*reached));
         }
         gfx.drawPoints(S.pts, n, o);
         gfx.drawTetherNDC(tx, ty, COLS[S.drag >= 0 ? S.drag : 0], .55);
@@ -412,7 +469,9 @@
         const msg = act === 1 ? 'One capillary threads every vertex once'
           : act === 2 ? 'Canon: three circuits, one lattice, no shared arc'
             : 'Three beads, one origin · edge sets disjoint';
-        d.caption('s=(i+j+k) mod ' + M + ' → axis word · 012 210 120 201 102', msg, act === 3 ? mint : act === 2 ? pink : sky, 1);
+        const rule = 's=(i+j+k) mod ' + M + (d.small ? ' → ' : ' → axis word · ') + '012 210 120 201 102';
+        d.caption(rule, msg, act === 3 ? mint : act === 2 ? pink : sky, 1);
+        if (d.small) d.x -= N < 100 ? 18 : 11;
         const x = d.x, top = Math.max(.29 * d.w, d.top + 8), span = .28 * d.w;
         d.line(x, top, x, top + span, muted);
         d.tick(top, ink, 5); d.tick(top + span, ink, 5);
@@ -676,7 +735,7 @@
           const den = 1 + nu[0]*axis[0] + nu[1]*axis[1] + nu[2]*axis[2];
           return v.map((x, j) => x + a[j] + b[j] / den);
         };
-        sheets.push({ Jm, rho, mouth, src, inner, spokes, nu, neck1: neck(f1), neck2: neck(f2) });
+        sheets.push({ Jm, rho, smax, mouth, src, inner, spokes, nu, neck1: neck(f1), neck2: neck(f2) });
       }
       // common metric for the Jacobian frames
       let cmax = 0;
@@ -722,6 +781,25 @@
 
     const HS = [C.sky, C.pink, C.mint], HF = [C.ice, C.floss, C.foam], roles = [3, 1, 2];
     const hornInfo = DIRS.map(() => ({ A: [0, 0, 0], M: [0, 0, 0] }));
+    // Contract the source ellipse BEFORE evaluating F. Shrinking an already
+    // mapped rim would lose the nonlinear deviation from its tangent plane.
+    function fibreSection(L, ck, i, M) {
+      const u = sm(ci(i)), f = 1 - u;
+      if (!u || !f) return;
+      const sh = ck.sheets[i], p = ck.pts[i], q = ck.qv;
+      const scale = f * sh.smax, magnify = SC / sh.rho;
+      const light = 1.92 * sm(u * 6) * sm(f * 12);
+      let x, y, z;
+      for (let n = 0; n <= NT; n += 3) {
+        const k = 3 * n;
+        Fd(p[0] + scale * sh.src[k], p[1] + scale * sh.src[k+1], p[2] + scale * sh.src[k+2], tmpF);
+        const a = M[0] + magnify * (tmpF[0] - q[0]);
+        const b = M[1] + magnify * (tmpF[1] - q[1]);
+        const c = M[2] + magnify * (tmpF[2] - q[2]);
+        if (n) L.seg(x, y, z, a, b, c, HF[i], light);
+        x = a; y = b; z = c;
+      }
+    }
     const rows = new Float64Array(6 * (NVM + 1));
     const angles = Array.from({ length: NT + 1 }, (_, n) => [Math.cos(TAU * n / NT), Math.sin(TAU * n / NT)]);
     let sheet;
@@ -852,10 +930,10 @@
           const inf = hornInfo[i], mesh = S.meshes[i];
           o.material = MATERIAL.petal;
           o.section = -1 - frac1(pulse + i / 3);
-          o.energy = .59 - .21 * S.loc;
+          o.energy = .59 - .34 * S.loc;
           gfx.drawSilkMesh(mesh, S.idx, S.idx.length, o);
           o.material = MATERIAL.glass;
-          o.energy = .76 - .23 * S.loc;
+          o.energy = .76 - .41 * S.loc;
           gfx.drawSilkMesh(mesh, S.idx, S.idx.length, o);
           o.material = MATERIAL.tube; o.section = 5;
           o.energy = .93 - .22 * S.conv - .23 * S.loc;
@@ -864,6 +942,7 @@
           gfx.drawSilkMesh(S.rims[i], S.idxLip, S.idxLip.length, o);
           for (let j = 0; j < 3; j++) centre[j] += inf.M[j];
           const col = HS[i], colF = HF[i], sh = ck.sheets[i];
+          fibreSection(L, ck, i, inf.M);
           // mouth lip (the true image of the patch boundary) and inner grid
           const m3p = (arr, n, f, out) => {
             out[0] = inf.M[0] + SC * f * arr[3 * n]; out[1] = inf.M[1] + SC * f * arr[3 * n + 1]; out[2] = inf.M[2] + SC * f * arr[3 * n + 2];
@@ -905,11 +984,11 @@
           // Explode the three charts around the pin; use the same scale for
           // every column, including the very short ones of the skew frames.
           for (let i = 0; i < 3; i++) {
-            const { Jm } = ck.sheets[i], k = ck.kJ * S.loc, dir = DIRS[i];
+            const { Jm } = ck.sheets[i], k = 1.28 * ck.kJ * S.loc, dir = DIRS[i];
             const pts = S.pts, start = n * 8;
             for (let a = 0; a < 8; a++) {
               const x = (a & 1) - .5, y = ((a >> 1) & 1) - .5, z = (a >> 2) - .5;
-              const coord = j => hornInfo[i].M[j] + .30 * S.loc * dir[j] + k * (x * Jm[j][0] + y * Jm[j][1] + z * Jm[j][2]);
+              const coord = j => hornInfo[i].M[j] + .46 * S.loc * dir[j] + k * (x * Jm[j][0] + y * Jm[j][1] + z * Jm[j][2]);
               setBead(pts, n++, coord(0), coord(1), coord(2), HF[i], a === 7 ? 17 : 5, (a === 7 ? 1.85 : .75) * S.loc);
               for (let d = 1; d <= 4; d *= 2) if (a & d) {
                 const p = start + a * 8, q = p - d * 8;
@@ -937,7 +1016,7 @@
 
       drawOverlayExtra(d) {
         const ck = cacheOf(S.k), v = S.view, act = film.act;
-        d.caption('F(p₀) = F(p₊) = F(p₋) = (−1/4t², 0, 0)' + (d.small ? '' : '   t=' + ck.s.t),
+        d.caption('F(p₀) = F(p₊) = F(p₋) = (−1/(4t²), 0, 0)' + (d.small ? '' : '   t=' + ck.s.t),
           act === 1 ? 'Three distinct inputs · one output' : act === 2 ? 'Three mouths converge on one point' : 'Locally invertible everywhere · det J = −2',
           act === 3 ? ice : act === 2 ? floss : sky, 1);
         const pinX = PIN_X(ck), pr = project(v, pinX, 0, 0, d.point), px = pr.cssX, py = pr.cssY;
@@ -948,10 +1027,11 @@
           d.line(a.cssX, a.cssY, px, py, [sky, pink, mint][i], .17 - .1 * S.conv);
           d.line(a.cssX - 3, a.cssY, a.cssX + 3, a.cssY, [sky, pink, mint][i], .9);
           d.line(a.cssX, a.cssY - 3, a.cssX, a.cssY + 3, [sky, pink, mint][i], .9);
-          const labs = ['p₀', 'p₊', 'p₋'], dets = [ck.pts[0], ck.pts[1], ck.pts[2]][i].map(q => (Math.abs(q) < 10 ? q.toFixed(1) : q.toFixed(0)).replace('-', '−'));
-          d.row(a.cssY, labs[i], [sky, pink, mint][i], a, 1, d.small ? '' : dets.join(', '));
+          const tuple = i === 0 ? ck.s.p0 : i === 1 ? ck.s.pp : ck.s.pm;
+          d.row(a.cssY, i === 0 ? 'p₀' : i === 1 ? 'p₊' : 'p₋', i === 0 ? sky : i === 1 ? pink : mint, a, 1, d.small ? '' : tuple);
         }
-        d.flush(d.left + (d.small ? 26 : 83), d.small ? 20 : 40);
+        const rail = d.small ? 26 : 8 + 7 * Math.max(ck.s.p0.length, ck.s.pp.length, ck.s.pm.length);
+        d.flush(d.left + rail, d.small ? 20 : 40);
         // gauge: moving q₁ against the fixed determinant
         const x = d.x, top = Math.max(.29 * d.w, d.top + 8), span = .30 * d.w;
         d.line(x, top, x, top + span, muted);
@@ -1124,8 +1204,8 @@
         S.chainN = 10 * rush(t, 5.8, 2.2);
         S.leak = rush(t, 8.4, .9) - rush(t, 10.0, .8);
         // Rock past the bevels without ever stacking all five fins edge on.
-        S.yaw = -.39 + .32 * Math.sin(S.yaw);
-        S.pitch = DEG * (12 + 13 * bank(t, 5.6, 3.1) + 6 * S.leak);
+        S.yaw = -.39 + .32 * Math.sin(S.yaw) + .24 * S.leak;
+        S.pitch = DEG * (12 + 13 * bank(t, 5.6, 3.1) - 7 * S.leak);
         S.roll = DEG * (4 + 6 * bank(t, 3.0, 1.4) - 9 * S.leak);
         S.zoom = .93;
         S.lens = .21 + .08 * bank(t, 5.4, 2.6);
@@ -1163,14 +1243,27 @@
     function ray(u, v, o) {
       veil(.143 + .683 * u, .64 - .28 * u + .136 * (2 * v - 1), o);
       const residual = cand().residual;
-      o.y += u * .69 * residual / (.009 + residual);
+      // One magnification per candidate, linear along the segment v -> Sv.
+      o.y += u * .83 * residual / (.36 + residual);
       o.alpha = 1; o.role = residual ? 2 : 3;
     }
-    const spark = {}, tip = {};
+    const spark = {}, tip = {}, tipAt = {}, rimAt = {};
+    // Only the rolled edge passing behind the lifted point loses its glint.
+    function rimGain(view, mesh, k) {
+      if (G.light || !S.r || !S.leak) return 1;
+      const radius = Math.max(12, .135 * view.scale * G.cssW * G.aspectX);
+      let distance2 = radius * radius;
+      for (let i = 0; i <= NLV; i++, k += 13) {
+        project(view, mesh[k], mesh[k+1], mesh[k+2], rimAt);
+        const x = rimAt.cssX - tipAt.cssX, y = rimAt.cssY - tipAt.cssY;
+        distance2 = Math.min(distance2, x*x + y*y);
+      }
+      return 1 - .94 * S.leak * (1 - sm(distance2 / (radius * radius)));
+    }
 
     P.registerPlate({
       id: 'isp', title: 'No Invariant Plane',
-      subtitle: 'A finite nilpotent block leaks the plane that every finite block must keep somewhere.',
+      subtitle: 'This finite operator has invariant subspaces even when the chosen plane leaks.',
       date: '2026-12-02', lab: 'ANTHROPIC', system: 'Research Claude',
       status: 'Internal Lean checks',
       paperTitle: 'Invariant subspaces in Hilbert space (formal-math)',
@@ -1213,7 +1306,7 @@
       film, step: film.step,
       setParam(v) {
         const r = clamp(Math.round(v), 0, 16);
-        if (r !== S.r) { S.r = r; film.take(); }
+        if (r !== S.r) { S.r = r; S.leak = 1; film.take(); }
       },
       getParam() { return S.r; },
       getSeedU() { return S.r / 16; },
@@ -1225,7 +1318,10 @@
         return true;
       },
       onPointerMove(x, y) {
-        if (S.drag) S.r = clamp(S.rStart + Math.round((S.gy - y) / 8), 0, 16);
+        if (S.drag) {
+          S.r = clamp(S.rStart + Math.round((S.gy - y) / 8), 0, 16);
+          S.leak = 1;
+        }
       },
       onPointerUp() { S.drag = false; },
       onOrbit(dx, dy) {
@@ -1249,6 +1345,11 @@
           veil(u, v, tip); fit(o, tip.x, tip.y, tip.z, .02);
         }
         ray(1, .5, tip); fit(o, tip.x, tip.y, tip.z, .075);
+        const reach = sm(S.leak * 1.22);
+        if (S.leak) {
+          ray(reach, .5, tip);
+          if (!G.light && S.r) project(o, tip.x, tip.y, tip.z, tipAt);
+        }
         let n = 0;
         ray(0, .5, spark);
         setBead(S.pts, n++, spark.x, spark.y, spark.z, C.floss, 16, 1.9 * S.leak);
@@ -1259,17 +1360,20 @@
         };
         const stride = (NLV + 1) * 13;
         for (let j = 0; j < NL; j++) {
-          const e = (j === 0 ? 1 : .48 + .52 * sm(1.72 * S.ext - .18 * j)) * (1 - .31 * S.leak);
+          const e = (j === 0 ? 1 : .48 + .52 * sm(1.72 * S.ext - .18 * j)) * (1 - .55 * S.leak);
           const mesh = S.leaves[j];
-          o.material = MATERIAL.crown; o.energy = 1.38 * e;
+          const left = rimGain(o, mesh, 0), right = rimGain(o, mesh, NLU * stride);
+          const face = e * (.48 + .52 * Math.min(left, right));
+          o.material = MATERIAL.crown; o.energy = 1.38 * face;
           gfx.drawSilkMesh(mesh, S.idxLeaf, count, o);
-          o.material = MATERIAL.glass; o.energy = .78 * e;
+          o.material = MATERIAL.glass; o.energy = .78 * face;
           gfx.drawSilkMesh(mesh, S.idxLeaf, count, o);
-          o.material = MATERIAL.tube; o.section = 2; o.energy = 1.46 * e;
+          o.material = MATERIAL.tube; o.section = 2; o.energy = 1.46 * e * left;
           gfx.drawSilkMesh(S.edges[2*j], S.idxEdge, S.idxEdge.length, o);
+          o.energy = 1.46 * e * right;
           gfx.drawSilkMesh(S.edges[2*j+1], S.idxEdge, S.idxEdge.length, o);
-          edge(mesh, 0, 13, NLV, hues[j], 1.12 * e);
-          edge(mesh, NLU * stride, 13, NLV, hues[j], .94 * e);
+          edge(mesh, 0, 13, NLV, hues[j], 1.12 * e * left);
+          edge(mesh, NLU * stride, 13, NLV, hues[j], .94 * e * right);
           edge(mesh, 0, stride, NLU, hues[j], .82 * e);
           const a = thread[2*j], b = thread[2*j+1];
           L.seg(...a, ...b, C.ice, .98 * e);
@@ -1293,15 +1397,18 @@
           setBead(S.pts, n++, x, y, z, WHITE, 22, 2.65 * power);
         }
         if (S.leak > 0) {
-          const reach = sm(S.leak * 1.22);
           o.section = reach; o.energy = 1.56 * S.leak;
           gfx.drawSilkMesh(S.ribbon, S.idxLeaf, count, o);
-          ray(reach, .5, tip);
           setBead(S.pts, n++, tip.x, tip.y, tip.z, C.mint, 39, .52 * S.leak);
           setBead(S.pts, n++, tip.x, tip.y, tip.z, WHITE, 24, 2.58 * S.leak);
-          if (S.r && reach === 1) {
-            veil(.826, .36, spark);
-            L.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.floss, .91 * S.leak);
+          // Keep the foot on the same chart coordinate as the moving tip.
+          // With hSv = 0 the paths coincide and no vertical is needed.
+          L.seg(spark.x, spark.y, spark.z, tip.x, tip.y, tip.z, S.r ? C.mint : C.sky, 2.36 * S.leak);
+          if (S.r) {
+            const x = spark.x, y = spark.y, z = spark.z;
+            veil(.143 + .683 * reach, .64 - .28 * reach, spark);
+            L.seg(x, y, z, spark.x, spark.y, spark.z, C.floss, 1.22 * S.leak);
+            L.seg(tip.x, tip.y, tip.z, spark.x, spark.y, spark.z, C.pink, 2.24 * S.leak);
             setBead(S.pts, n++, spark.x, spark.y, spark.z, C.pink, 11, 1.76 * S.leak);
           }
         }
@@ -1327,8 +1434,7 @@
         d.label('S⁰', x + 8, top, ink);
         d.label(d.small ? 'S¹⁰=0' : 'S¹⁰ = 0', x + 8, top + span, mint);
         d.label(d.small ? 'rank ' + ranks[kk] : 'rank Sᵏ = ' + ranks[kk] + ' (k=' + kk + ')', d.right, top + span + d.step, ice, 1, true);
-        const res = S.leak > .5 ? h.hSv : HY[0].hSv;
-        d.label('hSv = ' + res.str(), d.right, top + span + 2 * d.step, S.leak > .5 && !res.isZero() ? pink : mint, 1, true);
+        if (S.leak > 0) d.label('hSv = ' + h.hSv.str(), d.right, top + span + 2 * d.step, h.hSv.isZero() ? mint : pink, S.leak, true);
         d.label(d.small ? 'r=' + S.r : 'h = g₀₀* + (' + S.r + '/8) g₁₀*', d.left, d.bottom, ink);
         if (!d.small && act === 3) {
           const p = d.at(S.view, S.pts, 0);
@@ -1465,6 +1571,20 @@
     function curvePt(th, out) {
       const lo = MERID[0] * th, me = MERID[1] * th, rr = RH + AH * Math.cos(me);
       out[0] = rr * Math.cos(lo); out[1] = rr * Math.sin(lo); out[2] = AH * Math.sin(me);
+    }
+    // A moving meridian at longitude -theta. Its radius to the seam turns
+    // three times while its centre makes a single circuit in reverse.
+    function windingSection(L, light) {
+      const lo = MERID[0] * S.theta, x = Math.cos(lo), y = Math.sin(lo);
+      const cx = RH * x, cy = RH * y;
+      let r = RH + AH, z = 0;
+      for (let i = 1; i <= NVH; i++) {
+        const k = i * 13, next = S.heavy[k], height = S.heavy[k+2];
+        L.seg(r*x, r*y, z, next*x, next*y, height, C.foam, 1.28 * light);
+        r = next; z = height;
+      }
+      curvePt(S.theta, tmp3);
+      L.seg(cx, cy, 0, tmp3[0], tmp3[1], tmp3[2], C.ice, 2.12 * light);
     }
     function braid(u, v, o) {
       const th = TAU * u, a = TAU * v;
@@ -1625,6 +1745,7 @@
           }
           o.material = MATERIAL.tube; o.section = 9; o.energy = 1.22 * hEn;
           gfx.drawSilkMesh(S.braid, S.idxB, S.idxB.length, o);
+          windingSection(L, hEn);
           const m = Math.floor(NS * S.theta / TAU);
           if (m) {
             o.material = MATERIAL.petal; o.energy = .2 * hEn; o.section = 1.1;
@@ -1636,10 +1757,19 @@
         S.seedX = tmp3[0]; S.seedY = tmp3[1]; S.seedZ = tmp3[2];
         let n = 0;
         const seamCol = S.mixB > .5 ? C.pink : C.sky;
-        for (let k = 0; k < 32; k++) {
-          const th = S.theta + TAU * (k + 0.5) / 32;
-          seed(th, tmp3);
-          setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], (k & 1) ? C.ice : seamCol, 2.3, 0.72);
+        if (S.mixB > .5) {
+          for (let k = 0; k < MERID[1]; k++) {
+            const th = TAU * k / MERID[1];
+            curvePt(th, tmp3);
+            const passed = S.theta >= th;
+            setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], passed ? C.ice : C.floss,
+              passed ? 14 : 8, (passed ? 2.24 : 1.08) * hEn);
+          }
+        } else {
+          for (let k = 0; k < 32; k++) {
+            seed(S.theta + TAU * (k + .5) / 32, tmp3);
+            setBead(S.pts, n++, tmp3[0], tmp3[1], tmp3[2], (k & 1) ? C.ice : seamCol, 2.3, .72);
+          }
         }
         setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, seamCol, 48, .56);
         setBead(S.pts, n++, S.seedX, S.seedY, S.seedZ, WHITE, 32, 2.54);
@@ -1651,7 +1781,9 @@
       drawOverlayExtra(d) {
         const j = S.j, ce = CERT[j - 1], act = film.act, v = S.view;
         // Act II is a separate shot (the surgery torus), not a morph of Act I.
-        d.caption(act === 2 || S.mixB > .5 ? 'A(0,1) = (−1, 3) · det A = 1 · holonomy 3 + 4(−1) = −1' : '+j − j = 0 · 2j oriented torus components',
+        const winding = d.small ? 'A(0,1)=(−1,3) · det A=1 · holonomy 3+4(−1)=−1'
+          : 'A(0,1) = (−1, 3) · det A = 1 · holonomy 3 + 4(−1) = −1';
+        d.caption(act === 2 || S.mixB > .5 ? winding : '+j − j = 0 · 2j oriented torus components',
           act === 3 ? 'Same topology · different smooth structure' : act === 2 ? 'Surgery torus · winding −1 : 3' : 'Razor-thin wafers, opposite orientations',
           act === 3 ? ice : act === 2 ? pink : sky, 1);
         const x = d.x, top = Math.max(.29 * d.w, d.top + 8), span = .3 * d.w;
@@ -1661,7 +1793,7 @@
         d.tick(top, ink, 5); d.tick(ySum, mint, 8); d.tick(top + span, ink, 5);
         d.label('+' + ce.plus + ' −' + ce.minus + ' = ' + ce.signedSum, d.right, top - 12, pink, 1 - .7 * S.mixB, true);
         d.label('det A = ' + detA, d.right, top + span + 12, sky, .3 + .7 * S.mixB, true);
-        d.label('winding −1 : 3', d.right, top + span + 12 + d.step, ice, .3 + .7 * S.mixB, true);
+        d.label('winding −1 : 3', d.right, d.small ? d.bottom : top + span + 12 + d.step, ice, .3 + .7 * S.mixB, true);
         const al = S.align;
         d.label('2j = ' + ce.components, x + 8, ySum, mint);
         d.label(d.small ? 'θ ' + (S.theta * 180 / PI).toFixed(0) + '°' : 'θ = ' + (S.theta * 180 / PI).toFixed(0) + '° of 360°', d.left, d.bottom, ink);

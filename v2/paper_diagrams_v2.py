@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispatch for the 53 new-plate illustrations: one d_<id>() per id across the five batch modules."""
+"""Dispatch new-plate illustrations: one d_<id>() per id across the five batch modules."""
 import figures_pre2026
 import figures_jul_aug
 import figures_sep_oct

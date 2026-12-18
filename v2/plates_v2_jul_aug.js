@@ -10,16 +10,9 @@
   const E = new Int8Array([0, 1, 0, 2, 0, 3, 1, 2, 1, 3, 2, 3]);
   const eid = new Int8Array(16);
   for (let e = 0; e < 6; e++) { eid[E[2 * e] * 4 + E[2 * e + 1]] = e; eid[E[2 * e + 1] * 4 + E[2 * e]] = e; }
-  const cen = new Float64Array(12), shf = new Float64Array(12);
-  for (let f = 0; f < 4; f++) {
-    let l = 0;
-    for (let i = 0; i < 3; i++) {
-      let c = 0;
-      for (let k = 0; k < 3; k++) c += V[F[f * 3 + k] * 3 + i];
-      cen[f * 3 + i] = c / 3; l += (c / 3) * (c / 3);
-    }
-    l = Math.sqrt(l);
-    for (let i = 0; i < 3; i++) shf[f * 3 + i] = -0.05 * cen[f * 3 + i] / l;
+  const cen = new Float64Array(12);
+  for (let f = 0; f < 4; f++) for (let i = 0; i < 3; i++) {
+    for (let k = 0; k < 3; k++) cen[f * 3 + i] += V[F[f * 3 + k] * 3 + i] / 3;
   }
   const cols = ['mint', 'ice', 'foam', 'sky'];
   const mult = new Int8Array(6), t1 = new Float64Array(3), t2 = new Float64Array(3);
@@ -32,7 +25,7 @@
     const w = u - sg, a = F[f * 3 + sg] * 3, b = F[f * 3 + (sg + 1) % 3] * 3, c = f * 3;
     for (let i = 0; i < 3; i++) {
       const q = V[a + i] + (V[b + i] - V[a + i]) * w;
-      out[i] = cen[c + i] + (q - cen[c + i]) * k + shf[c + i];
+      out[i] = cen[c + i] + (q - cen[c + i]) * k;
     }
   };
   const collar = (s, t, p) => {
@@ -40,7 +33,7 @@
     p.x = t1[0]; p.y = t1[1]; p.z = t1[2];
   };
   return function update(x, u, act) {
-    const nf = x | 0, sep = act === 1 ? 0.02 : act === 2 ? 0.05 : 0.16;
+    const nf = x | 0, sep = act === 1 ? 0.12 : act === 2 ? 0.17 : 0.24;
     mult.fill(0);
     for (let fi = 0; fi < nf; fi++) for (let e = 0; e < 3; e++) {
       mult[eid[F[fi * 3 + e] * 4 + F[fi * 3 + (e + 1) % 3]]]++;
@@ -60,17 +53,23 @@
       for (let e = 0; e < 3; e++) {
         face(fi, e / 3, 1 - sep, t1); face(fi, (e + 1) / 3, 1 - sep, t2);
         g.line(t1[0], t1[1], t1[2], t2[0], t2[1], t2[2], cols[fi], al);
+        // One stitch per incidence, meeting the other face only at the true edge midpoint.
+        const mid = (e + 0.5) / 3;
+        face(fi, mid, 1, t1); face(fi, mid, 1 - sep, t2);
+        const a = F[fi * 3 + e], b = F[fi * 3 + (e + 1) % 3], single = mult[eid[4 * a + b]] === 1;
+        g.line(t1[0], t1[1], t1[2], t2[0], t2[1], t2[2], single ? 'pink' : cols[fi], 0.95);
+        if (single) {
+          // A crossbar caps the single stitch until the other collar arrives.
+          face(fi, mid - 0.013, 1, t1); face(fi, mid + 0.013, 1, t2);
+          g.line(t1[0], t1[1], t1[2], t2[0], t2[1], t2[2], 'pink', 1);
+        }
       }
     }
     for (let fi = 0; fi < 4; fi++) for (let e = 0; e < 3; e++) {
-      const a = F[fi * 3 + e] * 3, b = F[fi * 3 + (e + 1) % 3] * 3, c = fi * 3;
       const inFace = fi < nf, m = mult[eid[F[fi * 3 + e] * 4 + F[fi * 3 + (e + 1) % 3]]];
-      const k = 1 - (inFace ? sep : 0.02);
       for (let j = 0; j < 16; j++) {
-        const w = (j + 0.5) / 16;
-        const qx = V[a] + (V[b] - V[a]) * w, qy = V[a + 1] + (V[b + 1] - V[a + 1]) * w, qz = V[a + 2] + (V[b + 2] - V[a + 2]) * w;
-        g.point(cen[c] + (qx - cen[c]) * k + shf[c], cen[c + 1] + (qy - cen[c + 1]) * k + shf[c + 1],
-          cen[c + 2] + (qz - cen[c + 2]) * k + shf[c + 2], inFace ? cols[fi] : 'ice', inFace ? 0.8 : 0.12,
+        face(fi, (e + (j + 0.5) / 16) / 3, inFace ? 1 - sep : 1, t1);
+        g.point(t1[0], t1[1], t1[2], inFace ? cols[fi] : 'ice', inFace ? 0.8 : 0.1,
           inFace ? 3.6 : 2, inFace && m === 2);
       }
     }
@@ -78,22 +77,21 @@
       formula: 'edge tally 0/1/2 = ' + m0 + '/' + m1 + '/' + m2,
       detail: nf + ' faces, ' + inc + ' incidences = 3f',
       value: nf + (nf === 1 ? ' face' : ' faces'),
-      metrics: { f: nf, m0, m1, m2, incidences: inc, expected: 3 * nf, doubled: m2 },
-      ticks: ['1', '2', '3', '4']
+      metrics: { f: nf, m0, m1, m2, incidences: inc, expected: 3 * nf, doubled: m2 }
     };
   };
-})); }
+}, { yaw: [-24, 14], pitch: [11, 24], axis: [1, 2, 3, 4] })); }
 
 // 18 One Demand, Two Routes: toy two-route flow, cheap cap 1/2 at price 0, wide cap 1 at price 2; width encodes load.
 { P.registerPlate(makeStudy('dinitz_garg_goemans', function init(g) {
-  const NS = 96, BOW = 0.55, BZ = 0.14, W0 = 0.04, WK = 0.24, WY = 0.35, WZ = 0.94;
+  const NS = 96, BOW = 0.55, BZ = 0.14, WK = 0.38, WY = 0.8, WZ = 0.6;
   const tmp = new Float64Array(3);
   let sgn = 1, wid = 0.1;
   const route = (sg, s, out) => {
     const b = Math.sin(Math.PI * s);
     out[0] = -1 + 2 * s; out[1] = sg * BOW * b; out[2] = sg * BZ * b;
   };
-  const taper = (s) => 0.3 + 0.7 * Math.sin(Math.PI * s);
+  const taper = (s) => Math.sin(Math.PI * s);
   const ribbon = (s, t, p) => {
     route(sgn, s, tmp);
     const off = (t - 0.5) * wid * taper(s);
@@ -119,48 +117,65 @@
   return function update(x, u, act) {
     const cheap = x, wide = 1 - x, cost = 2 * wide, feas = x <= 0.5 + 1e-12;
     const over = Math.max(0, x - 0.5);
-    sgn = 1; wid = W0 + WK * cheap;
-    g.mesh(72, 6, 'glass', 'sky', 0.4, ribbon, false, false);
-    sgn = -1; wid = W0 + WK * wide;
-    g.mesh(72, 6, 'glass', 'ice', 0.4, ribbon, false, false);
-    for (let q = 1; q <= 3; q++) {
-      const s = q / 4;
-      across(1, s, -(W0 + WK * 0.5) * taper(s) * 0.5, (W0 + WK * 0.5) * taper(s) * 0.5, 'white', 0.6);
-      across(-1, s, -(W0 + WK) * taper(s) * 0.5, (W0 + WK) * taper(s) * 0.5, 'white', 0.6);
+    // Both widths use one scale. The stops stay put even when the load vanishes.
+    for (sgn = 1; sgn >= -1; sgn -= 2) {
+      wid = WK * (sgn > 0 ? cheap : wide);
+      const cap = WK * (sgn > 0 ? 0.25 : 0.5), dye = sgn > 0 ? 'sky' : 'ice';
+      if (wid > 0) g.mesh(72, 6, 'glass', dye, 0.4, ribbon, false, false);
+      edge(sgn, cap, 'white', act === 3 && sgn < 0 ? 0.62 : 0.32, 1);
+      for (let q = 1; q <= 3; q++) {
+        const s = q / 4, stop = cap * taper(s);
+        across(sgn, s, -stop, stop, 'white', q === 2 ? 0.95 : 0.5);
+      }
+      if (wid > 0 && wid !== 2 * cap) edge(sgn, wid / 2, sgn > 0 && over > 0 ? 'pink' : dye, 0.75, 1);
     }
     if (over > 0) {
       for (let q = 0; q < 12; q++) {
-        const s = 0.2 + 0.6 * q / 11, tp = taper(s);
-        const wc = (W0 + WK * 0.5) * tp * 0.5, wl = (W0 + WK * cheap) * tp * 0.5;
-        across(1, s, wc, wl, 'pink', 0.85); across(1, s, -wc, -wl, 'pink', 0.85);
+        const s = 0.2 + 0.6 * q / 11, tp = WK * taper(s) / 2;
+        across(1, s, 0.5 * tp, cheap * tp, 'pink', 0.85);
+        across(1, s, -0.5 * tp, -cheap * tp, 'pink', 0.85);
       }
     }
-    if (act === 3) {
-      edge(-1, (W0 + WK) * 0.5, 'white', 0.4, 1);
-      edge(1, (W0 + WK) * 0.5, 'pink', 0.32, 2);
+    if (act === 3 && cheap < 1) edge(1, WK / 2, 'pink', 0.38, 2);
+    // Independent of x: the published seven-vertex instance, not the price of either bow.
+    // The two required paid routes each cost 30. Continue the lower rail as a bound.
+    const unit = 0.023, half = 30 * unit, stop = half - 2 * unit;
+    g.line(-half, 0.065, 0, stop, 0.065, 0, 'sky', 0.88);
+    g.line(-half, -0.065, 0, 0, -0.065, 0, 'ice', 0.8);
+    g.line(0, -0.065, 0, half, -0.065, 0, 'pink', 0.84);
+    for (let j = 0; j <= 60; j++) {
+      const px = (j - 30) * unit, h = j % 30 === 0 ? 0.065 : j % 10 === 0 ? 0.045 : 0.018;
+      if (j <= 58) g.line(px, 0.065, 0, px, 0.065 + h, 0, 'sky', 0.62);
+      g.line(px, -0.065, 0, px, -0.065 - h, 0, j < 30 ? 'ice' : 'pink', 0.62);
+    }
+    g.line(stop, 0.065, 0, stop, -0.065, 0, 'white', 0.72);
+    g.line(stop, 0, 0, half, 0, 0, 'white', 0.95);
+    g.line(half, 0, 0, half, -0.065, 0, 'white', 0.72);
+    g.line(half, -0.065, 0, half + 0.07, -0.065, 0, 'pink', 0.7);
+    for (let side = -1; side <= 1; side += 2) {
+      g.line(half + 0.07, -0.065, 0, half + 0.035, -0.065 + side * 0.026, 0, 'pink', 0.8);
     }
     for (let i = 0; i < NS; i++) {
       const s = (i + 0.5) / NS, q = ((i * 37) % 11) / 10 - 0.5;
       const throat = Math.abs(s - 0.5) < 0.07 && x >= 0.5 - 1e-9;
       route(1, s, tmp);
-      let off = q * (W0 + WK * cheap) * taper(s) * 0.8;
+      let off = q * WK * cheap * taper(s) * 0.8;
       g.point(tmp[0], tmp[1] + WY * off, tmp[2] + WZ * off, throat && over > 0 ? 'pink' : 'sky',
         0.35 + 0.5 * Math.min(1, cheap / 0.5), throat ? 4.4 : 2.6, throat);
       route(-1, s, tmp);
-      off = q * (W0 + WK * wide) * taper(s) * 0.8;
+      off = q * WK * wide * taper(s) * 0.8;
       g.point(tmp[0], tmp[1] + WY * off, tmp[2] + WZ * off, 'ice', 0.3 + 0.5 * wide, 2.6, false);
     }
     g.point(-1, 0, 0, 'white', 0.9, 5);
     g.point(1, 0, 0, 'white', 0.9, 5);
     return {
-      formula: 'cost = 2(1-x) = ' + cost.toFixed(3),
-      detail: feas ? 'feasible: cheap route at ' + Math.round(200 * cheap) + '% of cap' : 'cheap route over cap by ' + over.toFixed(3),
+      formula: 'Toy 2(1-x)=' + cost.toFixed(3) + (feas ? '; feasible' : '; over cap by ' + over.toFixed(3)),
+      detail: 'Reported (+15): split 58, unsplit ≥ 60',
       value: 'cost ' + cost.toFixed(3),
-      metrics: { x, cheapFlow: cheap, wideFlow: wide, cost, feasible: feas ? 1 : 0, overflow: over, unsplitCost: 2, saving: 2 - cost },
-      ticks: ['0 wide', '1/2', '1 cheap']
+      metrics: { x, cheapFlow: cheap, wideFlow: wide, cost, feasible: feas ? 1 : 0, overflow: over, unsplitCost: 2, saving: 2 - cost }
     };
   };
-})); }
+}, { yaw: [-12, 10], pitch: [11, 15], axis: [0, 0.5, 1], axisLabel: v => v === 0.5 ? '1/2' : String(v) })); }
 
 // 19 Constant Two: A=[[0,1],[0,0]]; the orbit of x*Ax is a circle of radius |sin 2t|/2 inside the disk of radius 1/2.
 { P.registerPlate(makeStudy('crouzeix', function init(g) {
@@ -182,30 +197,41 @@
     p.x = (RW + rr * Math.cos(b)) * Math.cos(a); p.y = (RW + rr * Math.cos(b)) * Math.sin(a); p.z = dome(1) + rr * Math.sin(b);
   };
   const orb = (s, t, p) => {
-    const a = TWO_PI * s, b = TWO_PI * t, rr = 0.014, R = ring;
+    const a = TWO_PI * s, b = TWO_PI * t, rr = Math.min(0.014, ring / 3), R = ring;
     const zc = dome(Math.min(1, R / RW)) + 0.025;
     p.x = (R + rr * Math.cos(b)) * Math.cos(a); p.y = (R + rr * Math.cos(b)) * Math.sin(a); p.z = zc + rr * Math.sin(b);
   };
   return function update(x, u, act) {
-    const t = x * Math.PI / 180, r = Math.abs(Math.sin(2 * t)) / 2, sinT = Math.sin(t);
-    ring = Math.max(r * KS, 0.03);
-    const touch = Math.abs(r - 0.5) < 0.005;
+    const t = x * Math.PI / 180, r = x === 90 ? 0 : Math.abs(Math.sin(2 * t)) / 2, sinT = Math.sin(t);
+    ring = r * KS;
+    const touch = Math.abs(x - 45) < 1e-8;
     // 48 radial rings resolve the narrow lip bump of the dome; the rim and orbit tubes get a rounder section.
     g.mesh(48, 96, 'glass', 'floss', 0.3, disk, false, true);
     g.mesh(96, 10, 'tube', 'floss', 0.45, rim, true, true);
-    g.mesh(96, 10, 'tube', 'white', act === 1 ? 0.3 : 0.55, orb, true, true);
+    if (ring > 0) g.mesh(96, 10, 'tube', 'white', act === 1 ? 0.3 : 0.55, orb, true, true);
     const zr = dome(Math.min(1, ring / RW)) + 0.025;
-    for (let i = 0; i < 96; i++) {
+    for (let i = 0; ring > 0 && i < 96; i++) {
       const a0 = TWO_PI * i / 96, a1 = TWO_PI * (i + 1) / 96;
       g.line(ring * Math.cos(a0), ring * Math.sin(a0), zr, ring * Math.cos(a1), ring * Math.sin(a1), zr, touch ? 'pink' : 'white', act === 2 || act === 3 ? 0.85 : 0.5);
     }
-    g.line(0, 0, dome(0) + 0.02, ring * Math.cos(0.5), ring * Math.sin(0.5), zr, 'white', 0.6);
-    const nx = RW + 0.5 * KS;
+    // Transfer both radii to a single diameter beside the unit needle.
+    const nx = RW + 0.5 * KS, gauge = nx - 0.27;
+    for (let side = -1; side <= 1; side += 2) {
+      const y = side * ring, col = side > 0 ? 'white' : 'floss';
+      g.line(0, 0, dome(0) + 0.025, 0, y, zr, col, 0.8);
+      g.line(0, y, zr, gauge, y, 0, col, 0.59);
+      g.line(gauge, 0, 0, gauge, y, 0, col, 0.95);
+      g.line(gauge - 0.065, y, 0, gauge + 0.065, y, 0, col, 0.95);
+      g.line(gauge - 0.065, side * RW, 0, nx, side * RW, 0, 'floss', 0.78);
+      g.line(gauge - 0.065, side * RW, 0, gauge - 0.065, side * (RW - 0.065), 0, 'floss', 0.82);
+    }
+    g.line(gauge - 0.05, 0, 0, nx + 0.04, 0, 0, 'white', 0.62);
     g.line(nx, -KS / 2, 0, nx, KS / 2, 0, 'floss', act === 1 ? 1 : 0.6);
     g.line(nx - 0.12, -KS / 2, 0, nx - 0.12, -KS / 2 + KS * sinT, 0, 'pink', 0.85);
     g.line(nx - 0.06, -KS / 2, 0, nx + 0.06, -KS / 2, 0, 'floss', 0.6);
     g.line(nx - 0.06, KS / 2, 0, nx + 0.06, KS / 2, 0, 'floss', 0.6);
     g.line(-RW, -KS / 2 - 0.12, 0, RW, -KS / 2 - 0.12, 0, 'white', 0.55);
+    g.line(0, -KS / 2 - 0.07, 0, 0, -KS / 2 - 0.17, 0, 'white', 0.65);
     g.line(-RW, -KS / 2 - 0.07, 0, -RW, -KS / 2 - 0.17, 0, 'white', 0.55);
     g.line(RW, -KS / 2 - 0.07, 0, RW, -KS / 2 - 0.17, 0, 'white', 0.55);
     for (let k = 1; k <= 3; k++) {
@@ -223,11 +249,10 @@
       formula: 'r = |sin 2t|/2 = ' + r.toFixed(3),
       detail: touch ? 'orbit touches rim: ||A|| = 2 w(A)' : '|Ax| = ' + sinT.toFixed(3) + ', needle ||A|| = 1',
       value: 'r ' + r.toFixed(3),
-      metrics: { t: x, radius: r, sinT, normA, wA, bound2w: 2 * wA, ratio: normA / (2 * wA), rimFraction: r / wA },
-      ticks: ['0', '30', '60', '90']
+      metrics: { t: x, radius: r, sinT, normA, wA, bound2w: 2 * wA, ratio: normA / (2 * wA), rimFraction: r / wA }
     };
   };
-})); }
+}, { yaw: [-18, 4], pitch: [13, 7], axis: [0, 30, 60, 90] })); }
 
 // 20 Closing a Word: a^n walked on Z (ends at n) and on the n-cycle Z/n (ends at 0).
 { P.registerPlate(makeStudy('non_sofic', function init(g) {
@@ -245,7 +270,7 @@
   const rx = (i) => R * Math.cos(ang(i)), ry = (i) => CY + R * Math.sin(ang(i));
   return function update(x, u, act) {
     const n = x | 0;
-    nn = n; R = 0.2 + 0.15 * (n - 5) / 19; f = act === 1 ? 0.78 : 1;
+    nn = n; R = 0.29 + 0.11 * (n - 5) / 19; f = act === 1 ? 0.78 : 1;
     // Walk a^n forward then back, on Z and on Z/n.
     let posZ = 0, posC = 0;
     for (let i = 0; i < n; i++) { posZ++; posC = (posC + 1) % n; }
@@ -258,8 +283,10 @@
     for (let i = 0; i <= LK; i++) g.line(sx(i), YS - 0.03, 0, sx(i), YS + 0.03, 0, 'ice', i === 0 || i === n ? 0.8 : 0.3);
     g.line(sx(0), YS - 0.1, 0, sx(LK), YS - 0.1, 0, 'ice', 0.15);
     for (let i = 0; i <= n; i++) {
-      const j = i % n, ends = i === 0 || i === n;
-      g.line(sx(i), YS, 0, rx(j), ry(j), 0, ends ? 'white' : 'mint', ends && act >= 2 ? 0.85 : 0.22);
+      // Before clasping, the two copies of residue zero sit at opposite ends of the cut.
+      const ends = i === 0 || i === n, col = i === n ? 'pink' : i === 0 ? 'white' : 'mint';
+      g.line(sx(i), YS, 0, rx(i), ry(i), 0, col, ends ? 0.9 : 0.17);
+      if (ends) g.line(sx(i), YS - 0.1, 0, sx(i), YS + 0.1, 0, col, 0.95);
     }
     if (act === 1) {
       g.line(sx(0), YS + 0.08, 0, sx(1), YS + 0.08, 0, 'mint', 0.9);
@@ -269,11 +296,44 @@
       g.line(sx(0), YS - 0.08, 0, sx(0) + 0.03, YS - 0.05, 0, 'pink', 0.9);
       g.line(sx(0), YS - 0.08, 0, sx(0) + 0.03, YS - 0.11, 0, 'pink', 0.9);
     }
-    if (act === 3) {
-      for (let i = 0; i < n; i++) {
-        g.line(sx(i), YS + 0.05, 0, sx(i + 1), YS + 0.05, 0, 'white', 0.95);
-        g.line(rx(i), ry(i), 0.06, rx(i + 1), ry(i + 1), 0.06, 'white', 0.95);
+    // The last power fixes every residue. In contrast, the fixed shift +5
+    // collides with the identity only at n=5 in the displayed range.
+    if (act >= 2) for (let i = 0; i < n; i++) {
+      const a = ang(i), c = Math.cos(a), s = Math.sin(a), px = R * c, py = CY + R * s;
+      const radius = Math.min(0.037, 0.28 * R * TWO_PI / n);
+      let x0 = px, y0 = py;
+      for (let j = 1; j <= 10; j++) {
+        const b = TWO_PI * j / 10, h = radius * (1 - Math.cos(b)), w = radius * Math.sin(b);
+        const x1 = px + h * c - w * s, y1 = py + h * s + w * c;
+        g.line(x0, y0, 0.04, x1, y1, 0.04, 'mint', 0.72);
+        x0 = x1; y0 = y1;
       }
+    }
+    const fixed = 5, residue = fixed % n, inner = R - 0.085;
+    // The five-step mark is already usable while the cut is still open.
+    for (let j = 0; j < 30; j++) {
+      const a = ang(fixed * j / 30), b = ang(fixed * (j + 1) / 30);
+      g.line(inner * Math.cos(a), CY + inner * Math.sin(a), 0, inner * Math.cos(b), CY + inner * Math.sin(b), 0, 'sky', 0.93);
+    }
+    const a5 = ang(fixed), c5 = Math.cos(a5), s5 = Math.sin(a5);
+    g.line(0, CY - R, 0, 0, CY - inner, 0, 'white', 0.85);
+    g.line(inner * c5, CY + inner * s5, 0, rx(fixed), ry(fixed), 0, 'sky', 0.95);
+    for (let side = -1; side <= 1; side += 2) {
+      const h = inner + side * 0.029;
+      g.line(inner * c5, CY + inner * s5, 0, h * c5 + 0.05 * s5, CY + h * s5 - 0.05 * c5, 0, 'sky', 1);
+    }
+    g.line(sx(0), YS - 0.15, 0, sx(fixed), YS - 0.15, 0, 'sky', 0.87);
+    g.line(sx(fixed), YS - 0.15, 0, sx(fixed), YS, 0, 'sky', 0.95);
+    // Match the last generator on the straight and curled walks.
+    for (let i = act === 3 ? 0 : n - 1; i < n; i++) {
+      const col = i === n - 1 ? 'pink' : 'white';
+      g.line(sx(i), YS + 0.05, 0, sx(i + 1), YS + 0.05, 0, col, 0.95);
+      g.line(rx(i), ry(i), 0.06, rx(i + 1), ry(i + 1), 0.06, col, 0.95);
+    }
+    const dx = rx(n) - rx(n - 1), dy = ry(n) - ry(n - 1), scale = 0.045 / Math.hypot(dx, dy);
+    for (let side = -1; side <= 1; side += 2) {
+      g.line(rx(n), ry(n), 0.06, rx(n) - scale * (dx + side * 0.6 * dy), ry(n) - scale * (dy - side * 0.6 * dx), 0.06, 'pink', 0.95);
+      g.line(sx(n), YS + 0.05, 0, sx(n) - 0.045, YS + 0.05 + side * 0.027, 0, 'pink', 0.95);
     }
     for (let i = 0; i < LK; i++) for (let j = 0; j < 8; j++) {
       const w = i + (j + 0.5) / 8, inWalk = act === 3 && i < n;
@@ -285,19 +345,18 @@
     }
     return {
       formula: 'a^' + n + ': 0->' + endZ + ' on Z, 0->' + endC + ' on Z/' + n,
-      detail: bz === 0 && bc === 0 ? 'back steps return both walks to 0' : 'inverse walk fails to return',
+      detail: 'Example +5: 0→' + residue + (residue ? '; moves all ' : '; fixes all ') + n + ' residues',
       value: 'n = ' + n,
-      metrics: { n, endZ, endC, backZ: bz, backC: bc, residueLinks: n + 1, gap: endZ - endC },
-      ticks: ['5', '12', '18', '24']
+      metrics: { n, endZ, endC, backZ: bz, backC: bc, residueLinks: n + 1, gap: endZ - endC }
     };
   };
-})); }
+}, { yaw: [-14, 9], pitch: [9, 6], axis: [5, 12, 18, 24] })); }
 
 // 21 One Interior Point: lattice triangle (-1,-1),(2,-1),(-1,2) under the unimodular shear (x,y)->(x+ky,y); Pick's formula.
 { P.registerPlate(makeStudy('ehrhart_volume', function init(g) {
   const KS = 0.38;
   const V = new Float64Array(6), LX = new Float64Array(16), LY = new Float64Array(16), LZ = new Float64Array(16);
-  const OX = new Int8Array(16), OY = new Int8Array(16), LB = new Int8Array(16);
+  const LB = new Int8Array(16);
   let hh = 0.2, tl = 0;
   const sail = (s, t, p) => {
     const l1 = s * (1 - t), l2 = s * t, l0 = 1 - s;
@@ -308,7 +367,7 @@
   return function update(x, u, act) {
     const k = Math.round(x);
     V[0] = -1 - k; V[1] = -1; V[2] = 2 - k; V[3] = -1; V[4] = -1 + 2 * k; V[5] = 2;
-    hh = act === 1 ? 0.22 : act === 2 ? 0.14 : 0.02; tl = act === 2 ? 0.08 : 0;
+    hh = act === 1 ? 0.22 : act === 2 ? 0.14 : 0; tl = act === 2 ? 0.08 : 0;
     const det = (V[2] - V[0]) * (V[5] - V[1]) - (V[4] - V[0]) * (V[3] - V[1]);
     let nl = 0, inter = 0, bound = 0;
     for (let y = -2; y <= 3; y++) for (let xx = -7; xx <= 7; xx++) {
@@ -320,55 +379,74 @@
       if (bd) bound++; else inter++;
       LX[nl] = xx * KS; LY[nl] = y * KS; LB[nl] = bd ? 1 : 0;
       LZ[nl] = hh * 27 * (c0 * c1 * c2) / (det * det * det) + tl * y * KS;
-      OX[nl] = xx - k * y; OY[nl] = y;
       nl++;
     }
     const area = det / 2, pick = inter + bound / 2 - 1;
     g.mesh(24, 24, 'sail', 'pink', 0.4, sail, false, false);
     for (let e = 0; e < 3; e++) {
       const a = 2 * e, b = 2 * ((e + 1) % 3);
-      g.line(V[a] * KS, V[a + 1] * KS, 0, V[b] * KS, V[b + 1] * KS, 0, 'pink', 0.85);
-      // Median from the opposite vertex to this edge's midpoint.
-      const o = 2 * ((e + 2) % 3);
-      g.line(V[o] * KS, V[o + 1] * KS, 0.02, (V[a] + V[b]) * KS / 2, (V[a + 1] + V[b + 1]) * KS / 2, 0.02, 'white', act === 2 ? 0.8 : 0.4);
-    }
-    for (let a = 0; a < nl; a++) for (let b = a + 1; b < nl; b++) {
-      if (Math.abs(OX[a] - OX[b]) + Math.abs(OY[a] - OY[b]) === 1) g.line(LX[a], LY[a], LZ[a], LX[b], LY[b], LZ[b], 'white', 0.28);
-    }
-    for (let e = 0; e < 3; e++) {
-      const a = 2 * e, b = 2 * ((e + 1) % 3);
+      const ax = V[a] * KS, ay = V[a + 1] * KS, dx = V[b] * KS - ax, dy = V[b + 1] * KS - ay;
+      g.line(ax, ay, tl * ay, ax + dx, ay + dy, tl * (ay + dy), 'pink', 0.85);
+      // Nine primitive rim intervals give nine triangles of area 1/2 about the origin.
+      const tick = 0.035 / Math.hypot(dx, dy);
+      for (let j = 0; j < 3; j++) {
+        const px = ax + j * dx / 3, py = ay + j * dy / 3;
+        g.line(px - tick * dy, py + tick * dx, tl * py, px + tick * dy, py - tick * dx, tl * py, 'white', 0.92);
+        g.line(px, py, tl * py, 0, 0, hh, 'white', j === 0 || act === 3 ? 0.76 : 0.53);
+      }
+      // The vertex spokes continue through the raised pin to the opposite midpoints.
+      const mx = ax + dx / 2, my = ay + dy / 2;
+      for (let j = 1; j <= 5; j++) {
+        const start = (j - 0.62) / 5, end = j / 5;
+        g.line(mx * start, my * start, hh + (tl * my - hh) * start, mx * end, my * end, hh + (tl * my - hh) * end,
+          'pink', act === 2 ? 0.83 : 0.42);
+      }
       for (let j = 0; j < 48; j++) {
-        const w = (j + 0.5) / 48;
-        g.point((V[a] + (V[b] - V[a]) * w) * KS, (V[a + 1] + (V[b + 1] - V[a + 1]) * w) * KS, 0, 'pink', 0.5, 2.2, false);
+        const w = (j + 0.5) / 48, py = ay + w * dy;
+        g.point(ax + w * dx, py, tl * py, 'pink', 0.5, 2.2, false);
       }
     }
+    if (hh > 0) g.line(0, 0, 0, 0, 0, hh, 'white', 0.95);
     for (let i = 0; i < nl; i++) g.point(LX[i], LY[i], LZ[i], LB[i] ? 'white' : 'pink', 0.95, LB[i] ? 5 : 6.5, true);
     return {
       formula: 'A = i + b/2 - 1 = ' + inter + ' + ' + bound + '/2 - 1',
       detail: 'shear k = ' + k + ', det 1, area by shoelace ' + area,
       value: 'A = ' + (Math.abs(area - 4.5) < 1e-9 ? '9/2' : String(area)),
-      metrics: { k, area, interior: inter, boundary: bound, pickArea: pick, det: det / 3 / 3 },
-      ticks: ['-2', '-1', '0', '1', '2'].slice(0, 4)
+      metrics: { k, area, interior: inter, boundary: bound, pickArea: pick, det: det / 3 / 3 }
     };
   };
-})); }
+}, { yaw: [-14, 6], pitch: [9, 12], axis: [-2, 0, 2] })); }
 
 // 22 Closest Vector: probe (x,0.35) over a 13x13 patch of the lattice (1,0),(1/2,1); Voronoi cell of the nearest peg.
 { P.registerPlate(makeStudy('gap_cvp', function init(g) {
-  const KS = 0.15, NP = 169, NU = 144, TWO_PI = Math.PI * 2, QY = 0.35;
+  const NP = 169, NU = 72, TWO_PI = Math.PI * 2, QY = 0.35, trial = 0.5;
   const PX = new Float64Array(NP), PY = new Float64Array(NP), PI = new Int8Array(NP), PJ = new Int8Array(NP);
   for (let j = -6; j <= 6; j++) for (let ii = -6; ii <= 6; ii++) {
     const idx = (j + 6) * 13 + ii + 6, i = ii - Math.trunc(j / 2);
     PX[idx] = i + j / 2; PY[idx] = j; PI[idx] = i; PJ[idx] = j;
   }
-  const nbx = new Float64Array(40), nby = new Float64Array(40), rho = new Float64Array(NU + 1);
-  let ax = 0, ay = 0;
+  // At y=.35 a peg in row zero is at most hypot(.5,.35) away; all other
+  // rows are at least .65 away. Every possible winner has the full local star.
+  let nn = 0;
+  for (let i = 0; i < NP; i++) {
+    const d = PX[i] * PX[i] + PY[i] * PY[i];
+    if (d > 0 && d < 5.76) nn++;
+  }
+  // The six exact walls are x=±1/2 and ±x/2 ± y=5/8 in the winner's frame.
+  const vx = [0, 0.5, 0.5, 0, -0.5, -0.5, 0], vy = [0.625, 0.375, -0.375, -0.625, -0.375, 0.375, 0.625];
+  const ux = new Float64Array(NU + 1), uy = new Float64Array(NU + 1);
+  for (let k = 0; k <= NU; k++) { ux[k] = Math.cos(TWO_PI * k / NU); uy[k] = Math.sin(TWO_PI * k / NU); }
+  let offset = 0;
   const roof = (s, t, p) => {
-    const k = s * NU;
-    let k0 = Math.floor(k);
-    if (k0 > NU - 1) k0 = NU - 1;
-    const fr = k - k0, rr = rho[k0] * (1 - fr) + rho[k0 + 1] * fr, a = TWO_PI * s;
-    p.x = (ax + t * rr * Math.cos(a)) * KS; p.y = (ay + t * rr * Math.sin(a)) * KS; p.z = 0.02 + 0.1 * (1 - t * t);
+    const i = Math.min(5, Math.floor(6 * s)), w = 6 * s - i;
+    p.x = offset + t * (vx[i] + w * (vx[i + 1] - vx[i]));
+    p.y = t * (vy[i] + w * (vy[i + 1] - vy[i]));
+    p.z = 0.12 * (1 - t * t);
+  };
+  const length = (d, y, col) => {
+    const end = 2 * (d - trial);
+    g.line(-1, y, 0, end, y, 0, col, 0.95);
+    g.line(end, y - 0.045, 0, end, y + 0.045, 0, col, 1);
   };
   return function update(x, u, act) {
     let d1 = Infinity, d2 = Infinity, a = -1, b = -1;
@@ -376,52 +454,53 @@
       const dx = PX[i] - x, dy = PY[i] - QY, d = dx * dx + dy * dy;
       if (d < d1) { d2 = d1; b = a; d1 = d; a = i; } else if (d < d2) { d2 = d; b = i; }
     }
-    ax = PX[a]; ay = PY[a];
-    let nn = 0;
-    for (let i = 0; i < NP; i++) {
-      if (i === a) continue;
-      const dx = PX[i] - ax, dy = PY[i] - ay;
-      if (dx * dx + dy * dy < 5.76 && nn < 40) { nbx[nn] = dx; nby[nn] = dy; nn++; }
-    }
-    for (let k = 0; k <= NU; k++) {
-      const ux = Math.cos(TWO_PI * k / NU), uy = Math.sin(TWO_PI * k / NU);
-      let m = Infinity;
-      for (let q = 0; q < nn; q++) {
-        const dd = nbx[q] * ux + nby[q] * uy;
-        if (dd > 1e-9) { const r = (nbx[q] * nbx[q] + nby[q] * nby[q]) / (2 * dd); if (r < m) m = r; }
-      }
-      rho[k] = m;
-    }
+    const ax = PX[a], ay = PY[a];
+    offset = ax - x;
     const dist1 = Math.sqrt(d1), dist2 = Math.sqrt(d2), tie = Math.abs(dist2 - dist1) < 1e-9;
     const bx = PX[b], by = PY[b];
-    let cross = NaN;
-    if (Math.abs(bx - ax) > 1e-9) cross = (bx * bx - ax * ax + (QY - by) * (QY - by) - (QY - ay) * (QY - ay)) / (2 * (bx - ax));
-    g.mesh(NU, 4, 'glass', 'ice', 0.3, roof, true, false);
-    g.line(-3 * KS, QY * KS, 0, 3 * KS, QY * KS, 0, 'ice', 0.25);
+    const cross = (bx * bx - ax * ax + (QY - by) * (QY - by) - (QY - ay) * (QY - ay)) / (2 * (bx - ax));
+    // Translate the drawing, never the query. Keep only the nearby rows in view.
+    g.mesh(36, 8, 'glass', 'ice', 0.34, roof, true, false);
+    g.line(-1.3, QY, 0, 1.3, QY, 0, 'ice', 0.32);
+    for (let j = 0; j < 6; j++) {
+      g.line(offset + vx[j], vy[j], 0, offset + vx[j + 1], vy[j + 1], 0, 'ice', 0.73);
+    }
+    const dx = bx - ax, dy = by - ay, mx = offset + dx / 2, my = ay + dy / 2;
+    const scale = 0.83 / Math.hypot(dx, dy), tx = -dy * scale, ty = dx * scale;
+    g.line(mx - tx, my - ty, 0, mx + tx, my + ty, 0, 'foam', 0.78);
     for (let k = 0; k < NU; k++) {
-      const a0 = TWO_PI * k / NU, a1 = TWO_PI * (k + 1) / NU;
-      g.line((ax + rho[k] * Math.cos(a0)) * KS, (ay + rho[k] * Math.sin(a0)) * KS, 0.02,
-        (ax + rho[k + 1] * Math.cos(a1)) * KS, (ay + rho[k + 1] * Math.sin(a1)) * KS, 0.02, 'ice', 0.55);
+      const c = ux[k], s = uy[k], nc = ux[k + 1], ns = uy[k + 1];
+      g.line(dist1 * c, QY + dist1 * s, 0, dist1 * nc, QY + dist1 * ns, 0, 'white', 0.79);
+      if (!tie && k % 4 < 2) g.line(dist2 * c, QY + dist2 * s, 0, dist2 * nc, QY + dist2 * ns, 0, 'pink', 0.85);
+      g.point(dist1 * c, QY + dist1 * s, 0, 'ice', 0.45, 2);
+      if (!tie) g.point(dist2 * c, QY + dist2 * s, 0, 'pink', 0.42, 2);
+      else g.point(0.5 * dist1 * (c + nc), QY + 0.5 * dist1 * (s + ns), 0, 'ice', 0.45, 2);
     }
-    const mx = (ax + bx) / 2, my = (ay + by) / 2, ln = Math.hypot(bx - ax, by - ay), px = -(by - ay) / ln, py = (bx - ax) / ln;
-    g.line((mx - 0.9 * px) * KS, (my - 0.9 * py) * KS, 0.02, (mx + 0.9 * px) * KS, (my + 0.9 * py) * KS, 0.02, 'foam', act >= 2 ? 0.8 : 0.35);
-    g.line(x * KS, QY * KS, 0.16, ax * KS, ay * KS, 0.03, 'white', act === 1 ? 0.6 : 0.9);
-    g.line(x * KS, QY * KS, 0.16, bx * KS, by * KS, 0.03, 'pink', tie ? 0.9 : act === 3 ? 0.7 : 0.3);
-    g.point(x * KS, QY * KS, 0.16, 'white', 0.95, 4.5, false);
+    g.line(0, QY, 0, offset, ay, 0, 'white', 1);
+    g.line(0, QY, 0, bx - x, by, 0, 'pink', 1);
+    g.point(0, QY, 0, 'white', 0.95, 4.5);
     for (let i = 0; i < NP; i++) {
-      const isA = i === a, isB = i === b;
-      g.point(PX[i] * KS, PY[i] * KS, 0.01, isA ? 'white' : isB ? 'pink' : 'ice', isA ? 0.95 : isB ? 0.8 : 0.5, isA ? 5 : isB ? 4 : 2.2, isA);
+      const px = PX[i] - x, py = PY[i];
+      if (Math.abs(px) > 1.32 || py < 0 || py > 1) continue;
+      const col = i === a ? 'white' : i === b ? 'pink' : 'ice', r = i === a || i === b ? 0.058 : 0.034;
+      g.line(px - r, py, 0, px + r, py, 0, col, 0.9);
+      g.line(px, py - r, 0, px, py + r, 0, col, 0.9);
+      g.point(px, py, 0, col, 0.85, 4, i === a);
     }
-    if (cross === cross && Math.abs(cross) <= 9) g.point(cross * KS, QY * KS, 0.02, 'pink', 0.9, 4.2, true);
+    g.point(cross - x, QY, 0, 'pink', 0.9, 4.2, true);
+    // Paired dividers at twice the drawing scale. The cross-rule tests d1
+    // against a trial radius; the runner-up is not a promise threshold.
+    g.line(-1, -1.09, 0, -1, -0.81, 0, 'ice', 0.65);
+    g.line(0, -1.11, 0, 0, -0.79, 0, 'foam', 0.87);
+    length(dist1, -0.88, 'white'); length(dist2, -1.02, 'pink');
     return {
       formula: 'd1 = ' + dist1.toFixed(4) + '  d2 = ' + dist2.toFixed(4),
-      detail: tie ? 'tie: probe lies on the bisector' : 'nearest peg (' + PI[a] + ',' + PJ[a] + '), gap ' + (dist2 - dist1).toFixed(4),
+      detail: (tie ? 'tie on bisector' : 'nearest (' + PI[a] + ',' + PJ[a] + ')') + '; d1 ' + (d1 <= trial * trial ? '<=' : '>') + ' trial r = 1/2',
       value: 'd1 ' + dist1.toFixed(3),
-      metrics: { x, d1: dist1, d2: dist2, gap: dist2 - dist1, tie: tie ? 1 : 0, nearestI: PI[a], nearestJ: PJ[a], crossingX: cross === cross ? cross : 0, neighbours: nn },
-      ticks: ['-3', '-1', '1', '3']
+      metrics: { x, d1: dist1, d2: dist2, gap: dist2 - dist1, tie: tie ? 1 : 0, nearestI: PI[a], nearestJ: PJ[a], crossingX: cross, neighbours: nn }
     };
   };
-})); }
+}, { yaw: [-12, 8], pitch: [8, 13], axis: [-3, -1, 1, 3] })); }
 
 // 23 Critical Disks: f(z)=z^n-z, zeros 0 and (n-1)-th roots of unity, critical points on radius n^(-1/(n-1)).
 { P.registerPlate(makeStudy('sendov', function init(g) {
@@ -463,8 +542,22 @@
     }
     for (let k = 0; k < m; k++) {
       const c = Math.cos(TWO_PI * k / m), s = Math.sin(TWO_PI * k / m), on = k === sel;
-      g.line(KS * c, KS * s, 0, KS * r * c, KS * s * r, 0, on ? 'white' : 'pink', on ? 0.95 : 0.55);
-      g.line(0, 0, 0, KS * r * c, KS * r * s, 0, 'floss', 0.18);
+      const zx = KS * c, zy = KS * s, dx = zx * r, dy = zy * r;
+      g.line(zx, zy, 0.03, dx, dy, 0.03, on ? 'white' : 'pink', on ? 0.95 : 0.55);
+      g.line(0, 0, 0.03, dx, dy, 0.03, 'floss', on ? 0.95 : 0.15);
+      const d = on ? 0.055 : 0.026;
+      g.line(dx - d * s, dy + d * c, 0.03, dx + d * s, dy - d * c, 0.03, 'white', on ? 1 : 0.68);
+      g.line(zx - d * s, zy + d * c, 0.03, zx + d * s, zy - d * c, 0.03, 'pink', 0.8);
+      // Adjacent unit disks meet at the origin and at the sum of their centres.
+      // Only the exposed arc between those outer intersections forms the scallop.
+      if (!on) {
+        let px = zx + KS * Math.cos(TWO_PI * (k - 1) / m), py = zy + KS * Math.sin(TWO_PI * (k - 1) / m);
+        for (let j = 1; j <= 16; j++) {
+          const a = TWO_PI * (k - 1 + j / 8) / m, nx = zx + KS * Math.cos(a), ny = zy + KS * Math.sin(a);
+          g.line(px, py, 0.07, nx, ny, 0.07, 'pink', 0.38);
+          px = nx; py = ny;
+        }
+      }
     }
     for (let k = 0; k < m; k++) {
       const ck = Math.cos(TWO_PI * k / m), sk = Math.sin(TWO_PI * k / m);
@@ -481,21 +574,26 @@
       g.point(KS * r * Math.cos(TWO_PI * k / m), KS * r * Math.sin(TWO_PI * k / m), 0.03, 'white', 0.95, 5.5, true);
       g.point(KS * Math.cos(TWO_PI * k / m), KS * Math.sin(TWO_PI * k / m), 0.03, 'pink', 0.9, 4, false);
     }
+    // The zero at the origin has m equally near critical points, all at distance r.
+    for (let j = 0; j < 16; j++) {
+      const a = j * TWO_PI / 16, b = (j + 1) * TWO_PI / 16;
+      g.line(0.049 * Math.cos(a), 0.049 * Math.sin(a), 0.03, 0.049 * Math.cos(b), 0.049 * Math.sin(b), 0.03, 'white', 0.98);
+    }
     g.point(0, 0, 0.03, 'floss', 0.9, 5, false);
     return {
       formula: 'r = n^(-1/(n-1)) = ' + r.toFixed(4),
       detail: 'outer zero to critical point: ' + (1 - r).toFixed(4),
       value: 'max ' + worst.toFixed(3),
-      metrics: { n, radius: r, gap: 1 - r, maxNearest: worst, residual: res, zeros: n, critical: m, inspected: sel },
-      ticks: ['4', '6', '8', '11']
+      metrics: { n, radius: r, gap: 1 - r, maxNearest: worst, residual: res, zeros: n, critical: m, inspected: sel }
     };
   };
-})); }
+}, { yaw: [-16, 9], pitch: [12, 6], axis: [4, 6, 8, 11] })); }
 
 // 24 On the Critical Line: share k/400 on a fixed 400-division scale; 2/3 and 269/400 are fixed marks, no zeros are sampled.
 { P.registerPlate(makeStudy('zeta_6725', function init(g) {
   const N = 400, Y0 = -0.95, YL = 1.9, TX = 0.55;
   const yAt = (i) => Y0 + YL * i / N;
+  const signed = (d) => (d > 0 ? '+' : '') + (Number.isInteger(d) ? d : d.toFixed(2));
   let yk = Y0;
   const fill = (s, t, p) => { p.x = 0.5 + 0.1 * t; p.y = Y0 + s * (yk - Y0); p.z = 0; };
   const rest = (s, t, p) => { p.x = 0.5 + 0.1 * t; p.y = yk + s * (Y0 + YL - yk); p.z = 0; };
@@ -503,40 +601,60 @@
   const fil = (s, t, p) => { p.x = -0.556 + 0.012 * s; p.y = Y0 + YL * t; p.z = 0.012; };
   return function update(x, u, act) {
     const k = x | 0, share = k / N;
-    yk = Y0 + YL * Math.min(398, Math.max(2, k)) / N;
+    yk = yAt(k);
     g.mesh(4, 16, 'glass', 'ice', 0.14, strip, false, false);
     g.mesh(2, 24, 'sail', 'white', act === 1 ? 0.6 : 0.35, fil, false, false);
-    g.mesh(8, 2, 'sail', 'sky', 0.5, fill, false, false);
-    g.mesh(8, 2, 'sail', 'ice', 0.12, rest, false, false);
+    if (k > 0) g.mesh(8, 2, 'sail', 'sky', 0.5, fill, false, false);
+    if (k < N) g.mesh(8, 2, 'sail', 'ice', 0.12, rest, false, false);
     g.line(-0.55, Y0 - 0.03, 0, -0.55, Y0 + YL + 0.03, 0, 'white', act === 1 ? 0.95 : 0.65);
     g.line(-0.9, Y0, 0, -0.9, Y0 + YL, 0, 'ice', 0.25);
     g.line(-0.2, Y0, 0, -0.2, Y0 + YL, 0, 'ice', 0.25);
+    for (let j = 0; j <= 1; j++) {
+      const y = Y0 + j * YL;
+      g.line(-0.9, y, 0, -0.2, y, 0, 'ice', 0.55);
+      g.line(-0.55, y, 0, -0.55, y + (1 - 2 * j) * 0.055, 0, 'white', 0.87);
+    }
     for (let i = 0; i < N; i++) {
       const len = i % 50 === 0 ? 0.3 : i % 10 === 0 ? 0.2 : 0.1, lit = i < k;
-      g.line(TX, yAt(i), 0, TX + len, yAt(i), 0, 'sky', lit ? 0.55 : 0.1);
+      g.line(TX, yAt(i + 0.5), 0, TX + len, yAt(i + 0.5), 0, 'sky', lit ? 0.55 : 0.1);
     }
-    const y23 = yAt(N * 2 / 3), yRep = yAt(269);
-    g.line(-0.9, y23, 0, 0.95, y23, 0, 'foam', act === 2 ? 0.9 : 0.4);
-    g.line(-0.9, yRep, 0, 0.95, yRep, 0, 'pink', act === 3 ? 0.95 : 0.45);
+    // Open out divisions 265..271 in thirds: 800/3 and 807/3 are seven steps apart.
+    const y23 = yAt(N * 2 / 3), yRep = yAt(269), base = yAt(268) - 0.36;
+    g.line(0.06, base, 0, 0.06, base + 0.72, 0, 'ice', 0.55);
+    for (let j = 0; j <= 18; j++) {
+      const y = base + j * 0.04, mark = j === 5 || j === 12;
+      g.line(j % 3 === 0 ? -0.03 : 0.025, y, 0, mark ? 0.22 : 0.06, y, 0,
+        j === 5 ? 'foam' : j === 12 ? 'pink' : 'ice', mark ? 0.95 : 0.48);
+    }
+    g.line(0.22, base + 0.2, 0, 0.5, y23, 0, 'foam', 0.8);
+    g.line(0.22, base + 0.48, 0, 0.5, yRep, 0, 'pink', 0.85);
+    g.line(0.5, y23, 0, 0.95, y23, 0, 'foam', act === 2 ? 0.95 : 0.58);
+    g.line(0.5, yRep, 0, 0.95, yRep, 0, 'pink', act === 3 ? 0.95 : 0.68);
+    g.line(0.42, yk, 0, TX + 0.32, yk, 0, 'white', 0.9);
+    if (k >= 265 && k <= 271) {
+      const y = base + (k - 265) * 0.12;
+      g.line(-0.12, y, 0, 0.06, y, 0, 'sky', 1);
+      g.line(-0.025, y + 0.042, 0, 0.06, y, 0, 'sky', 1);
+      g.line(-0.025, y - 0.042, 0, 0.06, y, 0, 'sky', 1);
+    }
     for (let i = 0; i < N; i++) {
       const lit = i < k, last = i === 268;
-      g.point(TX, yAt(i), 0, last ? 'pink' : lit ? 'sky' : 'ice', lit ? 0.85 : 0.2, last ? 4 : lit ? 3.2 : 2, i === k - 1);
+      g.point(TX, yAt(i + 1), 0, last ? 'pink' : lit ? 'sky' : 'ice', lit ? 0.85 : 0.2, last ? 4 : lit ? 3.2 : 2, i === k - 1);
     }
     return {
       formula: k + '/400 = ' + (100 * share).toFixed(2) + '%',
-      detail: 'reported 269/400, two thirds = 266.67',
+      detail: 'Divisions: vs 269 ' + signed(k - 269) + ', vs 2/3 ' + signed(k - N * 2 / 3),
       value: (100 * share).toFixed(2) + '%',
-      metrics: { k, share, reported: 269 / N, twoThirds: 2 / 3, dReported: k - 269, dTwoThirds: k - N * 2 / 3, lit: k },
-      ticks: ['0', '133', '267', '400']
+      metrics: { k, share, reported: 269 / N, twoThirds: 2 / 3, dReported: k - 269, dTwoThirds: k - N * 2 / 3, lit: k }
     };
   };
-})); }
+}, { yaw: [-11, 7], pitch: [9, 5], axis: [0, 133, 267, 400] })); }
 
 // 25 Hadamard Signs: Sylvester H16 with entries (-1)^popcount(i AND j); row 0 against row r and its running sum.
 { P.registerPlate(makeStudy('hadamard_12', function init(g) {
   const H = new Int8Array(256), pc = (v) => { let c = 0; while (v) { c += v & 1; v >>= 1; } return c; };
   for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) H[i * 16 + j] = (pc(i & j) & 1) ? -1 : 1;
-  const run = new Int16Array(16), AM = 0.07, BASE = -1.35;
+  const run = new Int16Array(17), AM = 0.07, BASE = -2.02, STEP = 0.057;
   let rr = 5, lift = 0.1, tilt = 0.1;
   const gx = (j) => ((j + 0.5) / 16 - 0.5) * 2, gy = (i) => (0.5 - (i + 0.5) / 16) * 2;
   const rowz = (i) => (i === 0 || i === rr ? lift : 0);
@@ -553,34 +671,42 @@
     let s = 0, plus = 0, peak = 0;
     for (let j = 0; j < 16; j++) {
       const pr = H[j] * H[r * 16 + j];
-      s += pr; run[j] = s; if (pr > 0) plus++;
+      s += pr; run[j + 1] = s; if (pr > 0) plus++;
       if (Math.abs(s) > peak) peak = Math.abs(s);
     }
     g.mesh(96, 96, 'glass', 'mint', 0.35, sheet, false, false);
-    for (let j = 0; j < 15; j++) {
-      g.line(gx(j), gy(0), AM + tilt * gy(0) + lift, gx(j + 1), gy(0), AM + tilt * gy(0) + lift, 'white', 0.8);
-      if (r > 0) g.line(gx(j), gy(r), AM + tilt * gy(r) + lift, gx(j + 1), gy(r), AM + tilt * gy(r) + lift, 'pink', 0.8);
-      const y0 = BASE + run[j] * 0.045, y1 = BASE + run[j + 1] * 0.045;
-      g.line(gx(j), y0, 0.3, gx(j + 1), y1, 0.3, 'white', act === 3 ? 0.95 : 0.6);
+    g.line(-1, BASE, 0.3, 1, BASE, 0.3, 'ice', 0.52);
+    // Row zero against itself rises sixteen times. Every other row leaves
+    // that reference on its first negative product and ends back at zero.
+    if (r !== 0) for (let j = 0; j < 16; j++) {
+      g.line(j / 8 - 1, BASE + j * STEP, 0.3, (j + 0.58) / 8 - 1, BASE + (j + 0.58) * STEP, 0.3, 'ice', 0.57);
     }
-    g.line(-1, BASE, 0.3, 1, BASE, 0.3, 'ice', 0.3);
+    g.line(0.935, BASE + 16 * STEP, 0.3, 1.065, BASE + 16 * STEP, 0.3, 'white', 0.85);
     for (let j = 0; j < 16; j++) {
-      const pr = H[j] * H[r * 16 + j];
-      g.line(gx(j), gy(r), AM * H[r * 16 + j] + tilt * gy(r) + lift, gx(j), BASE + run[j] * 0.045, 0.3, pr > 0 ? 'mint' : 'pink', act === 3 ? 0.4 : 0.18);
+      const pr = H[j] * H[r * 16 + j], col = pr > 0 ? 'mint' : 'pink';
+      const x0 = j / 8 - 1, x1 = (j + 1) / 8 - 1, y0 = BASE + run[j] * STEP, y1 = BASE + run[j + 1] * STEP;
+      const seat = tilt * gy(r) + lift, tip = seat + AM * pr;
+      if (r > 0) g.line(x0, gy(0), AM + tilt * gy(0) + lift, x1, gy(0), AM + tilt * gy(0) + lift, 'white', 0.7);
+      g.line(x0, gy(r), seat, gx(j), gy(r), tip, col, 0.85);
+      g.line(gx(j), gy(r), tip, x1, gy(r), seat, col, 0.85);
+      // Each signed fold drives one step. The first starts at zero, before column zero.
+      g.line(gx(j), gy(r), tip, gx(j), (y0 + y1) / 2, 0.3, col, act === 3 ? 0.38 : 0.16);
+      g.line(x0, y0, 0.3, x1, y1, 0.3, col, 1);
     }
+    g.line(-1, BASE - 0.04, 0.3, -1, BASE + 0.04, 0.3, 'white', 0.75);
+    g.line(1, BASE + s * STEP - 0.04, 0.3, 1, BASE + s * STEP + 0.04, 0.3, 'white', 1);
     for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
       const h = H[i * 16 + j], on = i === r, z0 = i === 0;
       g.point(gx(j), gy(i), AM * h + tilt * gy(i) + rowz(i), h > 0 ? 'mint' : 'ice', on ? 0.9 : z0 ? 0.75 : 0.42, on ? 4 : z0 ? 3.2 : 2.4, on);
     }
     return {
       formula: '<row 0, row ' + r + '> = ' + s,
-      detail: r === 0 ? 'row with itself: 16 of 16 agree' : plus + ' agree, ' + (16 - plus) + ' differ: orthogonal',
+      detail: r === 0 ? 'row with itself: 16 of 16 agree' : plus + ' agree, ' + (16 - plus) + ' differ; dashed: self = 16',
       value: 'sum ' + s,
-      metrics: { r, dot: s, agree: plus, differ: 16 - plus, peakRunning: peak, orthogonal: r > 0 && s === 0 ? 1 : 0 },
-      ticks: ['0', '5', '10', '15']
+      metrics: { r, dot: s, agree: plus, differ: 16 - plus, peakRunning: peak, orthogonal: r > 0 && s === 0 ? 1 : 0 }
     };
   };
-})); }
+}, { yaw: [-13, 11], pitch: [12, 17], axis: [0, 5, 10, 15] })); }
 
 // 26 Third Intersection: real chord law on y^2 = x^3 - x + 1 through P=(0,1); P+Q is the mirror of the third point R.
 { P.registerPlate(makeStudy('elliptic_rank31', function init(g) {
@@ -594,6 +720,8 @@
     BX[i] = x0 + (XB - x0) * w * w; BY[i] = Math.sqrt(Math.max(0, f(BX[i])));
   }
   const X = (x) => (x - CX) * KS, Y = (y) => y * KS;
+  // Reported witness counts for ICARM 273 and 302, separate from the chord model.
+  const reportedCounts = [30, 31];
   const lip = (s, t, p) => {
     const uu = 2 * s - 1, xx = x0 + (XB - x0) * uu * uu;
     let yy = Math.sqrt(Math.max(0, f(xx)));
@@ -608,10 +736,33 @@
     const lam = (qy - 1) / qx, x3 = lam * lam - qx, y3 = lam * (0 - x3) - 1;
     const err = Math.hypot(x3 - rx, y3 + ry);
     g.mesh(192, 12, 'tube', 'floss', 0.4, lip, false, true);
+    for (let row = 0; row < reportedCounts.length; row++) {
+      const count = reportedCounts[row], px = -1.36 + 0.26 * row;
+      for (let j = 0; j < count; j++) {
+        const y = -1.17 + 0.069 * j + 0.045 * Math.floor(j / 5);
+        const extra = j >= reportedCounts[0], col = extra ? 'pink' : row ? 'floss' : 'ice';
+        if (j % 5 === 0 && j + 1 < count) g.line(px, y, 0, px, y + 0.069 * Math.min(4, count - 1 - j), 0, col, 0.5);
+        g.line(px - 0.075, y, 0, px + 0.075, y, 0, col, extra ? 1 : 0.78);
+      }
+    }
     g.line(X(x0 - 0.1), 0, 0, X(XB), 0, 0, 'ice', 0.15);
     g.line(X(0), Y(-3.8), 0, X(0), Y(3.8), 0, 'ice', 0.15);
-    g.line(X(x0), Y(m * x0 + 1), 0, X(XB), Y(m * XB + 1), 0, 'white', act === 1 ? 0.95 : 0.7);
-    g.line(X(rx), Y(ry), 0, X(rx), Y(-ry), 0, 'pink', act === 3 ? 0.95 : 0.5);
+    const left = X(rx), right = X(qx), h = Y(ry), tick = 0.05 / Math.hypot(1, m);
+    g.line(X(x0), Y(m * x0 + 1), 0.02, left, h, 0.02, 'white', 0.28);
+    g.line(left, h, 0.02, right, Y(qy), 0.02, 'white', act === 1 ? 0.95 : 0.78);
+    g.line(right, Y(qy), 0.02, X(XB), Y(m * XB + 1), 0.02, 'white', 0.28);
+    for (let i = 0; i < 3; i++) {
+      const px = i === 0 ? left : i === 1 ? X(0) : right, py = i === 0 ? h : i === 1 ? Y(1) : Y(qy);
+      g.line(px - m * tick, py + tick, 0.02, px + m * tick, py - tick, 0.02, 'white', 0.95);
+    }
+    // A reflection can go upward too. Shorten the arrow as its two contacts coalesce.
+    const head = Math.sign(h) * Math.min(0.06, Math.abs(h) * 0.75);
+    g.line(left, h, 0.02, left, 0, 0.02, 'floss', 0.85);
+    g.line(left, 0, 0.02, left, -h, 0.02, 'pink', 0.95);
+    g.line(left - 0.065, 0, 0.02, left + 0.065, 0, 0.02, 'white', 0.8);
+    for (let side = -1; side <= 1; side += 2) {
+      g.line(left, -h, 0.02, left + side * head * 0.6, -h + head, 0.02, 'pink', 1);
+    }
     g.point(X(0), Y(1), 0.02, 'white', 0.95, 6, true);
     g.point(X(qx), Y(qy), 0.02, 'floss', act === 2 ? 1 : 0.9, 6, true);
     g.point(X(rx), Y(ry), 0.02, 'floss', act === 2 ? 1 : 0.9, 6, true);
@@ -619,24 +770,23 @@
     for (let i = 0; i < NB; i++) g.point(X(BX[i]), Y(BY[i]), 0, 'floss', 0.45, 2, false);
     for (let i = 0; i < NB; i++) g.point(X(BX[i]), Y(-BY[i]), 0, 'floss', 0.45, 2, false);
     return {
-      formula: 'P+Q = (' + x3.toFixed(3) + ', ' + y3.toFixed(3) + ')',
-      detail: 'Q (' + qx.toFixed(2) + ',' + qy.toFixed(2) + ') R (' + rx.toFixed(2) + ',' + ry.toFixed(2) + ')',
+      formula: 'Chord model: P+Q = (' + x3.toFixed(3) + ', ' + y3.toFixed(3) + ')',
+      detail: '273 r≥30 Reg≈1.07e37 | 302 r≥31 Reg≈5.52e39',
       value: '-R y ' + y3.toFixed(3),
-      metrics: { m, qx, qy, rx, ry, residualQ: resQ, residualR: resR, sumX: x3, sumY: y3, addErr: err },
-      ticks: ['0', '0.33', '0.67', '1']
+      metrics: { m, qx, qy, rx, ry, residualQ: resQ, residualR: resR, sumX: x3, sumY: y3, addErr: err }
     };
   };
-})); }
+}, { yaw: [-11, 12], pitch: [7, 12], axis: [0, 0.33, 0.67, 1] })); }
 
 // 27 Six Tangent Directions: three 2x2 rotation blocks on R^6; |J^2 + I| vanishes at the quarter turn.
 { P.registerPlate(makeStudy('sphere6_complex', function init(g) {
-  const KS = 0.8, RV = 0.8, DEG = Math.PI / 180, HP = Math.PI / 2;
-  const AX = new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
-  const BX = new Float64Array([0, 1, 0, 0, 0, 1, 1, 0, 0]);
-  const NX = new Float64Array([0, 0, 1, 1, 0, 0, 0, 1, 0]);
+  const KS = 0.68, RV = 0.8, DEG = Math.PI / 180, HP = Math.PI / 2;
+  // Each block gets its own local orthonormal frame in the exploded drawing.
+  // The two fibre planes toe inward; the base lift tilts away from the fork.
+  const AX = [0.96, 0, 0.28, 0.96, 0, -0.28, 1, 0, 0];
+  const BX = [0, 1, 0, 0, 1, 0, 0, 0.96, -0.28];
   const C = new Float64Array(9), J = new Float64Array(36), J2 = new Float64Array(36);
   const vv = new Float64Array([1, 0, 1, 0, 1, 0]), jv = new Float64Array(6), j2v = new Float64Array(6);
-  const SQ3 = Math.sqrt(3);
   let pk = 0, va = 0;
   const at = (k, a, rad, i) => C[k * 3 + i] + KS * rad * (Math.cos(a) * AX[k * 3 + i] + Math.sin(a) * BX[k * 3 + i]);
   const vane = (s, t, p) => {
@@ -644,7 +794,7 @@
     p.x = at(pk, a, s * RV, 0); p.y = at(pk, a, s * RV, 1); p.z = at(pk, a, s * RV, 2);
   };
   return function update(x, u, act) {
-    const th = x * DEG, c = Math.cos(th), s = Math.sin(th), e = act === 1 ? 0.6 : 0.35;
+    const th = x * DEG, c = Math.cos(th), s = Math.sin(th), e = act === 1 ? 0.73 : 0.65;
     J.fill(0);
     for (let k = 0; k < 3; k++) {
       J[2 * k * 6 + 2 * k] = c; J[2 * k * 6 + 2 * k + 1] = -s;
@@ -664,28 +814,49 @@
       for (let j = 0; j < 6; j++) { a += J[i * 6 + j] * vv[j]; b += J2[i * 6 + j] * vv[j]; }
       jv[i] = a; j2v[i] = b; dv1 += a * vv[i] / 3; dv2 += b * vv[i] / 3; nj += a * a / 3;
     }
-    for (let k = 0; k < 9; k++) C[k] = e * NX[k];
+    C[0] = -e; C[1] = -0.47;
+    C[3] = e; C[4] = -0.47;
+    C[7] = 0.68;
     for (let k = 0; k < 3; k++) {
       pk = k;
       for (let w = 0; w < 2; w++) {
         va = th + w * HP;
         g.mesh(10, 8, 'sail', w ? 'ice' : 'sky', 0.4, vane, false, false);
+        let px = at(k, va - 0.435, RV, 0), py = at(k, va - 0.435, RV, 1), pz = at(k, va - 0.435, RV, 2);
+        for (let j = 1; j <= 8; j++) {
+          const a = va + (j / 8 - 0.5) * 0.87;
+          const xx = at(k, a, RV, 0), yy = at(k, a, RV, 1), zz = at(k, a, RV, 2);
+          g.line(px, py, pz, xx, yy, zz, w ? 'ice' : 'sky', 0.64);
+          px = xx; py = yy; pz = zz;
+        }
       }
     }
     for (let k = 0; k < 3; k++) {
-      g.line(0, 0, 0, C[k * 3], C[k * 3 + 1], C[k * 3 + 2], 'white', 0.3);
+      // At a regular point the fibre tangent is complex two-dimensional. Fork its
+      // two planes from one seat; the remaining complex direction projects to the base.
+      if (k === 0) g.line(0, 0, 0, 0, -0.16, -0.12, 'sky', 0.52);
+      if (k < 2) g.line(0, -0.16, -0.12, C[k * 3], C[k * 3 + 1], C[k * 3 + 2], 'sky', 0.46);
+      else g.line(0, 0, 0, C[6], C[7], C[8], 'white', 0.38);
       for (let w = 0; w < 2; w++) {
         const a0 = w * HP;
         g.line(at(k, a0, 0, 0), at(k, a0, 0, 1), at(k, a0, 0, 2), at(k, a0, RV, 0), at(k, a0, RV, 1), at(k, a0, RV, 2), 'white', 0.25);
         const a1 = th + w * HP;
         g.line(at(k, a1, 0, 0), at(k, a1, 0, 1), at(k, a1, 0, 2), at(k, a1, RV, 0), at(k, a1, RV, 1), at(k, a1, RV, 2), w ? 'ice' : 'white', 0.9);
         for (let i = 0; i < 24; i++) {
-          const b0 = a0 + th * i / 24, b1 = a0 + th * (i + 1) / 24;
-          g.line(at(k, b0, 0.45, 0), at(k, b0, 0.45, 1), at(k, b0, 0.45, 2), at(k, b1, 0.45, 0), at(k, b1, 0.45, 1), at(k, b1, 0.45, 2), 'pink', act >= 2 ? 0.7 : 0.4);
+          const b0 = th * (w + i / 24), b1 = th * (w + (i + 1) / 24);
+          g.line(at(k, b0, 0.45, 0), at(k, b0, 0.45, 1), at(k, b0, 0.45, 2), at(k, b1, 0.45, 0), at(k, b1, 0.45, 1), at(k, b1, 0.45, 2), w ? 'ice' : 'sky', 0.46);
         }
       }
-      const a2 = 2 * th;
-      g.line(at(k, a2, 0, 0), at(k, a2, 0, 1), at(k, a2, 0, 2), at(k, a2, 0.6 * RV, 0), at(k, a2, 0.6 * RV, 1), at(k, a2, 0.6 * RV, 2), 'pink', act === 3 ? 0.95 : 0.55);
+      // Each block: the chord from -e to J²e is the residual (J² + I)e.
+      const b = 3 * k, tx = C[b] - KS * RV * AX[b], ty = C[b + 1] - KS * RV * AX[b + 1], tz = C[b + 2] - KS * RV * AX[b + 2];
+      const xx = at(k, 2 * th, RV, 0), yy = at(k, 2 * th, RV, 1), zz = at(k, 2 * th, RV, 2);
+      g.line(C[b], C[b + 1], C[b + 2], tx, ty, tz, 'ice', 0.34);
+      g.line(C[b], C[b + 1], C[b + 2], xx, yy, zz, 'ice', 0.47);
+      g.line(tx, ty, tz, xx, yy, zz, 'pink', 1.16);
+      // The crossbar sits at -e. Its stem stays outside the fan even when the chord vanishes.
+      g.line(tx - 0.075 * BX[b], ty - 0.075 * BX[b + 1], tz - 0.075 * BX[b + 2],
+        tx + 0.075 * BX[b], ty + 0.075 * BX[b + 1], tz + 0.075 * BX[b + 2], 'white', 1);
+      g.line(tx, ty, tz, tx - 0.09 * AX[b], ty - 0.09 * AX[b + 1], tz - 0.09 * AX[b + 2], 'white', 1);
     }
     g.point(0, 0, 0, 'white', 0.9, 5, false);
     for (let k = 0; k < 3; k++) for (let w = 0; w < 2; w++) {
@@ -700,11 +871,10 @@
       formula: '|J^2 + I|_F = ' + fro.toFixed(3),
       detail: '<v,Jv> = ' + dv1.toFixed(3) + ', <v,J^2 v> = ' + dv2.toFixed(3),
       value: x.toFixed(1) + ' deg',
-      metrics: { theta: x, cosTheta: c, jvNorm: Math.sqrt(nj), innerJv: dv1, innerJ2v: dv2, frobJ2PlusI: fro, quarterTurn: fro < 1e-9 ? 1 : 0 },
-      ticks: ['0', '60', '120', '180']
+      metrics: { theta: x, cosTheta: c, jvNorm: Math.sqrt(nj), innerJv: dv1, innerJ2v: dv2, frobJ2PlusI: fro, quarterTurn: fro < 1e-9 ? 1 : 0 }
     };
   };
-})); }
+}, { yaw: [-14, 12], pitch: [9, 14], axis: [0, 60, 120, 180] })); }
 
 // 28 Wide Prime Canyons: fins for 100..140, composites sunk by least prime factor, calipers on the surrounding prime pair.
 { P.registerPlate(makeStudy('erdos_rankin4', function init(g) {
@@ -745,12 +915,24 @@
       const inside = i > pI && i < qI, y = BY + hgt[i];
       g.line(X(i) - SC * 0.4, y, 0.1, X(i) + SC * 0.4, y, 0.1, prime[i] ? 'white' : 'mint', prime[i] ? 0.7 : 0.5);
       if (!prime[i]) {
-        const tk = 0.05 + 0.25 * lpf[i] / 11;
-        g.line(X(i), y, 0.1, X(i), y + tk, 0.1, 'floss', inside ? (act >= 2 ? 0.9 : 0.6) : 0.15);
+        const tickBase = y + 0.064, groups = Math.floor((lpf[i] - 1) / 5);
+        const tk = tickBase + 0.034 * lpf[i] + 0.026 * groups;
+        g.line(X(i), y, 0.1, X(i), tk, 0.1, 'floss', inside ? (act >= 2 ? 0.9 : 0.6) : 0.15);
+        if (inside) {
+          // One cut per unit of the least prime factor, including eleven at 121.
+          for (let j = 1; j <= lpf[i]; j++) {
+            const h = tickBase + 0.034 * j + 0.026 * Math.floor((j - 1) / 5);
+            g.line(X(i) - SC * 0.27, h, 0.1, X(i) + SC * 0.27, h, 0.1, 'floss', 0.78);
+          }
+        }
       }
     }
     const yp = BY + hgt[pI] + 0.1, yq = BY + hgt[qI] + 0.1;
     g.line(X(pI), yp, 0.1, X(qI), yq, 0.1, 'pink', 0.95);
+    for (let i = pI; i < qI; i++) {
+      const selected = i === xi;
+      g.line(X(i), yp, 0.1, X(i), yp + (selected ? 0.065 : 0.022), 0.1, selected ? 'white' : 'pink', selected ? 1 : 0.48);
+    }
     g.line(X(pI), BY + hgt[pI], 0.1, X(pI), yp, 0.1, 'pink', 0.9);
     g.line(X(qI), BY + hgt[qI], 0.1, X(qI), yq, 0.1, 'pink', 0.9);
     for (let i = 0; i < N; i++) {
@@ -765,11 +947,10 @@
       formula: 'p = ' + (100 + pI) + ' <= x = ' + x + ' < q = ' + (100 + qI),
       detail: 'gap ' + gap + ', ' + (gap - 1) + ' composites, lpf up to ' + mxl,
       value: 'gap ' + gap,
-      metrics: { x, p: 100 + pI, q: 100 + qI, gap, composites: gap - 1, maxLpf: mxl, primesInRange: PR.length },
-      ticks: ['101', '113', '127', '138']
+      metrics: { x, p: 100 + pI, q: 100 + qI, gap, composites: gap - 1, maxLpf: mxl, primesInRange: PR.length }
     };
   };
-})); }
+}, { yaw: [-11, 8], pitch: [9, 14], axis: [101, 113, 127, 138] })); }
 
 // 29 Last Open Bond: seeded thresholds on a 17x17 patch; centre cluster, its largest bridge and the branch it cuts off.
 { P.registerPlate(makeStudy('dying_percolation', function init(g) {
@@ -803,6 +984,9 @@
     const fx = gx - x0, fy = gy - y0, i = y0 * W + x0;
     p.x = X(gx); p.y = Y(gy);
     p.z = (val[i] * (1 - fx) + val[i + 1] * fx) * (1 - fy) + (val[i + W] * (1 - fx) + val[i + W + 1] * fx) * fy;
+    // Let the skin fall away from the retained branch instead of covering every closed site.
+    p.alpha = ((cls[i] === 1 ? 1 - fx : 0) + (cls[i + 1] === 1 ? fx : 0)) * (1 - fy)
+      + ((cls[i + W] === 1 ? 1 - fx : 0) + (cls[i + W + 1] === 1 ? fx : 0)) * fy;
   };
   return function update(x, u, act) {
     const p = x;
@@ -837,37 +1021,45 @@
       }
       cls[s] = c;
       const r = Math.hypot(s % W - 8, Math.floor(s / W) - 8);
-      val[s] = c === 1 ? 0.06 + 0.3 * Math.max(0, 1 - r / 11) : c === 2 ? 0.015 : 0;
+      val[s] = c === 1 ? 0.06 + 0.3 * Math.max(0, 1 - r / 11) : c === 2 ? -0.08 : 0;
     }
     let open = 0;
+    const skeleton = 0.16 + 0.44 * Math.max(0, 1 - tt / 80);
     g.mesh(48, 48, 'sail', 'pink', 0.4, skin, false, false);
     for (let b = 0; b < NB; b++) {
       if (!(thr[b] < p)) continue;
       open++;
-      const a = ea[b], c = eb[b], z = (val[a] + val[c]) / 2 + 0.01;
-      if (showCut && b === bestB) continue;
-      const col = cls[a] === 1 && cls[c] === 1 ? 'pink' : cls[a] === 2 || cls[c] === 2 ? 'ice' : 'foam';
-      g.line(X(a % W), Y(Math.floor(a / W)), z, X(c % W), Y(Math.floor(c / W)), z, col, col === 'pink' ? 0.6 : col === 'ice' ? 0.4 : 0.1);
+      const a = ea[b], c = eb[b], xa = X(a % W), ya = Y(Math.floor(a / W)), za = val[a] + 0.02;
+      const xc = X(c % W), yc = Y(Math.floor(c / W)), zc = val[c] + 0.02;
+      if (showCut && b === bestB) {
+        const mx = (xa + xc) / 2, my = (ya + yc) / 2, mz = (za + zc) / 2, d = 0.04;
+        g.line(mx - d, my - d, mz, mx + d, my + d, mz, 'white', 1);
+        g.line(mx - d, my + d, mz, mx + d, my - d, mz, 'white', 1);
+        continue;
+      }
+      const col = cls[a] === 1 ? 'pink' : cls[a] === 2 ? 'ice' : 'foam';
+      g.line(xa, ya, za, xc, yc, zc, col, cls[a] === 1 ? 0.85 : cls[a] === 2 ? 0.67 : skeleton);
     }
-    if (showCut) {
-      const a = ea[bestB], c = eb[bestB], mx = (X(a % W) + X(c % W)) / 2, my = (Y(Math.floor(a / W)) + Y(Math.floor(c / W))) / 2, d = 0.05;
-      g.line(mx - d, my - d, 0.1, mx + d, my + d, 0.1, 'white', 0.95);
-      g.line(mx - d, my + d, 0.1, mx + d, my - d, 0.1, 'white', 0.95);
+    // The origin is the only ring; the missing bridge keeps its diagonal cut.
+    const centreZ = val[CEN] + 0.02;
+    for (let j = 0; j < 16; j++) {
+      const a = j * Math.PI / 8, b = (j + 1) * Math.PI / 8;
+      g.line(0.046 * Math.cos(a), 0.046 * Math.sin(a), centreZ, 0.046 * Math.cos(b), 0.046 * Math.sin(b), centreZ, 'white', 1);
     }
     for (let s = 0; s < NS; s++) {
-      const c = cls[s];
-      g.point(X(s % W), Y(Math.floor(s / W)), val[s] + 0.02, s === CEN ? 'white' : c === 1 ? 'pink' : c === 2 ? 'ice' : 'foam',
+      const c = cls[s], px = X(s % W), py = Y(Math.floor(s / W)), z = val[s] + 0.02;
+      if (c === 2) g.line(px - 0.024, py - 0.024, z, px + 0.024, py + 0.024, z, 'ice', 0.82);
+      g.point(px, py, z, s === CEN ? 'white' : c === 1 ? 'pink' : c === 2 ? 'ice' : 'foam',
         c === 1 ? 0.8 : c === 2 ? 0.55 : 0.18, s === CEN ? 5 : c === 1 ? 3 : c === 2 ? 3.2 : 2, c === 2);
     }
     return {
       formula: 'cluster ' + tt + ' sites, cut loses ' + best,
       detail: 'open ' + open + '/544 bonds at p = ' + p.toFixed(3),
-      value: 'reach ' + (tt - best),
-      metrics: { p, openBonds: open, cluster: tt, bridgeLoss: best, reachAfterCut: tt - best, detached, openFraction: open / NB },
-      ticks: ['0', '0.33', '0.67', '1']
+      value: (tt - best) + ' left',
+      metrics: { p, openBonds: open, cluster: tt, bridgeLoss: best, reachAfterCut: tt - best, detached, openFraction: open / NB }
     };
   };
-})); }
+}, { yaw: [-13, 7], pitch: [10, 6], axis: [0, 0.33, 0.67, 1] })); }
 
 // 30 Short Prime Clusters: window [x, x+6] over the 168 primes below 1000, drawn on a folded ruler with a magnified strip.
 { P.registerPlate(makeStudy('openai_prime_gaps', function init(g) {
@@ -884,7 +1076,20 @@
     const f = t - r;
     return (((r & 1) ? 1 - f : f) - 0.5) * 1.8;
   };
-  const fy = (n) => 0.8 - Math.min(9, Math.floor(n / 100)) * 0.13;
+  const fy = (n) => 0.56 - Math.min(9, Math.floor(n / 100)) * 0.105;
+  // Corollary 1.2: stationary offsets, not observed primes or an x-dependent window.
+  const H = [0, 2, 6, 12, 20, 26, 30, 32, 36, 42, 48, 50, 56, 60, 68, 72, 78, 86, 90, 92,
+    98, 102, 110, 116, 120, 126, 132, 138, 140, 146, 152, 156, 158, 162, 168, 170, 176, 180, 182, 186];
+  const diameter = H[H.length - 1] - H[0];
+  const residueNotes = [], omitted = [], seen = new Uint8Array(H.length);
+  for (let i = 0; PL[i] <= H.length; i++) {
+    const p = PL[i];
+    seen.fill(0, 0, p);
+    for (let j = 0; j < H.length; j++) seen[H[j] % p] = 1;
+    const missing = seen.indexOf(0);
+    omitted.push(missing);
+    residueNotes.push('H mod ' + p + ' misses ' + missing);
+  }
   const ruler = (s, t, p) => { const n = LIM * s; p.x = fx(n); p.y = fy(n) + (t - 0.5) * 0.05; p.z = (t - 0.5) * 0.06; };
   const CY = -0.7, CW = 0.26;
   const cx = (c) => (c - 3) * CW;
@@ -895,6 +1100,28 @@
     let mg = 0, ma = 0;
     for (let i = 1; i < ws.length; i++) { const d = ws[i] - ws[i - 1]; if (mg === 0 || d < mg) { mg = d; ma = ws[i - 1]; } }
     g.mesh(200, 2, 'sail', 'ice', 0.3, ruler, false, false);
+    // Fold once halfway along [0,186]. The separated ends are 0 and 186;
+    // the right-hand hinge is not a member of the tuple.
+    g.line(-0.9, 0.95, 0, 0.9, 0.95, 0, 'floss', 0.7);
+    g.line(0.9, 0.95, 0, 0.9, 0.8, 0, 'floss', 0.46);
+    g.line(0.9, 0.8, 0, -0.9, 0.8, 0, 'floss', 0.7);
+    for (let i = 0; i < H.length; i++) {
+      const h = H[i], upper = 2 * h < diameter, side = upper ? 1 : -1;
+      const px = 3.6 * Math.min(h, diameter - h) / diameter - 0.9, py = upper ? 0.95 : 0.8;
+      const end = i === 0 || i === H.length - 1;
+      g.line(px, py, 0, px, py + side * (end ? 0.103 : 0.066), 0, end ? 'white' : 'floss', 0.92);
+    }
+    // Inward ticks are precisely the positions of an omitted class. No
+    // outward tooth meets one. The choice of modulus is independent of primality at x.
+    const slot = Math.min(omitted.length - 1, Math.floor(u * omitted.length));
+    for (let h = omitted[slot]; h <= diameter; h += PL[slot]) {
+      const px = 3.6 * Math.min(h, diameter - h) / diameter - 0.9, upper = 2 * h < diameter;
+      const py = upper ? 0.95 : 0.8;
+      g.line(px, py, 0, px, py + (upper ? -0.037 : 0.037), 0, 'sky', 0.64);
+    }
+    g.line(-0.9, 0.95, 0, -0.963, 0.95, 0, 'white', 0.8);
+    g.line(-0.963, 0.95, 0, -0.963, 0.8, 0, 'white', 0.8);
+    g.line(-0.963, 0.8, 0, -0.9, 0.8, 0, 'white', 0.8);
     for (let k = 0; k <= 6; k += 6) {
       const n = x + k;
       g.line(fx(n), fy(n) - 0.08, 0.03, fx(n), fy(n) + 0.08, 0.03, 'white', 0.95);
@@ -904,28 +1131,36 @@
     g.line(fx(x + 6), fy(x + 6), 0.03, cx(6) + CW / 2, CY + 0.1, 0, 'floss', 0.35);
     for (let c = 0; c < 7; c++) {
       const l = cx(c) - 0.12, r = cx(c) + 0.12;
-      g.line(l, CY - 0.1, 0, r, CY - 0.1, 0, 'ice', 0.45); g.line(l, CY + 0.1, 0, r, CY + 0.1, 0, 'ice', 0.45);
-      g.line(l, CY - 0.1, 0, l, CY + 0.1, 0, 'ice', 0.45); g.line(r, CY - 0.1, 0, r, CY + 0.1, 0, 'ice', 0.45);
+      g.line(l, CY - 0.1, 0, r, CY - 0.1, 0, 'ice', 0.68); g.line(l, CY + 0.1, 0, r, CY + 0.1, 0, 'ice', 0.68);
+      g.line(l, CY - 0.1, 0, l, CY + 0.1, 0, 'ice', 0.68); g.line(r, CY - 0.1, 0, r, CY + 0.1, 0, 'ice', 0.68);
     }
-    for (let i = 1; i < ws.length; i++) g.line(cx(ws[i - 1] - x), CY + 0.1, 0, cx(ws[i] - x), CY + 0.1, 0, 'pink', act === 2 ? 0.8 : 0.3);
+    for (let i = 0; i < ws.length; i++) {
+      const px = cx(ws[i] - x), caught = mg > 0 && (ws[i] === ma || ws[i] === ma + mg);
+      const top = CY + (caught ? 0.2 : 0.1), col = caught ? 'pink' : 'ice';
+      g.line(px, CY - 0.1, 0.02, px, top, 0.02, col, 0.95);
+      g.line(px - 0.065, CY, 0.02, px + 0.065, CY, 0.02, col, 0.9);
+      if (i > 0) g.line(cx(ws[i - 1] - x), CY + 0.1, 0, px, CY + 0.1, 0, 'pink', act === 2 ? 0.8 : 0.3);
+    }
     if (mg > 0) {
       const c1 = ma - x, c2 = ma + mg - x, yb = CY + 0.2;
-      g.line(cx(c1), yb, 0, cx(c2), yb, 0, 'pink', act === 3 ? 0.95 : 0.55);
-      g.line(cx(c1), yb, 0, cx(c1), yb - 0.06, 0, 'pink', 0.8);
-      g.line(cx(c2), yb, 0, cx(c2), yb - 0.06, 0, 'pink', 0.8);
+      g.line(cx(c1), yb, 0.02, cx(c2), yb, 0.02, 'pink', act === 3 ? 0.95 : 0.75);
+      for (let j = c1; j <= c2; j++) g.line(cx(j), yb, 0.02, cx(j), yb + 0.03, 0.02, 'pink', 0.72);
     }
     for (let i = 0; i < PL.length; i++) {
       const inW = PL[i] >= x && PL[i] <= x + 6;
-      g.point(fx(PL[i]), fy(PL[i]), 0.03, inW ? 'white' : 'ice', inW ? 0.95 : 0.5, inW ? 5 : 2.4, inW);
+      const px = fx(PL[i]), py = fy(PL[i]), h = inW ? 0.06 : 0.022;
+      g.line(px, py - h, 0.03, px, py + h, 0.03, inW ? 'white' : 'ice', inW ? 1 : 0.48);
+      g.point(px, py, 0.03, inW ? 'white' : 'ice', inW ? 0.95 : 0.5, inW ? 5 : 2.4, inW);
     }
     for (let i = 0; i < ws.length; i++) g.point(cx(ws[i] - x), CY, 0.02, 'pink', 0.95, 6, false);
     const cnt = ws.length;
+    const local = cnt >= 2 ? ma + ',' + (ma + mg) + ': gap ' + mg : cnt === 1 ? 'only ' + ws[0] : 'no primes';
+    const note = residueNotes[slot];
     return {
-      formula: '[' + x + ', ' + (x + 6) + '] holds ' + cnt + (cnt === 1 ? ' prime' : ' primes'),
-      detail: cnt >= 2 ? 'closest pair ' + ma + ', ' + (ma + mg) + ': gap ' + mg : cnt === 1 ? 'only ' + ws[0] + ' in the span' : 'no prime in the span',
+      formula: 'Window [' + x + ',' + (x + 6) + ']: ' + local,
+      detail: '40 offsets span 186 | ' + note,
       value: cnt + (cnt === 1 ? ' prime' : ' primes'),
-      metrics: { x, count: cnt, minGap: mg, firstPrime: cnt ? ws[0] : 0, windowEnd: x + 6, primesBelow1000: PL.length },
-      ticks: ['2', '330', '660', '994']
+      metrics: { x, count: cnt, minGap: mg, firstPrime: cnt ? ws[0] : 0, windowEnd: x + 6, primesBelow1000: PL.length }
     };
   };
-})); }
+}, { yaw: [-9, 9], pitch: [8, 11], axis: [2, 330, 660, 994] })); }

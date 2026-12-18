@@ -1596,6 +1596,18 @@
       "note": "Author’s copy of the text catalogued as Hexagon 2612.01919v1, without the Hexagon cover stamp."
     }
   ],
+  "beal": [
+    {
+      "title": "Beal’s conjecture and primes of order three",
+      "credit": "OpenAI",
+      "kind": "Preprint",
+      "url": "https://raw.githubusercontent.com/openai/math/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf",
+      "pageCount": 45,
+      "format": "pdf",
+      "sha256": "3f090021c5c0f91171a41263b1286b29cba1c7c12d13b3a15ac820b7330389fe",
+      "aspect": 0.707071
+    }
+  ],
   "dynamic_dictionaries": [
     {
       "title": "Constant-Time Dynamic Dictionaries Need Randomness",
@@ -1607,6 +1619,72 @@
       "sha256": "5ddaa01ab17bab702e57e96bebc063147abd42cce3379998febac536c92f9f65",
       "license": "CC BY 4.0",
       "aspect": 0.7727273
+    }
+  ],
+  "three_body": [
+    {
+      "title": "The Three-Body Problem is Computationally Hard",
+      "credit": "Ilan Doron-Arad · Elchanan Mossel",
+      "kind": "Author preprint · arXiv 2612.22767v1",
+      "url": "https://arxiv.org/pdf/2612.22767v1",
+      "pageCount": 147,
+      "format": "pdf",
+      "sha256": "40bdaa5f5223d4a1a9c81909c90045253415ecb5def2e63ee17933faef43e039",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273,
+      "note": "Figures 1 and 2 (pp. 2 and 5) include animations that require a compatible PDF viewer."
+    }
+  ],
+  "renorm": [
+    {
+      "title": "A renorming of c₀ with the fixed point property",
+      "credit": "Cleon S. Barroso",
+      "kind": "Author preprint · arXiv 2612.25339v1",
+      "url": "https://arxiv.org/pdf/2612.25339v1",
+      "pageCount": 20,
+      "format": "pdf",
+      "sha256": "58946c7287264c8c5716accc6aa264b3ef42593b381109fbc55f4867090f5ab8",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "untwist": [
+    {
+      "title": "Curve shortening flow untwists twisted curves",
+      "credit": "Gabriel Khan",
+      "kind": "Author preprint · arXiv 2612.26293v1",
+      "url": "https://arxiv.org/pdf/2612.26293v1",
+      "pageCount": 73,
+      "format": "pdf",
+      "sha256": "f3cebe2f3508906fdcd0f725ef61d7c59fa0d57c53c05d33ca10da649abe4fa3",
+      "license": "CC BY-SA 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "colours": [
+    {
+      "title": "3t−2 colours suffice",
+      "credit": "Sergey Norin",
+      "kind": "Author preprint · arXiv 2612.26943v1",
+      "url": "https://arxiv.org/pdf/2612.26943v1",
+      "pageCount": 4,
+      "format": "pdf",
+      "sha256": "db3debc05718c2ef61f7f22a26bbf653c00809f320887d30fe4bdbca0309ce25",
+      "license": "CC BY-NC-SA 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "flexible_atom": [
+    {
+      "title": "A Proof of the Flexible Atom Conjecture",
+      "credit": "Paul Winkler",
+      "kind": "Author preprint · arXiv 2612.27020v1",
+      "url": "https://arxiv.org/pdf/2612.27020v1",
+      "pageCount": 3,
+      "format": "pdf",
+      "sha256": "c59a445366315d1fc25fe4689da82a596b1d9363d1a10e7dceb7ef632c71d1cc",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
     }
   ]
 }

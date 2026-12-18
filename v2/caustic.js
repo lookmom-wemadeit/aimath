@@ -281,7 +281,7 @@ function makeCausticOptics() {
   uniform sampler2D before, after;
   uniform vec4 oldLens, newLens;
   uniform vec2 centres, open, resolution, rotation;
-  uniform float blend, scale, burden, strike;
+  uniform float blend, scale, burden, strike, matchedSlope;
   uniform bool paper;
   out vec4 colour;
 
@@ -349,6 +349,9 @@ function makeCausticOptics() {
     // A single slit unfolding into a comb. Address spacing is always one
     // residue at rest. Interpolated geometry only exists during the turn.
     float spread = mix(open.x, open.y, blend);
+    // Separate the discrete reading plane from the continuous fringes.
+    // Leave the focused exposure untouched, including a repeated slope.
+    light *= 1. - spread * (1. - smoothstep(.065, .185, r));
     float origin = mix(centres.x*(1.-open.x), centres.y*(1.-open.y), blend);
     float tooth = clamp(round((xy.x-origin)/max(spread,.0001)), -63., 63.);
     float dx = abs((xy.x-origin-spread*tooth)*pitch);
@@ -363,14 +366,28 @@ function makeCausticOptics() {
     light += (pearl * (2.65*needle + .34*haze) + tint * haze) * (.92+.08*focus);
     light += side * pearl * (.29+.18*spread) * (1.-smoothstep(.0, .98+.15*scale, dy));
 
-    // An address actually being read, not the brightest nearby sample.
-    float sx = (xy.x-strike)*pitch / scale;
-    float sy = p.y/scale;
-    float flare = 1. / (1.+.055*sx*sx+.13*sy*sy);
-    float cut = abs(sx)*.85+abs(sy)*.5;
-    light += (pearl+ember)*flare*(.48+.8*burden) + pearl*(1.-smoothstep(2.,3.,cut));
+    // The last comparison is the match. Engrave its first difference
+    // through the waist, where the other visits become indistinguishable.
+    // Follow the branch through its actual address, not a nearby fringe.
+    float z = propagation(newLens, xy.y);
+    float offset = (xy.x-strike-matchedSlope*z)*pitch;
+    float normal = abs(offset)/max(1.,length(vec2(dFdx(offset),dFdy(offset))));
+    float ray = 1.-smoothstep(.18*scale,.74*scale+.45,normal);
+    float window = frame*(1.-smoothstep(.53,.88,r));
+    light += mix(pearl,tint,.35)*ray*window*blend*1.65;
     vec3 ink = 1.-exp(-light*(paper ? 1.52 : 1.28));
-    colour = vec4(paper ? base*(1.-ink) : base+(1.-base)*ink, 1.);
+    vec3 ground = paper ? base*(1.-ink) : base+(1.-base)*ink;
+
+    // Fixed contact, snapped to the device grid independently of cost.
+    vec2 delta = p - vec2(round(strike*pitch),0.);
+    float size = round((paper ? 10.35 : 4.)*scale);
+    float stroke = max(1.,round(scale));
+    vec2 arm = abs(delta+.5*(1.-mod(size,2.)));
+    vec2 stem = abs(delta+.5*(1.-mod(stroke,2.)));
+    bool hit = paper ? (arm.x < .5*size && stem.y < .5*stroke) ||
+                       (arm.y < .5*size && stem.x < .5*stroke)
+                     : max(arm.x,arm.y) < .5*size;
+    colour = vec4(hit ? vec3(paper ? 0. : 1.) : ground, 1.);
   }`;
 
   // A ray is the first difference of the propagated phase:
@@ -397,8 +414,8 @@ function makeCausticOptics() {
     if (separate) {
       float front = age*.079;
       float fall = (r-front)*6.;
-      gain = age < 0. ? 0. : exp(-.17*age-fall*fall)*1.8;
-      gain *= 1.-smoothstep(.15,.57,abs(z));
+      gain = age < 1. ? 0. : exp(-.17*age-fall*fall)*1.8;
+      gain *= smoothstep(.06,.14,r)*(1.-smoothstep(.15,.57,abs(z)));
     } else {
       float rank = float(gl_InstanceID)/count;
       float wave = fract(.5+clock*.37-r*.71-rank*.39)-.5;
@@ -554,6 +571,8 @@ function makeCausticOptics() {
     gl.uniform1f(u.scale, scale);
     gl.uniform1f(u.burden, cost/P);
     gl.uniform1f(u.strike, signed(state.slot));
+    const matched = table.visits[state.index][cost - 1];
+    gl.uniform1f(u.matchedSlope, 2 * (matched - 63) + 1);
     gl.uniform1i(u.paper, light);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -571,7 +590,9 @@ function makeCausticOptics() {
     gl.uniform1i(v.repeatPass, state.pass > 0);
     gl.uniform1i(v.separate, table.d !== 0);
     gl.uniform1i(v.paper, light);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 258, table.d ? P : cost);
+    // The engraving already contains the matching key; only draw the
+    // preceding comparisons or the receding wakes of earlier lookups.
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 258, table.d ? P : cost - 1);
     gl.disable(gl.BLEND);
   }
 
@@ -716,7 +737,7 @@ function makeCausticStudy(id) {
     paramMin: min, paramMax: max, paramDefault: rec.start, paramLabel: label, discrete: true,
     rulerTicks: [0, 42, 84, 126].map(v => ({ pos: v / max, label: String(v), major: v === min || v === max })),
     detents: [0, 1], film, step, orthographic: true,
-    caustic: { sample, render, capture }, getSpectrum, getReadout,
+    instrument: { sample, render, capture, score: causticScore }, getSpectrum, getReadout,
     init() { getSpectrum(); },
     reset() { film.reset(); },
     setParam(v) {

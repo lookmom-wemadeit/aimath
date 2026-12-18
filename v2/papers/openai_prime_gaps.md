@@ -78,7 +78,7 @@ For an admissible tuple $\mathcal{H}$, the paper's outline (Section 1.2) uses a 
 
 ## In-Browser Witness & Illustration
 
-Studio illustration, not from the paper: admissibility is a finite local condition (no residue class modulo any prime is entirely hit), whereas $\mathrm{DHL}[40,2]$ says that infinitely many translates $n+\mathcal{H}$ contain two primes. The pair $\{0,2\}$ is admissible and its two-prime translates would be twin primes, whose infinitude is open. A finite computation can list translates of the 40-tuple with at least two primes below a bound, but only the sieve argument can show there are infinitely many.
+Studio illustration, not a figure from the paper: for each prime $p$, the offsets must miss at least one residue class modulo $p$. For a set of 40 offsets it suffices to check primes up to 40, since 40 numbers cannot fill more than 40 classes. This checks admissibility, not the conclusion of $\mathrm{DHL}[40,2]$: infinitely many translates $n+\mathcal{H}$ contain at least two primes. The pair $\{0,2\}$ is admissible too, but whether infinitely many of its translates consist of two primes is the open twin prime conjecture.
 
 ## Caveats & Scope Boundaries
 

@@ -21,12 +21,12 @@
 })();
 </script>
 <title>What AI Math Looks Like</title>
-<meta name="description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results, each with its original sources, a separate studio summary and a separate browser study.">
+<meta name="description" content="__PLATE_COUNT__ chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) exploring AI-assisted research and preprints, each with its original sources, a separate studio summary and a separate browser study.">
 <link rel="canonical" href="__SITE_URL__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What AI Math Looks Like">
 <meta property="og:title" content="What AI Math Looks Like">
-<meta property="og:description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results.">
+<meta property="og:description" content="__PLATE_COUNT__ chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) exploring AI-assisted research and preprints.">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:image" content="__SITE_URL__/social-card.jpg">
 <meta property="og:image:width" content="1200">
@@ -34,7 +34,7 @@
 <meta property="og:image:alt" content="What AI Math Looks Like: chronological interactive volumetric optical-silk mathematical plates with live drafting commentary and harmonic synthesis.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What AI Math Looks Like">
-<meta name="twitter:description" content="Sixty-five chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) studying published AI-assisted math results.">
+<meta name="twitter:description" content="__PLATE_COUNT__ chronological interactive WebGL2 and Web Audio mathematical plates (2021–2026) exploring AI-assisted research and preprints.">
 <meta name="twitter:image" content="__SITE_URL__/social-card.jpg">
 <link rel="stylesheet" href="reader/originals.css">
 <link rel="stylesheet" href="reader/math.css">
@@ -458,7 +458,7 @@ a:hover{color:var(--active)}
 .start-hint{color:var(--muted)}
 .start-btn:hover,.start-btn:focus-visible{color:var(--active)}
 .start-btn:focus-visible{outline-offset:-2px}
-.stage.caustic #cv{cursor:crosshair;-webkit-touch-callout:none}
+.stage.focus-field #cv{cursor:crosshair;-webkit-touch-callout:none}
 
 /* Live formula & tape strip beneath the stage floor */
 .rstrip{
@@ -613,23 +613,19 @@ a:hover{color:var(--active)}
   pointer-events:none;
 }
 
-/* Bottom extras bar: Notes (left), active coordinate (center), Sound (right) */
+/* Keep the coordinate on axis between the plate actions and playback controls. */
 .extras{
-  position:relative;
-  display:flex;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  column-gap:12px;
   align-items:center;
-  justify-content:space-between;
   height:44px;
   margin-top:2px;
   container-type:inline-size;
   color:var(--muted);
 }
 #coordName{
-  position:absolute;
-  inset-inline:0;
-  margin-inline:auto;
-  max-width:calc(100% - 48ch);
-  width:fit-content;
+  min-width:0;
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
@@ -638,7 +634,8 @@ a:hover{color:var(--active)}
   color:var(--body);
   pointer-events:none;
 }
-.extras-r{display:flex;align-items:center;gap:12px}
+.extras-l,.extras-r{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.extras-r{justify-self:end}
 .notes-btn,.rm-b{
   flex:none;
   text-transform:uppercase;
@@ -1256,6 +1253,76 @@ a:hover{color:var(--active)}
 .fig-zoom{min-width:min(100%,960px);width:max(960px,100%);max-width:2200px}
 .fig-zoom .study-svg{aspect-ratio:640/240}
 
+/* Share uses the same measure and two ruled rows as the player. */
+#shareBtn[hidden],#rbShareBtn[hidden]{display:none}
+.share-inner{max-width:var(--measure);margin-inline:auto}
+.share-caption,.share-tools,.share-actions,.share-route{
+  display:flex;
+  align-items:center;
+  gap:0 16px;
+  min-height:44px;
+}
+.share-caption{justify-content:space-between;border-bottom:1px solid var(--rule)}
+#sharePlate{color:var(--ink);overflow-wrap:anywhere}
+.share-work{
+  --film-width:336px;
+  display:grid;
+  grid-template-columns:var(--film-width) minmax(0,1fr);
+  align-items:start;
+  gap:24px;
+  padding:16px 0;
+}
+.share-media[hidden]+div{grid-column:1/-1}
+#shareQuality{display:flex;align-items:center;gap:16px;color:var(--muted)}
+#shareQuality .ag-btn{min-width:44px;justify-content:center;text-transform:none;color:inherit}
+#shareQuality .ag-btn:hover,#shareQuality [aria-pressed="true"]{color:var(--active)}
+#shareDimensions{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.share-film{
+  position:relative;
+  display:grid;
+  place-items:center;
+  align-content:center;
+  width:100%;
+  aspect-ratio:16/9;
+  color:var(--muted);
+  text-align:center;
+}
+#shareVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#shareFilmStatus{padding-inline:12px;text-wrap:balance}
+#shareRetry{min-width:44px;justify-content:center}
+.share-tools label{margin-right:auto}
+#sharePost{
+  display:block;
+  width:100%;
+  min-height:8em;
+  padding:10px;
+  font:inherit;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--edge);
+  border-radius:0;
+  resize:vertical;
+}
+.share-sheet .ag-btn{padding:0;white-space:nowrap;border-radius:0}
+.share-sheet [hidden]{display:none}
+.share-actions{flex-wrap:wrap;border-top:1px solid var(--rule)}
+.share-route{flex-wrap:wrap}
+.share-route span,#shareStatus{color:var(--muted)}
+#shareStatus{margin-top:6px}
+#shareNative[aria-disabled="true"]{color:var(--muted);cursor:wait}
+@media (min-width:720px){
+  .share-sheet{--dpad:32px}
+  #sharePost{height:calc(var(--film-width) * 9 / 16)}
+  .reading-bar .ag-btn{padding-inline:4px}
+}
+@media (max-width:719px){
+  .share-sheet .sheet-body{padding-block:8px 24px}
+  .share-work{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 12px}
+  .share-media{width:100%;max-width:max(224px,64dvh);margin-inline:auto}
+  .share-actions{padding-bottom:6px}
+  .share-route{width:100%}
+}
+
 /* Index: full sheet at narrow widths, 424px modal drawer over the unmoved bench otherwise */
 .drawer{
   position:absolute;
@@ -1438,12 +1505,11 @@ a:hover{color:var(--active)}
   .reading-bar .th-long{display:none}
   .ub-r .ub{padding:0 8px}
   .nav-btn{min-width:44px}
-  .extras{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:24px 44px;height:68px;margin-top:0}
-  #coordName{position:static;grid-row:1;grid-column:1/-1;max-width:100%}
-  .extras-r{display:contents}
-  .notes-btn{justify-self:start}
-  #fsBtn{justify-self:center}
-  #soundBtn{justify-self:end}
+  .extras{grid-template-columns:repeat(4,auto);grid-template-rows:24px 44px;column-gap:0;justify-content:space-between;height:68px;margin-top:0}
+  .extras:has(#shareBtn[hidden]){grid-template-columns:repeat(3,auto)}
+  #coordName{grid-row:1;grid-column:1/-1}
+  .extras-l,.extras-r{display:contents}
+  .rb-menu{flex-wrap:wrap}
   .notes-below{padding-bottom:48px}
   .paper-actions .ag-btn{padding-right:10px}
   .reading-bar .ag-btn{padding:0 8px}
@@ -1471,6 +1537,7 @@ a:hover{color:var(--active)}
 }
 @media (max-width:480px){
   .reading-bar .theme-btn{padding-inline:8px;min-width:0}
+  #rbShareBtn span{display:none}
   /* Give the caption 18px gutters without changing the stage or controls. */
   .cap-l{width:auto;margin-inline:calc(max(18px,env(safe-area-inset-left,0px)) - var(--inset-l)) calc(max(18px,env(safe-area-inset-right,0px)) - var(--inset-r))}
 }
@@ -1496,6 +1563,15 @@ a:hover{color:var(--active)}
   #indexNum{display:none}
   .idx-trigger{padding:0}
   .ub-r .ub{padding:0 2px}
+}
+@media (max-width:389px){
+  #shareBtn{min-width:44px;justify-content:center}
+  #shareBtn span{display:none}
+}
+@container (max-width:315px){
+  .notes-btn span{display:none}
+  #fsBtn{min-width:44px;justify-content:center}
+  #fsBtn span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -1578,10 +1654,13 @@ a:hover{color:var(--active)}
         </section>
 
         <div class="extras">
-          <button id="notesBtn" type="button" class="notes-btn read-trigger mono" aria-expanded="false" aria-controls="notesSection" title="Read the original sources (N)">Read source<span aria-hidden="true"> ↓</span></button>
+          <div class="extras-l">
+            <button id="notesBtn" type="button" class="notes-btn read-trigger mono" aria-expanded="false" aria-controls="notesSection" title="Read the original sources (N)">Read source<span aria-hidden="true"> ↓</span></button>
+            <button id="shareBtn" type="button" class="rm-b mono" aria-label="Share on X" aria-haspopup="dialog" aria-expanded="false" aria-controls="shareOverlay" hidden>SHARE<span>&nbsp;ON X</span></button>
+          </div>
           <span id="coordName"></span>
           <div class="extras-r">
-            <button id="fsBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle fullscreen stage (F)">FULLSCREEN</button>
+            <button id="fsBtn" type="button" class="rm-b mono" aria-pressed="false" aria-label="Fullscreen" title="Toggle fullscreen stage (F)">FULL<span>SCREEN</span></button>
             <button id="soundBtn" type="button" class="rm-b mono" aria-pressed="false" title="Toggle harmonic sound (S)">SOUND OFF</button>
           </div>
         </div>
@@ -1604,6 +1683,7 @@ a:hover{color:var(--active)}
       <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
       <button id="rbPlayBtn" type="button" class="ag-btn" aria-pressed="false">PLAY LOFI</button>
       <button id="rbSoundBtn" type="button" class="ag-btn" aria-pressed="false">SOUND OFF</button>
+      <button id="rbShareBtn" type="button" class="ag-btn" aria-label="Share on X" aria-haspopup="dialog" aria-expanded="false" aria-controls="shareOverlay" hidden>SHARE<span>ON X</span></button>
     </div>
     <button id="rbTopBtn" type="button" class="ag-btn" title="Back to the plate (N)">↑ PLATE</button>
     <button id="rbMore" type="button" class="ag-btn rb-more" aria-expanded="false" aria-controls="rbMenu" aria-label="More controls: theme, play, sound" title="More controls">⋯</button>
@@ -1679,14 +1759,14 @@ a:hover{color:var(--active)}
     <details class="tg-rules paper-ref">
       <summary>About this instrument</summary>
       <div class="tg-body">
-      <div class="mono">← → plates · Space play/pause · S sound · F fullscreen · R reset · I index · N read source / back to plate · M agent access · drag the stage to turn it. While reading, ← → and Space scroll the page.</div>
+      <div class="mono">← → plates · Space play/pause · S sound · F fullscreen · R reset · I index · N read source / back to plate · M agent access · drag to turn most drawings. When H appears below the ruler, hold the drawing or the H key for the alternate part. While reading, ← → and Space scroll the page.</div>
       <div class="mono">Ruler: drag, or focus it and press ← → to step by 2% or to the next detent · Chronology: drag the rail then release, or focus it and use ← → Home End</div>
 
       <p>What AI Math Looks Like is a Lookmom chronological study of published AI-assisted mathematics (2021–2026) across several labs and independent authors. Each plate computes a finite structure in the browser beside a clearly labelled illustration; light and sound are interpretations, never proofs, and this independent study is not affiliated with or endorsed by any lab or author named.</p>
       <p id="suiteNotesLine"></p>
-      <p>Sound: each plate is its own short piece in pure just intonation (exact small-integer ratios from that plate’s key root, A = 440 Hz concert pitch, so chords and melody never beat), voiced by one of thirteen synthesiser schools at an individual tempo (about 1.45–2.80 s per bar): FM, modal, glass, plucked-string, wavefolder, chorus, modular, tape, bell, bowed and choir, ladder-filter, brass and hybrid voices. A moving bass voice, a dual-oscillator pad and an upfront particle melody play the plate’s own motif; a faint mathematical drone bed adds glass texture beneath. Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output envelope, and pans with the particle’s horizontal side; rests flash nothing. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
-      <p>In playback each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
-      <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF predicts the steady tones centred at t = 0, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
+      <p>Sound: When H appears below the ruler, hold the drawing or the H key to change the score without losing your place. Release to hear the original part again. The other plates use just intonation (small-integer ratios from each plate’s key root, A = 440 Hz concert pitch) and thirteen synthesiser schools (about 1.45–2.80 s per bar): FM, modal, glass, plucked-string, wavefolder, chorus, modular, tape, bell, bowed and choir, ladder-filter, brass and hybrid voices. A moving bass voice, a dual-oscillator pad and an upfront particle melody play the plate’s own motif; a faint mathematical drone bed adds glass texture beneath. Each melody note locks 1-to-1 to a single particle’s vertex ID, brightens that particle with the exact speaker-output envelope, and pans with the particle’s horizontal side; rests flash nothing. These mappings are listening choices, not claims by the papers, and audio suspends automatically when the page is backgrounded.</p>
+      <p>In those thirteen schools each phrase swells from 72% to full strength at the centre of Act II and settles back to 72%. On either side of a change, 0.65 seconds of the film crossfade into the same low A in two octaves (55 and 110 Hz). Listen above it for a rising and falling line: harmonics 2, 3, 5, 3, 2 of 110 Hz wrapped cleanly across the suite. The three cosine weights are 0.24, 0.21 and 0.22. For distance x from the change in units of 0.65 seconds, capped at 1, the plate takes x²(3 − 2x) of the mix and the bridge takes the rest. Air follows the plate; the master eases to 42% at the join.</p>
+      <p>The floor spans 1/55 s, two cycles of 110 Hz. SOUND OFF shows a model of the sound, without air or bells. SOUND ON shows the actual left + right output including fades, centred on a rising crossing of a silent 55 Hz reference. Multiples of 55 Hz stand still; other pitches move through the window. Tonal weights ease over a 10 ms time constant. The three circles and the thread to the sculpture use the same sample of that trace.</p>
 
       <div class="swatch-row mono" aria-label="Optical palette">
         <span class="sw" data-k="pink" data-n="CANDY PINK">CANDY PINK #FF4FA8</span>
@@ -1733,6 +1813,55 @@ __AGENT_CATALOG_HTML__
     </div>
   </section>
 </div>
+
+<section id="shareOverlay" class="sheet share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareHeading sharePlate" hidden>
+  <div class="sheet-head">
+    <h2 id="shareHeading" class="sheet-title">Share on X</h2>
+    <button id="closeShareBtn" type="button" class="sheet-close" aria-label="Close share sheet">CLOSE ×</button>
+  </div>
+  <div class="sheet-body">
+    <div class="share-inner">
+      <div class="share-caption mono">
+        <span id="sharePlate"></span>
+        <span id="shareTheme"></span>
+      </div>
+      <div class="share-work">
+        <div class="share-media">
+          <div id="shareQuality" role="group" aria-label="Video quality">
+            <button id="shareUhd" class="ag-btn" type="button" value="uhd" aria-pressed="true">4K UHD</button>
+            <button id="shareHd" class="ag-btn" type="button" value="hd" aria-pressed="false">1080p (X)</button>
+            <span id="shareDimensions" role="status"></span>
+          </div>
+          <div class="share-film">
+            <video id="shareVideo" aria-labelledby="sharePlate shareTheme shareDimensions" controls muted playsinline preload="auto" hidden></video>
+            <div id="shareFilmStatus" role="status"></div>
+            <button id="shareRetry" class="ag-btn" type="button" hidden>Retry film</button>
+          </div>
+        </div>
+        <div>
+          <div class="share-tools">
+            <label class="mono" for="sharePost">Post text</label>
+            <button id="shareReset" class="ag-btn" type="button" aria-label="Reset post text">Reset</button>
+            <button id="shareCopy" class="ag-btn" type="button">Copy post</button>
+          </div>
+          <textarea id="sharePost" rows="10" autocomplete="off" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="share-actions" id="shareDevice" hidden>
+        <button id="shareNative" class="ag-btn" type="button" aria-describedby="shareDeviceHint">Share video…</button>
+        <span id="shareDeviceHint">Choose X on your device. If the text is missing, copy and paste it.</span>
+      </div>
+      <div class="share-actions">
+        <div class="share-route">
+          <a id="shareDownload" class="ag-btn" download>Download MP4</a>
+          <a id="shareX" class="ag-btn" target="_blank" rel="noopener noreferrer" aria-label="Open X in a new tab" aria-describedby="shareXHint">Open X ↗</a>
+          <span id="shareXHint">Attach the MP4 to the prefilled post in X. If X rejects 4K, try 1080p.</span>
+        </div>
+      </div>
+      <div id="shareStatus" role="status"></div>
+    </div>
+  </div>
+</section>
 
 <section id="figOverlay" class="sheet" role="dialog" aria-modal="true" aria-labelledby="figHeading" hidden>
   <div class="sheet-head">
@@ -2015,7 +2144,7 @@ __AGENT_CATALOG_HTML__
         const yaw = S.yaw + S.userYaw, pitch = S.pitch + S.userPitch;
         return { act: act(), filmT: t, duration, orbitPhi: Math.atan2(Math.sin(yaw), Math.cos(yaw)),
           pitch, scale: S.view.scale, filmDur: duration, filmRate: rate, camScale: S.view.scale,
-          camYaw: yaw, camPitch: pitch, camRoll: S.roll, perspective: G.perspective, trailTau: this.trail };
+          camYaw: yaw, camPitch: pitch, camRoll: S.roll, perspective: G.perspective, trailTau: trailTau(this) };
       },
       reset() { this.seek(0); },
       seek(seconds) {
@@ -2236,6 +2365,7 @@ __AGENT_CATALOG_HTML__
   uniform float u_energy;
   uniform int u_material;
   uniform float u_section;
+  uniform bool u_studyWeave;
   uniform float u_hdrScale;
   out vec4 o_rad;
 
@@ -2351,6 +2481,9 @@ __AGENT_CATALOG_HTML__
       hi = .14*reflection; hiW = .09*reflection;
     }
     vec3 body = mix(dye, tint, clamp(0.32 * rim + 0.45 * caustic + 0.24 * gleam, 0.0, 0.72));
+    // Keep the material's filtered threads and glints. Concentrate the parent
+    // dye along those same threads rather than brightening the whole face.
+    float fibre = u_studyWeave ? smoothstep(.12, .78, light - hi) : 0.0;
     float depth = mix(.54,1.18,smoothstep(-.67,.67,v_depth));
     float amp = max(v_alpha, 0.0) * depth * max(u_energy, 0.0) * u_hdrScale;
     vec3 rad;
@@ -2368,6 +2501,11 @@ __AGENT_CATALOG_HTML__
       float nearT = smoothstep(-0.67, 0.67, v_depth);
       float em = smoothstep(0.05, 0.75, edgeW);
       vec3 faceInk = pickRole(hw, DYE_FLOSS_S, DYE_ICE_S, DYE_FOAM_S);
+      if (u_studyWeave) {
+        faceInk = mix(faceInk, pickRole(hw, DYE_PINK_S, DYE_SKY_S, DYE_MINT_S), .14 + .48 * fibre);
+        scF += .10 * fibre * (1.0 - edgeW) * knock;
+        em = max(em, .75 * edgeW);
+      }
       vec3 edgeInk = rimInk(inkOf(dye), candyOf(dye), key, clamp(0.55 * edgeW + 0.15 * grazing, 0.0, 0.70));
       float glintW = 0.32 * smoothstep(0.08, 0.45, white) * (0.4 + 0.6 * grazing);
       edgeInk = mix(edgeInk, faceInk, glintW);
@@ -2381,6 +2519,10 @@ __AGENT_CATALOG_HTML__
       rad = absorbOf(inkMix) * toneK * (mix(scF, scE, em) * mix(0.80, 1.0, front) * amp);
     } else {
       // Dark: white fill is held back so chroma survives; luminance above a knee rolls off instead of stacking to white.
+      if (u_studyWeave) {
+        body = mix(body, pickRole(hueWeights(dye), pink, sky, mint), .68 * fibre);
+        light += .16 * fibre;
+      }
       vec3 col = mix(body, vec3(1.), clamp(white * 0.82, 0.0, 1.0));
       float lk = max(light - 0.9, 0.0);
       float lr = min(max(light, 0.0), 0.9) + lk / (1.0 + 0.55 * lk);
@@ -2441,11 +2583,13 @@ __AGENT_CATALOG_HTML__
   flat in float v_halfW;
   centroid in float v_depth;
   uniform float u_hdrScale;
+  uniform bool u_flatLines;
   out vec4 o_rad;
   const float WIRE_FAINT_LIFT = 0.18;   // density lift on the faintest wires, easing to none on strong ones
   // Fine wire: 75-90% structural role ink, the rest its optic rim (thin strokes stay most structural).
   vec3 wireDens(vec3 col, float a, float t) {
     vec3 c = chromaSafe(col);
+    if (u_flatLines) return absorbOf(inkOf(c));
     float structural = mix(0.90, 0.75, smoothstep(0.30, 0.85, a));
     vec3 inkS = mix(candyOf(c), inkOf(c), structural);
     vec3 hw = hueWeights(c);
@@ -2462,7 +2606,7 @@ __AGENT_CATALOG_HTML__
     float along = clamp(v_local.x + 0.6, 0.0, 1.0) * clamp(v_len - v_local.x + 0.6, 0.0, 1.0);
     float cov = across * along;
     if (cov <= 0.004) discard;
-    float atmo = mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
+    float atmo = u_flatLines ? 1.0 : mix(0.48, 1.0, smoothstep(-0.95, 0.95, v_depth));
     vec3 rad = u_light > 0.5
       ? wireDens(v_col.rgb, v_col.a, atmo) * (max(v_col.a, 0.0) * cov * mix(0.70, 1.0, atmo) * 0.82 * u_hdrScale)
       : v_col.rgb * (max(v_col.a, 0.0) * (cov * cov * (3.0 - 2.0 * cov)) * atmo * 0.96 * u_hdrScale);
@@ -2736,15 +2880,13 @@ __AGENT_CATALOG_HTML__
     gl_Position = vec4(p, 0.0, 1.0);
   }`;
 
-  // Exact pre-glass HDR feedback trail pass (gentle DPR-calibrated diffusion + exponential persistence + NaN/Inf firewall)
+  // Accumulate only pixels swept by the drawing, never their neighbours.
   const FS_TRAIL = `#version 300 es
   precision highp float;
-  in vec2 v_uv;
   uniform sampler2D u_curr;
   uniform sampler2D u_prev;
-  uniform vec2  u_res;
-  uniform float u_dpr;
   uniform float u_decay;
+  uniform float u_deposit;
   out vec4 o_rad;
   vec3 finitePos(vec3 v) {
     return vec3(
@@ -2754,19 +2896,18 @@ __AGENT_CATALOG_HTML__
     );
   }
   void main() {
-    vec2 px = (0.72 * u_dpr) / u_res;
-    vec2 dg = px * 0.70710678;
-    vec3 p = finitePos(texture(u_prev, v_uv).rgb) * 0.56
-           + (finitePos(texture(u_prev, v_uv + vec2( px.x,  0.0)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2(-px.x,  0.0)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2( 0.0,  px.y)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2( 0.0, -px.y)).rgb)) * 0.08
-           + (finitePos(texture(u_prev, v_uv + vec2( dg.x,  dg.y)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2(-dg.x,  dg.y)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2( dg.x, -dg.y)).rgb)
-            + finitePos(texture(u_prev, v_uv + vec2(-dg.x, -dg.y)).rgb)) * 0.03;
-    vec3 c = finitePos(texture(u_curr, v_uv).rgb);
-    o_rad = vec4(finitePos(p * u_decay + c * (1.0 - u_decay)), 1.0);
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    vec3 c = finitePos(texelFetch(u_curr, px, 0).rgb);
+    vec3 p = finitePos(texelFetch(u_prev, px, 0).rgb);
+    // Bound the contribution of dense crossings without changing their hue.
+    const float ceiling = 3.0 * ${HDR_SCALE.toFixed(2)};
+    c *= ceiling / max(ceiling, max(c.r, max(c.g, c.b)));
+    // Give faint trails more codes on RGBA8. Round down so a fading
+    // stroke can never become a permanent one-code afterimage.
+    if (${!useFloatFBO}) p *= p;
+    vec3 h = p * u_decay + c * u_deposit;
+    if (${!useFloatFBO}) h = floor(255.0 * sqrt(h)) / 255.0;
+    o_rad = vec4(h, 1.0);
   }`;
 
   // Tight 2-level Dual-Kawase bloom EXCLUSIVELY for active high-register note emission
@@ -2835,6 +2976,8 @@ __AGENT_CATALOG_HTML__
   uniform float u_invHdrScale;
   uniform float u_hasKnots;
   uniform float u_hasEmit;
+  uniform bool u_flatLines;
+  uniform float u_traceGain;
   uniform float u_dissolve, u_bridge;
   out vec4 o_col;
 
@@ -2855,6 +2998,21 @@ __AGENT_CATALOG_HTML__
   // Identity below k, exponential approach to m above it.
   float kneeD(float x, float k, float m) { float t = max(x - k, 0.0); return x - t + (m - k) * (1.0 - exp(-t / (m - k))); }
 
+  vec3 history(vec3 curr, float base, float live) {
+    // Keep the dry exposure on the current line. Reveal only ink left
+    // behind it, with a soft shoulder on the whole colour, not each channel.
+    vec3 dry = curr * base;
+    if (u_traceGain == 0.0) return dry;
+    vec3 h = finitePos(texelFetch(u_trail, ivec2(gl_FragCoord.xy), 0).rgb);
+    if (${!useFloatFBO}) h *= h;
+    h *= u_invHdrScale;
+    float peak = max(h.r, max(h.g, h.b));
+    float face = max(curr.r, max(curr.g, curr.b));
+    float reveal = max(0.0, 1.0 - face / max(peak, 1e-4));
+    float shoulder = u_light > 0.5 ? 3.4 : 6.0;
+    return dry + h * (live * reveal * u_traceGain / (1.0 + shoulder * peak));
+  }
+
   void main() {
     const vec3 PLATE = vec3(16.0, 17.0, 18.0) / 255.0; // exact #101112
 
@@ -2863,10 +3021,11 @@ __AGENT_CATALOG_HTML__
       float live = 1.0 - u_bridge;
       vec4 hdr = texture(u_hdr, v_uv);
       vec3 dh = finitePos(hdr.rgb * u_invHdrScale);
+      vec3 trace = history(dh, 0.04 * live, live);
       // Wire overlap cap: alpha holds the wires' summed neutral absorbance; trim only the excess grey.
       float wn = clamp(hdr.a * u_invHdrScale, 0.0, 16.0);
       dh -= min(wn - kneeD(wn, 1.5, 2.4), min(dh.r, min(dh.g, dh.b)));
-      vec3 dens = dh * (0.94 - 0.80 * u_bridge) + finitePos(texture(u_trail, v_uv).rgb * u_invHdrScale) * (0.04 * live);
+      vec3 dens = dh * (0.94 - 0.80 * u_bridge) + trace;
       // Hue-preserving shoulder: an early soft cap on the grey part, a gentler knee on chroma, so dense
       // centres stay translucent while petrol, garnet and teal edges keep their hue.
       float grey = min(dens.r, min(dens.g, dens.b));
@@ -2885,21 +3044,22 @@ __AGENT_CATALOG_HTML__
     }
 
     vec3 curr = finitePos(texture(u_hdr, v_uv).rgb * u_invHdrScale);
-    vec3 tr   = finitePos(texture(u_trail, v_uv).rgb * u_invHdrScale);
-    vec3 rad  = curr * (0.74 - 0.65 * u_bridge) + tr * 0.32;
+    vec3 rad  = curr * (0.74 - 0.65 * u_bridge) + history(curr, 0.32, 1.0 - u_bridge);
 
     // Gentle DPR-calibrated 8-tap caustic sheen on silk surfaces only (resting dots live in u_knots)
-    vec2 p1 = (0.95 * u_dpr) / u_res;
-    vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
-    vec3 h1 = max(finitePos(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale) - 0.68, 0.0);
-    vec3 h2 = max(finitePos(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
-            + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0);
-    rad += (h1 * 0.016 + h2 * 0.010) * (1.0 - u_bridge);
+    if (!u_flatLines) {
+      vec2 p1 = (0.95 * u_dpr) / u_res;
+      vec2 p2 = (1.85 * u_dpr) / u_res * 0.70710678;
+      vec3 h1 = max(finitePos(texture(u_hdr, v_uv + vec2( p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2(-p1.x,  0.0)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0,  p1.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2( 0.0, -p1.y)).rgb * u_invHdrScale) - 0.68, 0.0);
+      vec3 h2 = max(finitePos(texture(u_hdr, v_uv + vec2( p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x,  p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2( p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0)
+              + max(finitePos(texture(u_hdr, v_uv + vec2(-p2.x, -p2.y)).rgb * u_invHdrScale) - 0.68, 0.0);
+      rad += (h1 * 0.016 + h2 * 0.010) * (1.0 - u_bridge);
+    }
 
     // Resting silk knots & witness diamonds: direct crisp composite, zero caustic sheen, zero trail smear
     if (u_hasKnots > 0.5) {
@@ -2932,7 +3092,7 @@ __AGENT_CATALOG_HTML__
     vec2 fpos = fract(cssFrag / 142.0);
     float rnd = hash12(cell + 19.7);
     float star = 0.0;
-    if (rnd > 0.68 && v_uv.y > 0.11) {
+    if (!u_flatLines && rnd > 0.68 && v_uv.y > 0.11) {
       vec2 sp = vec2(hash12(cell + 3.1), hash12(cell + 9.7)) * 0.76 + 0.12;
       float d = length((fpos - sp) * 142.0);
       float bright = 0.24 + 0.50 * fract(rnd * 37.0);
@@ -2951,15 +3111,15 @@ __AGENT_CATALOG_HTML__
   }`;
 
   const PROJ_U = ['u_rot', 'u_center', 'u_scale', 'u_cNdc', 'u_aspect', 'u_hdrScale', 'u_perspective', 'u_light'];
-  const progSilk       = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section']);
-  const progLineSeg    = createProgram(VS_LINE_SEG, FS_LINE_SEG, [...PROJ_U, 'u_res', 'u_widthPx']);
+  const progSilk       = createProgram(VS_SILK, FS_SILK, [...PROJ_U, 'u_material', 'u_time', 'u_energy', 'u_section', 'u_studyWeave']);
+  const progLineSeg    = createProgram(VS_LINE_SEG, FS_LINE_SEG, [...PROJ_U, 'u_res', 'u_widthPx', 'u_flatLines']);
   const progPoint      = createProgram(VS_POINT, FS_POINT, [...PROJ_U, 'u_pxScale', 'u_maxPt']);
   const progNoteEmit   = createProgram(VS_NOTE_EMIT, FS_NOTE_EMIT, [...PROJ_U, 'u_pxScale', 'u_maxPt', 'u_env', 'u_pitchNorm']);
   const progTetherQuad = createProgram(VS_TETHER_QUAD, FS_TETHER_QUAD, ['u_src', 'u_dst', 'u_res', 'u_widthPx', 'u_rgb', 'u_alpha', 'u_hdrScale', 'u_light']);
-  const progTrail      = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_res', 'u_dpr', 'u_decay']);
+  const progTrail      = createProgram(VS_QUAD, FS_TRAIL, ['u_curr', 'u_prev', 'u_decay', 'u_deposit']);
   const progKawaseDown = createProgram(VS_QUAD, FS_KAWASE_DOWN, ['u_src', 'u_texel']);
   const progKawaseUp   = createProgram(VS_QUAD, FS_KAWASE_UP, ['u_lo', 'u_hi', 'u_texel', 'u_wLo', 'u_wHi']);
-  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_knots', 'u_emit', 'u_bloom', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasKnots', 'u_hasEmit', 'u_dissolve', 'u_bridge', 'u_light']);
+  const progResolve    = createProgram(VS_QUAD, FS_RESOLVE, ['u_hdr', 'u_trail', 'u_knots', 'u_emit', 'u_bloom', 'u_res', 'u_dpr', 'u_invHdrScale', 'u_hasKnots', 'u_hasEmit', 'u_dissolve', 'u_bridge', 'u_light', 'u_flatLines', 'u_traceGain']);
 
   // Reusable GPU buffers: grown only when a larger payload arrives
   function makeDynBuffer() { return { buf: gl.createBuffer(), cap: 0 }; }
@@ -3093,16 +3253,8 @@ __AGENT_CATALOG_HTML__
     trailFbo = [null, null]; trailTex = [null, null]; bloomDown = [];
   }
 
-  G.clearTrails = function () {
-    trailPrimed = false;
-    if (!trailFbo[0]) return;
-    gl.clearColor(0, 0, 0, 1);
-    for (let i = 0; i < 2; i++) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[i]);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  };
+  // An invalid exposure is hidden in resolve and overwritten at zero retention.
+  G.clearTrails = function () { trailPrimed = false; };
 
   // Video-memory ceiling for every per-pixel surface at once: the multisampled colour buffer, five full-size
   // HDR targets, the half/quarter-size bloom chain and the two 8-bit canvases.
@@ -3340,6 +3492,7 @@ __AGENT_CATALOG_HTML__
     gl.uniform1f(progSilk.u.u_time, opts.time || 0.0);
     gl.uniform1f(progSilk.u.u_energy, (opts.energy ?? 1) * G.energy);
     gl.uniform1f(progSilk.u.u_section, opts.section ?? 0);
+    gl.uniform1i(progSilk.u.u_studyWeave, !!opts.studyWeave);
     gl.bindVertexArray(e.vao);
     gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
     if (G.still) gl.flush();
@@ -3357,6 +3510,7 @@ __AGENT_CATALOG_HTML__
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(progLineSeg.p);
     setProj(progLineSeg, opts);
+    gl.uniform1i(progLineSeg.u.u_flatLines, G.flatLines);
     gl.uniform2f(progLineSeg.u.u_res, G.fbW, G.fbH);
     const cssW = (opts && opts.lineWidth) || 1.2;   // primary 1.2 CSS px; secondary strokes resolve to ~0.74
     gl.uniform1f(progLineSeg.u.u_widthPx, cssW * G.dpr);
@@ -3602,6 +3756,18 @@ __AGENT_CATALOG_HTML__
     resetTubePump(tubePump);
   }
 
+  // Keep the seed leader and point marks out of the moving silk exposure.
+  function bindDryLayer() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, knotsFbo);
+    if (frameKnotsCount++ === 0) {
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+  }
+
   G.drawPoints = function (ptVerts, ptCount, opts) {
     if (ptCount < 1) return;
     const cid = drawPointCallId++;
@@ -3660,16 +3826,7 @@ __AGENT_CATALOG_HTML__
     uploadDyn(pointVbo, ptVerts.subarray(0, ptCount * 8));
     const pxScale = G.fbW / Math.max(1, G.cssW);
 
-    // Resting knots, dust and witness diamonds bypass the sheen and trail buffers.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, knotsFbo);
-    if (frameKnotsCount === 0) {
-      gl.clearColor(0, 0, 0, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-    }
-    frameKnotsCount++;
-    gl.disable(gl.DEPTH_TEST);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    bindDryLayer();
     gl.useProgram(progPoint.p);
     setProj(progPoint, opts);
     gl.uniform1f(progPoint.u.u_pxScale, pxScale);
@@ -3706,10 +3863,7 @@ __AGENT_CATALOG_HTML__
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaHdrFbo || hdrFbo);
-    gl.disable(gl.DEPTH_TEST);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    bindDryLayer();
     gl.useProgram(progTetherQuad.p);
     gl.uniform2f(progTetherQuad.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
     gl.uniform2f(progTetherQuad.u.u_dst, dstX, dstY);
@@ -3723,15 +3877,56 @@ __AGENT_CATALOG_HTML__
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, TETHER_N * 2);
   };
 
-  G.endFrame = function (dissolve, dt) {
-    const readIdx = trailIdx;
+  function trailTau(film) {
+    const tau = film.trail;
+    return tau && (tau + .06) * (G.light ? .74 : 1);
+  }
+
+  let traceTime, traceTurn, traceHeld;
+  function updateTrail(pl, dt) {
+    const tau = trailTau(pl.film);
+    if (!rolling() || !tau || dt <= 0) {
+      trailPrimed = false;
+      return;
+    }
+    // A scored instrument moves continuously through its numbered steps.
+    // Ordinary integer stops can replace the drawing; a fractional sweep on
+    // a stepped ruler is still motion between those stops.
+    const s = pl.instrument?.sample();
+    const time = s ? s.time : getScoreSec(pl);
+    const held = s?.held ?? s?.solo;
+    const turn = s ? s.turn : pl.discrete ? pl.getParam() : undefined;
+    const same = trailPrimed && traceHeld === held && (traceTurn === turn ||
+      (!Number.isInteger(turn) && !Number.isInteger(traceTurn)));
+    const elapsed = time - traceTime;
+    // Freeze on a dissolve. A stationary capture with positive exposure time
+    // can still shed old strokes. A jump gets only the new frame's deposit.
+    if (same && elapsed === 0 && ui.dissolve < 1) return;
+    const retain = Math.exp(-dt / tau);
+    const decay = same && (elapsed === 0 || Math.abs(elapsed - dt) < 1e-5) ? retain : 0;
+    traceTime = time;
+    traceTurn = turn;
+    traceHeld = held;
     const writeIdx = 1 - trailIdx;
-    const tau = G.light ? Math.min(plate().film.trail, 0.04) : plate().film.trail;
-    const decay = !trailPrimed || !tau ? 0 : Math.exp(-Math.max(.001, dt) / tau);
+    gl.viewport(0, 0, G.fbW, G.fbH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
+    gl.useProgram(progTrail.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
+    gl.uniform1i(progTrail.u.u_curr, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[trailIdx]);
+    gl.uniform1i(progTrail.u.u_prev, 1);
+    gl.uniform1f(progTrail.u.u_decay, decay);
+    gl.uniform1f(progTrail.u.u_deposit, 1 - retain);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    trailIdx = writeIdx;
+    trailPrimed = true;
+  }
+
+  G.endFrame = function (dissolve, dt) {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
 
-    // 1. Resolve 4x MSAA HDR silk + SDF lines + resting dots -> hdrTex
+    // 1. Resolve multisampled silk and line geometry into hdrTex.
     if (msaaHdrFbo) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaHdrFbo);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, hdrFbo);
@@ -3740,20 +3935,9 @@ __AGENT_CATALOG_HTML__
 
     gl.bindVertexArray(vaoQuad);
 
-    // 2. Exact pre-glass ping-pong HDR feedback trail pass
-    gl.viewport(0, 0, G.fbW, G.fbH);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, trailFbo[writeIdx]);
-    gl.useProgram(progTrail.p);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);
-    gl.uniform1i(progTrail.u.u_curr, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[readIdx]);
-    gl.uniform1i(progTrail.u.u_prev, 1);
-    gl.uniform2f(progTrail.u.u_res, G.fbW, G.fbH);
-    gl.uniform1f(progTrail.u.u_dpr, G.dpr);
-    gl.uniform1f(progTrail.u.u_decay, decay);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    trailIdx = writeIdx;
-    trailPrimed = true;
+    // 2. Expose silk and lines before compositing the dry drafting layer.
+    const pl = plate();
+    updateTrail(pl, dt);
 
     // 3. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
     if (frameEmitCount > 0 && !G.light) {
@@ -3787,7 +3971,7 @@ __AGENT_CATALOG_HTML__
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(progResolve.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdrTex);              gl.uniform1i(progResolve.u.u_hdr, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[writeIdx]);  gl.uniform1i(progResolve.u.u_trail, 1);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trailTex[trailIdx]);  gl.uniform1i(progResolve.u.u_trail, 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, knotsTex);            gl.uniform1i(progResolve.u.u_knots, 2);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, emitTex);             gl.uniform1i(progResolve.u.u_emit, 3);
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, bloomUp.tex);         gl.uniform1i(progResolve.u.u_bloom, 4);
@@ -3799,6 +3983,12 @@ __AGENT_CATALOG_HTML__
     gl.uniform1f(progResolve.u.u_dissolve, dissolve);
     gl.uniform1f(progResolve.u.u_bridge, ui.bridge);
     gl.uniform1f(progResolve.u.u_light, G.light ? 1.0 : 0.0);
+    gl.uniform1i(progResolve.u.u_flatLines, G.flatLines);
+    // Full faces dwell longer on each pixel than filaments. Keep their wake
+    // below the face itself and leave the dry drawing's exposure unchanged.
+    const room = sm((Math.min(G.cssW, G.cssH) - 320) / 360);
+    const gain = G.flatLines ? (G.light ? 1.3 : 2.55) : (G.light ? 1.05 : 1.25);
+    gl.uniform1f(progResolve.u.u_traceGain, trailPrimed ? gain * (.8 + .2 * room) : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindVertexArray(null);
   };
@@ -5126,18 +5316,18 @@ __AGENT_CATALOG_HTML__
   }
   A.ensure = ensureAudio;
 
-  function quietScan() {
+  function quietField(field) {
     A.scanLevel = 0;
-    causticScore.quiet();
+    field.score.quiet();
   }
 
   function updateAudio(spec, audible) {
     const ctx = A.ctx;
     if (!ctx || document.hidden || A.bgSuspended) return;
     const bank = A.bank, now = Math.max(bank.start, ctx.currentTime);
-    const field = plate().caustic;
+    const field = plate().instrument;
     if (field) {
-      // Scans feed the shared reading filters and limiter directly, never the drone bed.
+      // Field scores feed the shared reading filters and limiter directly, never the drone bed.
       if (A.level) {
         A.level = 0;
         bank.silenceExtras(now);
@@ -5148,8 +5338,8 @@ __AGENT_CATALOG_HTML__
       }
       if (audible && rolling() && ctx.state === 'running') {
         A.scanLevel = ui.trans.active ? ui.dissolve : 1 - ui.bridge;
-        causticScore.tick(ctx, A.lofi.lp, field.sample(), A.scanLevel);
-      } else quietScan();
+        field.score.tick(ctx, A.lofi.lp, field.sample(), A.scanLevel);
+      } else quietField(field);
       return;
     }
     if (audible) bank.tune(spec,now,ui.bridge,ui.melody);
@@ -5171,7 +5361,8 @@ __AGENT_CATALOG_HTML__
     clearTimeout(bgSuspendTimer);
     if (hidden) {
       A.bgSuspended = true;
-      if (plate().caustic) { quietScan(); upStage(); endScrub(); }
+      const field = plate().instrument;
+      if (field) { quietField(field); upStage(); endScrub(); }
       twinkleBuf.fill(0);
       const ctx = A.ctx, bank = A.bank;
       if (ctx && bank) {
@@ -5215,7 +5406,7 @@ __AGENT_CATALOG_HTML__
     if (!OAC) return { ok: false, error: 'OfflineAudioContext unavailable' };
     const plate = P.PLATES[plateIdx === undefined ? ui.idx : plateIdx];
     if (!plate) return { ok: false, error: 'no such plate' };
-    if (plate.caustic) return causticScore.verify();
+    if (plate.instrument) return plate.instrument.score.verify();
     ensurePlateInit(plate);
     // Snapshot before yielding: the film reuses its weights on the next frame.
     const spec = structuredClone(plate.getSpectrum());
@@ -5395,8 +5586,8 @@ __AGENT_CATALOG_HTML__
       const seg = segments[si];
       const pl = P.PLATES[seg.plateIdx];
       if (!pl) continue;
-      if (pl.caustic) {
-        causticScore.offline(octx, lim, seg, cursor);
+      if (pl.instrument) {
+        pl.instrument.score.offline(octx, lim, seg, cursor);
         cursor += seg.durSec;
         continue;
       }
@@ -5415,10 +5606,10 @@ __AGENT_CATALOG_HTML__
       const startFilm = seg.startFilmSec ?? (pl.film.duration * 0.28);
       const dur = pl.film.duration;
       // Master envelope across segment
-      bank.master.gain.setValueAtTime(si === 0 || P.PLATES[segments[si-1].plateIdx]?.caustic ? 0 : LIVE_MASTER * 0.45, t0);
+      bank.master.gain.setValueAtTime(si === 0 || P.PLATES[segments[si-1].plateIdx]?.instrument ? 0 : LIVE_MASTER * 0.45, t0);
       bank.master.gain.linearRampToValueAtTime(LIVE_MASTER, t0 + Math.min(fadeIn, seg.durSec * 0.35));
       bank.master.gain.setValueAtTime(LIVE_MASTER, Math.max(t0 + fadeIn, t1 - fadeOut));
-      bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 || P.PLATES[segments[si+1].plateIdx]?.caustic ? 0 : LIVE_MASTER * 0.45, t1);
+      bank.master.gain.linearRampToValueAtTime(si === segments.length - 1 || P.PLATES[segments[si+1].plateIdx]?.instrument ? 0 : LIVE_MASTER * 0.45, t1);
 
       // Step film spectrum + 16-bar voice-led chords + moving bass + faint drone bed
       for (let dt = 0; dt < seg.durSec; dt += stepDt) {
@@ -5645,7 +5836,7 @@ __AGENT_CATALOG_HTML__
     initedPlates.add(pl);
   }
 
-  /* ---- Modal manager: index drawer, agent-access sheet, enlarged study figure -------------------- */
+  /* ---- Modal manager ---------------------------------------------------------------------------- */
   const MODALS = {
     index: { el: indexOverlay, flag: 'indexOpen', btn: indexBtn },
     mcp: { el: mcpOverlay, flag: 'mcpOpen', btn: mcpBtn },
@@ -5658,6 +5849,7 @@ __AGENT_CATALOG_HTML__
     if (!m.name) return null;
     const def = MODALS[m.name];
     def.el.hidden = true;
+    def.onDismiss?.(m);
     ui[def.flag] = false;
     if (def.btn) def.btn.setAttribute('aria-expanded', 'false');
     rootEl.classList.remove('modal-open');
@@ -5808,7 +6000,7 @@ __AGENT_CATALOG_HTML__
     if (i !== base) switchPlate(i, true, true);
     else {
       placePin(ui.idx);
-      if (!ui.trans.active && plate().caustic) protectCycle();
+      if (!ui.trans.active && plate().instrument) protectCycle();
     }
   });
   railEl.addEventListener('pointercancel', railCancel);
@@ -5828,7 +6020,7 @@ __AGENT_CATALOG_HTML__
     e.preventDefault();
     target = clampN(target, 0, n - 1);
     if (target !== base) switchPlate(target, true, true);
-    else if (!ui.trans.active && plate().caustic) protectCycle();
+    else if (!ui.trans.active && plate().instrument) protectCycle();
   });
   // Horizontal wheel/trackpad only: a vertical wheel always scrolls the page.
   let wheelAcc = 0, wheelDir = 0, wheelLockUntil = 0;
@@ -6607,18 +6799,71 @@ __AGENT_CATALOG_HTML__
     ruleEl.setAttribute('aria-label', pl.paramLabel || 'Plate parameter');
   }
 
-  // A chosen Caustic has no countdown. A suite visit still lasts one pass.
+  // Four bars at 80 BPM. All four drawings and their scores use absolute seconds;
+  // the ruler addresses the current turn, never the beginning of the recording.
+  const timedTicks = Array.from({ length: 49 }, (_, i) => ({
+    pos: i / 48, label: i % 8 ? '' : String(i), major: !(i % 4)
+  }));
+  const timedDetents = timedTicks.map(t => t.pos);
+  const timedParts = {
+    renorm: ['reed', 'compare with the supremum norm. Release to measure the limiting value under the new norm.'],
+    untwist: ['curve', 'follow the unknotted curve. Release to return to the knot. At step 36 the marked bends reach zero curvature.'],
+    colours: ['path', 'extend the path to eleven edges. Release for ten. Compare the last colour.'],
+    flexible_atom: ['residue', 'add each pair modulo 29. Release to subtract. Listen for the eight missing residues.']
+  };
+  function bindTimedStudy(id, at, score) {
+    const { title, subtitle, era, family, domain, ints, accent, tempo, duration, min, max, start, label } = V2_BY_ID.get(id);
+    const { date, lab, system, status, paper_title, paper_url } = PAPERS_BY_ID.get(id);
+    let held = false, captureHeld = false, state;
+    function sample() {
+      const time = getScoreSec(pl), alternate = held || captureHeld;
+      if (!state || state.time !== time || state.held !== alternate) state = at(time, alternate);
+      return state;
+    }
+    const pl = {
+      id, title, subtitle, era, family, domain, ints, accent, date, lab, system, status,
+      paperTitle: paper_title, paperUrl: paper_url, composerSeed: { id, domain, ints, tempo },
+      paramMin: min, paramMax: max, paramDefault: start, paramLabel: label, discrete: true,
+      rulerTicks: timedTicks, detents: timedDetents, orthographic: true,
+      instrument: { sample, score, part: timedParts[id], capture(input) { captureHeld = !!input?.held; } },
+      reset() {
+        held = captureHeld = false;
+        setScoreSec(pl, 0);
+        pl.film.reset();
+      },
+      setParam(v) {
+        const step = clampN(Math.round(v), min, max);
+        const now = getScoreSec(pl);
+        // The last mark is the resolved image, not the downbeat of the next turn.
+        const t = Math.floor(now / duration) * duration + (step === max ? duration - .001 : step / 4);
+        if (t === now) return;
+        G.clearTrails();
+        setScoreSec(pl, t);
+        pl.film.seek(t);
+      },
+      getParam() { return sample().step; },
+      getSeedU() { return sample().phase; },
+      onPointerDown() { captureHeld = false; held = true; return true; },
+      onPointerMove() { return held; },
+      onPointerUp() { held = false; }
+    };
+    return pl;
+  }
+
+  // A manually chosen instrument has no countdown. A suite visit still lasts one pass.
   function setCycles(hold, remaining = hold || 1) {
     ui.hold = hold;
-    ui.cyclesLeft = hold && plate().caustic ? null : remaining;
+    ui.cyclesLeft = hold && plate().instrument ? null : remaining;
   }
 
   function applyPlate(idx, updateHash, hold = 0, arriving = false) {
+    if (modal.name === 'share') closeModal();
     upStage();
     endScrub();
-    if (plate().caustic) {
-      quietScan();
-      plate().caustic.capture(null);
+    const outgoing = plate().instrument;
+    if (outgoing) {
+      quietField(outgoing);
+      outgoing.capture?.(null);
     }
     ui.idx = idx;
     const pl = P.PLATES[idx];
@@ -6632,7 +6877,7 @@ __AGENT_CATALOG_HTML__
     lensBlend = ui.playing ? 1 : 0;
     lastDrawn = null;
     resetArp();
-    if (!arriving || P.REDUCED_MOTION) G.clearTrails();
+    G.clearTrails();
     const inf = info(pl);
     plateTitleEl.textContent = inf.title;
     studyTitleEl.textContent = inf.paperTitle;
@@ -6659,11 +6904,28 @@ __AGENT_CATALOG_HTML__
     metaLabEl.textContent = inf.labs.length > 1 ? 'DUAL' : (inf.labs[0] || inf.lab || '');
     notesLeadEl.textContent = inf.subtitle;
     stageEl.setAttribute('aria-label', 'Plate ' + pad2(idx + 1) + ': ' + inf.title);
-    stageEl.classList.toggle('caustic', !!pl.caustic);
-    soundBtn.title = pl.caustic ? 'Toggle scan sound (S)' : 'Toggle harmonic sound (S)';
-    stageDescEl.textContent = inf.title + '. ' + inf.subtitle + (pl.caustic
-      ? ' Hold the field or the H key to focus. Release for a private rule on the same keys. Use the ruler to inspect a query.'
-      : ' An interactive optical field computed in the browser: drag to turn it, use the ruler beneath to change its parameter.') + ' Light and sound are interpretations, not proofs.';
+    stageEl.classList.toggle('focus-field', !!pl.instrument);
+    const beal = pl.id === 'beal', threeBody = pl.id === 'three_body';
+    const part = pl.instrument?.part;
+    G.flatLines = beal || threeBody || !!part;
+    let sound = 'harmonic';
+    let guidance = 'An interactive optical field computed in the browser: drag to turn it, use the ruler beneath to change its parameter.';
+    if (part) {
+      sound = part[0];
+      guidance = 'Hold the drawing or the H key to ' + part[1] + ' Use the ruler to inspect a quarter-second at a time.';
+    } else if (threeBody) {
+      sound = 'orbital';
+      guidance = 'Hold the drawing or the H key to require both values of the last bit to work. Release to allow either value. ' +
+        'Use the ruler to step through the sixteen assignments and four rounds of pairing. Step 20 shows the final distance. The farther apart the marks, the wider the musical interval.';
+    } else if (beal) {
+      sound = 'standing wave';
+      guidance = 'Hold the drawing or the H key to hear only the nodes shared by all three standing waves. Release to hear every note. Use the ruler to choose an example.';
+    } else if (pl.id === 'dynamic_dictionaries') {
+      sound = 'scan';
+      guidance = 'Hold the field or the H key to focus. Release for a private rule on the same keys. Use the ruler to inspect a query.';
+    }
+    soundBtn.title = 'Toggle ' + sound + ' sound (S)';
+    stageDescEl.textContent = inf.title + '. ' + inf.subtitle + ' ' + guidance + ' Light and sound are interpretations, not proofs.';
     if (readingBarTitleEl) readingBarTitleEl.textContent = pad2(idx + 1) + ' · ' + inf.title;
     if (readingBarEl) readingBarEl.setAttribute('aria-label', 'Reading controls, plate ' + pad2(idx + 1) + ': ' + inf.title);
     document.title = 'What AI Math Looks Like · ' + inf.title;
@@ -6684,6 +6946,7 @@ __AGENT_CATALOG_HTML__
   }
 
   function switchPlate(nextIdx, updateHash, forceHold = false) {
+    if (modal.name === 'share') closeModal();
     const n = P.PLATES.length;
     nextIdx = ((nextIdx % n) + n) % n;
     if (updateHash === undefined) updateHash = true;
@@ -6785,11 +7048,15 @@ __AGENT_CATALOG_HTML__
   }
   function togglePlay(force) {
     const next = typeof force === 'boolean' ? force : !ui.playing;
-    if (next !== ui.playing) { preview = !next && !plate().caustic; lastDrawn = null; }
+    if (next !== ui.playing) {
+      if (!next) G.clearTrails();
+      preview = !next && !plate().instrument;
+      lastDrawn = null;
+    }
     ui.playing = next;
     if (next) {
       ui.started = true;
-      if (plate().caustic) plate().caustic.capture(null);
+      plate().instrument?.capture?.(null);
       if (!ui.userMuted) setSound(true);
     } else if (ui.soundOn && !ui.userMuted) {
       setSound(false);
@@ -6819,7 +7086,9 @@ __AGENT_CATALOG_HTML__
     if (!fsBtn) return;
     const on = isFullscreen();
     fsBtn.setAttribute('aria-pressed', String(on));
-    fsBtn.textContent = on ? 'EXIT FULL' : 'FULLSCREEN';
+    fsBtn.firstChild.nodeValue = on ? 'EXIT FULL' : 'FULL';
+    fsBtn.lastElementChild.hidden = on;
+    fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
     resizeDirty = true;
     lastDrawn = null;
     scheduleLayout();
@@ -6875,7 +7144,7 @@ __AGENT_CATALOG_HTML__
   }
   window.addEventListener('scroll', updateReadingMode, { passive: true });
   if (rbPlayBtn) rbPlayBtn.addEventListener('click', () => {
-    if (plate().caustic) { togglePlay(); return; }
+    if (plate().instrument) { togglePlay(); return; }
     if (!ui.playing) {
       ui.userMuted = false;
       togglePlay(true);
@@ -6895,11 +7164,15 @@ __AGENT_CATALOG_HTML__
   });
   if (rbTopBtn) rbTopBtn.addEventListener('click', () => openNotes(false, true));
 
+  function setRulerValue(pl, value) {
+    if (!pl.instrument) G.clearTrails();
+    pl.setParam(value);
+    lastDrawn = null;
+  }
   function setParamFrac(f) {
     const pl = plate();
     f = Math.max(0, Math.min(1, f));
-    pl.setParam(pl.paramMin + f * (pl.paramMax - pl.paramMin));
-    lastDrawn = null;
+    setRulerValue(pl, pl.paramMin + f * (pl.paramMax - pl.paramMin));
   }
   function nearestDetent(f) {
     const pl = plate();
@@ -6908,10 +7181,9 @@ __AGENT_CATALOG_HTML__
     return best;
   }
   function stepRule(dir) {
-    lastDrawn = null;
     const pl = plate();
     if (pl.discrete) {
-      pl.setParam(Math.max(pl.paramMin, Math.min(pl.paramMax, Math.round(pl.getParam()) + dir)));
+      setRulerValue(pl, Math.max(pl.paramMin, Math.min(pl.paramMax, Math.round(pl.getParam()) + dir)));
       return;
     }
     const f = frac(pl, pl.getParam());
@@ -6963,7 +7235,7 @@ __AGENT_CATALOG_HTML__
     upStage();
     endScrub();
     if (A.ctx) followZeros(A.bank,null,A.ctx.currentTime);
-    if (plate().caustic) quietScan();
+    if (plate().instrument) quietField(plate().instrument);
     setScoreSec(plate(), 0);
     plate().reset();
     ui.carry = 0;
@@ -6995,7 +7267,7 @@ __AGENT_CATALOG_HTML__
       if (tag === 'SUMMARY' || tag === 'A' || tag === 'BUTTON') return;
       e.preventDefault();
       if (!e.repeat) togglePlay();
-    } else if (plate().caustic && !reading && (e.key === 'h' || e.key === 'H')) {
+    } else if (plate().instrument && !reading && (e.key === 'h' || e.key === 'H')) {
       e.preventDefault();
       if (!e.repeat) focusField('h', cvCanvas.clientWidth / 2, cvCanvas.clientHeight / 2, e);
     } else if (e.key === 's' || e.key === 'S') {
@@ -7017,11 +7289,12 @@ __AGENT_CATALOG_HTML__
     }
   });
   window.addEventListener('hashchange', () => {
+    if (modal.name === 'share') closeModal();
     const r = parseRoute();
     if (r.idx < 0) return;
     const instant = () => {
       if (r.idx === ui.idx && !ui.trans.active) {
-        if (plate().caustic) protectCycle();
+        if (plate().instrument) protectCycle();
         return;
       }
       ui.trans.active = false; ui.dissolve = 1; ui.bridge = 0; ui.arriving = false;
@@ -7033,7 +7306,7 @@ __AGENT_CATALOG_HTML__
   });
 
   /* Stage pointer routing */
-  // The lens concentrates a running scan; unlike an orbit it never stops the score.
+  // Focusing a field, unlike orbiting, never stops the score.
   let focusSource = null;
   function focusField(source, x, y, event) {
     if (focusSource !== null || ui.trans.active || ui.scrub) return;
@@ -7050,7 +7323,7 @@ __AGENT_CATALOG_HTML__
   }
   cvCanvas.addEventListener('pointerdown', (e) => {
     const p = stageXY(e);
-    if (plate().caustic) {
+    if (plate().instrument) {
       if (e.button !== 0 || !e.isPrimary) return;
       e.preventDefault();
       focusField(e.pointerId, p.x, p.y, e);
@@ -7059,6 +7332,7 @@ __AGENT_CATALOG_HTML__
     }
     ui.lastX = p.x; ui.lastY = p.y;
     ui.orbiting = true;
+    G.clearTrails();
     syncStart();
     ui.captured = !!plate().onPointerDown(p.x, p.y, p.W, p.H, e);
     try { cvCanvas.setPointerCapture(e.pointerId); } catch (_) { /* synthetic */ }
@@ -7095,8 +7369,8 @@ __AGENT_CATALOG_HTML__
   cvCanvas.addEventListener('pointerup', upStage);
   cvCanvas.addEventListener('pointercancel', upStage);
   cvCanvas.addEventListener('lostpointercapture', upStage);
-  cvCanvas.addEventListener('dblclick', () => { if (!plate().caustic) resetPlate(); });
-  cvCanvas.addEventListener('contextmenu', e => { if (plate().caustic) e.preventDefault(); });
+  cvCanvas.addEventListener('dblclick', () => { if (!plate().instrument) resetPlate(); });
+  cvCanvas.addEventListener('contextmenu', e => { if (plate().instrument) e.preventDefault(); });
   window.addEventListener('keyup', e => {
     if (focusSource === 'h' && (e.key === 'h' || e.key === 'H')) upStage();
   });
@@ -7120,16 +7394,16 @@ __AGENT_CATALOG_HTML__
 
   // Lock one reference/output pair before either renderer touches the frame.
   function prepareScope(pl,spec) {
-    const live = ui.soundOn && (!pl.caustic || A.scanLevel > 0) && A.ctx && A.ctx.state === 'running' && A.outAnalyser && A.refAnalyser;
+    const live = ui.soundOn && (!pl.instrument || A.scanLevel > 0) && A.ctx && A.ctx.state === 'running' && A.outAnalyser && A.refAnalyser;
     let startIdx = -1, periodSamp = 0, outPeak = 0, refPeak = 0;
     if (live) {
-      // The bank's mono tap does not carry the independent stereo scan.
-      if (pl.caustic && !A.scanAnalyser) {
+      // The bank's mono tap does not carry the independent stereo field score.
+      if (pl.instrument && !A.scanAnalyser) {
         A.scanAnalyser = A.ctx.createAnalyser();
         A.scanAnalyser.fftSize = A.outBuf.length;
         A.lofi.trim.connect(A.scanAnalyser);
       }
-      const tap = pl.caustic ? A.scanAnalyser : A.outAnalyser;
+      const tap = pl.instrument ? A.scanAnalyser : A.outAnalyser;
       let stamp = A.ctx.currentTime;
       tap.getFloatTimeDomainData(A.outBuf);
       A.refAnalyser.getFloatTimeDomainData(A.refBuf);
@@ -7219,6 +7493,20 @@ __AGENT_CATALOG_HTML__
     },
     tick(y,color,wide=4) {
       this.line(this.x-wide,y,this.x+wide,y,color,.97,'#7A7A7A');
+    },
+    // Snap the edges of each contact to device pixels, not its CSS centre.
+    mark(x,y) {
+      const pixel = this.scale, c = this.ctx;
+      x *= pixel; y *= pixel;
+      const size = Math.round((this.light ? 10.35 : 4) * pixel);
+      const left = Math.round(x - size/2) / pixel, top = Math.round(y - size/2) / pixel;
+      c.globalAlpha = this.opacity;
+      c.fillStyle = this.light ? '#000000' : '#FFFFFF';
+      if (this.light) {
+        const stroke = Math.max(1, Math.round(pixel));
+        c.fillRect(left, Math.round(y - stroke/2) / pixel, size/pixel, stroke/pixel);
+        c.fillRect(Math.round(x - stroke/2) / pixel, top, stroke/pixel, size/pixel);
+      } else c.fillRect(left, top, size/pixel, size/pixel);
     },
     interval(a,b) {
       const c=this.ctx;
@@ -7365,10 +7653,10 @@ __AGENT_CATALOG_HTML__
     const span=x1-x0;
     const light=G.light, T=toneNow();
     ctx2d.clearRect(0,0,W,H);
-    if (pl.caustic && ui.dissolve) {
+    if (pl.instrument?.render && ui.dissolve) {
       ctx2d.save();
       ctx2d.globalAlpha = ui.dissolve;
-      pl.caustic.render(ctx2d, W, H, dpr, light, P.REDUCED_MOTION || (!ui.playing && !preview));
+      pl.instrument.render(ctx2d, W, H, dpr, light, P.REDUCED_MOTION || (!ui.playing && !preview));
       ctx2d.restore();
     }
     ctx2d.save();
@@ -7410,12 +7698,12 @@ __AGENT_CATALOG_HTML__
     ctx2d.stroke();
     ctx2d.restore();
 
-    if (ui.dissolve && !pl.caustic) {
+    if (ui.dissolve && pl.drawOverlayExtra) {
       ctx2d.save();
       draft.begin(ctx2d,W,H,dpr,yFloor);
       pl.drawOverlayExtra(draft);
       ctx2d.restore();
-      if (light && soundingPoints && ui.bridge < 1) drawPaperCrosses(ctx2d, dpr);
+      if (light && !pl.instrument && soundingPoints && ui.bridge < 1) drawPaperCrosses(ctx2d, dpr);
     }
 
     // Signature Lookmom 3-circle seed mark on the trace.
@@ -7458,7 +7746,7 @@ __AGENT_CATALOG_HTML__
     if (force || ro.tapePost !== cache.post) { sp[2].textContent = ro.tapePost; cache.post = ro.tapePost; }
     const markCh = typeof ro.markCh === 'number' ? ro.markCh : Math.max(0, (ro.tapePre || '').length - 0.25);
     if (force || markCh !== cache.mark) { rsMarkEl.style.left = markCh + 'ch'; cache.mark = markCh; }
-    const coord = pl.caustic
+    const coord = pl.instrument
       ? ro.coordName + (focusSource === null ? ' · H' : '')
       : rolling() ? pl.film.title + (ui.hold ? ` · ${ui.hold-ui.cyclesLeft+1}/${ui.hold}` : '') : ro.coordName;
     if (force || coord !== cache.coord) { coordNameEl.textContent = coord; cache.coord = coord; }
@@ -7498,8 +7786,10 @@ __AGENT_CATALOG_HTML__
   function frame(ts) {
     const nowSec = ts / 1000;
     const dt = Math.min(1, ui.lastFrame ? nowSec - ui.lastFrame : 0);
+    // At the live clock's one-second clamp we can no longer trust continuity.
+    if (dt === 1) G.clearTrails();
     ui.lastFrame = nowSec;
-    if (!resizeDirty && lastDrawn===plate() && !ui.playing && (!ui.soundOn || plate().caustic) &&
+    if (!resizeDirty && lastDrawn===plate() && !ui.playing && (!ui.soundOn || plate().instrument) &&
         !ui.trans.active && !ui.orbiting && !ui.scrub) {
       requestAnimationFrame(frame);
       return;
@@ -7515,13 +7805,13 @@ __AGENT_CATALOG_HTML__
     G.energy = pl.film.energy;
     G.still = !dt || (!ui.playing && !ui.orbiting && !ui.scrub && !ui.soundOn && !ui.trans.active);
     const spec = pl.getSpectrum();
-    if (A.ctx && !(capture && pl.caustic)) updateAudio(spec, ui.soundOn);
-    if (!pl.caustic) stepArp(pl, spec, dt, ui.soundOn, frameTsMs);
+    if (A.ctx && !(capture && pl.instrument)) updateAudio(spec, ui.soundOn);
+    if (!pl.instrument) stepArp(pl, spec, dt, ui.soundOn, frameTsMs);
     syncUI(false);
     const resized = G.resize();
     resizeDirty = false;
     prepareScope(pl,spec);
-    if (pl.caustic) {
+    if (pl.instrument?.render) {
       // The native 2D layer carries the entire image above a clean paper or glass ground.
       if (lastDrawn !== pl || resized) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -7534,7 +7824,6 @@ __AGENT_CATALOG_HTML__
       G.beginFrame();
       // Four complete silk-drift cycles per reel, including the return frame.
       pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
-      if (!ui.playing && !ui.orbiting && !ui.scrub) trailPrimed = false;
       G.endFrame(ui.dissolve, dt);
     }
     drawFloor2D(pl, spec);
@@ -7580,7 +7869,7 @@ __AGENT_CATALOG_HTML__
     seekFilm(seconds) {
       if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
       const pl = plate();
-      if (pl.caustic) { upStage(); quietScan(); pl.caustic.capture(null); }
+      if (pl.instrument) { upStage(); quietField(pl.instrument); pl.instrument.capture?.(null); }
       pl.film.seek(seconds);
       setScoreSec(pl, seconds);
       ui.carry = 0;
@@ -7590,12 +7879,12 @@ __AGENT_CATALOG_HTML__
       draw(pl,0);
       return pl.getDebugMetrics();
     },
-    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false, scoredAudio = true, slopes = null) {
+    captureStep(seconds, dt = 1 / 30, dissolve = 1, clearTrails = false, scoredAudio = true, control = null) {
       if (!Number.isFinite(seconds)) throw new RangeError('Expected finite film seconds');
       const pl = plate();
-      if (pl.caustic) {
+      if (pl.instrument) {
         upStage();
-        pl.caustic.capture(slopes);
+        pl.instrument.capture?.(control);
       }
       pl.film.seek(seconds);
       setScoreSec(pl, seconds);
@@ -7617,18 +7906,25 @@ __AGENT_CATALOG_HTML__
         ui.captureMode = wasCap;
       }
     },
-    setParam(v) { plate().setParam(v); lastDrawn = null; syncUI(false); return plate().getParam(); },
+    setParam(v) { setRulerValue(plate(), v); syncUI(false); return plate().getParam(); },
     getScopeState: () => Object.assign({}, lastScope),
     getAudioState() {
-      const pl = plate(), pr = arpProfileFor(pl), sp = pl.getSpectrum(), b = A.bank;
+      const pl = plate(), pr = arpProfileFor(pl);
       const scoreSec = getScoreSec(pl);
-      if (pl.caustic) {
-        const { table, privateMode, held, pair, serial, pass, progress, index, slot, cost } = pl.caustic.sample();
-        return { profile: pr.synth, scoreSec, master: A.scanLevel, bgSuspended: A.bgSuspended,
-          arp: { profile: pr.name, scoreSec, bgSuspended: A.bgSuspended },
-          caustic: { a: table.a, b: table.b, c: table.c, d: table.d, occupied: table.occupied, total: table.total,
-            privateMode, held, pair, serial, pass, progress, index, slot, cost } };
+      if (pl.instrument) {
+        const sample = pl.instrument.sample();
+        const state = { profile: pr.synth, scoreSec, master: A.scanLevel, bgSuspended: A.bgSuspended,
+          arp: { profile: pr.name, scoreSec, bgSuspended: A.bgSuspended } };
+        if (pl.id === 'dynamic_dictionaries') {
+          const { table, privateMode, held, pair, serial, pass, progress, index, slot, cost } = sample;
+          state.caustic = { a: table.a, b: table.b, c: table.c, d: table.d, occupied: table.occupied,
+            total: table.total, privateMode, held, pair, serial, pass, progress, index, slot, cost };
+        } else {
+          state[pl.id] = structuredClone(sample);
+        }
+        return state;
       }
+      const sp = pl.getSpectrum(), b = A.bank;
       const barIdx = motifBarIdx(pr, scoreSec);
       const curBar = pr.bars[barIdx] || null;
       return { voices:sp.voices.map(({name,hz,pan,c,s})=>({name,hz,pan,c,s})),
@@ -7668,7 +7964,7 @@ __AGENT_CATALOG_HTML__
     const count = P.PLATES.length;
     ui.totalDur = Math.round(P.PLATES.reduce((s, p) => s + p.film.duration, 0));
     suiteNotesLine.textContent = count + ' plates play in a ~' + Math.max(1, Math.round(ui.totalDur / 60)) +
-      '-minute loop. Choose a plate from the index, rail, arrows or its URL fragment to hold it for three cycles. Choose The Caustic to keep it playing until you move on. After a drag or ruler adjustment, at least one whole cycle remains.';
+      '-minute loop. Choose a plate from the index, rail, arrows or its URL fragment to play it for three cycles. If the plate has a hold gesture, it keeps playing until you move on. After a drag or ruler adjustment, at least one whole cycle remains.';
     applyTheme(isLight(), false);
     buildIndex();
     buildRail();

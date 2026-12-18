@@ -17,6 +17,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import errno
 import html as html_lib
 import functools
 import hashlib
@@ -33,14 +34,27 @@ TOOLS_DIR = os.path.join(ROOT, 'tools')
 if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 import build_site as bs  # noqa: E402  (shared dossier parser and constants)
+from clip_format import HD, UHD, validate_clip  # noqa: E402
+from fetch_clips import release_files  # noqa: E402
 import paper_diagrams  # noqa: E402
 import paper_diagrams_v2  # noqa: E402
 import tex_mathml  # noqa: E402
 
 PRODUCTION_URL = 'https://aimath.lookmom.art'
+REPO_URL = 'https://github.com/lookmom-wemadeit/aimath'
+CLIP_THEMES = ('dark', 'light')
 BATCHES = ['pre2026', 'jul_aug', 'sep_oct', 'nov', 'dec']
-CAUSTIC_ID = 'dynamic_dictionaries'
-REGISTRATION_RE = re.compile(r'''\bP\.registerPlate\(\s*(makeStudy|makeCausticStudy)\(\s*(['"])([a-z0-9_]+)\2''')
+# Dedicated instruments: factory, beats per minute, bars per suite visit.
+INSTRUMENTS = {
+    'beal': ('makeBealStudy', 96, 4),
+    'three_body': ('makeThreeBodyStudy', 60, 2),
+    'flexible_atom': ('makeFlexibleAtomStudy', 80, 4),
+    'dynamic_dictionaries': ('makeCausticStudy', 100, 4),
+    'renorm': ('makeRenormStudy', 80, 4),
+    'untwist': ('makeUntwistStudy', 80, 4),
+    'colours': ('makeColoursStudy', 80, 4),
+}
+REGISTRATION_RE = re.compile(r'''\bP\.registerPlate\(\s*(\w+)\(\s*(['"])([a-z0-9_]+)\2''')
 NOTICE_TITLE = 'What AI Math Looks Like (aimath.lookmom.art)\n'
 # Earlier preview builds opened their notices with this title; they stay refreshable.
 OLD_NOTICE_TITLE = 'What AI Math Looks Like - v2 staging build\n'
@@ -50,7 +64,7 @@ SITE_RE = re.compile(r'https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~\-]+)*')
 PRIVATE_MARKERS = [p for p in {ROOT, os.path.expanduser('~')} if len(p) >= 3]
 
 # Catalog sources: v1 plates are the original hand-built set; wiki plates follow the public list of AI mathematics;
-# primary plates are added directly from a lab's own announcement and have no list index.
+# primary plates follow the authors’ or lab’s public release and have no list index.
 NEW_SOURCES = ('wiki', 'primary')
 TOKEN_RE = re.compile(r'__(SITE_URL|JSONLD|AGENT_CATALOG_HTML|PAPERS_INLINE_JSON|V2_CATALOG_JSON|PLATE_COUNT)__')
 STUDY_KEYS = ['label', 'min', 'max', 'step', 'start', 'duration', 'tempo', 'acts', 'witness', 'illustration']
@@ -338,13 +352,15 @@ def check_study(pid, s):
         die(f'study {pid}: acts must be three non-empty strings')
     if any(len(a) > 20 for a in s['acts']):
         warn(f'study {pid}: an act cue is longer than 20 characters')
-    if pid == CAUSTIC_ID:
-        if s['tempo'] != 2.4 or s['duration'] != 4 * s['tempo']:
-            warn(f'study {pid}: expected two scans of two bars each at 100 BPM')
-    elif not 11 <= s['duration'] <= 14:
-        warn(f'study {pid}: duration {s["duration"]} outside about 11.5-13.5 s')
-    if not 1.45 <= s['tempo'] <= 2.8:
-        warn(f'study {pid}: tempo {s["tempo"]} outside 1.45-2.8 s per bar')
+    if pid in INSTRUMENTS:
+        _, bpm, bars = INSTRUMENTS[pid]
+        if s['tempo'] != 240 / bpm or s['duration'] != bars * s['tempo']:
+            warn(f'study {pid}: expected {bars} bars at {bpm} BPM')
+    else:
+        if not 11 <= s['duration'] <= 14:
+            warn(f'study {pid}: duration {s["duration"]} outside about 11.5-13.5 s')
+        if not 1.45 <= s['tempo'] <= 2.8:
+            warn(f'study {pid}: tempo {s["tempo"]} outside 1.45-2.8 s per bar')
     out = dict(s)
     out['witness'] = one_line(s['witness'])
     out['illustration'] = one_line(s['illustration'])
@@ -378,7 +394,7 @@ def load_plate_scripts(cat):
         text = read_text(path)
         found = []
         for factory, _, pid in REGISTRATION_RE.findall(text):
-            expected = 'makeCausticStudy' if pid == CAUSTIC_ID else 'makeStudy'
+            expected = INSTRUMENTS[pid][0] if pid in INSTRUMENTS else 'makeStudy'
             if factory != expected:
                 die(f'plates_v2_{batch}.js: {pid} must use {expected}')
             found.append(pid)
@@ -663,7 +679,58 @@ def v2_catalog(cat, art, studies):
     return out
 
 
-def inline_payload(recs, texts, htmls, figures, documents):
+def share_post(pid, summary):
+    # X v3 weights for plain prose and math symbols. The two t.co URLs
+    # cost 23 each, including the fragment, regardless of the plate name.
+    weight = sum(1 if (i <= 0x10ff or 0x2000 <= i <= 0x200d or 0x2010 <= i <= 0x201f
+                       or 0x2032 <= i <= 0x2037) else 2 for i in map(ord, summary))
+    if weight + len('\n\nPlay: \nCode: ') + 2 * 23 > 280:
+        die(f'{pid}: X post exceeds 280 weighted characters including links')
+    # Do not include a visitor's local origin, query string or reader position.
+    return f'{summary}\n\nPlay: {PRODUCTION_URL}/#{pid}\nCode: {REPO_URL}'
+
+
+def load_shares(recs):
+    """Visitor copy belongs to the player, not the paper records or agent API."""
+    posts = load_json(os.path.join(V2_DIR, 'share_posts.json'), 'share posts')
+    if not isinstance(posts, dict) or set(posts) != {r['id'] for r in recs}:
+        die('share_posts.json must contain one summary for every catalog id')
+    if os.path.islink(os.path.join(ROOT, 'clips')):
+        die('clips must not be a symbolic link')
+    # Papers and their posts can ship before their recordings. Once any
+    # rendition is published, require the full set and all pinned hashes.
+    pins = {name: digest for _, name, digest in release_files()}
+    recorded = {name.rsplit('-', 1)[0] for name in pins if not name.endswith('-1080p.mp4')}
+    shares, captions, clips = {}, set(), {}
+    for pid, summary in posts.items():
+        if (not isinstance(summary, str) or not summary or summary != one_line(summary)
+                or '://' in summary or summary in captions):
+            die(f'{pid}: expected a distinct one-line summary without links')
+        captions.add(summary)
+        share = {'post': share_post(pid, summary)}
+        shares[pid] = share
+        if pid not in recorded:
+            continue
+        for theme in CLIP_THEMES:
+            share[theme] = {}
+            for key, suffix, size in (('uhd', '', UHD), ('hd', '-1080p', HD)):
+                rel = f'clips/{pid}-{theme}{suffix}.mp4'
+                try:
+                    sha = validate_clip(os.path.join(ROOT, rel), size)
+                except (OSError, ValueError) as exc:
+                    die(f'{rel}: {exc}')
+                if pins.pop(os.path.basename(rel), None) != sha:
+                    die(f'{rel}: missing or mismatched release hash')
+                if sha in clips:
+                    die(f'duplicate share film: {rel} and {clips[sha]}')
+                clips[sha] = rel
+                share[theme][key] = f'{rel}?v={sha[:12]}'
+    if pins:
+        die('share_films.json contains unknown or incomplete recordings')
+    return shares, clips.values()
+
+
+def inline_payload(recs, texts, htmls, figures, documents, shares):
     plates = []
     for r in recs:
         pid = r['id']
@@ -682,6 +749,8 @@ def inline_payload(recs, texts, htmls, figures, documents):
             'html': htmls[pid]['html'], 'supplement_html': htmls[pid]['supplement_html'], 'study_figure': figures[pid], 'markdown': texts[pid],
             'documents': documents[pid],
         })
+        if shares:
+            plates[-1]['share'] = shares[pid]
     return {'plates': plates}
 
 
@@ -821,9 +890,27 @@ def build_notices(recs):
         '- AlphaEvolve 593 kissing spheres in R^11 and rank-48 complex <4,4,4>\n'
         f'  decomposition ({plate("alphaevolve")}): derived from google-deepmind/alphaevolve_results\n'
         '  (Apache License 2.0).\n'
+        f'- {plate("three_body")} illustrates two Boolean formulas from Figure 1 of Ilan Doron-Arad\n'
+        '  and Elchanan Mossel, The Three-Body Problem is Computationally Hard. The reader\n'
+        '  loads arXiv:2612.22767v1 directly from arXiv. The site does not redistribute the PDF.\n'
+        f'- {plate("beal")} illustrates OpenAI’s preprint Beal’s conjecture and primes of order three.\n'
+        '  The reader loads the 14 December 2026 manuscript directly from the pinned\n'
+        '  openai/math release on GitHub. The site does not redistribute the PDF.\n'
+        f'- {plate("flexible_atom")} uses the residue set in equation (1) of Paul Winkler,\n'
+        '  A Proof of the Flexible Atom Conjecture (arXiv:2612.27020v1,\n'
+        '  https://creativecommons.org/licenses/by/4.0/).\n'
         f'- {plate("dynamic_dictionaries")} is based on a Google Research announcement and the preprint of Yingchareonthawornchai (ETH Zurich)\n'
         '  and Zuzic (Google Research), licensed CC BY 4.0; the plate and its dossier are original and reproduce no\n'
         '  text or figures of the paper.\n'
+        f'- {plate("renorm")} studies a special case of Lemma 2.1 of Cleon S. Barroso,\n'
+        '  A renorming of c₀ with the fixed point property (arXiv:2612.25339v1).\n'
+        f'- {plate("untwist")} numerically evolves initial curves reconstructed from Figure 1 of\n'
+        '  Gabriel Khan, Curve shortening flow untwists twisted curves (arXiv:2612.26293v1,\n'
+        '  https://creativecommons.org/licenses/by-sa/4.0/). The evolution and projections\n'
+        '  are studio calculations, not results reported in the paper.\n'
+        f'- {plate("colours")} illustrates a path extension in Sergey Norin, 3t−2 colours suffice\n'
+        '  (arXiv:2612.26943v1, https://creativecommons.org/licenses/by-nc-sa/4.0/),\n'
+        '  using a graph constructed for the study.\n'
         '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
         '  technical summaries and bibliographic records linking to each primary\n'
         '  publication, repository, and formalization.\n'
@@ -913,7 +1000,7 @@ def patch_existing(text):
         'plate 02 G profile stroke')
 
 
-def assemble_html(plate_scripts):
+def assemble_html(plate_scripts, sharing):
     pieces = [read_text(os.path.join(V2_DIR, 'shell_v2.html')),
               read_text(os.path.join(ROOT, 'src', 'composer.js')),
               read_text(os.path.join(V2_DIR, 'score.js'))]
@@ -925,18 +1012,23 @@ def assemble_html(plate_scripts):
             text = patch_existing(text)
         pieces.append(text)
     pieces.append(read_text(os.path.join(V2_DIR, 'study.js')))
-    pieces.append(read_text(os.path.join(V2_DIR, 'caustic.js')))
+    for pid in INSTRUMENTS:
+        stem = 'caustic' if pid == 'dynamic_dictionaries' else pid
+        pieces.append(read_text(os.path.join(V2_DIR, stem + '.js')))
     pieces += plate_scripts
+    if sharing:
+        pieces.append(read_text(os.path.join(V2_DIR, 'share.js')))
     return '\n'.join(pieces) + bs.FOOTER
 
 
 # ------------------------------------------------------------------ output
-def expected_paths(recs):
+def expected_paths(recs, clips):
     """Every file the build writes, as paths relative to the output directory."""
     paths = set(bs.STATIC_FILES)
     paths |= {'THIRD-PARTY-NOTICES.txt', '404.html', '_headers', 'llms.txt', 'llms-full.txt', 'index.html',
               '.well-known/mcp.json', 'api/papers.json', 'api/plates.json'}
     paths |= set(READER_FILES)
+    paths.update(clips)
     for r in recs:
         paths |= {f'papers/{r["id"]}.md', f'api/papers/{r["id"]}.json'}
     return paths
@@ -987,6 +1079,8 @@ class Writer:
     def __init__(self, out, expected):
         self.out, self.count, self.expected = out, 0, expected
         self.staged = os.path.join(out, '.stage')
+        # Never write through a staged link left by an interrupted build.
+        self.finish()
 
     def replace(self, rel, write):
         if rel not in self.expected:
@@ -1013,17 +1107,35 @@ class Writer:
         src = os.path.join(ROOT, rel)
         if not os.path.isfile(src) or os.path.islink(src):
             die(f'missing required static file {rel}')
-        self.replace(rel, lambda path: shutil.copyfile(src, path))
+
+        def emit(path):
+            if rel.startswith('clips/'):
+                # These are immutable, hash-verified release assets. Avoid a
+                # second multi-GB copy on the builder and the Pages runner.
+                try:
+                    os.link(src, path)
+                    return
+                except OSError as exc:
+                    if exc.errno not in (errno.EXDEV, errno.ENOTSUP, errno.EPERM):
+                        raise
+            shutil.copyfile(src, path)
+
+        self.replace(rel, emit)
+        # POSIX rename is a no-op when both names already share an inode.
+        if rel.startswith('clips/'):
+            self.finish()
 
     def finish(self):
         if os.path.lexists(self.staged):
             os.remove(self.staged)
 
 
-def write_site(w, site, recs, texts, sections, llms, manifest, index):
+def write_site(w, site, recs, texts, sections, llms, manifest, index, clips):
     for rel in bs.STATIC_FILES:
         w.copy(rel)
     for rel in READER_FILES:
+        w.copy(rel)
+    for rel in clips:
         w.copy(rel)
     w.text('THIRD-PARTY-NOTICES.txt', build_notices(recs))
     w.text('404.html', NOT_FOUND)
@@ -1047,19 +1159,22 @@ def write_site(w, site, recs, texts, sections, llms, manifest, index):
         'papers_url': f'{site}/api/papers.json', 'count': len(recs), 'plates': recs,
     })
 
-    # The page is self-contained. Switch to it only after all of its linked files exist.
+    # Switch to the new player only after all its linked files exist.
     w.text('index.html', index)
 
 
-def build(site, out_arg, production, write_root_index=False):
+def build(site, out_arg, production, write_root_index=False, render_source=False):
     """Build the whole site. Production also regenerates functions/_data.js and may write the root index.html."""
+    if render_source and production:
+        die('a render source is not a deployable site')
     cat = load_catalog()
     art = load_art(cat)
     studies = load_studies(cat)
     documents = load_documents(cat)
     plate_scripts = load_plate_scripts(cat)
     recs, texts, sections, htmls, figures = build_records(cat, art, studies, site)
-    page = assemble_html(plate_scripts)
+    shares, clips = ({}, ()) if render_source else load_shares(recs)
+    page = assemble_html(plate_scripts, bool(shares))
     for tok in ('__SITE_URL__', '__PAPERS_INLINE_JSON__', '__V2_CATALOG_JSON__', '__JSONLD__', '__AGENT_CATALOG_HTML__',
                 '__PLATE_COUNT__'):
         if tok not in page:
@@ -1069,7 +1184,7 @@ def build(site, out_arg, production, write_root_index=False):
         'JSONLD': build_jsonld(site, recs),
         'AGENT_CATALOG_HTML': build_agent_catalog(site, recs),
         'PLATE_COUNT': str(len(recs)),
-        'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures, documents)),
+        'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures, documents, shares)),
         'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies)),
     }
     index = TOKEN_RE.sub(lambda m: repl[m.group(1)], page)
@@ -1080,7 +1195,7 @@ def build(site, out_arg, production, write_root_index=False):
         check_private('functions/_data.js', data_js)
         check_private('index.html', index)
 
-    expected = expected_paths(recs)
+    expected = expected_paths(recs, clips)
     root_targets = [os.path.join(ROOT, 'functions'), os.path.join(ROOT, 'functions', '_data.js'),
                     os.path.join(ROOT, 'index.html')]
     if production and any(os.path.islink(p) for p in root_targets):
@@ -1088,7 +1203,7 @@ def build(site, out_arg, production, write_root_index=False):
     out = prepare_out(out_arg, production, expected)
     w = Writer(out, expected)
     try:
-        write_site(w, site, recs, texts, sections, llms, manifest, index)
+        write_site(w, site, recs, texts, sections, llms, manifest, index, clips)
     finally:
         w.finish()
     if production:
@@ -1103,9 +1218,11 @@ def build(site, out_arg, production, write_root_index=False):
 def main():
     ap = argparse.ArgumentParser(description='Build the isolated local preview (dist-v2*).')
     ap.add_argument('--out', default='dist-v2', help='output directory (dist-v2* inside the project root)')
+    ap.add_argument('--render-source', action='store_true',
+                    help='prepare the player for recording before share clips exist; not for distribution')
     ap.add_argument('--site-url', default=PRODUCTION_URL, help='canonical site URL (no trailing slash)')
     args = ap.parse_args()
-    build(check_site_url(args.site_url), args.out, production=False)
+    build(check_site_url(args.site_url), args.out, production=False, render_source=args.render_source)
 
 
 if __name__ == '__main__':

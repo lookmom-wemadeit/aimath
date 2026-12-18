@@ -78,12 +78,13 @@ email_re='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 while IFS=: read -r f ln m; do
   [ "$m" = "lookmom@lookmom.art" ] || report "e-mail address in $f at line $ln"
 done < <(grep -rIonE "$email_re" "$site" || true)
-# files grep takes for binary (sounds, pictures, GLB): only runs of 10 or more printable characters are read
-while IFS= read -r f; do
-  [ -n "$f" ] || continue
+# BSD grep -rLI silently skips binaries. Probe individual files instead.
+# For binary files, inspect runs of ten or more printable characters.
+while IFS= read -r -d '' f; do
+  if grep -qI '' "$f"; then continue; fi
   other=$(tr -c '[:print:]' '\n' < "$f" | grep -E '.{10,}' | grep -oE "$email_re" | grep -vxF "lookmom@lookmom.art" || true)
   [ -z "$other" ] || report "e-mail address in $f (binary file)"
-done < <(grep -rLI '' "$site" || true)
+done < <(find "$site" -type f -print0)
 
 if [ "$tree" -eq 0 ]; then
   scan 'service host or signed URL' -E 'googleapis|X-Amz-|token=|key='
@@ -293,8 +294,21 @@ for root, _, files in os.walk(site):
             flag(p, f'{ext} file: no reader for this format')
         if (ffprobe or ffmpeg) and ext in ('.mp3', '.wav', '.flac', '.ogg', '.opus', '.m4a', '.aac', '.mp4', '.webm', '.mov'):
             if ffprobe:
-                r = subprocess.run([ffprobe, '-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'default=nw=1', p], capture_output=True, text=True)
-                tags = [ln[4:].replace('=', ':', 1) for ln in r.stdout.splitlines() if ln.startswith('TAG:')]
+                r = subprocess.run([ffprobe, '-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', p], capture_output=True, text=True)
+                if r.returncode:
+                    flag(p, 'ffprobe could not inspect the file')
+                    continue
+                probe = json.loads(r.stdout)
+                tags = [k for k in probe.get('format', {}).get('tags', {})
+                        if k not in ('major_brand', 'minor_version', 'compatible_brands')]
+                # ffprobe reports two mandatory MP4 track fields as tags even
+                # with all metadata removed. Accept only their empty values,
+                # and only on streams. A same-named file tag is still an error.
+                for stream in probe.get('streams', []):
+                    for k, v in stream.get('tags', {}).items():
+                        if ext == '.mp4' and (k, v) in (('language', 'und'), ('vendor_id', '[0][0][0][0]')):
+                            continue
+                        tags.append(k)
             else:
                 # the tags of the input, as ffmpeg lists them under "Metadata:" before the first "Duration:" line
                 r = subprocess.run([ffmpeg, '-hide_banner', '-i', p], capture_output=True, text=True)
@@ -306,10 +320,10 @@ for root, _, files in os.walk(site):
                         on = True
                     elif on and ':' in ln:
                         tags.append(ln.strip())
-            # every MP4 has a file-type box, and its brands are listed among the tags: they are not tags
-            tags = [t for t in tags if t.split(':', 1)[0].strip() not in ('major_brand', 'minor_version', 'compatible_brands')]
+                # The file-type box is structural, not a user tag.
+                tags = [t for t in tags if t.split(':', 1)[0].strip() not in ('major_brand', 'minor_version', 'compatible_brands')]
             if tags:
-                flag(p, f'ffmpeg lists {len(tags)} metadata tag(s)')
+                flag(p, f'media inspector lists {len(tags)} metadata tag(s)')
 print(f'audit: read the containers of {n} image and sound files')
 sys.exit(bad)
 PY

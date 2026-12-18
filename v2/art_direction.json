@@ -25,17 +25,17 @@
   },
   "deepmind_knots": {
     "title": "Slope & Signature",
-    "subtitle": "A push-off winds twice around a figure-eight knot.",
+    "subtitle": "A trial thread tests the bound on the gap between natural slope and twice the signature.",
     "accent": "pink",
     "family": "braid",
-    "silhouette3s": "A sideways eight slips a finer thread through its waist.",
-    "silkForm": "Tube the curve ((2+cos 2t)cos 3t,(2+cos 2t)sin 3t,sin 4t); wind a seam k turns in a periodic normal frame.",
-    "lineWork": "Expose one transverse circle and its rotating radius. Frame twist is not knot signature.",
-    "crystalTargets": "256 seam samples, lit in pairs at the projected crossings.",
+    "silhouette3s": "A pale thread passes through a knotted tube and breaks out beyond its rim.",
+    "silkForm": "Use a figure-eight tube as a signed gauge. The centre stands for twice the signature and the radius for B = c·vol/inj³. No knot data are assumed.",
+    "lineWork": "Place the trial at k/2 radii on each signed diameter. Bridge only the excess beyond the wall.",
+    "crystalTargets": "256 seam pins mark the positive end of the transverse scale; strike the projected crossing pairs.",
     "threeActs": [
-      "Hold the overpass",
-      "Draw the push-off",
-      "Turn edge-on to separate strands"
+      "Touch the allowed boundary",
+      "Pass through the centre of the tube",
+      "Inspect the exposed half-radius"
     ],
     "param": {
       "label": "k",
@@ -43,9 +43,9 @@
       "max": 3,
       "step": 1,
       "default": 2,
-      "effect": "Signed extra turns relative to the frame."
+      "effect": "Set a hypothetical signed gap of k/2 times the bound, not an observed knot invariant."
     },
-    "diagramBrief": "Unroll the tube into a rectangle; identify its ends and trace a (1,2) seam beside a crossing detail."
+    "diagramBrief": "Place seven signed test gaps on a normalized interval; distinguish the included endpoints from the two rejected trials."
   },
   "meta_lyapunov": {
     "title": "Global Descent",
@@ -73,17 +73,17 @@
   },
   "gauss_pnt": {
     "title": "The Prime Stair",
-    "subtitle": "Prime counts rise by ones against a smooth estimate.",
+    "subtitle": "Each prime power adds ln p to the Chebyshev stair; the error falls between jumps.",
     "accent": "floss",
     "family": "comb",
-    "silhouette3s": "A sawtooth ramp unzips from a smooth ski.",
-    "silkForm": "Stand a translucent riser at each prime up to 997; bridge π(x) and x/log x with a narrow stepped web from x=3.",
-    "lineWork": "Horizontal treads, vertical jumps; magnify signed residuals on a separate scale.",
-    "crystalTargets": "168 prime lips; light the last jump before the cursor.",
+    "silhouette3s": "A falling sawtooth leaps at primes and forks at their higher powers.",
+    "silkForm": "Lift ψ(t) − t above the separate staircase of ψ(t) against t, with both limits at every prime power through 997.",
+    "lineWork": "Mark zero, the inclusive cutoff and the signed difference. Fork the lips of jumps with exponent greater than one.",
+    "crystalTargets": "One pin per prime power; strike the last jump at or below x.",
     "threeActs": [
-      "Lay down the smooth edge",
-      "Zip up the treads",
-      "Lift out the difference"
+      "Include primes and higher powers",
+      "Follow the signed error against zero",
+      "Inspect the last jump and its weight"
     ],
     "param": {
       "label": "x",
@@ -91,9 +91,9 @@
       "max": 997,
       "step": 1,
       "default": 101,
-      "effect": "Integer cutoff; report count and estimate separately."
+      "effect": "Use an inclusive integer cutoff for ψ(x) − x; retain π(x) and x/ln x as a secondary comparison."
     },
-    "diagramBrief": "Staircase from 10 to 31 with seven jumps, smooth estimate and vertical error at 29."
+    "diagramBrief": "Trace ψ(t) − t from 10 to 31, distinguishing the higher-power jumps at 16, 25 and 27."
   },
   "rl_kissing15": {
     "title": "The Contact Collar",
@@ -121,17 +121,17 @@
   },
   "gemini_erdos700": {
     "title": "Seven Hundred Problems",
-    "subtitle": "Seven hundred indexed slips open like a hand of cards.",
+    "subtitle": "Five shares trace the reported grading of 700 attempts down to two autonomous solutions.",
     "accent": "foam",
     "family": "fan",
-    "silhouette3s": "A thick paper wedge parts around a single raised leaf.",
-    "silkForm": "Seven banks of ten ruled leaves; ten punched slots per leaf. Hinge the selected bank out of plane.",
-    "lineWork": "A single leader decodes index 100b+10r+c+1 with zero-based digits; no invented solution statuses.",
-    "crystalTargets": "70 leaf spines × 3 pins plus ten punched sites on the lifted leaf.",
+    "silhouette3s": "Five arcs open across a pleated fan; one measured share lifts away.",
+    "silkForm": "Each arc resets its denominator: 212/700, 200/212, 63/200, 13/63 and 2/13 from hub to rim.",
+    "lineWork": "Split each arc at the retained fraction, marking tens on the inner three and units on the outer two.",
+    "crystalTargets": "Pins follow count ticks; strike the raised share at its exact cutoff.",
     "threeActs": [
-      "Show the closed fore-edge",
-      "Split into hundreds",
-      "Lift the indexed slip"
+      "Spread the grading fan",
+      "Compare five conditional counts",
+      "Lift the retained share"
     ],
     "param": {
       "label": "i",
@@ -139,9 +139,9 @@
       "max": 700,
       "step": 1,
       "default": 347,
-      "effect": "Select an ordinal, not an Erdős problem number."
+      "effect": "Open the fan and select one stage every 140 steps, without identifying any individual response."
     },
-    "diagramBrief": "Seven groups of 100, enlarge group four and mark its fifth leaf, seventh slot: 347."
+    "diagramBrief": "Show the five retained fractions and their remainders, including 12 ambiguous responses and the detailed v3 split."
   },
   "gauss_viazovska": {
     "title": "Eight & Twenty-Four",
@@ -193,17 +193,17 @@
   },
   "deepmind_erdos_oeis": {
     "title": "Sequence & Proof",
-    "subtitle": "A difference table peels a sequence down to a constant.",
+    "subtitle": "Two folded ledgers hold the reported Erdős and OEIS outcomes: 9/353 and 44/492.",
     "accent": "mint",
     "family": "ledger",
-    "silhouette3s": "A ragged stack of ruled strips sheds one tooth per tier.",
-    "silkForm": "For aᵢ=iᵈ, i=0…19, offset each forward-difference row half a pitch; fold the tiers into a triangular ledger.",
-    "lineWork": "Fork each selected pair into its signed difference. Scale each row independently and print exact terms.",
-    "crystalTargets": "First eight rows of 20−r terms; pulse the constant row, then zero.",
+    "silhouette3s": "Two unequal stacks refold while their raised lips keep the same counts.",
+    "silkForm": "Fold the two independent totals into rows of ten bundles of d statements; trim the final rows to the exact remainder.",
+    "lineWork": "Raise only the reported success counts, notching each unit and retaining fractional bundles at the cuts.",
+    "crystalTargets": "One site per bundle or final remainder; strike each success boundary.",
     "threeActs": [
-      "Expose the source terms",
-      "Subtract neighbours",
-      "Slide out the constant strip"
+      "Fold the two separate ledgers",
+      "Regroup their common counting unit",
+      "Read the raised totals again"
     ],
     "param": {
       "label": "d",
@@ -211,9 +211,9 @@
       "max": 6,
       "step": 1,
       "default": 3,
-      "effect": "Power; the dth differences equal d!. This is a sequence example, not an inferred law."
+      "effect": "Set statements per bundle, not a conjecture, a proof step or a match between datasets."
     },
-    "diagramBrief": "Show 0,1,8,27,64 over 1,7,19,37 then 6,12,18 then 6,6."
+    "diagramBrief": "Compare 9 of 353 Erdős problems with 44 of 492 OEIS conjectures in separate registers of 100 per full row."
   },
   "openai_unit_distance": {
     "title": "One Unit Apart",
@@ -289,7 +289,7 @@
   },
   "dinitz_garg_goemans": {
     "title": "One Demand, Two Routes",
-    "subtitle": "A cheap narrow path can take half a unit, but never the whole demand.",
+    "subtitle": "Separate scales compare the fractional cost of 58 to an unsplit cost of at least 60.",
     "accent": "sky",
     "family": "channel",
     "silhouette3s": "A Y of glass splits a broad band into two unequal toll lanes.",
@@ -337,7 +337,7 @@
   },
   "non_sofic": {
     "title": "Closing a Word",
-    "subtitle": "A finite permutation closes a long walk that stays open on the integer line.",
+    "subtitle": "One step before closing, every residue moves. One step later, all are fixed.",
     "accent": "mint",
     "family": "braid",
     "silhouette3s": "A cut chain bends until its two ends clasp.",
@@ -481,7 +481,7 @@
   },
   "elliptic_rank31": {
     "title": "Third Intersection",
-    "subtitle": "A chord meets an elliptic curve a third time. Reflection gives the sum.",
+    "subtitle": "The chord models addition. Separate tallies show 30 and 31 points reported on other curves.",
     "accent": "floss",
     "family": "joint",
     "silhouette3s": "A tilting glass straightedge lands on a bent fork; a pin drops to its mirror.",
@@ -505,7 +505,7 @@
   },
   "sphere6_complex": {
     "title": "Six Tangent Directions",
-    "subtitle": "Three quarter-turns pair the six directions in one tangent space.",
+    "subtitle": "Two complex directions follow the torus fibre. A third projects to the base.",
     "accent": "sky",
     "family": "fan",
     "silhouette3s": "Three pairs of translucent vanes quarter-turn around a common rivet.",
@@ -577,7 +577,7 @@
   },
   "openai_prime_gaps": {
     "title": "Short Prime Clusters",
-    "subtitle": "Slide a fixed-width window to catch neighbouring primes.",
+    "subtitle": "40 offsets span 186. Count primes in a separate window of seven integers.",
     "accent": "ice",
     "family": "frame",
     "silhouette3s": "A pair of caliper jaws traps two bright teeth, then misses them by one.",
@@ -601,12 +601,12 @@
   },
   "flt_lean4": {
     "title": "Fermat in Lean",
-    "subtitle": "A circle through (3,4) squares its shoulders as the exponent rises.",
+    "subtitle": "Squaring all three entries takes a sixth-power equation to a cubic.",
     "accent": "pink",
     "family": "relief",
     "silhouette3s": "A round sail tightens into a square, leaving daylight around a fixed pin.",
     "silkForm": "Sweep xⁿ+yⁿ=5ⁿ for x,y≥0 using x=5 cos(t)^(2/n), y=5 sin(t)^(2/n). Stack sections at integer n.",
-    "lineWork": "Trace verticals over the positive lattice points below five. Ring exact hits by integer arithmetic.",
+    "lineWork": "Ring exact hits and show radial misses. At n=3 or 6 tie the sixth section to the cubic in units of 25 by squaring normalized coordinates.",
     "crystalTargets": "Six profiles × 32 sites; strike (3,4) and (4,3) only at n=2.",
     "threeActs": [
       "Find the 3–4–5 contacts",
@@ -621,16 +621,16 @@
       "default": 3,
       "effect": "Exponent of the finite z=5 section, not a proof search."
     },
-    "diagramBrief": "Overlap the n=2 and n=3 arcs; compare 9+16=25 with 27+64<125."
+    "diagramBrief": "Contrast the two lattice hits with the cubic misses and show why reducing exponent 6 to 3 changes c from 5 to 25."
   },
   "kothe_disproof": {
     "title": "The Non-Nil Sum",
-    "subtitle": "Two square-zero matrices can add to a matrix whose square is the identity.",
+    "subtitle": "The sum of two square-zero matrices swaps two states and fixes their sum.",
     "accent": "mint",
     "family": "channel",
     "silhouette3s": "Two one-way elbows snap together into a circulating switch.",
     "silkForm": "Route E₁₂ from port 2 to 1 and E₂₁ back. Parallel silk edges show successive matrix applications.",
-    "lineWork": "Place separate dead ends beside the alternating path. Nilpotent elements are not nil left ideals; this is not a Köthe counterexample.",
+    "lineWork": "Separate the dead ends. Run the two columns of the swap in parallel and pair the two ports at entry and exit to show the fixed sum.",
     "crystalTargets": "Two elbows × 80 stations; advance the active port by parity.",
     "threeActs": [
       "Run each elbow twice",
@@ -645,16 +645,16 @@
       "default": 4,
       "effect": "Power of E₁₂+E₂₁; show its action on the first basis vector."
     },
-    "diagramBrief": "Two square-zero diagrams beside the summed swap matrix; multiply it by itself to recover I."
+    "diagramBrief": "Join the two units into a swap, show the fixed block vector, and flag the idempotent product that precludes a common nil ideal."
   },
   "phi_mixing_clt": {
     "title": "Dependent Steps",
-    "subtitle": "Persistence changes the shape of the sum of sixteen signs.",
+    "subtitle": "In the separate three-point law, two rare spikes carry all the variance.",
     "accent": "sky",
     "family": "comb",
     "silhouette3s": "A single hump of glass separates into two tall bookends.",
     "silkForm": "Extrude the exact sum distribution of a symmetric two-state chain. Start with equal odds; carry mass by last sign and sum, staying with probability p.",
-    "lineWork": "Overlay the independent p=½ outline at fixed scale. A finite comparison, not a CLT counterexample.",
+    "lineWork": "Keep the independent outline and spread gauge below. Above, plot the separate spike law in standard deviation units; before normalization q Q² = 1/2.",
     "crystalTargets": "17 bars × 12 lip sites; strike the highest bars, including ties.",
     "threeActs": [
       "Set independent steps",
@@ -669,16 +669,16 @@
       "default": 0.8,
       "effect": "Probability the next sign repeats; recompute the 16-step law."
     },
-    "diagramBrief": "Draw the two-state transitions p and 1−p; show P(sum=16)=p¹⁵/2."
+    "diagramBrief": "Separate the 16-step chain from the three-atom calculation with p = 0.8, Q² = 1/(2(1-p))."
   },
   "n_conjecture4": {
     "title": "Four Terms to Zero",
-    "subtitle": "Three positive terms balance a fourth; repeated prime factors count only once.",
+    "subtitle": "The lengths balance, but two terms always share the prime 2.",
     "accent": "floss",
     "family": "joint",
     "silhouette3s": "A long lower arm balances three unequal upper arms at one pin.",
     "silkForm": "Set signed lengths 1,2,k,−(k+3) on a folded balance. Subdivide the long arm at cumulative positive lengths.",
-    "lineWork": "Lead factors of |2k(k+3)| to distinct prime notches; collapse repetitions. This primitive tuple is an example only.",
+    "lineWork": "Tie both even terms to the first prime foot and gather repeated factors before collapsing them.",
     "crystalTargets": "Four ruled arms × 40 grains; light one site per distinct prime at the common rail.",
     "threeActs": [
       "Close the four-term sum",
@@ -693,7 +693,7 @@
       "default": 9,
       "effect": "Vary the third term and recompute the radical of the product."
     },
-    "diagramBrief": "At k=9 show 1+2+9−12=0 and 216=2³·3³ becoming rad=6."
+    "diagramBrief": "At k=9 show the shared factor 2 and the radical 6. Contrast this tuple with the separate u=19 seed identity."
   },
   "eternal_domination": {
     "title": "Mobile Guards",
@@ -793,12 +793,12 @@
   },
   "local_smoothing": {
     "title": "Local Smoothing",
-    "subtitle": "A wave packet crosses a fixed window; the window remembers its passage.",
+    "subtitle": "The difference between incoming and outgoing flux tilts the energy trace.",
     "accent": "foam",
     "family": "channel",
     "silhouette3s": "A rippled silk belt slips through a square gate, leaving a raised footprint.",
     "silkForm": "Use the travelling profile u(x,t)=exp(−(x−t)²)cos(6(x−t)). Extend across a narrow width; keep the gate |x|≤1 fixed.",
-    "lineWork": "Under the gate accumulate a separate trace of ∫|u(x,t)|² dx over the window. This 1D transport sketch is not a smoothing estimate.",
+    "lineWork": "Square the profile inside the gate. Use the two endpoint values of u² to set the slope at the head of the energy trace.",
     "crystalTargets": "192 profile samples; strike only crests inside the gate.",
     "threeActs": [
       "Approach from the left",
@@ -813,16 +813,16 @@
       "default": -0.6,
       "effect": "Packet centre; integrate the squared profile on [−1,1] at each time."
     },
-    "diagramBrief": "Space-time diagonal x=t through a shaded vertical window; align three profile snapshots."
+    "diagramBrief": "Show the translated profile and window energy at three times, with the endpoint flux law for transport."
   },
   "eth_disproof": {
     "title": "The Exponential Question",
-    "subtitle": "A decision tree and a slower growth curve share the same input scale.",
+    "subtitle": "The square-root curve crosses n/4 at 16 and n/8 at 64.",
     "accent": "pink",
     "family": "tree",
     "silhouette3s": "A broad branching shadow overtakes a short stem.",
     "silkForm": "Fold a complete binary tree into eight tiers of ruled forks. To the side compare log₂ work n and √n, independent of the tree depth.",
-    "lineWork": "Mark seven binary decisions as an excerpt. The second curve is a growth example, not a SAT algorithm.",
+    "lineWork": "Bracket the sixteen leaves under a three-bit prefix. Separately compare sqrt(n) with n/4 and n/8 at their exact positive crossings.",
     "crystalTargets": "255 nodes of levels 0–7; sweep leaves by prefix.",
     "threeActs": [
       "Split one decision",
@@ -837,16 +837,16 @@
       "default": 36,
       "effect": "Input size for 2ⁿ versus 2^√n; keep only seven splits visible."
     },
-    "diagramBrief": "Plot n and √n as log₂ work; at n=36 bracket 36 versus 6, no algorithm attribution."
+    "diagramBrief": "Mark the two positive crossings at 16 and 64 beside the comparison at n=36. No solver or paper runtime."
   },
   "yang_mills": {
     "title": "Around a Plaquette",
-    "subtitle": "Four directed transports return a frame to its starting point, turned.",
+    "subtitle": "The returning phase sets the relative Wilson weight of one lattice square.",
     "accent": "mint",
     "family": "joint",
     "silhouette3s": "A hinged square closes but its little compass returns pointing sideways.",
     "silkForm": "Raise four flat link straps around a square. Assign U=diag(eⁱᵗ,e⁻ⁱᵗ) on one edge and identity on three; invert on reversal.",
-    "lineWork": "Carry a phase vane around the loop and read half-trace cos t. A lattice illustration, not confinement or a mass gap.",
+    "lineWork": "Project the conjugate phases onto their common real part. The lit fraction of the inner rail equals the relative Wilson weight at unit coupling.",
     "crystalTargets": "Four links × 48 ticks; strike the shared corner when the frame returns.",
     "threeActs": [
       "Set the reference vane",
@@ -861,7 +861,7 @@
       "default": 60,
       "effect": "Link angle in degrees; update the normalized trace of the product."
     },
-    "diagramBrief": "Number the oriented links U₁…U₄ and show ½ tr(U₁U₂U₃U₄)=cos t."
+    "diagramBrief": "Number the four links, draw the conjugate phases and compare half-trace 1/2 with relative weight exp(-1) at 60 degrees."
   },
   "aaronson_ambainis": {
     "title": "Influential Coordinate",
@@ -961,7 +961,7 @@
   },
   "quantum_ip": {
     "title": "Return Channel",
-    "subtitle": "A verifier sends a qubit and tests one rotated reply.",
+    "subtitle": "Rotate one qubit and compare its two outcome probabilities with an even split.",
     "accent": "floss",
     "family": "channel",
     "silhouette3s": "An outbound blade returns at an angle, splitting across two narrow slots.",
@@ -1247,6 +1247,56 @@
     },
     "diagramBrief": "Draw two differently labelled paths on four vertices and one star. Group the paths, then show 64 labelled → 11 unlabelled."
   },
+  "three_body": {
+    "title": "The Last Quantifier",
+    "subtitle": "Two bodies end far apart. Change “some” to “both” and listen to the gap close.",
+    "accent": "ice",
+    "family": "tree",
+    "audioSchool": "Orbital tape",
+    "silhouette3s": "Two marks travel in opposite directions around a third. Fine arcs trace the sixteen ways to set four bits.",
+    "silkForm": "Trace the assignments, then pair their answers four times. Keep the orbital paths schematic. The two formulas share the same leaves.",
+    "lineWork": "Draw the paths as flat threads. Let their shape vary between passes while the order of the tests and the scale of the final measurement stay fixed.",
+    "crystalTargets": "At the target time a hairline joins the two lighter bodies. Their separation sets the interval between two notes. Mark sounding points with light on dark and small black crosses on paper.",
+    "threeActs": [
+      "Test all sixteen assignments against the same two equalities",
+      "Fold pairs by some or both, starting with the last bit",
+      "Hear the final span as nine semitones in C or one in D"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek to an assignment, a round of pairing or the final measurement. Hold the drawing or H to change just the last quantifier."
+    },
+    "diagramBrief": "Place the two Boolean trees side by side. Start both with the same sixteen tests. At the first pairing take either success in C and require both in D. Follow the four stages to a true root in C and a false root in D."
+  },
+  "beal": {
+    "title": "A Common Prime",
+    "subtitle": "Three standing waves share one axis. Where do all three meet?",
+    "accent": "ice",
+    "family": "braid",
+    "audioSchool": "Harmonic counterpoint",
+    "silhouette3s": "A braid of sky, pink and mint threads rises from lower left to upper right. In the opening example it narrows to a point between each of three broad sections.",
+    "silkForm": "For base n, the threads trace n alternating lobes along a common axis. Their signed displacement follows sin(πnu). A slow axial rotation reveals the crossings.",
+    "lineWork": "Use fine, equally weighted lines. A change in opacity travels along the braid in five seconds. Mark the shared nodes and distinguish those spaced 1/p apart, where p is the smallest common prime.",
+    "crystalTargets": "Three moving marks merge at a shared node into one white point on dark or one black cross on paper. A warmer tone sounds there. Holding the field isolates the shared notes without interrupting the sweep.",
+    "threeActs": [
+      "Read each base as the number of lobes in a standing wave",
+      "Count the nodes shared by all three waves in one sweep",
+      "Trace the evenly spaced nodes that reveal the smallest common prime"
+    ],
+    "param": {
+      "label": "example",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 1,
+      "effect": "Choose an identity and begin the sweep at the first shared node."
+    },
+    "diagramBrief": "For 3³ + 6³ = 3⁵, show the nodes of each wave on its own row. Align the shared nodes at 0, 1/3 and 2/3. Distinguish the three extra nodes of wave B and exclude the endpoint at 1."
+  },
   "dynamic_dictionaries": {
     "title": "The Caustic",
     "subtitle": "127 keys meet at one address. What if the table chooses its rule after the keys are fixed?",
@@ -1271,5 +1321,105 @@
       "effect": "Select a lookup from oldest to newest and show its address and key comparisons."
     },
     "diagramBrief": "Show how the same 127 keys form one chain under the known slope or occupy distinct addresses under any other slope. Count comparisons over both scans and include the one private draw that repeats the collision."
+  },
+  "renorm": {
+    "title": "A Second Ruler",
+    "subtitle": "A spike slips out of sight. Two rulers disagree about what remains.",
+    "accent": "ice",
+    "family": "fan",
+    "audioSchool": "Split reeds",
+    "silhouette3s": "A blue and pink feather splits down its shaft. A pair of marks travels through the opening and meets as the two vanes close.",
+    "silkForm": "Sweep one fan of fine barbs above the shaft and one below. Bend both in the same wind. Their separation magnifies the excess of the limiting norm over one.",
+    "lineWork": "Cut a narrow sheaf at each ruler station. Pick out the passing rib in mint. Keep the gap at the moving marks independent of the bend of the shaft.",
+    "crystalTargets": "Join the two readings with a hairline. When they agree, leave a single hot pixel on dark or a single black cross on paper.",
+    "threeActs": [
+      "Bring the two readings together as a falls to two fifths",
+      "Stay at one while a falls to zero and returns to two fifths",
+      "Part the reeds and open the feather as a climbs back to one"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek along the feather. Hold the drawing or H to use the supremum norm for both readings. Release to compare again."
+    },
+    "diagramBrief": "Show a first coordinate of height a and a unit spike moving to later coordinates. Compare the constant reading one with a broken line that stays at one through a = 2/5 and rises to 1.0075 at a = 1."
+  },
+  "untwist": {
+    "title": "The Vanishing Normal",
+    "subtitle": "A knot can lose its twist without coming undone. Watch the five points where it happens.",
+    "accent": "mint",
+    "family": "braid",
+    "audioSchool": "Bowed tape",
+    "silhouette3s": "One mint knot carries two tides of blue and pink silk. Five pinches turn towards the viewer.",
+    "silkForm": "Carry light along the curvature threads. Leave a wake behind the folds, but keep a sharp leading edge and an open centre.",
+    "lineWork": "Bring fine tangents together at each inner bend. At zero curvature the five surviving tangents frame a pentagon in projection. The knot itself stays smooth.",
+    "crystalTargets": "Five marked bends in the knot, two in the unknot. Each sounds from its horizontal position. Keep the marks crisp above the moving trails.",
+    "threeActs": [
+      "Trace the two sides of a single knot",
+      "Gather the threads at the five marked bends",
+      "Hold the tangent figure in view, then let the bends reverse"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek through the flow. Step 36 reaches the first inflections. Hold the drawing or H to see the unknotted curve at the same stage."
+    },
+    "diagramBrief": "Compare the two curves in Figure 1. Mark the five inner bends in the knot and the two in the unknot. Show the curvature vector shrinking at one marked bend while its tangent survives."
+  },
+  "colours": {
+    "title": "The Double Fan",
+    "subtitle": "Two palettes take the same path. One more edge changes the last colour.",
+    "accent": "floss",
+    "family": "fan",
+    "audioSchool": "Porcelain keys",
+    "silhouette3s": "A fan opens one rib at a time. A pair of coloured threads slips along its inner rim from the left, a single thread from the right. They pass each other and cover the same path.",
+    "silkForm": "Bend a ladder into a fan. Each end has one extra panel. The two pairs of colours on the left and the two single colours on the right belong to different complete models. Let both models take the inner rail at once.",
+    "lineWork": "Keep the ribs straight. Pinch the fine lines inside each pleat into a travelling waist. Leave a gap between the pleats and the graph. Set the colour numbers in small rings so that a listener can read the pattern without distinguishing the inks.",
+    "crystalTargets": "Follow the two advancing ends, then each numbered peg on the outer row and finally the inner row. Set a white point on dark or a fixed black cross on paper beside the sounding peg. End on D for ten edges and A for eleven.",
+    "threeActs": [
+      "Count six reserved colours and one spare as both models take the path",
+      "Fill the outer row without using any of the three colours on the path",
+      "Borrow 5 from the far end, then alternate 1 and 2 to the last peg"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek through the two models, the outer row and the path. Hold the drawing or H for eleven edges instead of ten."
+    },
+    "diagramBrief": "Show a ladder with caps x₀–A–A′–d₀ and xₘ–B–B′–dₘ. Reserve 1,2 and 3,4 at the left, 5 and 6 at the right. Trace the same induced path from both ends. Show why every outer neighbour must avoid 1,2,5 and why the inner row can begin with 5."
+  },
+  "flexible_atom": {
+    "title": "Seven Against Seven",
+    "subtitle": "Seven cuts on each edge reach all 29 teeth by subtraction. Hold to add them and eight teeth go quiet.",
+    "accent": "mint",
+    "family": "weave",
+    "audioSchool": "Double harp",
+    "silhouette3s": "A mint harp hangs over a pink one. Each pluck joins two strings at a tooth on the bridge. Hold and the strings become mirror images, with eight gaps between them.",
+    "silkForm": "Bend each string between a fixed pin and a fixed tooth. Subtract the lower number from the upper one to locate their meeting point, wrapping after 29. Addition sends each reversed pair to the same place.",
+    "lineWork": "Separate the strands between pin and bridge. Keep the teeth in place as the strings flex. Leave the ends of an empty tooth visible so its silence can be counted.",
+    "crystalTargets": "Mark the two pins and their common tooth. Each short cut across a tooth counts one ordered pair. Seven cuts meet at zero when the pins match under subtraction.",
+    "threeActs": [
+      "Find the seven pins on each bank",
+      "Follow the two plucks to the bridge",
+      "Count the teeth that ring under each rule"
+    ],
+    "param": {
+      "label": "pair",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Select an ordered pair. Hold the drawing or H to add the same two numbers instead of subtracting."
+    },
+    "diagramBrief": "Lay out the 49 ordered pairs of 1, 7, 16, 20, 23, 24 and 25. Count their differences and sums modulo 29 on matching scales. Show seven ways to make zero by subtraction and no way by addition. The other seven gaps in the sums are the negatives of the seven pins."
   }
 }

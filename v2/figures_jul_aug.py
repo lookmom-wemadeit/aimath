@@ -76,26 +76,24 @@ def d_dinitz_garg_goemans():
     s.text(170, 84, 'cheap: cap 1/2, price 0', INK, 10, 'middle')
     s.text(170, 208, 'wide: cap 1, price 2 per unit', INK, 10, 'middle')
     s.text(170, 126, 'demand 1, toy network', SEC, 10, 'middle')
-    ox, oy, W, H = 390, 200, 200, 120
-    s.axes(ox, oy, ox + W + 8, oy - H - 8)
-    pts = [(ox + W * i / 20, oy - H * (2 * (1 - i / 20)) / 2) for i in range(21)]
-    s.poly(pts[:11], INK, 2)
-    s.poly(pts[10:], SEC, 1.4, False, 'none', '3 3')
-    s.line(ox + W / 2, oy, ox + W / 2, oy - H - 8, GUIDE, 1, '2 3')
-    for x, lab in ((0, '0'), (0.5, '1/2'), (1, '1')):
-        s.text(ox + W * x, oy + 14, lab, SEC, 10, 'middle')
-    for c in (0, 1, 2):
-        s.text(ox - 6, oy - H * c / 2 + 3, str(c), SEC, 10, 'end')
-    s.dot(ox, oy - H, 3.2)
-    s.dot(ox + W / 2, oy - H / 2, 3.2)
-    s.text(ox + 8, oy - H - 6, 'all wide: 2', INK, 10)
-    s.text(ox + W / 2 + 8, oy - H / 2 - 6, 'split 1/2: 1', INK, 10)
-    s.text(ox + W * 0.78, oy - 10, 'infeasible', SEC, 10, 'middle')
-    s.text(ox + W / 2, 48, 'cost 2(1-x) against cheap share x', INK, 10, 'middle')
-    return figure('PLATE 18 / ONE DEMAND, TWO ROUTES / TOY FLOW', s,
-                  'Fig. 18. A cheap route of capacity 1/2 and a wide route of capacity 1 carry one unit; the cost 2(1-x) is '
-                  'feasible only for x up to 1/2 and equals 1 at the split, 2 for the all-wide choice. A toy network, not the reported instance.',
-                  'Two parallel routes from source to sink and a plot of cost 2 times one minus x with a feasibility cut at one half')
+    s.line(326, 44, 326, 221, GRID)
+    s.text(350, 54, 'Reported instance: 3 demands (15, 10, 15)', INK, 10)
+    s.text(350, 74, 'Arc load limit: fractional load + 15', SEC, 10)
+    s.text(350, 104, 'Fractional cost: 58', INK, 10)
+    s.text(350, 184, 'Unsplit cost: at least 30 + 30 = 60', INK, 10)
+    for cost, y, direction in ((58, 118, 1), (60, 164, -1)):
+        s.line(350, y, 350 + 4 * cost, y, INK, 1.5)
+        for j in range(cost + 1):
+            h = 12 if j % 30 == 0 or j == cost else 7 if j % 10 == 0 else 3
+            x = 350 + 4 * j
+            s.line(x, y, x, y + direction * h, SEC, 1)
+    s.line(582, 118, 582, 164, GUIDE, 1, '2 3')
+    s.arrow(590, 164, 611, 164, INK, 1, 5)
+    s.text(350, 211, 'Two paid routes already exceed 58 by 2.', SEC, 10)
+    return figure('PLATE 18 / ONE DEMAND, TWO ROUTES / TWO COST SCALES', s,
+                  'Fig. 18. Left: splitting the toy demand equally costs 1; sending all of it wide costs 2. Right: in the separate '
+                  'seven-vertex example, the load allowance forces at least two paid routes at 30 each, against a fractional cost of 58.',
+                  'A two-route toy beside separate cost rulers for the reported fractional 58 and unsplittable lower bound of 60')
 
 
 # ------------------------------------------------------------------ 19 crouzeix
@@ -165,17 +163,20 @@ def d_non_sofic():
     for _ in range(N):
         z += 1
         c = (c + 1) % N
-    s.text(x0, 56, 'word a^5 applied at position 0', INK, 11)
+    s.text(x0, 56, 'Example: fixed shift a^5 from position 0', INK, 11)
     s.line(x0, 66, 620, 66, GRID)
     s.text(x0, 90, 'on Z:      0 -> %d   (open)' % z, INK, 11)
     s.text(x0, 112, 'on Z/5:    0 -> %d   (closed)' % c, INK, 11)
-    s.text(x0, 144, 'positions 0 and 5 share residue 0', SEC, 10)
-    s.text(x0, 160, 'but stay distinct points of the line', SEC, 10)
-    s.text(x0, 192, 'a finite cycle closes the walk locally;', SEC, 10)
-    s.text(x0, 208, 'no non-sofic witness is built here', SEC, 10)
+    s.text(x0, 137, 'On Z/5, a^5 fixes all five residues.', INK, 10)
+    s.text(x0, 154, 'On Z/6, the same a^5 moves all six.', SEC, 10)
+    s.line(x0, 166, 620, 166, GRID)
+    s.text(x0, 184, 'Chapter 3 uses a different obstruction:', INK, 10)
+    s.text(x0, 201, 'its approximation would force J to be LEF,', SEC, 10)
+    s.text(x0, 218, 'but J is a copy of Thompson’s V, not LEF.', SEC, 10)
     return figure('PLATE 20 / CLOSING A WORD / Z AGAINST Z/5', s,
-                  'Fig. 20. Five forward steps end at 5 on the integer line and at 0 on the five-cycle; the dashed couplers join '
-                  'congruent residues. An illustration of finite approximation of Z, not of a non-sofic group.',
+                  'Fig. 20. In this example the same five steps end at 5 on the line, 0 on the five-cycle and 5 on the six-cycle. '
+                  'The dashed threads join congruent residues. The collision on one cycle does not prove non-soficity. '
+                  'LEF means locally embeddable into finite groups.',
                   'A five cycle above a number line with dashed lines joining positions zero and five to the same cycle node')
 
 
@@ -240,8 +241,8 @@ def d_ehrhart_volume():
 # ------------------------------------------------------------------ 22 gap_cvp
 def d_gap_cvp():
     s = Svg()
-    u = 150
-    ox, oy = 90, 168
+    u = 112
+    ox, oy = 106, 158
     px = lambda x, y: (ox + x * u, oy - y * u)
     for x, y in ((-0.5, 1), (0.5, 1), (1.5, 1), (0, 0), (1, 0), (2, 0)):
         X, Y = px(x, y)
@@ -254,25 +255,29 @@ def d_gap_cvp():
         s.circle(X, Y, d * u, 'none', GUIDE, 1, '4 3')
         s.dot(X, Y, 4.2, INK)
         s.line(X, Y, *px(*q), INK, 1.2)
+        dx, dy = (cxp - q[0]) / d, -q[1] / d
+        tx, ty = px(q[0] + dx / 2, q[1] + dy / 2)
+        s.line(tx - 4 * dy, ty - 4 * dx, tx + 4 * dy, ty + 4 * dx, INK, 1.6)
     s.line(*px(0.5, -0.12), *px(0.5, 0.75), SEC, 1, '5 3')
     X, Y = px(*q)
     s.circle(X, Y, 4.4, BG, INK, 1.6)
     s.text(px(0, 0)[0] - 8, px(0, 0)[1] + 16, '(0,0)', INK, 10, 'end')
     s.text(px(1, 0)[0] + 8, px(1, 0)[1] + 16, '(1,0)', INK, 10)
     s.text(px(0.5, 0.75)[0] + 6, px(0.5, 0.75)[1] + 4, 'bisector x = 1/2', SEC, 10)
-    s.text(X + 8, Y - 6, 'probe (1/2, 0.35)', INK, 10)
+    s.text(X + 8, Y - 6, 'probe', INK, 10)
     x0 = 360
     s.text(x0, 56, 'basis (1,0), (1/2,1);  probe (x, 0.35)', INK, 10)
     s.line(x0, 66, 620, 66, GRID)
     s.text(x0, 90, 'd1 = d2 = sqrt(1/4 + 0.35^2)', INK, 11)
     s.text(x0, 110, '        = %.4f' % d, INK, 11)
-    s.text(x0, 140, 'next pegs, e.g. (1/2, 1): %.4f' % math.hypot(0, 1 - 0.35), SEC, 10)
-    s.text(x0, 170, 'tie on the bisector; one query,', SEC, 10)
-    s.text(x0, 186, 'not a statement about hardness', SEC, 10)
+    s.text(x0, 134, 'Next peg (1/2, 1): %.4f' % math.hypot(0, 1 - 0.35), SEC, 10)
+    s.text(x0, 160, 'Example trial radius: 1/2 (crossbars).', INK, 10)
+    s.text(x0, 176, 'Both nearest pegs lie beyond them.', INK, 10)
+    s.text(x0, 204, 'One query, not a hardness claim.', SEC, 10)
     return figure('PLATE 22 / CLOSEST VECTOR / A TIE AT THE BISECTOR', s,
-                  'Fig. 22. Two pegs at (0,0) and (1,0) and a probe at (1/2, 0.35) on their perpendicular bisector; the equal radii '
-                  'are the two nearest-point distances. A single finite query.',
-                  'Two lattice points with equal radius circles through a probe point on their perpendicular bisector')
+                  'Fig. 22. From the probe at (1/2, 0.35), the pegs (0,0) and (1,0) are equally close. Both lie beyond the '
+                  'trial radius of 1/2 chosen for this example. The circles here are centred on the pegs; the live view centres them on the probe.',
+                  'Two equal distances from a probe to its nearest pegs, each extending past a half-unit crossbar')
 
 
 # ------------------------------------------------------------------ 23 sendov
@@ -429,11 +434,14 @@ def d_elliptic_rank31():
     s.text(x1, 108, 'x^2 - m^2 x - (1+2m) = 0', INK, 11)
     s.text(x1, 126, 'roots x = %+d and %+d' % (round(qx), round(rx)), INK, 11)
     s.text(x1, 154, 'P + Q = (%d, %d) = -R' % (round(x3), round(y3)), INK, 11)
-    s.text(x1, 186, 'real group law on one curve;', SEC, 10)
-    s.text(x1, 202, 'no rank is computed', SEC, 10)
+    s.line(x1, 166, 620, 166, GRID)
+    s.text(x1, 183, 'Other curves: reported bounds, regulators', SEC, 10)
+    s.text(x1, 201, '273: rank ≥ 30, regulator ≈ 1.07 × 10^37', INK, 10)
+    s.text(x1, 218, '302: rank ≥ 31, regulator ≈ 5.52 × 10^39', INK, 10)
     return figure('PLATE 26 / THIRD INTERSECTION / CHORD LAW ON A REAL CURVE', s,
                   'Fig. 26. The horizontal chord through P = (0,1) meets the curve again at (-1,1) and (1,1); reflecting the left contact '
-                  'gives P + Q = (-1,-1). A real picture of the group law, not of a rank.',
+                  'gives P + Q = (-1,-1). On two other curves, the reported independence of 30 and 31 points gives rank lower bounds, '
+                  'not exact ranks. The real chord model does not verify independence.',
                   'An elliptic curve with a horizontal chord meeting it at three points and a vertical reflection of the left contact')
 
 
@@ -474,12 +482,15 @@ def d_sphere6_complex():
     s.text(x0, 134, 'J^2 v  = ' + fmt(j2v), INK, 11)
     s.line(x0, 144, 620, 144, GRID)
     s.text(x0, 164, 'J^2 = -I on R^6: %s' % ('yes' if ok else 'no'), INK, 11)
-    s.text(x0, 192, 'linear algebra at one tangent space;', SEC, 10)
-    s.text(x0, 208, 'J^2 = -I does not give integrability', SEC, 10)
+    s.line(x0, 175, 620, 175, GRID)
+    s.text(x0, 191, 'Separate topology check: (ℓ₀, ℓ₁, ℓ₂) = (0, 1, −1)', SEC, 10)
+    s.text(x0, 209, '|12ℓ₀ − 4ℓ₁ − 3ℓ₂| = |0 − 4 + 3| = 1', INK, 10)
+    s.text(x0, 225, 'The stated cyclic fundamental group is trivial.', SEC, 10)
     return figure('PLATE 27 / SIX TANGENT DIRECTIONS / THREE QUARTER TURNS', s,
                   'Fig. 27. The block-diagonal quarter turn on R^6 and one worked vector: v goes to Jv and J^2 v = -v. '
-                  'This is pointwise linear algebra only.',
-                  'A six by six matrix with three highlighted two by two rotation blocks on the diagonal and a worked vector turned twice')
+                  'At a regular fibre, two complex directions are tangent to the torus and one projects to the base. '
+                  'The group order uses the manuscript’s formula separately; neither calculation proves integrability.',
+                  'Three quarter-turn blocks send a vector to its negative in two turns. A separate calculation gives group order one.')
 
 
 # ------------------------------------------------------------------ 28 erdos_rankin4
@@ -634,16 +645,28 @@ def d_openai_prime_gaps():
             s.line(xb, oy + 41, xb, oy + 51, INK, 1.4)
             s.text(xb + 10, oy + 50, 'gap %d' % g0, INK, 10)
         s.text(ox + 7 * cw + 14, oy + 22, '%d primes' % len(ps), INK, 11)
-    x0 = 400
-    s.line(x0 - 14, 52, x0 - 14, 224, GRID)
-    pi = sum(1 for m in range(2, 1001) if isp(m))
-    s.text(x0 + 28, 70, 'primes up to 1000: %d' % pi, INK, 11)
-    s.text(x0 + 28, 98, 'inclusive span of six,', SEC, 10)
-    s.text(x0 + 28, 114, 'seven integers inside', SEC, 10)
-    s.text(x0 + 28, 146, '101, 103, 107 in the first;', SEC, 10)
-    s.text(x0 + 28, 162, 'none between 114 and 120', SEC, 10)
-    s.text(x0 + 28, 194, 'a sample, not a recurrence', SEC, 10)
+    # Corollary 1.2: the offsets are independent of the two windows.
+    H = (0, 2, 6, 12, 20, 26, 30, 32, 36, 42, 48, 50, 56, 60, 68, 72, 78, 86, 90, 92,
+         98, 102, 110, 116, 120, 126, 132, 138, 140, 146, 152, 156, 158, 162, 168, 170, 176, 180, 182, 186)
+    x0 = 418
+    s.line(x0 - 12, 52, x0 - 12, 224, GRID)
+    s.text(x0, 62, 'Cor. 1.2: 40 offsets, span 186', INK, 11)
+    s.text(x0, 80, 'One missing class modulo each p', SEC, 10)
+    for y in (102, 150):
+        s.text(x0, y, 'p', SEC, 10)
+        s.text(x0, y + 17, 'miss', INK, 10)
+        s.line(x0, y + 23, 620, y + 23, GRID)
+    for i, p in enumerate(m for m in range(2, len(H) + 1) if isp(m)):
+        residues = {h % p for h in H}
+        missing = next(r for r in range(p) if r not in residues)
+        x, y = x0 + 42 + 29 * (i % 6), 102 + 48 * (i // 6)
+        s.text(x, y, str(p), SEC, 10, 'middle')
+        s.text(x, y + 17, str(missing), INK, 10, 'middle')
+    s.text(x0, 194, 'For p > 40 at most 40 classes', SEC, 10)
+    s.text(x0, 209, 'are hit. This checks admissibility.', SEC, 10)
+    s.text(48, 215, 'Finite samples only; these are not translates of H.', SEC, 10)
     return figure('PLATE 30 / SHORT PRIME CLUSTERS / TWO WINDOWS OF SEVEN', s,
                   'Fig. 30. The window [101,107] catches the primes 101, 103 and 107, with closest gap 2; the window [114,120] holds none. '
-                  'A finite sample below 1000.',
-                  'Two rows of seven integer cells, the first with three outlined primes and a gap bracket and the second with none')
+                  'Separately, the table gives one residue class absent from the 40 offsets modulo each prime up to 40. '
+                  'For larger primes, 40 offsets cannot cover every class. Neither check proves that infinitely many translates contain at least two primes.',
+                  'Two seven-slot prime windows beside a separate table of omitted residues for the 40 offsets spanning 186')

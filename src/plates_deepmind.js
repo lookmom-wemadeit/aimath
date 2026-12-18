@@ -138,6 +138,7 @@
     const size = Math.min(1, G.cssW / 530);
     const rf = clamp(S.rf, 0, RANK), a = Math.floor(rf), b = Math.min(a + 1, RANK);
     const s = sm(rf - a), flash = 4 * s * (1 - s), A = PRE[a], B = PRE[b];
+    let cancelling = false;
     for (let k = 0; k < 3; k++) weave(k, a, b, s);
     // Walk only occupied, changing or target bits. The flash belongs to the
     // XOR transition, never to a vanished cell in the settled prefix.
@@ -147,8 +148,8 @@
         const c = i * 32 + 31 - Math.clz32(bits & -bits);
         bits &= bits - 1;
         const x = cx(c >> 8), y = cx((c >> 4) & 15), z = cx(c & 15);
-        const old = bitOf(A, c), next = bitOf(B, c), w = mix(old, next, s);
-        if (bitOf(TARGET, c)) {
+        const old = bitOf(A, c), next = bitOf(B, c), target = bitOf(TARGET, c), w = mix(old, next, s);
+        if (target) {
           const lit = .5 + .5 * Math.cos(TAU * (x + y - z - drift * .25));
           pts.add(x, y, z, C.ice, .56 + .82 * w, 4 + 3 * w);
           if (w > 0) {
@@ -156,9 +157,17 @@
             pts.add(x, y, z, C.sky, 1.95 * w, (12 + 11 * lit) * w * size);
           }
         } else if (w > 0) pts.add(x, y, z, C.pink, 1.25 * w, 6);
-        if (old !== next && flash) {
-          pts.add(x, y, z, C.pink, .34 * flash, 22);
-          pts.add(x, y, z, C.white, 1.35 * flash, 7);
+        // Only a 1 -> 0 off the target is a cancelled pink coefficient.
+        // The three incoming threads stop within this cell, even when paused.
+        if (old && !next && !target) {
+          cancelling = true;
+          const reach = PIT * (.84 - .16 * s), light = 2.12 * (1 - sm((s - .8) * 5));
+          L.seg(x - reach, y, z, x, y, z, tooth[0], light);
+          L.seg(x, y - reach, z, x, y, z, tooth[1], light);
+          L.seg(x, y, z - reach, x, y, z, tooth[2], light);
+          if (flash) pts.add(x, y, z, C.white, 1.85 * flash, 11);
+        } else if (old !== next && flash) {
+          pts.add(x, y, z, next === target ? C.mint : C.pink, .64 * flash, 13);
         }
       }
     }
@@ -172,7 +181,8 @@
         if (!seat && !active) continue;
         p[m] = cx(i); p[n] = cx(j); p[k] = -HB;
         const x = p[0], y = p[1], z = p[2]; p[k] = HB;
-        L.seg(x, y, z, p[0], p[1], p[2], active ? tooth[k] : C.ice, .095 + .42 * active);
+        const power = cancelling ? .035 + .12 * active : .095 + .42 * active;
+        L.seg(x, y, z, p[0], p[1], p[2], active ? tooth[k] : C.ice, power);
       }
     }
     comb(2, 0, 1, S.hb);
@@ -472,12 +482,29 @@
   }
   // Empty central origin where the forbidden third word z = (−x − y) mod 3 never appears.
   const seat = new Float32Array(3);
+  // Read clockwise from twelve. Each open sector uses one, two or three
+  // equal lengths for trits 0, 1 or 2; the membership seat stays empty.
+  const registerR = .139, dial = new Float32Array(64 * 2);
+  for (let i = 0; i < 64; i++) {
+    dial[2*i] = registerR * Math.sin(TAU*i/64);
+    dial[2*i+1] = registerR * Math.cos(TAU*i/64);
+  }
+  function registerWord(m, word, weight) {
+    for (let j = 7; j >= 0; j--, word = (word / 3) | 0) {
+      const first = 16*j, end = first + 4 * (1 + word % 3);
+      for (let i = first; i < end; i += 2) {
+        const x = dial[i], y = dial[i+1], u = dial[i+2], v = dial[i+3];
+        S.lines.seg(m[0]*x+m[1]*y, m[3]*x+m[4]*y, m[6]*x+m[7]*y,
+          m[0]*u+m[1]*v, m[3]*u+m[4]*v, m[6]*u+m[7]*v, C.floss, 1.72 * weight);
+      }
+    }
+  }
   // Build two tapered blown-glass silk ribbons sweeping from pearls x and y
   // toward the hollow central void, narrowing and dissolving before they can meet.
   function chord(u, v, o) {
     const m = S.view.rotMat, arch = Math.sin(PI * u);
-    const th = S.angle + S.bend * (.24 * arch + .14 * (1 - u) * (1 - u));
-    const r = mix(.058, S.length, u);
+    const th = S.angle + S.bend * .24 * arch + S.exit * (1 - u) * (1 - u);
+    const r = mix(registerR + .047, S.length, u);
     const ct = Math.cos(th), st = Math.sin(th), w = (.012 + .068 * arch) * (v - .5);
     const x = r * ct - st * w, y = r * st + ct * w;
     const z = u * S.depth + .15 * arch + .042 * arch * (v - .5);
@@ -490,26 +517,47 @@
   function mark(o, p, w, slot) {
     if (w < .001) return;
     const m = o.rotMat, pts = S.pts;
+    registerWord(m, p.z, w);
     for (let k = 0; k < 2; k++) {
       const i = k ? p.y : p.x, x = bpos(i, 0), y = bpos(i, 1), z = bpos(i, 2);
       const a = m[0]*x + m[3]*y + m[6]*z, b = m[1]*x + m[4]*y + m[7]*z;
       S.angle = Math.atan2(b, a); S.length = Math.hypot(a, b);
       S.depth = m[2]*x + m[5]*y + m[8]*z;
       S.bend = k ? -.78 : .78; S.role = k ? 5 : 4;
+      // Separate close approaches on the shorter arc, without moving a bead
+      // or the register. The centre remains vacant even for neighbouring words.
+      if (!k) {
+        const u = bpos(p.y, 0), v = bpos(p.y, 1), t = bpos(p.y, 2);
+        const da = Math.atan2(m[1]*u + m[4]*v + m[7]*t, m[0]*u + m[3]*v + m[6]*t) - S.angle;
+        const gap = Math.atan2(Math.sin(da), Math.cos(da));
+        S.spread = .5 * Math.max(0, .61 - Math.abs(gap)) * (gap < 0 ? 1 : -1);
+      }
+      S.exit = k ? -S.spread : S.spread;
       const verts = S.sails[slot*2+k], col = k ? C.floss : C.ice;
       G.fillGridVerts(ARC, 8, chord, verts, false, false);
       o.material = MATERIAL.petal; o.section = -1.5 - .49 * Math.cos(PI * o.time); o.energy = .85 * w;
       G.drawSilkMesh(verts, S.sailIdx, S.sailIdx.length, o);
       for (let j = 0; j < ARC; j++) {
         const l = (j * 9 + 4) * 13, r = l + 9 * 13;
-        const fade = sm((j + .5) / 11);
+        const fade = .4 + .6 * sm((j + .5) / 11);
         S.lines.seg(verts[l], verts[l+1], verts[l+2], verts[r], verts[r+1], verts[r+2], col, 1.55 * w * fade);
+      }
+      // The leading trit sits nearest the bead. Use the real ribbon width.
+      let word = CAPIDX[i];
+      for (let j = 0; j < 8; j++, word = (word / 3) | 0) {
+        const l = (6 + j * 4) * 9 * 13, r = l + 8 * 13;
+        const f = (word % 3 + 1) / 3;
+        S.lines.seg(verts[l], verts[l+1], verts[l+2], mix(verts[l], verts[r], f),
+          mix(verts[l+1], verts[r+1], f), mix(verts[l+2], verts[r+2], f), col, 1.84 * w);
       }
       pts.add(x, y, z, col, 1.42 * w, 15 * S.px);
       pts.add(x, y, z, col, 3.3 * w, 42 * S.px * w);
     }
   }
 
+  const capTicks = [0, 128, 256, 384, CAP - 1].map(v => ({
+    pos: v / (CAP - 1), label: String(v), major: v % 256 === 0 || v === CAP - 1
+  }));
   P.registerPlate({
     id: 'funsearch', title: 'No Three on a Line',
     subtitle: 'A 512-point cap set in eight ternary dimensions, found by searching programs.',
@@ -518,8 +566,8 @@
     paperTitle: 'Mathematical discoveries from program search with large language models',
     paperUrl: 'https://www.nature.com/articles/s41586-023-06924-6',
     paramMin: 0, paramMax: CAP - 1, paramDefault: SHOW[0], paramLabel: 'x',
-    rulerTicks: [0, 128, 256, 384, 511].map((v) => ({ pos: v / (CAP - 1), label: String(v), major: v % 256 === 0 || v === 511 })),
-    detents: [0, .25, .5, .75, 1],
+    rulerTicks: capTicks,
+    detents: capTicks.map(tick => tick.pos),
 
     init(PP) {
       S.P = PP;
@@ -780,8 +828,12 @@
     const norm = (o) => { let n = 0; for (let k = 0; k < DIM; k++) n += E[o + k] ** 2; n = Math.sqrt(n); for (let k = 0; k < DIM; k++) E[o + k] /= n; return n; };
     norm(0);
     for (let row = 1; row < 3; row++) {
-      for (let cand = 1; cand < NB; cand++) {
-        for (let k = 0; k < DIM; k++) E[row * DIM + k] = BF[cand * DIM + k];
+      for (let cand = row; cand < NB; cand++) {
+        // At lock the first two axes span the actual pair in R^11.
+        for (let k = 0; k < DIM; k++) {
+          const b = BF[cand * DIM + k];
+          E[row * DIM + k] = cand === 1 ? mix(b, pairAxis[k], w) : b;
+        }
         for (let q = 0; q < row; q++) {
           let dt = 0; for (let k = 0; k < DIM; k++) dt += E[row * DIM + k] * E[q * DIM + k];
           for (let k = 0; k < DIM; k++) E[row * DIM + k] -= dt * E[q * DIM + k];
@@ -799,6 +851,7 @@
     lines: new LineBuf(6000), pts: new PtBuf(NS * 2 + 120), tmp: {}, spec: null, specKey: ''
   };
   // Neighbours in the normalised configuration: angles are ≥ 60° exactly.
+  const pairAxis = new Float64Array(DIM);
   function neighbours(sel) {
     let c0 = -2, near = 0;
     S.near[sel] = 0;
@@ -807,8 +860,16 @@
       let dt = 0; for (let k = 0; k < DIM; k++) dt += U[sel * DIM + k] * U[j * DIM + k];
       S.near[j] = dt > .4848 ? 1 : 0;
       near += S.near[j];
-      c0 = Math.max(c0, dt);
+      if (dt > c0) { c0 = dt; S.closest = j; }
     }
+    let side = 0;
+    for (let k = 0; k < DIM; k++) {
+      pairAxis[k] = U[S.closest * DIM + k] - c0 * U[sel * DIM + k];
+      side += pairAxis[k] * BF[DIM + k];
+    }
+    S.side = side < 0 ? -1 : 1;
+    const scale = S.side / Math.sqrt(1 - c0 * c0);
+    for (let k = 0; k < DIM; k++) pairAxis[k] *= scale;
     S.nearAngle = Math.acos(Math.min(1, c0)) / DEG; S.nearCount = near;
   }
   function rebuild() {
@@ -867,11 +928,14 @@
       const sel = i === S.sel, near = S.near[i];
       const col = sel ? C.floss : near ? (i & 1 ? C.pink : C.mint) : i % 3 ? C.sky : C.ice;
       const glint = .5 + .5 * Math.cos(TAU * (x - y + .25 * drift));
-      const al = w * (sel ? 1 : (near ? .97 : .76) * (1 - .46 * focus));
+      // Recede only the background fan behind the pair's measured sector.
+      const inSector = !sel && i !== S.closest && x > 0 && S.side*y > -.12 && S.side*y < 2*x + .12;
+      const shade = inSector ? 1 - .82 * focus * S.aln : 1;
+      const al = w * (sel ? 1 : (near ? .97 : .76) * (1 - .46 * focus)) * shade;
       L.seg(.48*x, .48*y, .48*z, x, y, z, col, al * (near ? .86 : .4));
       L.a[(L.n - 2)*7 + 6] = 0;
       pts.add(x, y, z, col, 1.38 * al, size * (sel ? 14 : near ? 9 : 4 + 2 * glint));
-      if (near || sel || i % 8 === 0) pts.add(x, y, z, col, 2.1 * w, size * w * (sel ? 32 : (9 + glint * 10) * (1 - .34 * focus)));
+      if (near || sel || i % 8 === 0) pts.add(x, y, z, col, 2.1 * w * shade, size * w * (sel ? 32 : (9 + glint * 10) * (1 - .34 * focus)));
       fit(o, x, y, z, .055);
     }
     // Crystal ribs follow the actual sphere mesh, not its projected outline.
@@ -894,6 +958,23 @@
     }
     if (!focus) return;
     const j = S.sel * 3, x = p[j], y = p[j+1], z = p[j+2];
+    if (S.aln === 1) {
+      // On the heart, the great-circle arc joins the two tangent points.
+      // At full alignment the 11D -> 3D projection preserves this plane.
+      const a = S.side * S.nearAngle * DEG, k = S.closest * 3;
+      const light = focus * (1 - .65 * S.rec);
+      let px = .5, py = 0;
+      for (let i = 1; i <= 24; i++) {
+        const tx = .5 * Math.cos(a*i/24), ty = .5 * Math.sin(a*i/24);
+        L.seg(px, py, 0, tx, ty, 0, C.mint, 2.68 * light);
+        px = tx; py = ty;
+      }
+      L.seg(0, 0, 0, x, y, z, C.floss, light);
+      L.seg(0, 0, 0, p[k], p[k+1], p[k+2], C.foam, light);
+      L.seg(x, y, z, p[k], p[k+1], p[k+2], C.ice, 1.32 * light);
+      pts.add(px, py, 0, C.white, 2.1 * light, size * 13);
+      pts.add(p[k], p[k+1], p[k+2], C.foam, 2.4 * light, size * 14);
+    }
     const h = Math.hypot(x,z), bx = z/h, bz = -x/h;
     for (let n = 0; n < 2; n++) {
       const r = n ? .164 : .103;
@@ -1010,7 +1091,7 @@
     drawOverlayExtra(d) {
       const count = S.ext > .5 ? NS : NS - 1, rec = S.rec;
       d.caption('K₁₁ ≥ 593 · all pair inequalities pass',
-        rec > .5 ? 'ℂ  4×4: 48 products, not 49' : 'radial 3D shadow of 11D directions · overlaps are projection',
+        rec > .5 ? 'ℂ  4×4: 48 products, not 49' : d.small ? '11D → 3D · overlaps are projection' : 'radial 3D shadow of 11D directions · overlaps are projection',
         rec > .5 ? foam : muted, Math.max(rec, .4));
       const x = d.x, top = Math.max(.27 * d.w, d.top), span = .2 * d.w;
       // Register 1: the shell count, 592 → 593.
@@ -1306,13 +1387,36 @@
     const density = S.density = Math.min(1, Math.sqrt(95 / nR));
     const compact = Math.min(1, G.cssW / 590), silk = Math.min(1, 55 / nR) ** .36;
     const last = Math.min(N, Math.floor(nR)), shrink = Math.min(1, 32 / nR);
+    // Aggregate only the hanging lines, at their actual projected spacing.
+    // Reserve each occupied bin for a flowering field over a plain bead.
+    const pitch = G.cssW < 540 ? 5 : 4;
+    let bin = -Infinity, stem = -1, stemX = 0, stemY = 0, stemMean = 0;
     let prev = 0, prevY = 0, ordinal = 0;
     for (let i = 0; i < last; i++) {
       const x = xOfN(i + .5), y = bowY(x / L_ROD), on = i < cut ? 1 : .16;
       const mean = meanY(i + 1);
       if (i) L.seg(prev, prevY, 0, x, mean, 0, C.foam, i < cut ? 1.7 : .21);
       prev = x; prevY = mean;
-      L.seg(x, y, 0, x, mean, 0, NCYC[i] ? C.floss : C.sky, on * silk * silk * (NCYC[i] ? .86 : .46));
+      const nextBin = Math.floor(project(o, x, y, 0, S.tmp).cssX / pitch);
+      if (nextBin !== bin || i === cut || i === cut - 1) {
+        if (stem >= 0) L.seg(stemX, stemY, 0, stemX, stemMean, 0, NCYC[stem] ? C.floss : C.sky,
+          (stem < cut ? 1 : .16) * silk * (NCYC[stem] ? .86 : .4));
+        bin = nextBin; stem = -1;
+      }
+      if (stem < 0 || (!NCYC[stem] && NCYC[i])) {
+        stem = i; stemX = x; stemY = y; stemMean = mean;
+      }
+      if (NCYC[i] && i < cut && nR < 70) {
+        // At the same denominator, identity alone, then four new classes
+        // per order-five subgroup. The last rung lands on the measured mean.
+        const step = HM / (i + 1), extra = TOR[i] - 1, base = mean - extra * step;
+        const dx = .31 * L_ROD / nR, light = sm((70 - nR) / 32);
+        L.seg(x, base, 0, x, mean, 0, C.foam, 1.7 * light);
+        for (let k = 0; k <= extra; k++) {
+          const h = base + k * step;
+          L.seg(x - dx, h, 0, x + dx, h, 0, k ? C.foam : C.ice, 1.58 * light);
+        }
+      }
       pts.add(x, y, 0, C.ice, 1.14 * on * density * density, (3 + density * 3) * compact);
       for (let j = 0; j < NCYC[i]; j++) {
         const hero = i === HERO, a = ordinal++ * 2.399963;
@@ -1322,6 +1426,8 @@
         flower(o, x, fy, z, radius, hero, ordinal % 2 === 0, on * (hero ? 1 : silk * compact), twist(hero, ordinal));
       }
     }
+    if (stem >= 0) L.seg(stemX, stemY, 0, stemX, stemMean, 0, NCYC[stem] ? C.floss : C.sky,
+      (stem < cut ? 1 : .16) * silk * (NCYC[stem] ? .86 : .4));
     const kx = xOfN(cut - .5), ky = meanY(cut);
     L.seg(-L_ROD, DATUM, 0, L_ROD, DATUM, 0, C.white, 1.56);
     L.seg(kx, ky - .24, 0, kx, bowY(kx/L_ROD) + .13, 0, C.white, 1.85);
@@ -1329,6 +1435,11 @@
     pts.add(kx, ky, 0, C.mint, 1.36, 16);
     pts.add(kx, ky, 0, C.mint, 3.2, 38);
     pts.add(kx, DATUM, 0, C.white, 1.48, 9);
+    // Gauge the remaining separation from two on the fixed side of the knife.
+    const lip = kx + .088;
+    L.seg(kx, ky, 0, lip, ky, 0, C.foam, 1.55);
+    L.seg(lip, ky, 0, lip, DATUM, 0, C.foam, 1.55);
+    L.seg(kx, DATUM, 0, lip, DATUM, 0, C.ice, 1.55);
   }
 
   const dstr = (d) => '−' + (-d).toLocaleString('en-US');
@@ -1341,9 +1452,11 @@
     paperUrl: 'https://github.com/google-deepmind/superhuman/blob/main/cohen_lenstra/average_5_torsion.pdf',
     paramMin: 1, paramMax: N, paramDefault: N,
     paramLabel: 'n',
-    rulerTicks: [64, 256, 1024, 4096].map((m) => {
-      let k = 0; for (let i = 0; i < N; i++) if (-DISC[i] <= m) k = i + 1;
-      return { pos: (k - 1) / (N - 1), label: String(m), major: m === 1024 || m === 4096 };
+    rulerTicks: [64, 256, 1024, DMAX].map(m => {
+      let k = 0;
+      while (k < N && -DISC[k] <= m) k++;
+      // The first two marks are less than 5% apart. Keep 256 as a minor tick.
+      return { pos: (k - 1) / (N - 1), label: m === 256 ? '' : '|Δ|≤' + m, major: m >= 1024 };
     }),
     detents: [0, 1],
 
@@ -1434,7 +1547,7 @@
       const yv = (m) => top + span * (1 - (m - 1) / 1.2);
       d.line(x, yv(1), x, yv(2.2), muted);
       d.tick(yv(1), muted); d.row(yv(1), '1', muted);
-      d.tick(yv(2), ink, 7); d.row(yv(2), 'limit 2', ink);
+      d.tick(yv(2), ink, 7); d.row(yv(2), d.small ? 'lim 2' : 'limit 2', ink);
       d.tick(yv(mean), mint, 6); d.row(yv(mean), mean.toFixed(3), mint);
       d.flush();
       d.label('Δ = ' + dstr(dl), d.right, top + span + d.step, ice, 1, true);

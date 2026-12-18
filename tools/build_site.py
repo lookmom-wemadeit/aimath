@@ -44,7 +44,7 @@ SUBTITLES = {
     'jacobian': 'A polynomial map with constant Jacobian -2 sends three distinct points to one.',
     'kakeya': 'Imaginary light-ray translation filters directions into a Gaussian cone.',
     'cohenlenstra': 'Counting classes killed by five across imaginary quadratic fields.',
-    'isp': 'A finite nilpotent block leaks the plane that every finite block must keep somewhere.',
+    'isp': 'This finite operator has invariant subspaces even when the chosen plane leaks.',
     'exotic4': 'Two existence proofs, one local torus picture: same topology, different smooth structure.',
     'riemann': 'A Dedekind zeta product pinches whenever either factor vanishes.',
     'abc': 'Three marked points of XY(X+Y), and the extremal family 1 + (3^(2^j) - 1) = 3^(2^j).',
