@@ -5,6 +5,8 @@ Each d_<id>() returns a self-contained <figure class="paper-fig"> built with too
 import math
 from paper_diagrams import Svg, figure, INK, SEC, GRID, GUIDE, BG, BORDER, n
 
+NOTE = 'Illustration for this browser study, not a source figure. '
+
 
 # ------------------------------------------------------------------ 43 aaronson_ambainis
 def d_aaronson_ambainis():
@@ -548,3 +550,361 @@ def d_google_factoring():
                   'Fig. 54. A 15 x 15 square loses a 2 x 2 corner and the remaining L, of area 221, is cut and turned into a 13 x 17 rectangle; the table shows only a = 15 '
                   'gives a perfect square among the trial sides 15 to 20. An arithmetic example, not a claimed factoring method.',
                   'Fifteen by fifteen square with a two by two corner notch, an arrow to a thirteen by seventeen rectangle and a table of trial sides')
+
+
+def d_memory_axes():
+    s = Svg()
+    ox, oy, unit = 55, 188, 113
+    s.text(20, 50, 'PART I   /   AXES ONLY', INK, 11)
+    s.arrow(ox, oy, ox, oy - unit, INK, 1.6)
+    s.arrow(ox, oy, ox + 160, oy, INK, 1.6)
+    s.text(ox - 11, oy - unit + 5, 'T', INK, 12, 'end')
+    s.text(222, oy + 4, 'h', INK, 12)
+    s.dot(ox, oy, 3)
+    s.text(ox - 9, oy + 15, '0', SEC, 10, 'end')
+    s.text(ox - 12, 133, 'h=0', INK, 10, 'end')
+    s.text(132, 207, 'T=0', INK, 10, 'middle')
+    s.text(141, 112, 'T > 0 and h > 0', SEC, 10, 'middle')
+    s.text(141, 130, 'outside Part I', SEC, 10, 'middle')
+    s.line(249, 42, 249, 225, BORDER)
+    m = math.tanh(1)
+    gap = math.hypot(1, .75)
+    for cx, title, dx, dz in ((344, 'T = 1/2, h = 0', 0, m),
+                              (518, 'T = 0, h = 3/4', .75 / gap, 1 / gap)):
+        s.text(cx + 11, 50, title, INK, 11, 'middle')
+        y, r = 165, 84
+        s.line(cx - 23, y, cx + 77, y, GUIDE)
+        s.line(cx, y + 8, cx, y - r - 8, SEC, 1, '3 3')
+        s.text(cx - 8, y - r + 3, '1', SEC, 10, 'end')
+        s.text(cx - 8, y + 4, '0', SEC, 10, 'end')
+        arc = [(cx + r * math.sin(i * math.pi / 144),
+                y - r * math.cos(i * math.pi / 144)) for i in range(49)]
+        s.poly(arc, SEC, 1)
+        x1, y1 = cx + r * dx, y - r * dz
+        if dx:
+            s.line(x1, y1, x1, y, SEC, 1, '3 3')
+            s.line(cx, y1, x1, y1, SEC, 1, '3 3')
+        s.line(cx, y, x1, y1, INK, 2.3)
+        s.dot(x1, y1, 3.3)
+        s.dot(cx, y, 2)
+        s.text(cx + 11, 194, '(%.3f, %.3f)' % (dx, dz), INK, 11, 'middle')
+    s.text(355, 217, 'gap 1', SEC, 11, 'middle')
+    s.text(529, 217, 'gap %.2f' % gap, SEC, 11, 'middle')
+    return figure('PLATE 51 / A HINGE AT ZERO', s,
+                  'Illustration for this browser study, not a source figure. Part I treats the axes separately. '
+                  'At right, two states of a single spin are shown in the X,Z plane against a unit arc. '
+                  'Neither state measures a memory lifetime.',
+                  'The parameter axes meet at zero. With heat alone the arrow shortens to 0.762. '
+                  'With a field alone it tilts to (0.6, 0.8) and retains unit length.')
+
+
+def d_compression():
+    s = Svg()
+    r = 6
+    c = (11 - r) / 2
+    sample = range(-12, 13)
+    positive = [i for i in sample if abs(i - c) <= r]
+    lo, hi = min(positive), max(positive)
+    recovered = [i for i in sample if lo <= i <= hi]
+
+    def rail(i, side):
+        return 320 + side * (264 - 47 * (i / 12) ** 2), 133 - 6 * i
+
+    for side, marks in ((-1, positive), (1, recovered)):
+        s.text(112 if side < 0 else 528, 47, 'Sample' if side < 0 else 'Reconstruction', INK, 11, 'middle')
+        s.poly([rail(i, side) for i in sample], SEC, 1.1)
+        for i in sample:
+            a, b = rail(i, side)
+            if i in marks:
+                end = lo if 2 * i <= lo + hi else hi
+                x, y = 320 + 44 * side, 133 - 6 * end
+                path = 'M%s %s C%s %s %s %s %s %s' % (
+                    n(a), n(b), n(a - side * 88), n(b + (24 if end == lo else -24)),
+                    n(x + side * 52), n(y), n(x), n(y))
+                s.path(path, INK if i == end else SEC, 1.5 if i == end else .8)
+                s.dot(a, b, 2, INK)
+            else:
+                s.line(a, b, a - 36 * side, b, GUIDE, .9)
+                s.circle(a, b, 1.7, BG, SEC, .9)
+            if i in (lo, hi):
+                s.circle(a, b, 4.1, 'none', INK, .9)
+            if i in (-12, lo, hi, 12):
+                s.text(a + 11 * side, b + 3, str(i), SEC, 10, 'end' if side < 0 else 'start')
+    s.text(320, 47, 'Retained examples', SEC, 10, 'middle')
+    for i in (lo, hi):
+        y = 133 - 6 * i
+        s.line(276, y, 364, y, INK, 1.5)
+        s.dot(320, y, 3)
+        s.text(320, y - 10, '(%d, +)' % i, INK, 11, 'middle')
+    s.text(320, 185, 'No side bits', SEC, 10, 'middle')
+    s.text(35, 226, 'r = 6   c = 2.5', SEC, 10)
+    s.text(320, 226, '%d positives  ->  2 kept' % len(positive), INK, 11, 'middle')
+    s.text(607, 226, 'Predict + on [%d,%d]' % (lo, hi), SEC, 10, 'end')
+    return figure('PLATE 52 / TWO STRINGS ACROSS', s,
+                  'Illustration for this browser study, not a source figure. Solid dots are positive '
+                  'examples, open dots negative. Only the circled extremes cross the gap. The original '
+                  'interval [-3.5,8.5] and the reconstructed interval [-3,8] agree on all 25 integers.',
+                  'Facing combs show 25 labels compressed to the positive examples at minus three and eight.')
+
+
+def d_fictitious_play():
+    from fractions import Fraction
+    s = Svg()
+    B = ((0, -51, -50, -49), (51, 0, -12, 12), (50, 12, 0, -12), (49, -12, 12, 0))
+    names = 'BRPS'
+    s.text(20, 49, '51 A    /    B = bootstrap', SEC, 10)
+    for i, row in enumerate(B):
+        x, y = 69+41*i, 92+26*i
+        s.text(x, 70, names[i], SEC, 11, 'middle')
+        s.text(31, y+4, names[i], SEC, 11, 'middle')
+        for j, v in enumerate(row):
+            col = 69+41*j
+            s.rect(col-20.5, y-13, 41, 26, BG, GUIDE)
+            s.text(col, y+4, str(v), INK if j == 0 else SEC, 11, 'middle')
+    s.line(237, 41, 237, 224, GRID)
+    s.text(257, 49, 'Runs after B    /    one mark per round', SEC, 10)
+    for i, name in enumerate(names[1:]):
+        s.text(330+94*i, 71, name, SEC, 11, 'middle')
+    s.text(579, 71, 'gap', SEC, 11, 'middle')
+    counts = [0]*4
+    score = [0]*4
+    runs = []
+    for t in range(1, 83):
+        action = max(range(4), key=score.__getitem__)
+        counts[action] += 1
+        score = [sum(a*b for a, b in zip(row, counts)) for row in B]
+        if t == 1:
+            continue
+        if not runs or runs[-1][0] != action:
+            runs.append([action, 0])
+        runs[-1][1] += 1
+        if t not in (10, 37, 82):
+            continue
+        y = 95+36*(len(runs)//3-1)
+        s.text(251, y+4, 'T=%d' % t, SEC, 10)
+        for j, length in runs[-3:]:
+            x = 330+94*(j-1)
+            s.line(x-40, y, x+40, y, GRID)
+            for k in range(length):
+                pos = x+4.5*(k-(length-1)/2)
+                s.line(pos, y-5, pos, y+5, INK, 1.6)
+            s.text(x, y+18, str(length), SEC, 10, 'middle')
+        s.text(579, y+4, str(Fraction(2*max(score), 51*t)), INK, 11, 'middle')
+    s.line(17, 196, 623, 196, GRID)
+    s.text(20, 219, 'T=82   counts = (%d, %d, %d, %d)' % tuple(counts), INK, 11)
+    s.text(619, 219, 'next R: %d beats S: %d by %d' % (score[1], score[3], score[1]-score[3]), INK, 11, 'end')
+    return figure('PLATE 63 / ODD TURNS', s,
+                  NOTE + 'Apply the bootstrap of Definition 3 to the half-strength rock-paper-scissors game. '
+                  'Each row shows three new runs and the empirical gap over all rounds so far, including B. '
+                  'These finite counts do not establish a convergence rate.',
+                  'A four-action payoff matrix and runs of odd lengths one through seventeen. At round 82 the gap is one seventeenth.')
+
+
+def d_posted_prices():
+    s = Svg()
+    values = (0, 4, 4, 8)
+    price = 2.5
+    names = ('-', 'A', 'B', 'AB', 'C', 'AC', 'BC', 'ABC')
+    size = [0, 1, 1, 2, 1, 2, 2, 3]
+    early = [values[k] for k in size]
+    first = max(range(8), key=lambda m: (early[m] - price * size[m], -size[m], -m))
+    s.text(22, 52, 'First buyer at p = 2.5', INK, 11)
+    for x, label in zip((26, 78, 131, 194), ('items', 'value', 'price', 'net')):
+        s.text(x, 79, label, SEC, 10)
+    s.line(22, 87, 222, 87, GUIDE)
+    for k, value in enumerate(values):
+        y = 106 + 24 * k
+        col = INK if k == size[first] else SEC
+        for x, z in zip((40, 93, 146, 204), (k, value, k * price, value - k * price)):
+            s.text(x, y, n(z), col, 11, 'middle')
+        if k == size[first]:
+            s.rect(22, y - 14, 202, 20, 'none', INK)
+    s.text(22, 212, 'First takes %s on both sides' % names[first], INK, 10)
+    s.line(240, 42, 240, 222, GRID)
+    s.text(258, 52, 'Late values', SEC, 11)
+    s.text(390, 52, 'Posted allocation', SEC, 10)
+    s.text(523, 52, 'Offline best', SEC, 10)
+    sums = [0, 0]
+    for j, weights in enumerate(((2, 5, 9), (10, 7, 3))):
+        late = [sum(v for i, v in enumerate(weights) if m & (1 << i)) for m in range(8)]
+        second = max((m for m in range(8) if not m & first),
+                     key=lambda m: (late[m] - price * size[m], -size[m], -m))
+        ideal = max(range(8), key=lambda m: early[m] + late[7 ^ m])
+        y = 86 + j * 51
+        s.text(258, y, '%s: %d, %d, %d' % (('L', 'R')[j], *weights), INK, 11)
+        for i, (a, b) in enumerate(((first, second), (ideal, 7 ^ ideal))):
+            x = 392 + 132 * i
+            amount = early[a] + late[b]
+            sums[i] += amount
+            s.text(x, y, '%s | %s' % (names[a], names[b]), INK, 11)
+            s.text(x, y + 17, '%d + %d = %d' % (early[a], late[b], amount), SEC, 10)
+    s.line(258, 172, 610, 172, GUIDE)
+    s.text(258, 194, 'Equal odds', SEC, 11)
+    for j, total in enumerate(sums):
+        s.text(392 + 132 * j, 194, n(total / 2), INK, 12)
+    s.text(258, 217, 'First | late. Welfare adds values, not payments.', SEC, 10)
+    return figure('PLATE 64 / THE PRICE COMB', s,
+                  NOTE + 'The two rows are equally likely futures, not simultaneous sales. At a common price of 2.5, '
+                  'the first buyer takes A in both. The offline allocation can leave A for the second buyer in R. '
+                  'This compares one price vector on three goods, not a worst-case guarantee.',
+                  'The first buyer prefers a single item. The posted allocations have mean welfare sixteen; the offline mean is nineteen and a half.')
+
+
+def d_log_rank():
+    s = Svg()
+    k, size = 3, 8
+    matrix = [[int(3 * (j - i) % size < k) for j in range(size)] for i in range(size)]
+    rows = [0, 3, 6]
+    cols = [j for j in range(size) if not any(matrix[i][j] for i in rows)]
+    ox, oy, step = 50, 63, 19
+    s.text(19, 46, 'M', INK, 12)
+    for i in range(size):
+        x, y = ox + step * i, oy + step * i
+        s.text(x, 48, str(i), INK if i in cols else SEC, 10, 'middle')
+        s.text(25, y + 3, str(i), INK if i in rows else SEC, 10, 'middle')
+        s.line(ox - 9, y - 9, ox + 142, y - 9, GRID, .8)
+        s.line(x - 9, oy - 9, x - 9, oy + 142, GRID, .8)
+    s.rect(ox - 9, oy - 9, 152, 152, 'none', GUIDE, 1)
+    for i in range(size):
+        for j in range(size):
+            x, y = ox + j * step, oy + i * step
+            hit = i in rows and j in cols
+            if hit:
+                s.rect(x - 8, y - 8, 16, 16, GRID, INK, 1.1)
+            s.text(x, y + 4, str(matrix[i][j]), INK if hit or matrix[i][j] else SEC, 11, 'middle')
+    s.text(41, 224, '3(j-i) mod 8 < 3', SEC, 10)
+    s.text(308, 49, 'A x B', INK, 11, 'middle')
+    for a, i in enumerate(rows):
+        y = 97 + a * 32
+        s.path('M199 %d C223 %d 223 %d 245 %d' %
+               (oy + step * i, oy + step * i, y, y), SEC, 1)
+        s.text(253, y + 4, str(i), SEC, 10, 'middle')
+        for b, j in enumerate(cols):
+            x = 278 + b * 32
+            if not a:
+                s.text(x, 72, str(j), SEC, 10, 'middle')
+            s.rect(x - 16, y - 16, 32, 32, 'none', INK, 1)
+            s.text(x, y + 5, str(matrix[i][j]), INK, 14, 'middle')
+    area = len(rows) * len(cols)
+    s.text(310, 201, '%d/64 cells' % area, INK, 11, 'middle')
+    s.line(384, 42, 384, 220, GRID)
+    s.text(405, 49, 'Best area by row count', INK, 11)
+    s.text(405, 72, 'rows', SEC, 10)
+    s.text(510, 72, 'zeros', SEC, 10, 'end')
+    s.text(609, 72, 'ones', SEC, 10, 'end')
+    best = [[0, 0] for _ in range(size + 1)]
+    for mask in range(1, 1 << size):
+        chosen = [i for i in range(size) if mask & (1 << i)]
+        count = len(chosen)
+        for bit in (0, 1):
+            width = sum(all(matrix[i][j] == bit for i in chosen) for j in range(size))
+            best[count][bit] = max(best[count][bit], count * width)
+    for count in range(1, size + 1):
+        y = 76 + 15 * count
+        s.text(416, y, str(count), SEC, 10)
+        for bit, x in enumerate((510, 609)):
+            m = best[count][bit]
+            if m == area:
+                s.rect(x - 16, y - 10, 23, 13, GRID, INK, 1)
+            s.text(x, y, str(m), INK if m == area else SEC, 10, 'end')
+    s.text(405, 220, '255 row sets    real rank = %d' % (9 - math.gcd(8, k)), INK, 10)
+    return figure('PLATE 66 / THE SKY FOLD', s,
+                  'Illustration for this browser study, not a source figure. At k = 3 the nine outlined '
+                  'zeros form a maximum monochromatic rectangle. Rows and columns need not be consecutive. '
+                  'A zero in the table means there is no nonempty rectangle of that color at that height.',
+                  'Rows 0, 3 and 6 intersect columns 2, 5 and 7 in an all-zero three by three submatrix.')
+
+
+def d_edge_deck():
+    s = Svg()
+    edges = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+
+    def die(x, y, mask, card=False):
+        r = 18 if card else 23
+        pts = [(x, y + .2 * r), (x, y - .74 * r),
+               (x - .84 * r, y + .74 * r), (x + .84 * r, y + .74 * r)]
+        if card:
+            s.rect(x - 24, y - 26, 48, 52, BG, SEC, 1)
+            s.line(x - 20, y - 21, x + 20, y - 21, GUIDE)
+            s.line(x - 20, y + 21, x + 20, y + 21, GUIDE)
+        for i, (a, b) in enumerate(edges):
+            if mask & (1 << i):
+                s.line(*pts[a], *pts[b], INK, 1.45)
+        for pt in pts:
+            s.dot(*pt, 2.65)
+
+    s.line(292, 43, 292, 224, GRID)
+    s.text(145, 48, '3 edges / two originals', SEC, 11, 'middle')
+    s.text(463, 48, '4 edges / one original', SEC, 11, 'middle')
+    die(87, 79, 7)
+    die(203, 79, 11)
+    s.text(145, 84, 'or', SEC, 11, 'middle')
+    die(463, 79, 15)
+    for x, cards in ((145, (3, 3, 3)), (463, (7, 11, 13, 13))):
+        dx = 73 * (len(cards) - 1) / 2
+        s.arrow(x, 102, x, 118, SEC, 1, 5)
+        s.line(x - dx - 18, 120, x + dx + 18, 120, SEC)
+        for j, mask in enumerate(cards):
+            xc = x - dx + 73 * j
+            s.line(xc, 120, xc, 136, SEC)
+            die(xc, 162, mask, True)
+    s.text(145, 213, '3 identical cards', INK, 11, 'middle')
+    s.text(353.5, 213, 'claw', SEC, 10, 'middle')
+    s.text(426.5, 213, 'K3 + K1', SEC, 10, 'middle')
+    s.text(536, 213, 'two paths', SEC, 10, 'middle')
+    s.line(487, 194, 585, 194, SEC)
+    return figure('PLATE 67 / ONE EDGE SHORT', s,
+                  'Illustration for this browser study, not a source figure. On the left a claw and a triangle with an isolated vertex give the same deck. On the right a triangle with a pendant edge gives a claw, a triangle with an isolate and two four-vertex paths. Both examples lie below the density in the paper.',
+                  'Three equal cards below two possible originals, compared with four cards below a unique original. Every drawing retains four vertices.')
+
+
+def d_fifth_regret():
+    from fractions import Fraction as F
+    s = Svg()
+    R, C = ((5, 3), (0, 4)), ((4, 0), (0, 2))
+    q, p, bound = F(1, 2), F(2, 5), F(1, 5)
+
+    def regrets(x):
+        a, b = [(q*l+(1-q)*r)/5 for l, r in R]
+        c, d = [(x*t+(1-x)*u)/5 for t, u in zip(*C)]
+        return max(a, b)-x*a-(1-x)*b, max(c, d)-q*c-(1-q)*d
+
+    before = regrets(p)
+    theta = 1-bound/before[0]
+    new = p+(1-p)*theta
+    after = regrets(new)
+    s.text(22, 50, '(row, column) in fifths', SEC, 11)
+    for j, name in enumerate(('Left', 'Right')):
+        s.text(113+81*j, 71, name, SEC, 11, 'middle')
+    for i, name in enumerate(('Top', 'Bottom')):
+        s.text(62, 96+29*i, name, SEC, 11, 'end')
+        for j in range(2):
+            x, y = 73+81*j, 77+29*i
+            s.rect(x, y, 81, 29, BG, GUIDE)
+            s.text(x+40, y+19, '(%d, %d)' % (R[i][j], C[i][j]), INK, 12, 'middle')
+    s.text(22, 157, 'Left stays at %s. Mix %s toward Top.' % (q, theta), SEC, 11)
+    for i, (x, (a, b)) in enumerate(((p, before), (new, after))):
+        s.text(22, 185+24*i, 'Top %s    regrets (%s, %s)' % (x, a, b), INK, 12)
+    s.line(300, 42, 300, 223, GRID)
+    ox, oy, unit = 375, 200, 592
+    xy = lambda r, c: (ox+unit*float(r), oy-unit*float(c))
+    s.text(315, 47, 'col', SEC, 10)
+    s.text(551, 204, 'row', SEC, 10)
+    s.poly([xy(0, 0), xy(.25, 0), xy(bound, bound), xy(0, .25)], SEC, 1.4, True)
+    s.poly([xy(0, bound), xy(bound, bound), xy(bound, 0)], GUIDE, 1, False, 'none', '3 3')
+    for v in (bound, F(1, 4)):
+        x, y = xy(v, v)
+        s.text(ox-9, y+4, str(v), SEC, 10, 'end')
+        s.text(x, oy+16, str(v), SEC, 10, 'middle')
+    s.text(414, 112, 'kite', SEC, 11)
+    a, b = xy(*before)
+    c, d = xy(*after)
+    s.arrow(a, b, c, d, INK, 1.6)
+    s.dot(a, b, 3.5)
+    s.circle(c, d, 4.1, BG, INK, 1.6)
+    s.text(a+12, b+4, 'before', INK, 11)
+    s.text(c-12, d+4, 'after', INK, 11, 'end')
+    return figure('PLATE 68 / THE FIFTH FOLD', s,
+                  NOTE + 'The filled point lies on the kite edge 4r+c=1. Mixing toward Top moves it to the '
+                  'dashed square at row regret 1/5. This example uses the conversion in Lemma 2.3(a), not the search algorithm.',
+                  'Two by two game and a regret kite. The pair (6/25, 1/25) moves to (1/5, 1/10).')

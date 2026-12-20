@@ -1,5 +1,4 @@
-// v2 pre2026 batch: ramanujan_machine, deepmind_knots, meta_lyapunov, gauss_pnt, rl_kissing15, gemini_erdos700,
-// gauss_viazovska, alphaevolve_ramsey, deepmind_erdos_oeis, openai_unit_distance, borsuk_63.
+// v2 pre2026 studies. Registration order is independent of the timeline in catalog.json.
 // Joined inside the shell IIFE after makeStudy; every plate keeps its tables and scratch in init(g).
 
 // 01 Continued Fractions: convergents of e = [2;1,2,1,1,4,1,1,6,...] pleat a strip; odd and even tips close on a slit.
@@ -1052,3 +1051,389 @@
     };
   };
 })); }
+
+// Two hubs share one neighbour. Their rows in the bipartite incidence
+// matrix have Gram matrix [9+k,1;1,9-k]. Only whole leaves change sides.
+{ P.registerPlate(makeStudy('net_constructions', function init(g) {
+  const small = P.isNarrow(), steps = small ? 40 : 72, lanes = small ? 5 : 9;
+  const left = -.54, right = .54, limit = Math.sqrt(18) + 1;
+  const metrics = {}, result = { formula: '', detail: '', value: '', metrics };
+  let ax, ay, bx, by, bz, nx, ny, lift;
+  function petal(t, v, p) {
+    const bow = Math.sin(PI*t), cut = 2*v-1;
+    const w = bow * (.057*cut + .046*(t-.5));
+    p.x = mix(ax,bx,t) + nx*w;
+    p.y = mix(ay,by,t) + ny*w;
+    p.z = t*bz + bow*(lift + .034*cut);
+    p.alpha = bow;
+  }
+  const p = {};
+  function edge(x0, y0, x1, y1, z1, arc, dye, chosen, hot) {
+    ax=x0; ay=y0; bx=x1; by=y1; bz=z1; lift=arc;
+    const len = Math.hypot(bx-ax,by-ay);
+    nx = (ay-by)/len; ny = (bx-ax)/len;
+    g.mesh(steps, 4, 'sail', dye, chosen ? .48 : .21, petal, false, false);
+    for (let j=0; j<lanes; j++) {
+      const v=j/(lanes-1), center=j===(lanes-1)/2;
+      let x=ax, y=ay, z=0;
+      const power = (center ? .71 : !j || j===lanes-1 ? .38 : .16) * (chosen ? 1.45 : .83);
+      for (let i=1; i<=steps; i++) {
+        const t=i/steps;
+        petal(t,v,p);
+        const pulse = P.REDUCED_MOTION ? 0 : bank(t,hot,.17);
+        g.line(x,y,z,p.x,p.y,p.z,chosen && center ? 'white' : dye,power*(1+.56*pulse));
+        x=p.x; y=p.y; z=p.z;
+      }
+    }
+  }
+  return function update(x,u,act) {
+    const k = Math.floor(x), l = 8+k, r = 8-k;
+    const lambda2 = 9+Math.sqrt(1+k*k), lambda = Math.sqrt(lambda2);
+    const ratio = 1/(lambda2-(r+1)), sum = lambda+2, excess=sum-limit;
+    // A positive adjacency eigenvector normalised to one at the left
+    // hub. A leaf has its own hub's weight divided by the eigenvalue.
+    const bridge = (1+ratio)/lambda, phase = x-k;
+    const highlight = act === 2 && !P.REDUCED_MOTION ? 1 : .88;
+    const jointY = -.32-.18*u;
+    g.point(0,jointY,0,'ice',.52+.42*bridge,4+3*bridge,true);
+    for (let side=-1; side<=1; side+=2) {
+      const total = side<0 ? l : r, hub=side<0 ? left : right;
+      const weight=side<0 ? 1 : ratio, leaf=weight/lambda;
+      const link = side>0 && !r;
+      edge(hub,0,0,jointY,0,-.18,link ? 'pink' : 'ice',link,phase);
+      g.point(hub,0,0,'white',.61+.37*weight,4.6+3.2*weight,true);
+      for (let j=0; j<total; j++) {
+        const chosen = !j, next = side>0 && j===total-1;
+        const angle=(total===1 ? 0 : j/(total-1)-.5)*(3.08+side*.36*u);
+        const arm=.68+.28*weight+.18*Math.cos(angle);
+        let tx=hub+side*arm*Math.cos(angle), ty=arm*Math.sin(angle);
+        let tz=.28*Math.sin(2*angle+side*1.3*u);
+        // Bring the departing pin over the crown. It remains joined to
+        // the old hub until the next integer, never to both at once.
+        if (next && !P.REDUCED_MOTION) {
+          const t=sm(phase), a=(3.08-.36*(k+1)/8)/2, length=.96+.18*Math.cos(a);
+          tx=mix(tx,left-length*Math.cos(a),t);
+          ty=mix(ty,length*Math.sin(a),t)+.42*Math.sin(PI*t);
+          tz=mix(tz,.28*Math.sin(2*a-1.3*(k+1)/8),t)+.39*Math.sin(PI*t);
+        }
+        const dye=chosen ? 'pink' : side<0 ? 'sky' : 'mint';
+        edge(hub,0,tx,ty,tz,.16+.34*weight+.12*Math.cos(angle*2),dye,chosen,phase);
+        g.point(tx,ty,tz,dye,(.4+leaf)*highlight,chosen ? 4.9 : 2.8+3*leaf,true);
+      }
+    }
+    metrics.k=k; metrics.leftLeaves=l; metrics.rightLeaves=r;
+    metrics.vertices=l+r+3; metrics.edges=l+r+2; metrics.matching=2;
+    metrics.lambdaSquared=lambda2; metrics.lambda=lambda; metrics.score=sum;
+    metrics.threshold=limit; metrics.excess=excess; metrics.below=+(sum<limit);
+    metrics.hubRatio=ratio; metrics.bridgeWeight=bridge;
+    result.formula='λ₁ + μ = '+lambda.toFixed(4)+' + 2';
+    result.detail=l+' | '+r+' leaves · '+sum.toFixed(4)+(excess<0 ? ' < ' : ' > ')+limit.toFixed(4);
+    result.value=(excess<0 ? 'below ' : 'above ')+Math.abs(excess).toFixed(4);
+    return result;
+  };
+}, { yaw: [-15, 12], pitch: [17, -9], axis: [0, 1, 4, 8] })); }
+
+// Tables 1 and 3 (1997), a fixed selection of twelve good columns.
+// The lens changes horizontal spacing only. Each mean remains the
+// exact midpoint of the two observations, including during handoff.
+{ P.registerPlate(makeStudy('murmurations', function init(g) {
+  const primes = [7,11,13,17,19,23,29,31,41,47,53,59];
+  const rows = [
+    [-1, 3,-4, 6, 2, 6,-6,-4,-9, 3,-3, 12], // 37B
+    [-4, 4,-2, 2, 4, 4,-2,-8,-6, 4, 6, -4], // 40A
+    [-1,-5,-2, 0, 0, 2, 6,-4,-9,-9, 1,  8], // 37A
+    [ 0, 3,-5,-3,-2,-1,-6,-1, 5, 4,-5,-12]  // 43A
+  ];
+  const small = P.isNarrow(), steps=small ? 26 : 44, lines=small ? 5 : 9;
+  const n=primes.length, mx=new Float64Array(n), mz=new Float64Array(n);
+  const mid=new Float64Array(2*n), power=new Float64Array(n), spread=new Float64Array(n);
+  const fold=new Float64Array(steps+1), width=new Float64Array(steps+1);
+  for (let i=1; i<steps; i++) {
+    fold[i]=Math.sin(PI*i/steps);
+    width[i]=fold[i]*(.36+.64*i/steps);
+  }
+  for (let r=0; r<2; r++) for (let i=0; i<n; i++)
+    mid[r*n+i]=(rows[2*r][i]+rows[2*r+1][i])/2;
+  const metrics={}, result={formula:'',detail:'',value:'',metrics}, p={};
+  let cx, cy, cz, dx, dy, dz, wing, curl;
+  function plume(t,v,q) {
+    const m=Math.round(t*steps), tilt=2*v-1, w=width[m];
+    q.x=cx+dx*t+w*(wing*tilt-curl);
+    q.y=cy+dy*t;
+    q.z=cz+dz*t+w*(.115*tilt+curl*(1-2*t));
+    q.alpha=.46+.54*fold[m];
+  }
+  function pair(i,r,selected) {
+    const active=i===selected, s=r ? 1 : -1, dye=r ? 'floss' : 'ice', a=power[i];
+    cx=mx[i]+s*spread[i]; cy=.094*mid[r*n+i]; cz=s*mz[i];
+    if (i) {
+      const x0=mx[i-1]+s*spread[i-1];
+      const y0=.094*mid[r*n+i-1], z0=s*mz[i-1];
+      // Let the flight lines recede underneath the two open wings.
+      const touches=active || i-1===selected;
+      let x=x0, y=y0, z=z0;
+      for (let j=1; j<=steps; j++) {
+        const t=j/steps, gate=sm(t);
+        const ex=mix(x0,cx,t), ey=mix(y0,cy,gate), ez=mix(z0,cz,gate);
+        const ink=touches ? .14+.25*(active ? 1-gate : gate) : .39;
+        g.line(x,y,z,ex,ey,ez,dye,ink);
+        x=ex; y=ey; z=ez;
+      }
+    }
+    g.point(cx,cy,cz,active ? 'white' : dye,.62+.38*a,2.9+2.5*a,true);
+    dx=.076+.21*a; dz=s*(.21+.29*a);
+    wing=.079+.102*a; curl=s*(.083+.17*a);
+    for (let k=0; k<2; k++) {
+      dy=.094*rows[2*r+k][i]-cy;
+      if (k) { dx=-dx; dz=-dz; curl=-curl; }
+      g.mesh(steps,4,'sail',dye,active ? .36+.09*a : .14+.045*a,plume,false,false);
+      // One white selvage per wing. Keep the other edge and centre rib
+      // in the rank dye so the two observations can be followed to their tips.
+      for (let j=0; j<lines; j++) {
+        const v=j/(lines-1), edge=!j || j===lines-1, spine=v===.5;
+        const bright=active && j===(r ? lines-1 : 0);
+        const ink=active ? (bright ? .88 : edge ? .78 : spine ? .62 : .23)
+                         : (edge ? .34 : .105)*(.86+.11*a);
+        let x=cx, y=cy, z=cz;
+        for (let m=1; m<=steps; m++) {
+          plume(m/steps,v,p);
+          g.line(x,y,z,p.x,p.y,p.z,bright ? 'white' : dye,ink);
+          x=p.x; y=p.y; z=p.z;
+        }
+      }
+      g.point(cx+dx,cy+dy,cz+dz,dye,.32+.61*a,1.9+2*a,true);
+    }
+  }
+  return function update(x,u,act) {
+    const mark=x-1, j=Math.round(mark), focus=P.REDUCED_MOTION ? j : mark;
+    for (let i=0; i<n; i++) {
+      const d=i-focus, a=bank(d,0,2.22);
+      // Open both ranks before the nearest-column switch. At the half
+      // mark the incoming and outgoing columns have identical apertures.
+      const open=sm((1-Math.abs(d))/.64);
+      power[i]=a;
+      spread[i]=.032+.058*a+.26*open;
+      mx[i]=.219*(i-5.5)+.73*Math.tanh(2.5*d);
+      mz[i]=.17+.23*a+.09*Math.cos(PI*(i/5.5-u));
+    }
+    const y0=.094*mid[j], y1=.094*mid[n+j], sep=spread[j];
+    g.line(mx[j]-sep,y0,-mz[j],mx[j]+sep,y1,mz[j],'white',act===2 ? .95 : .69);
+    pair(j,0,j); pair(j,1,j);
+    for (let i=0; i<n; i++) if (i!==j) {
+      pair(i,0,j); pair(i,1,j);
+    }
+    metrics.prime=primes[j]; metrics.column=j+1; metrics.samplePerRank=2;
+    metrics.a37B=rows[0][j]; metrics.a40A=rows[1][j];
+    metrics.a37A=rows[2][j]; metrics.a43A=rows[3][j];
+    metrics.mean0=mid[j]; metrics.mean1=mid[n+j]; metrics.gap=mid[j]-mid[n+j];
+    result.formula='p = '+primes[j]+' · two curves per rank';
+    result.detail='ice r0: '+mid[j]+'   ·   rose r1: '+mid[n+j];
+    result.value='r0 − r1 = '+metrics.gap;
+    return result;
+  };
+}, { yaw: [-12,19], pitch: [-13,16], axis: [1,4,8,12] })); }
+
+// A disk, a band, a disk. Front view means dropping z before the
+// camera orbit. Opposite hems meet in that view only when cos(theta)=0.
+{ P.registerPlate(makeStudy('ribbons', function init(g) {
+  const narrow=P.isNarrow(), N=narrow ? 128 : 224, D=narrow ? 54 : 96;
+  const warp=narrow ? 17 : 31, ribs=narrow ? 11 : 19;
+  const span=.91, radius=.598, inset=.457, half=Math.sqrt(radius*radius-inset*inset);
+  const extent=Math.acos(-inset/radius);
+  const metrics={}, result={formula:'',detail:'',value:'',metrics}, p={};
+  const axisY=new Float64Array(N+1), phase=new Float64Array(N+1);
+  const co=new Float64Array(N+1), si=new Float64Array(N+1);
+  for (let i=0; i<=N; i++) {
+    const t=i/N;
+    phase[i]=i===N ? 0 : Math.sin(PI*t)**2;
+    axisY[i]=.51*Math.sin(TAU*t)*phase[i];
+  }
+  let side, peak;
+  function strip(t,v,q) {
+    const i=Math.round(N*t), w=half*(2*v-1);
+    q.x=span*(2*t-1); q.y=axisY[i]+w*co[i]; q.z=w*si[i];
+    q.alpha=.57+.43*Math.abs(2*v-1);
+  }
+  // Each vertical chord of the circular segment has its own mesh row.
+  function cap(t,v,q) {
+    const a=extent*(1-t);
+    q.x=side*(span+inset+radius*Math.cos(a));
+    q.y=(2*v-1)*radius*Math.sin(a);
+    q.z=0;
+    q.alpha=.51+.49*Math.abs(2*v-1);
+  }
+  function fibre(fn,K,v,dye,gain) {
+    fn(0,v,p);
+    for (let i=1; i<=K; i++) {
+      const x=p.x, y=p.y, z=p.z;
+      fn(i/K,v,p);
+      g.line(x,y,z,p.x,p.y,p.z,dye,gain);
+    }
+  }
+  function pin(t,sign,tangent) {
+    const xx=span*(2*t-1), yy=.51*Math.sin(TAU*t)*Math.sin(PI*t)**2;
+    const z=half*sign;
+    g.line(xx,yy,-z,xx,yy,z,'white',tangent ? .68 : .36);
+    g.point(xx,yy,z,'floss',1,4.6,true);
+    g.point(xx,yy,-z,'ice',1,4.6,true);
+  }
+  return function update(x,u,act) {
+    peak=TAU*x;
+    for (let i=0; i<=N; i++) {
+      co[i]=Math.cos(peak*phase[i]); si[i]=Math.sin(peak*phase[i]);
+    }
+    const strength=act===2 && !P.REDUCED_MOTION ? .43 : .35;
+    g.mesh(N,12,'sail','floss',strength,strip,false,false);
+    for (let j=0; j<warp; j++) {
+      const v=j/(warp-1), rim=!j || j===warp-1;
+      fibre(strip,N,v,v>.5 ? 'floss' : v<.5 ? 'ice' : 'white',
+        rim ? 1.23 : v===.5 ? .36 : .12+.17*Math.abs(2*v-1));
+    }
+    for (let i=4; i<N; i+=4) {
+      const xx=span*(2*i/N-1), y=half*co[i], z=half*si[i];
+      g.line(xx,axisY[i]-y,-z,xx,axisY[i]+y,z,'foam',.08+.17*Math.abs(si[i]));
+    }
+    g.point(0,half*co[N/2],half*si[N/2],'white',1,4.6,true);
+    g.point(0,-half*co[N/2],-half*si[N/2],'ice',.89,4,true);
+    for (side=-1; side<=1; side+=2) {
+      const dye=side<0 ? 'ice' : 'floss';
+      g.mesh(D,8,'sail',dye,.23,cap,false,false);
+      for (let j=0; j<ribs; j++) {
+        const v=j/(ribs-1), rim=!j || j===ribs-1;
+        fibre(cap,D,v,rim ? 'white' : dye,rim ? .91 : .157);
+      }
+      // Nested copies of the free arc converge to the seam midpoint.
+      for (let j=1; j<ribs; j++) {
+        const f=j/ribs;
+        let xx=side*span, yy=-half*f;
+        for (let i=1; i<=2*D; i++) {
+          const a=extent*(i/D-1), ex=side*(span+f*(inset+radius*Math.cos(a)));
+          const ey=f*radius*Math.sin(a);
+          g.line(xx,yy,0,ex,ey,0,dye,.09+.11*f);
+          xx=ex; yy=ey;
+        }
+      }
+      g.line(side*span,-half,0,side*span,half,0,'mint',.63);
+      for (let h=-1; h<=1; h+=2)
+        g.point(side*span,h*half,0,'mint',.86,3.6,true);
+    }
+    let crossings=0, contacts=0;
+    for (let i=0; i<2; i++) {
+      const level=.25+.5*i;
+      if (x>level) {
+        const t=Math.asin(Math.sqrt(level/x))/PI, sign=i ? -1 : 1;
+        pin(t,sign,false); pin(1-t,sign,false);
+        crossings+=2;
+      } else if (x===level) {
+        // The stationary pair is already marked at the centre.
+        contacts++;
+      }
+    }
+    metrics.turns=x; metrics.disks=2; metrics.bands=1; metrics.chi=2-1;
+    metrics.boundaries=1; metrics.crossings=crossings; metrics.tangencies=contacts;
+    metrics.hemDistance=2*half; metrics.centreDepth=half*si[N/2];
+    result.formula='χ = 2 − 1 = 1 · one boundary';
+    result.detail='front: '+crossings+' crossings'+(contacts ? ' + one tangency' : ' · no contact in space');
+    result.value='peak '+Math.round(360*x)+'°';
+    return result;
+  };
+}, { yaw: [-17,17], pitch: [16,-19], axis: [0,.25,.75,1] })); }
+
+// Appendix F, 2411.00566v1. Six-bit labels in decimal, grouped by
+// distance from 000000. Each row lists a pin and its outward neighbours.
+{ P.registerPlate(makeStudy('patternboost', function init(g) {
+  const rows = [
+    [[0,4,2,8,32,16,1]],
+    [[4,6,5,12,20,36],[2,34],[8,10,24],[32,40],[16,18,48],[1,5,3,9,17]],
+    [[6,14,22],[36,38],[20,52],[12,28,44],[34,42],[10,26],[24,56],
+     [40,41],[48,49],[18,50],[17,25],[9,13],[3,7,11],[5,37,21]],
+    [[14,30],[22,54],[38,46],[52,53],[28,60],[44,45],[42,43],[26,58],
+     [56,58],[41,57],[49,57],[50,51],[25,29],[13,15],[11,27],[7,39],[37,33],[21,23]],
+    [[30,62],[54,55],[46,62],[53,61],[60,62],[45,61],[43,35,59],[58,59],
+     [57,59],[51,19,59],[29,31],[15,47],[27,31],[39,55],[33,35],[23,19]],
+    [[62,63],[61,63],[35],[59,63],[19],[31,63],[47,63],[55,63]],
+    [[63]]
+  ];
+  const n=rows.length, totals=new Uint8Array(n), edges=new Uint8Array(n);
+  for (let h=1; h<n; h++) {
+    totals[h]=totals[h-1]+rows[h].length;
+    edges[h]=edges[h-1];
+    for (const row of rows[h-1]) edges[h]+=row.length-1;
+  }
+  const small=P.isNarrow(), N=small ? 20 : 36, lanes=small ? 3 : 5;
+  const X=new Float64Array(64), Y=new Float64Array(64), Z=new Float64Array(64);
+  const arch=new Float64Array(N+1), ease=new Float64Array(N+1);
+  for (let j=0; j<=N; j++) {
+    arch[j]=Math.sin(PI*j/N);
+    ease[j]=sm(j/N);
+  }
+  const metrics={}, result={formula:'',detail:'',value:'',metrics}, p={};
+  let a, b, by, bz, wy, wz;
+  function band(t,v,q) {
+    const j=Math.round(N*t), lift=arch[j], k=2*v-1;
+    q.x=mix(X[a],X[b],t);
+    q.y=mix(Y[a],Y[b],ease[j])+lift*(by+k*wy);
+    q.z=mix(Z[a],Z[b],ease[j])+lift*(bz+k*wz);
+    q.alpha=.54+.46*lift;
+  }
+  function thread(from,to,route,hot,lit) {
+    a=from; b=to;
+    const py=Y[a]+Y[b], pz=Z[a]+Z[b], length=Math.hypot(py,pz)||1;
+    const dy=py/length, dz=pz/length;
+    const width=route ? .057 : .014+.019*hot;
+    by=.081*dy-.062*dz; bz=.081*dz+.062*dy;
+    wy=-width*dz; wz=width*dy;
+    const dye=route ? 'pink' : lit ? 'mint' : 'sky';
+    const gain=route ? 1 : .21+(lit ? .33 : 0)+.46*hot;
+    g.mesh(N,2,'sail',dye,(route ? .52 : .25)*gain,band,false,false);
+    for (let j=0; j<lanes; j++) {
+      const centre=j===(lanes-1)/2, v=j/(lanes-1);
+      const ink=centre && route ? 'white' : dye;
+      const power=gain*(centre ? .78 : !j || j===lanes-1 ? .36 : .2);
+      let x=X[a], y=Y[a], z=Z[a];
+      for (let m=1; m<=N; m++) {
+        band(m/N,v,p);
+        g.line(x,y,z,p.x,p.y,p.z,ink,power);
+        x=p.x; y=p.y; z=p.z;
+      }
+    }
+  }
+  return function update(x,u,act) {
+    const stop=Math.round(x), focus=P.REDUCED_MOTION ? stop : x;
+    for (let h=0; h<n; h++) {
+      const layer=rows[h], d=h-focus, hot=bank(d,0,1.85);
+      const waist=Math.sin(PI*h/6), r=(h && h<6) ? (.35+.48*waist)*(.84+.52*hot) : 0;
+      const twist=.73*Math.tanh(1.16*d)+.24*h;
+      for (let i=0; i<layer.length; i++) {
+        const id=layer[i][0], angle=TAU*i/layer.length+twist;
+        X[id]=.47*(h-3)+.16*Math.tanh(1.68*d);
+        Y[id]=r*Math.cos(angle)+.14*Math.sin(PI*h/3);
+        Z[id]=.87*r*Math.sin(angle);
+      }
+    }
+    for (let h=0; h<n-1; h++) {
+      const hot=bank(focus,h+.5,1.36);
+      for (let i=0; i<rows[h].length; i++) {
+        const row=rows[h][i];
+        for (let j=1; j<row.length; j++)
+          thread(row[0],row[j],!i && j===1,hot,h<stop);
+      }
+    }
+    for (let k=0; k<n; k++) {
+      const h=(stop+k)%n, lit=h<=stop, hot=h===stop;
+      for (let i=0; i<rows[h].length; i++) {
+        const id=rows[h][i][0];
+        const dye=!i ? 'pink' : hot ? 'white' : lit ? 'mint' : 'sky';
+        g.point(X[id],Y[id],Z[id],dye,hot || !i ? 1 : lit ? .66 : .34,
+          !i ? 4.7 : hot ? 3.7 : 2.4,true);
+      }
+    }
+    metrics.radius=stop; metrics.shell=rows[stop].length; metrics.reached=1+totals[stop];
+    metrics.insideEdges=edges[stop]; metrics.vertices=1+totals[6]; metrics.edges=edges[6];
+    metrics.rootEccentricity=n-1; metrics.routeLength=n-1;
+    result.formula='d(000000, 111111) = 6';
+    result.detail='within '+stop+': '+metrics.reached+' pins · '+edges[stop]+' edges';
+    result.value=rows[stop].length+' at hop '+stop;
+    return result;
+  };
+}, { yaw: [-27,-9], pitch: [12,-14], axis: [0,2,4,6] })); }

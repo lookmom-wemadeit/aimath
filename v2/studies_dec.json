@@ -146,5 +146,565 @@
     ],
     "witness": "Take D = {1, 7, 16, 20, 23, 24, 25}. For all 49 ordered pairs d, e in D, count the remainders of d − e and d + e modulo 29. The differences reach all 29 remainders. The sums reach 21, missing 0, 4, 5, 6, 9, 13, 22 and 28. Those gaps are zero and the negatives of the seven steps. So neither two nor three steps from D can add to zero modulo 29. This checks equation (1) in Winkler’s proof, not the full construction of a finite square representation.",
     "illustration": "Follow the two pins d and e to the bridge. Zero is in the middle. Count right to 14, then continue at the left edge from 15 to 28. The strings that reach the same tooth pull taut together. Each cut counts one ordered pair; the longest cut marks the selected one. Hold the drawing or H to add instead of subtracting. The strings mirror each other because d + e = e + d. Inward notches mark the missing residues -d and -e. If either turned up as a sum, a third step could take it back to zero. Listen for the eight missing notes. Each pass visits all 49 pairs."
+  },
+  "bsd_rank": {
+    "label": "step",
+    "min": 0,
+    "max": 48,
+    "step": 1,
+    "start": 0,
+    "duration": 12,
+    "tempo": 3,
+    "acts": [
+      "Three rests",
+      "First sound",
+      "Three voices"
+    ],
+    "witness": "Read from the constant term upward. The coefficient lists are (0, 0, 0, 1) and (0, 0, 0, 2). For both, the first nonzero term has index 3. Its value changes, its index does not. This checks only two polynomials, not the rank of any elliptic curve.",
+    "illustration": "The three hollow loops stand for missing powers. A soft brush marks each second. At three seconds the first nonzero coefficient rises on a fixed scale. Cello, viola and violin enter together, each following a separate thread. The number of threads is an analogy for the number of independent generators. Hold the drawing or H for the taller mark and the fuller chord. The pitch changes from turn to turn, but the voices always enter at the same index."
+  },
+  "mean_faces": {
+    "label": "sample dial",
+    "min": 0,
+    "max": 3,
+    "step": 0,
+    "start": 1.08,
+    "duration": 13.2,
+    "tempo": 2.2,
+    "acts": [
+      "Enclose the pin",
+      "Shed the facets",
+      "Average six shells"
+    ],
+    "witness": "The three bands starting at 0, 1 and 2 use subsets of four, five and six fixed sites. The browser tests all 22 subsets. A triangle is a facet when the other selected sites all lie strictly on one side of its plane. The page counts distinct vertices, edges and facets of each hull and averages each count over subsets of the same size. At size five the six vertex counts sum to 28, so the mean is 14/3.",
+    "illustration": "The ice frame belongs to the selected hull. Each triangular sheet is a copy of a facet, pulled along its outward normal so the faces can be counted separately. A pink point inside the frame is a selected site but not a vertex. The sheet motion does not move the data. This finite model samples without replacement, unlike the independent uniform draws in a solid used in the paper."
+  },
+  "directed_paths": {
+    "label": "trace",
+    "min": 0,
+    "max": 9,
+    "step": 0,
+    "start": 4,
+    "duration": 12.6,
+    "tempo": 1.8,
+    "acts": [
+      "Cross the exit",
+      "Separate the wheels",
+      "Stop at four"
+    ],
+    "witness": "Take two disjoint sets of five vertices in cyclic order. Each vertex sends arrows to the next two on its own wheel. This gives two regular tournaments of minimum outdegree two. At trace 5 add the single arrow 4 → 5. The browser searches simple directed paths from every vertex, never visiting one twice. The maximum length jumps from four arcs to nine. Vertex 4 now has three exits, but the minimum is still two.",
+    "illustration": "The pink bands pick out one longest path, and the pale line follows the ruler along it. Before the bridge exists the trace waits at vertex 4. Mint marks the added arrow. Count an arc only after reaching its tip. The bending of the feathers does not alter an arrow's direction. These two small graphs illustrate the exceptional case and one way to leave it."
+  },
+  "cayley_min": {
+    "label": "cut",
+    "min": -1,
+    "max": 1,
+    "step": 0,
+    "start": 0,
+    "duration": 12.3,
+    "tempo": 2.05,
+    "acts": [
+      "Free five triangles",
+      "Draw out three rails",
+      "Join the crown"
+    ],
+    "witness": "Join each residue modulo 15 to the residues three and five steps ahead, using undirected edges. The browser counts connected components and finds a largest independent set in each of three graphs. In the middle the graph is connected. Below −0.2 it loses jump 3 and falls into five triangles. Above 0.2 it loses jump 5 and falls into three pentagons. Each cut removes a generator together with its inverse.",
+    "illustration": "Each cross section holds three sites. Follow a rail for five steps to come home. The open diamonds pick out vertices with no edge between any two of them. The largest such set has size five before either cut, five among the triangles and six among the pentagons. The opening angle changes the drawing, not the edges. This graph has triangles and an independence ratio of one third; it is not an example of the paper's large-girth limit."
+  },
+  "finite_plane": {
+    "label": "stitch",
+    "min": 0,
+    "max": 4,
+    "step": 0,
+    "start": 3.5,
+    "duration": 12,
+    "tempo": 2,
+    "acts": [
+      "Unpick the triangle",
+      "Close the plane",
+      "Open the loop"
+    ],
+    "witness": "Begin with four points and all six two-point joins. There are three pairs of disjoint lines. Give each pair its own meeting point, then join the three new points with one line. At every stop the page counts incidences and tests how many lines join each pair of points and how many points lie on each pair of lines. At the last stop every pair has exactly one answer. The original four points still have no three on a line. This gives one embedding in the Fano plane, not a construction for arbitrary partial planes.",
+    "illustration": "The corners and centre are the original points. Each side is paired with the blue band from the opposite corner through the centre. The first three whole steps pin these pairs together. The fourth closes the pink loop, which represents a single line. The drawing uses curves to show incidence; only marked points count and a partial loop is not yet a line."
+  },
+  "cycle_excess": {
+    "label": "arrival",
+    "min": 0,
+    "max": 12,
+    "step": 0,
+    "start": 10,
+    "duration": 13.2,
+    "tempo": 2.2,
+    "acts": [
+      "Unlace the band",
+      "Catch two loops",
+      "Lift the last seam"
+    ],
+    "witness": "Start with eight isolated vertices. Add an unused edge only when both endpoints have degree below three. The page checks one fixed legal order, counts eligible next edges and counts four-cycles as they close. At arrival 10 the edge 2–6 completes two cycles, bringing the total to three. At arrival 12 every vertex has degree three and the fourth loop is closed.",
+    "illustration": "Each of the eight vertices has three open slots. One fills in mint at each end of an arriving edge. A bright strand in flight is a proposed edge, not yet part of the graph. Each four-cycle receives one woven panel. The twist lets the last panel join the two ends in reverse order; it is a way to draw this graph. The random process chooses uniformly among eligible edges, whereas the ruler replays one history. It cannot measure an excess over another distribution."
+  },
+  "closed_walks": {
+    "label": "trial x",
+    "min": -5,
+    "max": 20,
+    "step": 0,
+    "start": 12,
+    "duration": 12.4,
+    "tempo": 1.94,
+    "acts": [
+      "Lower the doubler",
+      "Cross the reset",
+      "Try one height"
+    ],
+    "witness": "The two loops in Example 5.2 act on one real value. Reset R returns 10. Doubling D returns 2x. Passing means returning at or below x. Reset requires x ≥ 10 and doubling requires x ≤ 0. The browser also composes every nonempty word through length five as a map ax + b and checks a fixed point of its own. All 62 have one. At x = 12 only the 31 ending in reset pass. This is the paper’s obstruction to testing separately, not its reconstruction theorem for max-equations.",
+    "illustration": "The white hinge is the trial height, drawn as zero excess. Blue returns on the left, doubling in pale pink on the right. Only the vertical distances of the two end pins from the crossbar measure the excess. Each outer rim holds the words ending in that loop, shortest first from the hinge along the lower arc. The groups contain 1, 2, 4, 8 and 16 pins. A mint pin has passed at this input."
+  },
+  "cubic_growth": {
+    "label": "height bound",
+    "min": 3,
+    "max": 16,
+    "step": 0,
+    "start": 6,
+    "duration": 12.9,
+    "tempo": 2.15,
+    "acts": [
+      "Fill the outer hoops",
+      "Sift the heights",
+      "Catch the fourth"
+    ],
+    "witness": "On the projective cubic surface a³ + b³ + c³ + d³ = 0 over the rationals, choose integer coordinates with greatest common divisor one and first nonzero entry positive. Height H is the largest absolute coordinate. The browser searches the first three coordinates through 16 and looks up the required fourth cube. At bound 6, 141 points consist of opposite pairs and 24 more come from the permutations of (3,4,5,−6), since 27 + 64 + 125 = 216. This is a count on one surface over the rationals. It does not estimate the exponent in a dimension growth bound over number fields.",
+    "illustration": "Take the three differences a+b−c−d, a−b+c−d and a−b−c+d as a direction. Draw its two ends at radius H/16. They represent a single point. When the four entries cancel in pairs, at least one difference is zero, so the ends lie in a hoop’s plane. Points on two such planes are still counted once. Pink ends lie off all three planes. The rim moves continuously; new points enter only at integral heights."
+  },
+  "scaling": {
+    "label": "start k",
+    "min": 1,
+    "max": 23,
+    "step": 0,
+    "start": 8,
+    "duration": 13.1,
+    "tempo": 2.38,
+    "acts": [
+      "Open the fan",
+      "Rewind the folds",
+      "Compare the lips"
+    ],
+    "witness": "Use the printed three-significant-figure 4 × 3 matrix and starting vector from (4.1) and (4.2), normalizing each rounded marginal vector to total one. From the current X and previous v compute u = r/(Xv), then v = c/(Xᵀu), with componentwise division. Replace each entry Xᵢⱼ by uᵢXᵢⱼvⱼ. Save 45 successive matrices. The columns meet their targets up to roundoff; the row errors need not vanish. The gap sums the absolute differences of all twelve entries between updates k and k + 22. The source certifies a least period of 22 for precise data. The rounded experiment does not certify a cycle or its attraction.",
+    "illustration": "Count the four strips from the hinge outwards. At each stave the inside edge of a strip is the target reference; the outside edge bends forward for positive row error and back for negative. Each row has its own depth scale. The bright lips are 22 updates apart. Between integers the folds slide linearly to the next window. The numbers refer to the completed integer step below the slider, never to a fractional update."
+  },
+  "macdonald": {
+    "label": "filling",
+    "min": 1,
+    "max": 10,
+    "step": 0,
+    "start": 4,
+    "duration": 12.5,
+    "tempo": 2.08,
+    "acts": [
+      "Open the pleats",
+      "Follow ten threads",
+      "Trade the counts"
+    ],
+    "witness": "Use two ones and three twos on the conjugate diagrams (3,2) and (2,2,1). Read rows from top to bottom, left to right. Count a larger entry before a smaller one in the same row or strictly to its right in the row immediately above it. At each entry larger than the one directly below, subtract the number of cells to its right from that count to get inv. Add one plus the number of cells above it in its column to maj. Match each word to the first unused word with the two scores exchanged. This finite matching is not the paper’s general construction.",
+    "illustration": "One or two white beads give each entry. The longest row sits at the bottom. A mint notch marks a descent. The ten sockets on each side run in dictionary order, smallest at the top. Move to filling four: the left bottom row 221 supplies two inversions. On the right, the first 2 of the middle row descends over a 1 and has a cell above it, contributing two to maj."
+  },
+  "jacobson": {
+    "label": "terms cut",
+    "min": 0,
+    "max": 10,
+    "step": 0,
+    "start": 4,
+    "duration": 12.8,
+    "tempo": 2.56,
+    "acts": [
+      "Peel the series",
+      "Restore the pole",
+      "Keep the white seam"
+    ],
+    "witness": "Section 7 starts with the formal series G whose coefficient of tⁿ⁺¹ is −4ⁿ n! for n ≥ 1. The Borel transform divides by n! and replaces tⁿ⁺¹ by zⁿ. In the coordinate w = 4z it is w/(w−1). After removing m whole terms and a fraction f of the next term, the first remaining degree in t is m+2. Multiplication of the transformed tail by w−1 gives the polynomial w^(m+1)(1−f+fw). Its value at w = 1 is always one. The paper proves separately that subtracting these polynomials in t preserves a nonzero tensor and uses arbitrarily deep tails to place a nonzero element in every radical power.",
+    "illustration": "Read the shell from its inner rim at |w| = 0.72 to its outer edge at |w| = 1. At each angle the real part of the polynomial changes the radius and the imaginary part changes the depth. The white tip is w = 1. The detached wheel is a contrast: in the finite ring C[t]/(t⁸), the radical is (t). Starting at degree zero on the right and moving counterclockwise, mint spokes count the basis of the radical power at the tail’s current order. All go out at order eight. The wheel is not the source algebra."
+  },
+  "approx_groups": {
+    "label": "sum",
+    "min": -16,
+    "max": 16,
+    "step": 0,
+    "start": 1,
+    "duration": 12.4,
+    "tempo": 2.07,
+    "acts": [
+      "Find the gaps",
+      "Light a spoke",
+      "Cover the rim"
+    ],
+    "witness": "Remove −1 and 1 from the integers from −8 to 8 to form A. Its 33 distinct sums are covered by X + A for X = {−8, −2, 0, 2, 8}. Both sets are symmetric, contain zero and X lies in 3A. This gives K = 5 without asserting optimality. Here 4A itself is the 65-term progression from −32 to 32. This example in the integers does not derive the paper’s general bounds.",
+    "illustration": "Read the five shifts in increasing order from the inside out. Pink cuts show missing teeth. Each bright tip on the selected spoke is one shift h for which the sum minus h belongs to A. Ordered sums count all first entries in A, even those outside the five shifts. At 1 there are two bright teeth but twelve ordered pairs."
+  },
+  "heat_law": {
+    "label": "γ",
+    "min": 0,
+    "max": 0.5,
+    "step": 0,
+    "start": 0.25,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Narrow the openings",
+      "Reach the step law",
+      "Read the spread"
+    ],
+    "witness": "On a ring repeat (0, 1/4, 0, 1/16) twice. Each new value starts with half the old value and one quarter from each neighbour. Add an independent fair sign times σ(r)/32, using the old value r. Set σ(0) = 0 and σ(r) = r^γ for r > 0. At γ = 0 this is a step. Only four signs matter, giving sixteen equally likely profiles. The display enumerates them and measures the variance of 32 times their total. This is one bounded discrete experiment, not a solver or a uniqueness test for the stochastic heat equation.",
+    "illustration": "Each ribbon is one outcome; radial spacing separates them and does not encode probability. Height gives the new value. Four white seams mark sites starting at zero: they receive heat but have no noise in this step. At the other sites the pink spans connect the two possible values. The smooth arcs between sites are drawing conventions. The four signs are independent, not a single shared up or down choice."
+  },
+  "skolem": {
+    "label": "last index",
+    "min": 6,
+    "max": 36,
+    "step": 0,
+    "start": 29,
+    "duration": 13.1,
+    "tempo": 2.18,
+    "acts": [
+      "Split the terms",
+      "Ring index 13",
+      "Ring index 29"
+    ],
+    "witness": "Start at index zero with 0, −4, 9, 0, −3, 8. Compute a[n+6] = 2a[n+3] − a[n] through index 36 only. Count zero values in the selected prefix separately for indices 3j, 3j + 1 and 3j + 2. The research draft offers a proposed proof awaiting independent review. This finite integer example does not test that proof or certify the absence of later zeros.",
+    "illustration": "Follow each arm from the centre out. The sideways length of a tooth gives the absolute value of its term. Positive terms point to one side in pink and negative terms to the other in blue. A bright ring means zero. At index 29 the three arms have ten, one and one rings. Short ticks beyond the clasps are unread places."
+  },
+  "convex_k": {
+    "label": "height",
+    "min": 0,
+    "max": 5,
+    "step": 0,
+    "start": 2,
+    "duration": 12.9,
+    "tempo": 2.15,
+    "acts": [
+      "Raise the sixth pin",
+      "Pass the chords",
+      "Count the leaves"
+    ],
+    "witness": "Five sites are (i, i²) for integers i from −2 through 2. The sixth is (1/2, h). For each of the fifteen four-site sets, the page tests the three possible pairs of disjoint segments until it finds a proper crossing. A convex quadrilateral has exactly one such pair, its diagonals. A set with an interior point has none. A set with a collinear triple is counted separately and receives no leaf. At h = 2 there are eleven convex sets. The page does not minimize over placements.",
+    "illustration": "Every occupied slot holds a translated copy of a convex quadrilateral. The leaf pulled out to the right is one of those counted, not a second copy. A pin on the leaf sits where its diagonals cross. Follow its hairline back to the flat drawing. Two pairs that happen to cross at the same location still receive separate leaves. The height and sideways spread of the stack are for reading the count, not extra coordinates in the planar problem."
+  },
+  "denjoy": {
+    "label": "step",
+    "min": 0,
+    "max": 8,
+    "step": 0,
+    "start": 4.5,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Retrace the folds",
+      "Approach the edge",
+      "Find both limits"
+    ],
+    "witness": "Inside the triangle x + y + z = 1 with all coordinates positive, replace (x,y,z) by (2y,2x,z) and divide by the sum. In the Hilbert metric the distance between two points is the range of the logarithms of their coordinate ratios. The map permutes those ratios and multiplies all three by the same factor, preserving distance. The ratio z/(x+y) halves at each step, so no interior point is fixed. Every orbit approaches the face z = 0, although the two subsequences need not meet.",
+    "illustration": "Start the mint centre strand at (3,1,32)/36 and swap the first two coordinates for blue. After n steps z = 8/(8 + 2ⁿ). On mint the share x/(x+y) alternates between 3/4 and 1/4. The neighbouring strands use other starting shares at the same height. Only whole steps belong to the orbit. Depth and interpolation separate the joins visually; the two pink marks are limits."
+  },
+  "energy_surface": {
+    "label": "s",
+    "min": 0,
+    "max": 1,
+    "step": 0,
+    "start": 1,
+    "duration": 12.4,
+    "tempo": 2.48,
+    "acts": [
+      "Relax the cuff",
+      "Find the double root",
+      "Part the two lines"
+    ],
+    "witness": "The drawing tests a two-dimensional linear return map, the monodromy of a model transverse system. First take (q,p) to (p,−q). Then run the oscillator q′ = p, p′ = −4q through phase θ between 0 and π/2. Write s = sin θ and c = cos θ. The product M has rows (−s/2,c) and (−c,−2s). Its determinant is 1 and its trace is −5s/2. At s = 1 the multipliers are −1/2 and −2. This tests one local model, not every orbit on a convex energy hypersurface.",
+    "illustration": "The sleeve follows a unit circle of transverse displacements. Its centre line represents one periodic orbit cut open for display. Compare the two ends in their own radial and vertical coordinates. A bent ellipse alone does not diagnose hyperbolicity. Below s = 0.8 there is no real invariant line. At 0.8 one survives; above it two do. The coloured tips then show the images of the opposite unit ticks. The physical length of the sleeve does not measure time."
+  },
+  "steiner": {
+    "label": "left cost",
+    "min": 0,
+    "max": 8,
+    "step": 0,
+    "start": 3,
+    "duration": 12.4,
+    "tempo": 2.48,
+    "acts": [
+      "Lean right",
+      "Exchange the load",
+      "Share the stems"
+    ],
+    "witness": "The root forms a required group by itself. Each other group A, B or C contains a left leaf and a right leaf. The two stem costs are x and 8 − x. The left twigs cost 1, 3, 6 and their right partners cost 5, 2, 1. The page tries all eight ways of taking one leaf per pair. For each it pays once for each stem used, then adds the three twig costs. It also prices the union obtained by taking each group's cheapest route from the root, preferring the left on ties.",
+    "illustration": "Broad leaves show one minimum-cost choice. Read one, two or three bars on a blade for groups A, B and C. Cuts on the twigs count cost units. The pink sliders move continuously on the stems, whose long bright marks count whole units. Length and curvature do not determine cost. This is exact enumeration on one small input, not the paper's approximation algorithm."
+  },
+  "hyperfiniteness": {
+    "label": "pin budget",
+    "min": 2,
+    "max": 8,
+    "step": 0,
+    "start": 5,
+    "duration": 12,
+    "tempo": 2,
+    "acts": [
+      "Open the iris",
+      "Catch the sixth pin",
+      "Return to equality"
+    ],
+    "witness": "The wheel is one fixed double lift of the complete graph on five vertices. Each base edge swaps sheets. The first k pins clockwise, starting at pin 0, span as many edges as any k pins. The page counts those edges and tests whether every set A of at most k vertices spans at most 6|A|/5 edges. This is the finite lossless expansion test with ε = 1/5 and δ = k/10. It passes through five pins and fails at six. One finite cover cannot establish the paper’s result about random towers or measure reducibility.",
+    "illustration": "Follow the alternating high and low pins around the rim. Each connects to the pins one and three places away in either direction. Opposite pins are copies of the same base vertex and have no thread between them. The white pins form the selected set. Count one colored bead for every thread with both ends white, including the outer scallops. Crossings are not vertices. Only complete units on the ruler add pins."
+  },
+  "bayes_modes": {
+    "label": "bits seen",
+    "min": 1,
+    "max": 12,
+    "step": 0,
+    "start": 9,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Read back to one",
+      "Seal the last split",
+      "Reopen leaf nine"
+    ],
+    "witness": "The page conditions a finite weighted tree on successive prefixes of 101010101010. A clean path has no adjacent ones. Each of six source symbols is encoded as 0 or 10, with probability 2⁻ⁱ for a 1 at position i. Extra terminal branches can escape by writing 11 instead of 10. After nine observed bits the clean share is 64/129. The next zero rules out 64 units of escape weight, raising the share to 64/65. This finite probability is countably additive. It cannot separate uniform tail convergence from almost sure convergence.",
+    "illustration": "Read the stem from left to right. Each upper leaf follows a 1 and the lower leaf beside it follows the next 0. The rose fraction of the thread across a leaf gives the conditional probability of staying clean. The blue fraction includes every possible escape still consistent with that prefix. The white bead marks the split on the selected leaf. The stem follows one path; the leaves summarize its alternatives. At bit twelve the blue vanishes because the model stops."
+  },
+  "longest_paths": {
+    "label": "feed",
+    "min": 0,
+    "max": 25,
+    "step": 0,
+    "start": 11,
+    "duration": 12.8,
+    "tempo": 2.12,
+    "acts": [
+      "Fill the blades",
+      "Bare the pivot",
+      "Stop at six"
+    ],
+    "witness": "Five disjoint chains of five vertices each share a neighbour, the hub. A path counts vertices without repeats. Starting at every possible vertex, the study extends each path along every unused neighbour, first in the full graph and then separately in the two induced subgraphs. The full maximum is 11, so each part must stay at or below 6 for the split to qualify. At feed 11 the maxima are 6 and 3. At 12 they are 7 and 3.",
+    "illustration": "The hub stays mint. Feed rounds to the nearest whole pin, moving pins from pink to mint one rank at a time, two blades round at each step. Solid threads keep every edge within a colour. Broken threads cross the split and cannot be used. Count the white beads between and including the rings on each bright path. An empty colour scores zero. The theorem promises a suitable split, not that every split works."
+  },
+  "modal_paths": {
+    "label": "stitches",
+    "min": 0,
+    "max": 4,
+    "step": 0,
+    "start": 2,
+    "duration": 12.9,
+    "tempo": 2.37,
+    "acts": [
+      "Unpick two pairs",
+      "Close the arcade",
+      "Open four returns"
+    ],
+    "witness": "Eight worlds are numbered modulo 8. Every world has arrows advancing by 1 and by 3. The nearest whole stitch count adds arrows advancing by 5 from 0, 2, 4 and 6 in that order. The study composes the arrow relation twice to get R² and squares that to get R⁴. It counts ordered pairs in R⁴ missing from R². At two stitches four of the 32 pairs have no shortcut.",
+    "illustration": "Read each pink arch from left to right. The two feet are copies of the same world, and the beads trace a four-step return. A complete mint arch returns in two steps. A fork marks the end of the available half. The paired starts are 0 and 5, 2 and 7, 4 and 1, then 6 and 3. Only returns can fail here. All eight closing verifies the axiom on this frame, not the finite model property for a logic."
+  },
+  "gilbert_howie": {
+    "label": "letters read",
+    "min": 0,
+    "max": 8,
+    "step": 0,
+    "start": 5,
+    "duration": 12.8,
+    "tempo": 2.13,
+    "acts": [
+      "Turn four rims",
+      "Cross by triangles",
+      "Close the word"
+    ],
+    "witness": "On residues modulo 37 take a(z) = 26z + 1 and b(z) = 34z. Both a³ and aba b³a⁻¹b⁻¹ fix every residue. Closing the identity map under left composition with the two generators counts 333 distinct affine maps. This gives an image of G₇; the calculation alone supplies no upper bound on the order of G₇. It says nothing about G₄.",
+    "illustration": "Four fluted rims carry the nine-cycles of b. Zero sits at the centre. Triangles join points cycled by a; a small ring marks its fixed point. Follow the white bead from 1. After five letters it reaches 27. Then a sends 27 to zero, b leaves zero in place and a returns the bead to 1."
+  },
+  "thin_flows": {
+    "label": "inflow",
+    "min": 1,
+    "max": 8,
+    "step": 0,
+    "start": 4,
+    "duration": 12.6,
+    "tempo": 2.08,
+    "acts": [
+      "Close the lower gate",
+      "Spend the pink band",
+      "Hold the price"
+    ],
+    "witness": "Two active arcs run from source to sink. The upper arc has a queue and capacity 2. The lower one has no queue and capacity 3. The source label is 1. The sink label p equals inflow divided by 2 below 2, stays at 1 through 5, then equals inflow divided by 5. The resetting arc takes 2p and the ordinary arc takes the remainder. At inflow 4 they take 2 each.",
+    "illustration": "The same labels are prices. At the centre, the ice and lower vaults measure budgets of 2p and 3p. Ice and blue buy the source good; pink buys back the sink good. Count one large central bead per unit, with a smaller bead for a fraction. The mint wire returns the inflow as spending on the sink, not as traffic. The ruler changes demand in a fixed configuration. It does not advance a queue in time."
+  },
+  "four_spheres": {
+    "label": "d",
+    "min": 0.25,
+    "max": 2,
+    "step": 0,
+    "start": 0.75,
+    "duration": 12,
+    "tempo": 2,
+    "acts": [
+      "Open four fans",
+      "Trace six circles",
+      "Find both poles"
+    ],
+    "witness": "Use the unit round three-sphere in coordinates (x,y,z,w). Choose c from (d,0), (0,d), (−d,0), (0,−d). Each equation w = c·(x,y) cuts out a different embedded great two-sphere. Reflection in its defining hyperplane fixes the sphere and reverses its normal, so its second fundamental form vanishes. These are four examples among infinitely many for the round metric. The drawing does not find minimal spheres for arbitrary metrics.",
+    "illustration": "Divide (x,y,z) by 1 − w to see four ordinary spheres with centres (c,0) and common radius √(1 + d²). Each of the six pairs meets in a circle through (0,0,1) and (0,0,−1). The ruler changes the four hyperplanes, not the metric. The area of each original two-sphere stays 4π. The projected spheres are not minimal surfaces in Euclidean space."
+  },
+  "brocard": {
+    "label": "frame",
+    "min": 4,
+    "max": 8,
+    "step": 0,
+    "start": 5,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Open the shutters",
+      "Count the notches",
+      "Seat the last tile"
+    ],
+    "witness": "The nearest integer n on the ruler (ties up) selects one of five factorials, from 4! to 8!. Divide n! into four equal lots of q tiles and put a = floor(√q). Four rectangles of size a by a+1 surround one extra tile to make a square of side 2a+1. A lot fills its rectangle exactly for n = 4, 5 and 7, giving sides 5, 11 and 71. For n = 6 and 8 each lot falls short by 2 and 20 tiles respectively. This finite check stops at 8.",
+    "illustration": "Each panel carries the grid of one lot. Count the blue teeth along a cut corner: each stands for one vacant cell. The white tile at the centre is the added one. Each frame is scaled to the same outside width when flat. The fabric bows for visibility, and the shutters turn between integer settings. Only the flat cutting pattern measures area."
+  },
+  "birkhoff": {
+    "label": "t / 2π",
+    "min": 0,
+    "max": 5,
+    "step": 0,
+    "start": 3,
+    "duration": 12.5,
+    "tempo": 2.5,
+    "acts": [
+      "Retrace the seam",
+      "Count five returns",
+      "Read the rotation"
+    ],
+    "witness": "On the unit three-sphere in complex coordinates (z,w), rotate z at speed 1 and w at speed 2/5. These are the Reeb velocities for the contact form Im(conj(z) dz + (5/2) conj(w) dw). Use the disk where z is real and nonnegative. Its boundary z = 0 is periodic. At every interior point the imaginary part of z increases through zero at speed |z|. Every orbit off the boundary crosses the interior once per 2π of time. On the open disk the return map rotates w by 144 degrees. This is one explicit flow and section, not a construction for arbitrary flows.",
+    "illustration": "Start at (3/5, 4/5). The bright seam follows the exact orbit, sampled along the ribbon. The white pin reads continuous time. The surrounding threads give it width. In projection a crossing inside the blue rim counts; the passage through the same plane outside the rim does not. The landing sites turn pink in the order 144°, 288°, 72°, 216°, 0°. The initial site is already pink at departure."
+  },
+  "anarchy": {
+    "label": "α",
+    "min": 0.5,
+    "max": 2.5,
+    "step": 0,
+    "start": 1.5,
+    "duration": 12.3,
+    "tempo": 1.78,
+    "acts": [
+      "Buy the shortcut",
+      "Price out the arch",
+      "Split the saving"
+    ],
+    "witness": "Nine players pay α per link they buy plus the sum of their hop distances to everyone else. The hub buys all eight spokes. Dropping any disconnects a leaf. Each new leaf-to-leaf link saves its buyer one hop and the other endpoint one too. The star is a strict Nash equilibrium above 1, admits ties at 1 and is unstable below 1. At 1.5 its bill is 140 against an optimum of 126.",
+    "illustration": "Mint channels are paid links. The 28 broken arches are possible shortcuts, not part of the star. Trace the bright outside channels down to the hub and back up. The two pearls on the highest arch count the hops a direct link would save, one each way. The hub drops one price unit for each unit of α; the highest arch stands two units tall. The ratio compares this one star with the optimum, not the worst equilibrium."
+  },
+  "four_ranks": {
+    "label": "D share in 35ths",
+    "min": 0,
+    "max": 14,
+    "step": 0,
+    "start": 5,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Give D more weight",
+      "Pass both balances",
+      "Seat four tips"
+    ],
+    "witness": "Three voters report ADE, BDE and CDE. The second fan reveals B, C and A respectively in fourth place. Set the probability of D to x/35, split the rest equally among A, B and C, and give E zero. For each rival the browser computes its greatest possible mean advantage over this lottery, with nonnegative voter utilities totalling at most one per voter. The loss is the largest of the five advantages. The upper fan balances at x = 5 with loss 2/7; the lower at x = 7 with loss 4/15.",
+    "illustration": "The pink fan uses three ranks and the mint fan four. Count the bars near a blade's tip: one to five stands for A through E. The radius measures possible loss, not winning probability. The arc touches every rival attaining the maximum. E can still be a rival despite never winning. The slider explores one family of lotteries on these ballots, not a universal bound."
+  },
+  "cheng_yau": {
+    "label": "a",
+    "min": -0.75,
+    "max": 0.75,
+    "step": 0,
+    "start": 0,
+    "duration": 13.2,
+    "tempo": 2.2,
+    "acts": [
+      "Tip the lens",
+      "Cross the weak point",
+      "Settle at order four"
+    ],
+    "witness": "In three complex coordinates (z, v, w), take the side ρ < 0 of ρ = Re w + |z|⁴ + |v|². At (a, 0, −a⁴) the Levi form in the complex tangent frame (1, 0, −4a³), (0, 1, 0) has diagonal entries 4a² and 1. These are frame coefficients, not normalized curvatures. For nonzero a the point is strongly pseudoconvex. At zero the form has corank one and the regular type jumps from two to four. This local example illustrates the kind of weak point sought in the paper. It does not test the global hypotheses or compute a Bergman metric.",
+    "illustration": "The rose surface shows −Re w on the boundary with z and v real and Im w zero. The white pin touches it where z = a and v = 0. The pale lid sits one unit vertically above the supporting plane there. Each seam fixes the vertical gap from that plane. Compare the two cuts with bright beads: at a = 0, reducing the gap from 1 to 1/16 shrinks the z radius to half and the v radius to a quarter. The display compresses the vertical scale."
+  },
+  "bernstein": {
+    "label": "a",
+    "min": 0,
+    "max": 1,
+    "step": 0,
+    "start": 0.75,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Keep the tilt",
+      "Split the midpoint",
+      "Read the normals"
+    ],
+    "witness": "The polynomial f(x,y) = ¼ + x/2 + axy has gradient (½ + ay, ax). At a = 0 the slope is constant, so the graph is an affine plane, not necessarily horizontal. For the minimal surface equation, M is the numerator of div(∇f / √(1 + |∇f|²)) over the positive denominator (1 + |∇f|²)^(3/2). Both pure second derivatives vanish. The mixed derivative is a, so M = −2a fₓ fᵧ. At (1,0) this gives −a². Every nonzero setting therefore fails the equation at that point. This is a test of one family, not the general theorem.",
+    "illustration": "The square runs from −1 to 1 in both variables. The two diagonal cuts meet at height ¼. Straight chords through their endpoints instead have midpoint heights ¼ + a and ¼ − a. The white gap measures 2a. Seven mint needles show the upward unit normal along y = 0; the white foot at x = 1 marks the test point. The diagonal gap detects this particular bend. A single pair of chords cannot certify an arbitrary graph as affine."
+  },
+  "automaton": {
+    "label": "bits read",
+    "min": 4,
+    "max": 12,
+    "step": 0,
+    "start": 8,
+    "duration": 12.6,
+    "tempo": 1.8,
+    "acts": [
+      "Fold to four bits",
+      "Open all twelve",
+      "Catch both arrivals"
+    ],
+    "witness": "The six-state machine reads prefixes of 110111010110. It starts at S, which can wait on either bit or also go to A on 1. A goes to B on either bit and can also go to C on 1. B goes to D on either bit, C goes to D only on 0, and D goes to F only on 1. F alone accepts and has no exits. The page adds incoming run counts at every step. A prefix is accepted if at least one run ends at F after its last bit. This small direct computation does not implement or measure the paper’s randomized algorithm.",
+    "illustration": "Read clockwise from the inner starting bead. One sector consumes one bit. The last complete spoke carries S, A, B, C, D and F from the hub out to the double ring. Each bright bead on that spoke counts one run, so two can sit at the same state. Earlier joints show states, not multiplicities. Pale threads trace every accepting run back to S. A growing blue fringe previews the next bit; the verdict changes only when that sector closes."
+  },
+  "additive_basis": {
+    "label": "shuttle",
+    "min": 0,
+    "max": 8,
+    "step": 0,
+    "start": 7,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Lift the mint wing",
+      "Fill the two holes",
+      "Undo one landing"
+    ],
+    "witness": "Work in the nine-point plane modulo 3. Take the first vector of each ordered basis: [(1,0),(1,2)], [(0,1),(2,1)], [(1,1),(0,2)] and [(2,0),(2,2)]. Their determinants are 2, 1, 2 and 2 modulo 3. The browser adds the selected vectors in every subset, including the empty subset, reducing each coordinate modulo 3. The first three vectors reach seven sites. Including the fourth as an option reaches all nine. This checks one explicit selection, not the result for arbitrary bases.",
+    "illustration": "Read a ribbon from the top: a bright pin takes the vector of weight 1, 2, 4 or 8, in that order. The binary readout puts weight 1 at the right. Each mint ribbon repeats a blue subset with (2,0) added. Count only fully seated ribbons. A short stroke below an eye records each arrival; a bright rim marks the last one. The lowest row has y = 0 and the left column has x = 0. Only the endpoints encode sums; the paths bend for separation."
+  },
+  "turan": {
+    "label": "ε × 10⁹",
+    "min": 8,
+    "max": 36,
+    "step": 0,
+    "start": 20,
+    "duration": 13.2,
+    "tempo": 2.35,
+    "acts": [
+      "Raise the collar",
+      "Recover the margin",
+      "Read the excess"
+    ],
+    "witness": "For every integer k ≥ 5 the source proves π(Kₖ³) > 1 − 4/(k−1)², where π is the limiting maximum fraction of triples that can be kept without a complete k-vertex 3-uniform hypergraph. The case k = 4 remains open. The ruler explores only the k = 5 construction. Set ε to the ruler reading times 10⁻⁹. Each X class has weight 3ε, Q has weight 152ε and S has weight 1/2 − 316ε. Reducing the red probability on QS by η = 389ε/(2w(S)) leaves a loss L = 3w(S)(ηw(Q))² against the gain G = 6(3ε)³. The expected edge fraction is 3/4 + G − L. At 20 the excess is approximately 0.457 × 10⁻²¹. At 36 this choice of weights no longer improves on 3/4; the theorem still holds.",
+    "illustration": "The three rails are classes X₁, X₂ and X₃. Read a strand from bottom to middle to top: its visits give one of the six orders of these classes in the added triples. The top rim marks the full gain, rescaled to the same height at each setting. The pink pins rise through the fraction L/G of that height. A mint gap means the gain wins. Above the rim the gap turns pink. The changing flare separates the strands; only rail heights measure the comparison."
+  },
+  "permanent": {
+    "label": "entry x",
+    "min": -3,
+    "max": 3,
+    "step": 0,
+    "start": -1,
+    "duration": 12.6,
+    "tempo": 1.8,
+    "acts": [
+      "Trade signs",
+      "Weigh the products",
+      "Keep one voice"
+    ],
+    "witness": "Use the three rows (1,1,1,0,0), (1,−1,x,1,0) and (0,1,1,−1,1). For each nonempty set of rows, count the columns with a nonzero entry somewhere in those rows. The minima for one, two and three rows are 3, 4 and 5, meeting the required 1, 3 and 5 even at x = 0. Each choice of three columns gives six products, one for each assignment of distinct columns to the rows. Their sum is the permanent. On columns 135 it is x + 1; on 125 it is always zero; on 145 it is always one. This real matrix illustrates the characteristic-zero theorem, which guarantees at least one nonzero permanent, not ten.",
+    "illustration": "Read the sockets from left to right as 345, 145, 135, 134, 234, 123, 235, 125, 124, 245. The three lit marks among five identify each choice. Positive products extend the pink quill above its lip and negative products extend the mint quill below. Each crosscut ends a product. Compare vertical lengths, not curved edges. The white shaft measures the excess on the longer side. Equal sides leave a white pin at the centre and no strike at a tip."
   }
 }

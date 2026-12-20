@@ -648,7 +648,7 @@ function makeCausticStudy(id) {
     const margin = Math.min(.08 * h, 30 * dpr);
     const height = Math.round(lastScope.yFloor - margin) - top;
     optics ??= makeCausticOptics();
-    optics.draw(sample(), w, height, dpr, light, still || (!ui.playing && flow === live && !preview));
+    optics.draw(sample(), w, height, dpr, light, still || (!atHome && !ui.playing && flow === live && !preview));
     ctx.drawImage(optics.canvas, 0, top);
   }
 

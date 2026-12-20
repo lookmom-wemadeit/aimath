@@ -53,6 +53,7 @@ INSTRUMENTS = {
     'renorm': ('makeRenormStudy', 80, 4),
     'untwist': ('makeUntwistStudy', 80, 4),
     'colours': ('makeColoursStudy', 80, 4),
+    'bsd_rank': ('makeBsdRankStudy', 80, 4),
 }
 REGISTRATION_RE = re.compile(r'''\bP\.registerPlate\(\s*(\w+)\(\s*(['"])([a-z0-9_]+)\2''')
 NOTICE_TITLE = 'What AI Math Looks Like (aimath.lookmom.art)\n'
@@ -918,6 +919,9 @@ def build_notices(recs):
         f'- {plate("colours")} illustrates a path extension in Sergey Norin, 3t−2 colours suffice\n'
         '  (arXiv:2612.26943v1, https://creativecommons.org/licenses/by-nc-sa/4.0/),\n'
         '  using a graph constructed for the study.\n'
+        f'- {plate("bsd_rank")} illustrates the distinction between order and leading coefficient in\n'
+        '  OpenAI’s rank preprint (19 December 2026). Both polynomials are studio examples.\n'
+        '  The reader loads the unaltered PDF directly from the pinned openai/math revision.\n'
         '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
         '  technical summaries and bibliographic records linking to each primary\n'
         '  publication, repository, and formalization.\n'

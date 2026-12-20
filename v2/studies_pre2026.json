@@ -174,5 +174,69 @@
   ],
   "witness": "The page uses the 64 vertices e_i - (1/64)(1,...,1) of a regular simplex in R^64, lying in a 63-dimensional hyperplane. It computes the distance from the selected vertex to each of the other 63 in that source space; every one is sqrt(2), which is the diameter. The crown places vertex i at (cos(2 pi i/64), sin(2 pi i/64), (-1)^i / 4) and the readout also gives the range of distances in that projection. This is the simplex baseline for Borsuk's question, not a counterexample, and the picture does not reconstruct the source's construction.",
   "illustration": "A pleated crown carries three pins under each tip. The selected star joins one tip to all 63 others, and the projected lengths vary though the source lengths are all equal. Distances belong to the 64-dimensional source, not to the drawing."
+ },
+ "net_constructions": {
+  "label": "transfer",
+  "min": 0,
+  "max": 8,
+  "step": 0,
+  "start": 0,
+  "duration": 13.2,
+  "tempo": 1.65,
+  "acts": [
+   "Pass a leaf",
+   "Empty one fan",
+   "Balance the hubs"
+  ],
+  "witness": "Conjecture 2.1 in Section 2.2 proposed λ₁ + μ ≥ 1 + √(n−1) for connected graphs on at least three vertices. Here λ₁ is the largest adjacency eigenvalue and μ is the maximum size of a matching. The paper reports a 19-vertex counterexample with λ₁ = √10 and μ = 2.",
+  "illustration": "Connect two hubs through one common neighbour. With k whole transfers they have 8+k and 8−k private leaves. All edges meet a hub; the two pink edges attain the upper bound of two on a matching. Every edge is drawn as a bundle. The fan lengths respond to eigenvector weights, not to edge lengths in a metric graph."
+ },
+ "murmurations": {
+  "label": "column",
+  "min": 1,
+  "max": 12,
+  "step": 0,
+  "start": 7,
+  "duration": 12.6,
+  "tempo": 2.1,
+  "acts": [
+   "Open the wings",
+   "Compare the means",
+   "Cancel at 29"
+  ],
+  "witness": "At each selected prime take the mean of the coefficients aₚ within a fixed rank group. The published study examines oscillations in these averages over much larger collections of elliptic curves in conductor windows.",
+  "illustration": "Four selected curves of conductors 37 to 43 supply the entire flock. The ice pair is 37B1 and 40A1; the rose pair is 37A1 and 43A1. A tip gives a tabulated coefficient and the centre gives the arithmetic mean. Depth separates the groups. The lens changes spacing, and the threads between prime columns are drawing guides only."
+ },
+ "ribbons": {
+  "label": "turns",
+  "min": 0,
+  "max": 1,
+  "step": 0,
+  "start": 0.5,
+  "duration": 12,
+  "tempo": 2,
+  "acts": [
+   "Lay the band flat",
+   "Turn the middle",
+   "Keep two crossings"
+  ],
+  "witness": "Join two disjoint planar disks by a rectangular band along one boundary interval on each disk. The two intervals become seams. The remaining disk arcs and the two free hems form one loop. Attaching the band gives Euler characteristic 2 − 1 = 1. In this example the whole surface is embedded, so the loop is an unknot.",
+  "illustration": "At fraction t along the strip, rotate a transverse segment by h sin²(πt) turns. The ruler sets h. Crossings are counted in a fixed front view along the depth axis, before the camera tilts. At h = 1/4 and 3/4 a tangency is counted separately. No spatial self-intersection occurs, and the drawing is not a certificate for a nontrivial knot."
+ },
+ "patternboost": {
+  "label": "hops",
+  "min": 0,
+  "max": 6,
+  "step": 0,
+  "start": 3,
+  "duration": 12.4,
+  "tempo": 1.55,
+  "acts": [
+   "Return to zero",
+   "Reach the far pin",
+   "Open layer three"
+  ],
+  "witness": "Appendix F reports an 81-edge spanning subgraph of the six-cube with diameter six. Each edge changes one bit. Opposite words differ in six places, so joining them needs at least six edges. The marked path attains this lower bound.",
+  "illustration": "The drawing groups the supplied edges by distance from 000000. Every edge joins consecutive layers, and every vertex outside the first layer has a neighbour one layer earlier. These two facts certify the displayed distances. The ruler counts vertices and internal edges in a ball about this one root. The folds change the layout, never the graph."
  }
 }

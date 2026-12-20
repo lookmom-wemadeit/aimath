@@ -4,7 +4,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
   // One four-second bar per study. Follow connected strands before crossing
   // to the earliest unvisited study; rotate the entrance on subsequent tours.
   const count = studies.length;
-  const route = new Uint16Array(count);
+  const route = new Uint32Array(count);
   {
     const seen = new Uint8Array(count);
     let i = 0, first = 0;
@@ -19,7 +19,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
       }
     }
   }
-  const studyAt = bar => route[(bar + 17 * Math.floor(bar / count)) % count];
+  const studyAt = (bar, offset = 0) => route[(bar + offset + 17 * Math.floor(bar / count)) % count];
 
   // Keep the suite's actual rhythms, rests, contours and accents, but let
   // the entire ensemble share one just-intonation D Dorian instrument.
@@ -46,18 +46,27 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
   const u = [-3, 0, 2, 4, 1];  // Dm/A
   const v = [-5, 0, 2, 4, 1];  // Dm/F
 
-  // Nine eight-bar lines. Lowercase a is the composer's answering A2.
-  // The raised sixth first appears when the room opens in the fourth line.
+  // A falling fourth, a caught breath, then a leap back over the opening
+  // note. The second pair answers a step lower. [sixteenth, degree, length]
+  const flight = [
+    [0, 11, 3, 3, 8, 2, 5, 9, 4, 10, 14, 3, 13, 13, 3],
+    [0, 11, 5, 5, 9, 2, 7, 10, 1, 8, 11, 6],
+    [0, 10, 3, 3, 7, 2, 5, 8, 4, 10, 13, 3, 13, 12, 3],
+    [0, 10, 5, 5, 11, 2, 7, 12, 1, 8, 14, 7],
+  ];
+
+  // Each row has its own dynamic arc. The catalogue and the symphonic
+  // form turn independently, so an extra study never truncates the coda.
   const lines = [
-    { h: [d, d, f, f, c, a, s, d], phrase: 'AAaAAaCC', level: .64 },
-    { h: [d, v, c, a, f, c, s, s], phrase: 'AAaAAaAC', level: .73 },
-    { h: [f, c, a, u, f, c, s, d], phrase: 'AaAaBBaC', level: .78 },
-    { h: [d, g, f, c, e, g, a, s], phrase: 'AAaABBaC', level: .84 },
-    { h: [v, e, g, a, b, f, e, s], phrase: 'AaBBaBBC', level: .89 },
-    { h: [d, g, c, f, b, g, s, d], phrase: 'ABBBaBBC', level: .98 },
-    { h: [u, f, e, a, g, v, s, s], phrase: 'aAaACaCC', level: .72 },
-    { h: [d, v, f, c, g, a, s, d], phrase: 'AAaABaAC', level: .81 },
-    { h: [f, c, g, u, v, s, d, d], phrase: 'AaAaCCCC', level: .61 },
+    { h: [d, f, c, g, v, e, s, d], phrase: 'AAaAAaAC', levels: [82,76,84,88,72,78,84,63] }, // flight
+    { h: [v, c, g, a, f, e, g, s], phrase: 'AaAaBBaC', levels: [65,71,74,62,72,76,79,53] }, // dance
+    { h: [d, v, f, c, a, e, s, d], phrase: 'AAaaAaCC', levels: [46,41,48,54,57,60,64,49] }, // cello
+    { h: [f, c, e, a, d, g, f, s], phrase: 'AaAaBBaC', levels: [61,64,69,65,70,74,77,66] }, // canon
+    { h: [v, e, g, a, b, f, e, s], phrase: 'AAaBaBBB', levels: [63,69,74,70,77,82,88,93] }, // ascent
+    { h: [d, f, c, g, b, g, s, d], phrase: 'BBaBBBaC', levels: [97,92,96,99,94,98,100,84] }, // tutti
+    { h: [u, f, e, a, g, v, s, s], phrase: 'CaAaCaCC', levels: [38,34,40,44,49,56,61,52] }, // air
+    { h: [d, f, c, g, v, g, s, d], phrase: 'AAaABBaC', levels: [74,80,85,91,88,95,99,87] }, // return
+    { h: [f, c, g, u, v, s, d, d], phrase: 'AaAaCCCC', levels: [70,65,66,56,52,50,45,40] }, // home
   ];
   const cycle = lines.length * 8;
   const harmony = bar => lines[Math.floor((bar % cycle) / 8)].h[bar % 8];
@@ -72,19 +81,11 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
     return best;
   }
 
-  // The inside desk carries common tones across the changes, repositioning
-  // only at paragraph boundaries rather than reattacking block chords.
-  const inside = new Int8Array(cycle);
-  for (let k = 0; k < cycle; k++) {
-    const target = k % 8 ? inside[k - 1] : k >= 24 && k < 48 ? 7 : 4;
-    inside[k] = nearest(harmony(k), target);
-  }
-
-  const capacity = 128;
+  const capacity = 256;
   const pulses = {
     write: 0, capacity, active: 0,
     time: new Float64Array(capacity),
-    index: new Uint16Array(capacity),
+    index: new Uint32Array(capacity),
     strength: new Float32Array(capacity),
     duration: new Float32Array(capacity),
   };
@@ -96,7 +97,16 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
   tape.frequency.value = 4650;
   tape.Q.value = .48;
   tape.connect(mix);
-  mix.connect(output);
+  // A shared tape knee leaves the soloists nearly linear. Even a rake
+  // across the orchestral downbeat cannot drive the output beyond .72.
+  const head = ctx.createWaveShaper();
+  const curve = new Float32Array(1025);
+  for (let k = 0; k < curve.length; k++) {
+    const x = (k - 512) / 512;
+    curve[k] = x / Math.sqrt(1 + x * x);
+  }
+  head.curve = curve;
+  mix.connect(head).connect(output);
 
   function reflection(seconds, pan, amount) {
     const delay = ctx.createDelay(.15);
@@ -140,23 +150,35 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
       for (let k = 0; k < bow.length; k++) {
         const t = k / 60;
         const bloom = Math.max(0, Math.min(1, (t - .16) / .36));
-        bow[k] = bloom * vibrato * Math.sin(2 * Math.PI * (4.7 + pan * .6) * t);
+        const scoop = Math.max(0, 1 - t / attack);
+        bow[k] = vibrato * (bloom * Math.sin(2 * Math.PI * (4.7 + pan * .6) * t) - 1.65 * scoop * scoop);
       }
     }
     return { wave, seat, level, attack, cutoff, bow };
   }
 
-  const piano = instrument([0, 1, .38, .16, .09, .045, .02, .012], -.24, .092, .006, 3400);
-  const cello = instrument([0, 1, .67, .45, .29, .18, .13, .09, .06, .035], -.11, .087, .16, 1150, 5.5);
-  const viola = instrument([0, 1, .54, .39, .22, .15, .10, .05, .035], .26, .061, .105, 1850, 6.5);
-  const reed = instrument([0, 1, .055, .37, .035, .15, .022, .055], .12, .067, .065, 2200, 3);
-  const harp = instrument([0, 1, .48, .25, .12, .065, .04, .02], .38, .073, .003, 4100);
-
+  // One band-limited rotor per player. Distinct bow points, reed odd
+  // harmonics, a round horn that opens under pressure, and a skin mode.
+  const violin = instrument([0, 1, .81, .48, .66, .32, .39, .19, .13, .16, .08], -.51, .102, .066, 3850, 8.4);
+  const viola = instrument([0, 1, .64, .51, .19, .29, .18, .12, .08], .36, .083, .091, 2400, 6.1);
+  const cello = instrument([0, 1, .82, .63, .49, .28, .32, .12, .15, .07], .12, .129, .108, 1650, 5.5);
+  const reed = instrument([0, 1, .06, .49, .036, .17, .028, .064], -.2, .087, .044, 2540, 3.1);
+  const flute = instrument([0, 1, .19, .08, .026, .014], .51, .075, .054, 3120, 6.6);
+  const horn = instrument([0, .84, 1, .76, .51, .33, .21, .11, .06], -.31, .112, .14, 1750, 1.6);
+  const piano = instrument([0, 1, .38, .16, .09, .045, .02, .012], -.28, .117, .006, 3400);
+  const harp = instrument([0, 1, .5, .28, .17, .08, .018, .06], .46, .093, .003, 4400);
+  const drum = instrument([0, 1, .51, .34, .15, .12, .06], -.06, .142, .004, 820);
   const desks = {
     algebra: piano, geometry: harp, number_theory: reed,
-    physics: viola, analysis: reed, combinatorics: piano,
-    complexity: harp, topology: viola, logic: piano,
+    physics: horn, analysis: flute, combinatorics: piano,
+    complexity: harp, topology: viola, logic: violin,
   };
+  // The baton changes hands in phrases, independently of the individual
+  // studies. On alternate returns the two soloists exchange their lines.
+  const principals = [
+    [violin, reed], [flute, piano], [cello, viola], [reed, flute], [viola, violin],
+    [violin, horn], [flute, reed], [horn, violin], [viola, piano],
+  ];
 
   const live = new Set();
   let stopped = false;
@@ -169,7 +191,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
 
   // Only sounding notes own audio sources. The bowed desks bloom into
   // vibrato; struck strings lose their upper partials before the fundamental.
-  function note(player, degree, at, duration, strength, index = -1) {
+  function note(player, degree, at, duration, strength, index) {
     const source = ctx.createOscillator();
     const colour = ctx.createBiquadFilter();
     const amp = ctx.createGain();
@@ -188,13 +210,21 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
 
     if (player.bow) {
       source.detune.setValueCurveAtTime(player.bow, at, 4);
-      colour.frequency.setValueAtTime(cutoff * .65, at);
-      colour.frequency.linearRampToValueAtTime(cutoff, at + attack);
-      gain.linearRampToValueAtTime(peak * .78, at + duration * .65);
+      const crest = at + duration * (player === horn ? .58 : .41);
+      const opening = player === horn ? .31 : .61;
+      colour.frequency.setValueAtTime(cutoff * opening, at);
+      colour.frequency.linearRampToValueAtTime(cutoff, crest);
+      colour.frequency.linearRampToValueAtTime(cutoff * .49, end);
+      gain.linearRampToValueAtTime(peak * (player === horn ? 1.23 : 1.07), crest);
+      gain.linearRampToValueAtTime(peak * .78, at + duration * .72);
       gain.linearRampToValueAtTime(0, end);
     } else {
+      if (player === drum) {
+        source.detune.setValueAtTime(520, at);
+        source.detune.setTargetAtTime(0, at + attack, .031);
+      }
       colour.frequency.setValueAtTime(cutoff, at);
-      colour.frequency.setTargetAtTime(Math.max(650, cutoff * .32), at + attack, .085);
+      colour.frequency.setTargetAtTime(Math.max(220, cutoff * .32), at + attack, .085);
       gain.exponentialRampToValueAtTime(peak * .006, end - .012);
       gain.linearRampToValueAtTime(0, end);
     }
@@ -205,14 +235,11 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
     source.start(at);
     source.stop(end);
 
-    if (index >= 0) {
-      const slot = pulses.write % capacity;
-      pulses.time[slot] = at;
-      pulses.index[slot] = index;
-      pulses.strength[slot] = Math.min(1, strength);
-      pulses.duration[slot] = duration;
-      pulses.write++;
-    }
+    const slot = pulses.write++ % capacity;
+    pulses.time[slot] = at;
+    pulses.index[slot] = index;
+    pulses.strength[slot] = Math.min(1, strength);
+    pulses.duration[slot] = duration;
   }
 
   const origin = ctx.currentTime + .012;
@@ -245,7 +272,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
       voice: {
         wave: desk.wave,
         seat: desk.seat,
-        level: Math.min(desk.level, harp.level),
+        level: .111,
         attack: (bright ? .003 : .008) + .005 * (1 - edge),
         cutoff: desk.cutoff * (.76 + .48 * edge),
         bow: null,
@@ -269,82 +296,187 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
     return nearest(chord, notes[k].d + 7, 4);
   }
 
-  function scoreStep(grid, at) {
-    const bar = Math.floor(grid / 16), beat = grid % 16;
-    const position = bar % cycle;
-    const section = Math.floor(position / 8), col = position % 8;
-    const line = lines[section], chord = line.h[col];
-    const i = studyAt(bar), tour = Math.floor(bar / count);
-    const crest = section >= 3 && section <= 5;
-    const refrain = col === 0 && (section === 0 || section === 3 ||
-      section === 5 || section === 7);
-    const last = position === cycle - 1;
-    const level = line.level * (col === 7 ? .82 : col === 6 ? 1.02 : 1);
-    const lead = desks[studies[i].group];
-    const player = tour % 2 && lead === piano ? reed :
-      tour % 2 && lead === reed ? piano : lead;
+  // Write one bar into reusable sixteenth-note trays. Only the scheduler
+  // instantiates voices, so a tutti does not build four seconds of nodes at once.
+  const trays = Array.from({ length: 16 }, () => []);
+  let written = -1, dynamic = 0;
+  function put(step, player, degree, length, velocity, owner, late = 0) {
+    const tray = trays[step];
+    const n = tray.used++;
+    const event = tray[n] || (tray[n] = {});
+    event.player = player;
+    event.degree = degree;
+    event.length = length;
+    event.strength = dynamic * velocity;
+    event.owner = owner;
+    event.late = late;
+  }
 
-    // Cello breathes through repeated roots. The inner part enters later,
-    // leaving the first statement exposed and the final cadence nearly bare.
-    if (beat === 0) {
-      const change = !position || chord[0] !== harmony(position - 1)[0];
-      if (change || col % 2 === 0 || last) {
-        note(cello, chord[0], at, last ? 3.9 : crest ? 3.55 : 3.12,
-          level * (change ? .92 : .74));
+  // The long notes carry the harmony. Keep the study's original weak
+  // passing notes, rests and accents; let a bow run into the next attack.
+  function sing(notes, player, owner, chord, register, delay, level) {
+    for (const e of notes) {
+      const at = delay + e.s;
+      if (at >= 16) break;
+      if (e.rest) continue;
+      const target = register + e.d;
+      const degree = e.strong || e.last ? nearest(chord, target) : target;
+      const span = Math.min(e.len, 16 - at) * .25;
+      const length = player.bow ? span + (e.last ? .19 : .085) : span + .84;
+      put(at, player, degree, length, level * e.v, owner, e.strong ? .009 : .026);
+    }
+  }
+
+  function writeBar(bar) {
+    for (const tray of trays) tray.used = 0;
+    written = bar;
+    const pos = bar % cycle, section = Math.floor(pos / 8), col = pos % 8;
+    const line = lines[section], chord = line.h[col], next = harmony(bar + 1);
+    const pass = Math.floor(bar / cycle), half = col >> 2;
+    const lead = principals[section][(half + pass) % 2];
+    const i = studyAt(bar);
+    const phrase = 'AaBC'.indexOf(line.phrase[col]);
+    const melody = motifs[i][phrase < 2 ? (phrase + pass) % 2 : phrase].notes;
+    const low = lead === cello || lead === viola || lead === horn;
+    const quote = (section === 0 || section === 5 || section === 7) && !half;
+    const full = section === 5 || (section === 7 && col >= 3);
+    const climbing = section === 4;
+    const spare = section === 2 || section === 6;
+    const ending = section === 8;
+    const cadence = col === 7;
+    dynamic = line.levels[col] / 100;
+
+    // The next desks along the strand stay seated for a four-bar sentence.
+    // Each owns its notes and its own light, even under a manual audition.
+    const seat = 4 - col % 4;
+    const bass = studyAt(bar, seat), middle = studyAt(bar, seat + 1);
+    const wind = studyAt(bar, seat + 2), brass = studyAt(bar, seat + 3);
+    const keys = studyAt(bar, seat + 4), strings = studyAt(bar, seat + 5);
+    const skin = studyAt(bar, seat + 6), high = studyAt(bar, seat + 7);
+    const bottom = chord[0], third = chord[2];
+
+    if (quote) {
+      const tune = flight[col];
+      for (let k = 0; k < tune.length; k += 3) {
+        const at = tune[k], degree = tune[k + 1], length = tune[k + 2] * .25;
+        const accent = k === 0 ? 1 : at === 10 ? 1.06 : .84;
+        put(at, lead, degree - (low ? 7 : 0), length + .105, accent, i);
+        if (full || (section === 7 && col >= 1)) {
+          put(at, low ? violin : horn, degree - (low ? 0 : 7), length + .07,
+            .64 * accent, low ? high : brass, .021);
+        }
+      }
+      // The conductor's seed answers the written call inside its long notes.
+      sing(melody, lead === reed ? viola : reed, i, chord, 0, 8, .66);
+    } else {
+      sing(melody, lead, i, chord, low ? 0 : 7, 0, 1);
+    }
+
+    // A real break in the ensemble: two unaccompanied bars, then a piano
+    // answering in the holes of the solo. No pedal underneath the silence.
+    if (spare && col < 2) return;
+    if (spare && col < 4) {
+      for (const e of melody) {
+        if (e.rest && e.len >= 2) put(e.s, piano, low ? chord[3] + 7 : third, 1.62, .69, keys, .035);
+      }
+      return;
+    }
+    if (ending && col === 7) {
+      put(0, cello, -7, 4.18, .87, bass);
+      put(9, harp, 4, 1.87, .65, strings);
+      put(14, harp, 8, 1.13, .51, strings);
+      return;
+    }
+
+    // The bass starts bowed; the dance breaks it into offbeat pizzicati.
+    // The last beat walks towards the next root rather than resetting a pedal.
+    const dance = section === 1;
+    if (dance) {
+      put(0, piano, bottom, 1.56, .97, keys);
+      put(6, harp, nearest(chord, 1), .95, .76, strings);
+      put(12, piano, bottom + 7, 1.12, .66, keys);
+    } else if (lead !== cello) {
+      put(0, cello, bottom, cadence ? 3.71 : full || climbing ? 2.04 : 2.82, .88, bass);
+      if (!cadence && (full || climbing || col % 2 === 0)) {
+        const approach = next[0] - Math.sign(next[0] - bottom);
+        put(full || climbing ? 8 : 11, cello, full || climbing ? bottom + 7 : approach,
+          full || climbing ? 1.09 : 1.18, .62, bass, .023);
+        if (full || climbing) put(13, cello, approach, .76, .74, bass);
       }
     }
-    if (beat === 2 && section !== 0 && !last && !refrain &&
-        (crest || col % 2 === 0)) {
-      const desk = player === viola ? reed : viola;
-      note(desk, inside[position], at, crest ? 2.85 : 2.15, level * .57);
-    }
-    if (beat === 10 && crest && col !== 7) {
-      note(piano, nearest(chord, inside[position] + 3, 4), at + .018,
-        1.45, level * .48);
-    }
-    if (beat === 12 && section === 4 && col % 2 === 0) {
-      const previous = studyAt(bar - 1);
-      note(harp, touchDegree(previous, true, chord), at, .92, .42, previous);
-    }
-
-    // A4 falls to E4; the viola resolves the suspended second to F4.
-    // On each return the study takes up the latter half of the sentence.
-    if (refrain) {
-      if (beat === 0) note(piano, 11, at + .016, 1.75, level, i);
-      if (beat === 3) note(piano, 8, at + .03, 1.4, level * .76, i);
-      if (beat === 6) note(viola, 9, at, 1.85, level * .83, i);
-    }
-
-    let phrase = 'AaBC'.indexOf(line.phrase[col]);
-    if (tour % 2 && phrase < 2) phrase = 1 - phrase;
-    const notes = motifs[i][phrase].notes;
-    const onset = beat - (refrain ? 8 : 0);
-    if (onset < 0) return;
-
-    for (let k = 0; k < notes.length; k++) {
-      const evt = notes[k];
-      if (evt.s !== onset) continue;
-      if (evt.rest) return;
-
-      const anchor = evt.strong || evt.last || onset === 0;
-      if (!anchor && (!crest || col === 7 || focused >= 0)) return;
-      if (last && beat >= 12) return;
-
-      const low = !refrain && (player === viola ||
-        (player === reed && !crest) || section === 6);
-      let degree = evt.d + (low ? 0 : 7);
-      if (evt.strong || evt.last) degree = nearest(chord, degree);
-      else if (section < 3 && degree % 7 === 5) degree--;
-      if (last && evt.last) degree = 7;
-
-      const start = at + (beat % 2 ? .024 : .009);
-      const length = evt.len * .25;
-      const duration = player.bow
-        ? Math.min(length * .96 + .13, (16 - beat) * .25 + .16)
-        : Math.min(1.85, length * 1.3 + .52);
-      const velocity = level * evt.v * (focused >= 0 ? .68 : 1);
-      note(player, degree, start, duration, velocity, i);
+    if (spare || (ending && col >= 4)) {
+      put(6, lead === piano ? reed : piano, chord[3], 1.88, .62, keys, .021);
+      if (col === 6) put(10, horn, third, 1.52, .55, brass);
       return;
+    }
+
+    // A study in the other row takes the subject a sixth of a bar late
+    // in the dance, then copies it at a lower fifth in the wind canon.
+    if (section === 3) {
+      sing(melody, lead === flute ? reed : flute, wind, chord, 3, 6, .77);
+    } else if (dance) {
+      sing(motifs[wind][1].notes, lead === flute ? reed : flute, wind, chord, 4, 3, .68);
+    } else if (full || climbing || (section === 0 && half)) {
+      const answer = motifs[wind][col % 2 ? 3 : 1].notes;
+      sing(answer, flute, wind, chord, 9, full ? 2 : 6, full ? .78 : .61);
+    }
+
+    // Inner strings lean on a suspension. The bow-change and the harp's
+    // upbeat take their placement from the seated studies, not a click loop.
+    const inner = motifs[middle][3].notes;
+    const resolve = inner[inner.length - 1].s;
+    const tone = nearest(chord, 4 + inner[0].d % 3);
+    if (lead !== viola && (col || section !== 0)) {
+      put(0, viola, tone + 1, resolve * .25 + .06, .46, middle, .018);
+      put(resolve, viola, tone, (16 - resolve) * .25 + .08, .61, middle);
+    }
+    if (quote || full || climbing || section === 3) {
+      const root = bottom + 7;
+      put(0, piano, root, 2.24, .78, keys, .008);
+      put(0, piano, quote ? flight[col][1] : chord[3] + 7, 1.86, .68, keys, .024);
+      if (full || climbing) {
+        put(6, piano, third, 1.35, .57, keys, .014);
+        put(10, piano, chord[3], 1.5, .65, keys, .023);
+      }
+    }
+    if (lead !== horn && !(quote && (full || (section === 7 && col >= 1))) &&
+        (full || climbing || section === 7 || (section === 0 && col % 2))) {
+      put(full ? 0 : 4, horn, third, full ? 2.13 : 2.64, full ? .76 : .59, brass);
+      if (full) put(8, horn, chord[1], 1.85, .69, brass);
+    }
+    if (full && !quote) {
+      // Bring back the falling fourth in the opposite register, across
+      // the bar's principal line, with the violin over the horns.
+      const partner = lead === violin ? horn : violin;
+      const owner = partner === horn ? brass : high;
+      const top = nearest(chord, partner === horn ? 4 : 11);
+      put(0, partner, top, .83, .84, owner);
+      put(3, partner, top - 3, .54, .63, owner);
+      put(5, partner, top - 2, 1.71, .79, owner);
+    }
+    if (!dance && !ending && (quote || full || climbing || col % 2)) {
+      const ripple = motifs[strings][0].notes;
+      const lift = ripple[ripple.length - 1].s;
+      put(lift, harp, chord[1] + 7, 1.27, .62, strings);
+      put(lift, harp, third + 7, 1.14, .56, strings, .056);
+      if (full || col % 2 === 0) put(lift, harp, chord[3] + 7, 1.23, .56, strings, .112);
+    }
+    if (full || (climbing && col >= 4)) {
+      put(0, drum, bottom, 1.67, full ? .82 : .53, skin);
+      if (!cadence && col % 2) {
+        put(12, drum, bottom, .84, .4, skin);
+        put(15, drum, bottom, .55, .53, skin);
+      }
+    }
+  }
+
+  function scoreStep(grid, at) {
+    const bar = Math.floor(grid / 16);
+    if (written !== bar) writeBar(bar);
+    const tray = trays[grid % 16];
+    for (let k = 0; k < tray.used; k++) {
+      const e = tray[k];
+      note(e.player, e.degree, at + e.late, e.length, e.strength, e.owner);
     }
   }
 
@@ -408,8 +540,10 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
     if (pendingFocus) advanceFocus(ctx.currentTime);
   }
 
+  let nextRoll = 0, nextSlur = 0;
   function pluck(turn) {
-    if (stopped) return;
+    if (stopped || ctx.currentTime < nextRoll) return;
+    nextRoll = ctx.currentTime + .15;
     const at = ctx.currentTime + .005;
     const bar = barAt(at);
     const chord = harmony(bar);
@@ -423,7 +557,8 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
   }
 
   function slur(from, to) {
-    if (stopped || from === to) return;
+    if (stopped || from === to || ctx.currentTime < nextSlur) return;
+    nextSlur = ctx.currentTime + .08;
     const at = ctx.currentTime + .004;
     const chord = harmony(barAt(at));
     const first = touchDegree(from, false, chord);
@@ -436,7 +571,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
   function tick() {
     if (stopped) return pulses;
     const now = ctx.currentTime;
-    pulses.active = studyAt(barAt(now));
+    pulses.active = studyAt(barAt(now - (ctx.outputLatency || 0)));
 
     if (pendingFocus || part < 3) advanceFocus(now);
 
@@ -455,6 +590,7 @@ function createUniverseOrchestra(ctx, output, studies, composer) {
     stopped = true;
     const now = ctx.currentTime;
     mix.disconnect();
+    head.disconnect();
     leftRoom.disconnect();
     rightRoom.disconnect();
     drift.stop(now);

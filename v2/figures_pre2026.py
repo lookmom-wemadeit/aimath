@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser-study illustrations for the pre2026 batch (11 plates), 640x240 monochrome SVG figures.
+"""Browser-study illustrations for the pre2026 batch, 640x240 monochrome SVG figures.
 
 Each d_<id>() returns one <figure class="paper-fig"> built with tools/paper_diagrams.py primitives. Numbers are
 computed here from the stated finite objects. ASCII only; no raw TeX.
@@ -429,3 +429,173 @@ def d_borsuk_63():
                   NOTE + 'The analogue in three dimensions: a tetrahedron has four corners all sqrt 2 apart, so a part of smaller diameter holds one. '
                   'The page draws the 64-corner simplex baseline in 63 dimensions, not a counterexample.',
                   'Tetrahedron with six equal edges and two points at the diameter distance with a smaller ball around one')
+
+
+def d_net_constructions():
+    s = Svg()
+    s.text(20, 50, '8 + 8 LEAVES', INK, 11)
+    s.text(340, 50, 'SAME 19 VERTICES', INK, 11)
+    s.line(320, 43, 320, 225, BORDER)
+    for side in (-1, 1):
+        hub = 160 + side * 51
+        s.line(hub, 126, 160, 141, SEC, 1.2)
+        for j in range(8):
+            a = (j - 3.5) * .39
+            x, y = hub + side * 73 * math.cos(a), 126 + 62 * math.sin(a)
+            s.line(hub, 126, x, y, INK if not j else SEC, 3 if not j else 1)
+            s.dot(x, y, 3.1 if not j else 2.2)
+        s.circle(hub, 126, 5, BG, INK, 1.8)
+        s.text(hub, 109, 'h', INK, 11, 'middle')
+    s.dot(160, 141, 3)
+    s.text(160, 160, '2', INK, 11, 'middle')
+    s.text(160, 209, 'leaf = 1    h = sqrt(10)', INK, 11, 'middle')
+    s.text(160, 225, 'two heavy edges form a matching', SEC, 10, 'middle')
+    s.text(340, 71, 'k moved    leaves    lambda + 2', SEC, 11)
+    bound = 1 + math.sqrt(18)
+    def pos(score):
+        return 501 + 98 * (score - 5.14) / .34
+    for j, k in enumerate((0, 1, 2, 3)):
+        y = 92 + j * 24
+        score = 2 + math.sqrt(9 + math.sqrt(1 + k * k))
+        s.text(354, y + 4, str(k), INK, 11)
+        s.text(418, y + 4, '%d : %d' % (8 + k, 8 - k), INK, 11, 'middle')
+        s.text(462, y + 4, '%.3f' % score, INK, 11)
+        s.line(501, y, 611, y, GRID, 1)
+        s.line(pos(bound), y, pos(score), y, SEC, 1.7)
+        s.dot(pos(score), y, 2.7)
+    s.line(pos(bound), 80, pos(bound), 179, INK, 1, '3 3')
+    s.text(340, 199, 'dashed: 1 + sqrt(18) = 5.243 ...', INK, 11)
+    s.text(340, 221, 'Below for k = 0, 1; above from k = 2.', SEC, 10)
+    return figure('PLATE 02 / A LEAF IN TRANSIT', s,
+                  NOTE + 'The browser varies a tree with the score of the 19-vertex example in Section 2.2. '
+                  'Here the vertex labels at left are eigenvector weights. The four scores at right are rounded.',
+                  'Two eight-leaf stars share a neighbour. Moving a second leaf takes the score above the conjectured bound.')
+
+
+def d_murmurations():
+    s = Svg()
+    primes = (7, 11, 13, 17, 19, 23, 29, 31, 41, 47, 53, 59)
+    pairs = (((-1, 3, -4, 6, 2, 6, -6, -4, -9, 3, -3, 12),
+              (-4, 4, -2, 2, 4, 4, -2, -8, -6, 4, 6, -4)),
+             ((-1, -5, -2, 0, 0, 2, 6, -4, -9, -9, 1, 8),
+              (0, 3, -5, -3, -2, -1, -6, -1, 5, 4, -5, -12)))
+    s.text(18, 51, 'TWO OBSERVATIONS PER RANK', INK, 11)
+    s.text(285, 51, 'bar: pair   dot: mean', SEC, 10)
+    s.line(423, 41, 423, 225, BORDER)
+    s.text(442, 51, 'COLUMN 7     p = 29', INK, 11)
+    s.text(18, 222, 'p', INK, 11)
+    for r, (a, b) in enumerate(pairs):
+        zero = 94 + 74 * r
+        s.text(18, zero + 4, 'r%d' % r, INK, 11)
+        s.line(44, zero, 407, zero, GRID)
+        pts = []
+        for j, prime in enumerate(primes):
+            x = 55 + 31 * j
+            y1, y2 = zero - 2.85 * a[j], zero - 2.85 * b[j]
+            pts.append((x, (y1 + y2) / 2))
+            s.line(x, y1, x, y2, SEC)
+            for y in (y1, y2):
+                s.line(x - 3, y, x + 3, y, SEC)
+            if not r:
+                s.text(x, 222, str(prime), INK if j == 6 else SEC, 10, 'middle')
+        s.poly(pts, SEC, .85)
+        for j, (x, y) in enumerate(pts):
+            s.dot(x, y, 2.3)
+            if j == 6:
+                s.circle(x, y, 6, 'none', INK)
+        s.text(442, zero - 10, ('r0   37B, 40A', 'r1   37A, 43A')[r], SEC, 11)
+        s.text(442, zero + 10, ('(-6 - 2) / 2 = -4', '(6 - 6) / 2 = 0')[r], INK, 12)
+    s.text(442, 220, 'mean gap: -4', INK, 11)
+    return figure('PLATE 04 / PINIONS', s,
+                  NOTE + 'A separate four-curve sample from the 1997 tables, not a plot from the study. '
+                  'Each baseline is zero. Columns follow the selected primes in order, not at numerical spacing.',
+                  'Two rank groups, each with a pair of observed coefficients and their mean at twelve primes. At 29 the means are minus four and zero.')
+
+
+def d_ribbons():
+    s = Svg()
+    span, radius, inset = .91, .598, .457
+    half = math.sqrt(radius ** 2 - inset ** 2)
+    extent = math.acos(-inset / radius)
+    cx, cy, scale = 224, 130, 101
+    s.text(19, 50, 'FRONT   /   HALF A TURN AT CENTRE', INK, 11)
+    for side in (-1, 1):
+        arc = []
+        for i in range(97):
+            a = extent * (i / 48 - 1)
+            arc.append((cx + scale * side * (span + inset + radius * math.cos(a)),
+                        cy - scale * radius * math.sin(a)))
+        s.poly(arc, INK, 1.55)
+        x = cx + side * scale * span
+        s.line(x, cy - scale * half, x, cy + scale * half, SEC, 1, '3 3')
+        for h in (-1, 1):
+            s.dot(x, cy + h * scale * half, 2)
+    def hem(i, side):
+        t = i / 240
+        f = math.sin(math.pi * t) ** 2
+        y = .51 * math.sin(2 * math.pi * t) * f + side * half * math.cos(math.pi * f)
+        return (cx + scale * span * (2 * t - 1), cy - scale * y)
+    for start, end in ((0, 56), (64, 176), (184, 240)):
+        s.poly([hem(i, -1) for i in range(start, end + 1)], INK, 1.5)
+    s.poly([hem(i, 1) for i in range(241)], INK, 1.5)
+    for i, name, shift in ((60, 'A', -1), (180, 'B', 1)):
+        x, y = hem(i, 1)
+        s.line(x, y + shift * 12, x, y + shift * 31, SEC, .85)
+        s.text(x, y + shift * 42 + 3, name, INK, 11, 'middle')
+    s.text(224, 222, 'dashes: seams     gaps: lower hem passes behind', SEC, 10, 'middle')
+    s.line(442, 42, 442, 225, BORDER)
+    s.text(462, 50, 'SECTION AT A', INK, 11)
+    s.line(463, 127, 610, 127, GUIDE, 1, '3 3')
+    s.line(494, 82, 494, 172, INK, 1.8)
+    for y, label in ((82, 'z = +w'), (172, 'z = -w')):
+        s.dot(494, y, 3)
+        s.text(509, y + 4, label, INK, 11)
+    s.text(509, 119, 'z = 0', SEC, 10)
+    s.text(462, 202, 'w = half-width', SEC, 10)
+    s.text(462, 222, 'separation = 2w', INK, 11)
+    return figure('PLATE 06 / TWO FALSE KISSES', s,
+                  NOTE + 'This elementary browser example joins two disks along one band. '
+                  'A and B are crossings of the projected boundary only. The resulting unknot is not a knot identified by the paper.',
+                  'The two free edges of a band cross in the front drawing at one quarter and three quarters. A section separates the edges in depth.')
+
+
+def d_patternboost():
+    s = Svg()
+    layers = (
+        ((0, 4, 2, 8, 32, 16, 1),),
+        ((4, 6, 5, 12, 20, 36), (2, 34), (8, 10, 24), (32, 40), (16, 18, 48), (1, 5, 3, 9, 17)),
+        ((6, 14, 22), (36, 38), (20, 52), (12, 28, 44), (34, 42), (10, 26), (24, 56),
+         (40, 41), (48, 49), (18, 50), (17, 25), (9, 13), (3, 7, 11), (5, 37, 21)),
+        ((14, 30), (22, 54), (38, 46), (52, 53), (28, 60), (44, 45), (42, 43), (26, 58),
+         (56, 58), (41, 57), (49, 57), (50, 51), (25, 29), (13, 15), (11, 27), (7, 39), (37, 33), (21, 23)),
+        ((30, 62), (54, 55), (46, 62), (53, 61), (60, 62), (45, 61), (43, 35, 59), (58, 59),
+         (57, 59), (51, 19, 59), (29, 31), (15, 47), (27, 31), (39, 55), (33, 35), (23, 19)),
+        ((62, 63), (61, 63), (35,), (59, 63), (19,), (31, 63), (47, 63), (55, 63)),
+        ((63,),))
+    xy = {}
+    for h, layer in enumerate(layers):
+        x = 50 + 90 * h
+        s.text(x, 50, 'hop %d' % h, SEC, 10, 'middle')
+        s.text(x, 223, '%d' % len(layer), INK, 12, 'middle')
+        for j, row in enumerate(layer):
+            xy[row[0]] = (x, 135 + 7 * (j - (len(layer) - 1) / 2))
+        s.text(x, xy[layer[0][0]][1] - 11, format(layer[0][0], '06b'), INK, 10, 'middle')
+    for layer in layers[:-1]:
+        for row in layer:
+            x, y = xy[row[0]]
+            for dest in row[1:]:
+                a, b = xy[dest]
+                s.line(x, y, a, b, SEC, .72)
+    s.poly([xy[layer[0][0]] for layer in layers], INK, 2.1)
+    for layer in layers:
+        for j, row in enumerate(layer):
+            x, y = xy[row[0]]
+            if j:
+                s.dot(x, y, 1.9)
+            else:
+                s.circle(x, y, 3.2, BG, INK, 1.6)
+    s.line(22, 207, 618, 207, BORDER)
+    return figure('PLATE 09 / SIX STITCHES', s,
+                  NOTE + 'A new layout of the Appendix F graph. Bottom numbers count vertices at each distance from 000000. '
+                  'The heavy route attains six hops. Distances from one root alone do not certify the diameter.',
+                  'Seven columns hold 1, 6, 14, 18, 16, 8 and 1 vertices. The top route joins opposite six-bit labels with six single-coordinate changes.')

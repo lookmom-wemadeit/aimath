@@ -1421,5 +1421,1182 @@
       "effect": "Select an ordered pair. Hold the drawing or H to add the same two numbers instead of subtracting."
     },
     "diagramBrief": "Lay out the 49 ordered pairs of 1, 7, 16, 20, 23, 24 and 25. Count their differences and sums modulo 29 on matching scales. Show seven ways to make zero by subtraction and no way by addition. The other seven gaps in the sums are the negatives of the seven pins."
+  },
+  "bsd_rank": {
+    "title": "The Order of Silence",
+    "subtitle": "Three empty places, then three bows enter. Hold to double the leading coefficient without moving their entrance.",
+    "accent": "sky",
+    "family": "fan",
+    "audioSchool": "Three bows",
+    "silhouette3s": "A glint traces three hollow blue loops, one second apiece. At the fourth slot a vertical mark rises and three voices open from a single pin.",
+    "silkForm": "In the illustrative Taylor model p(x) = ax³, leave a₀, a₁ and a₂ at zero. At three seconds draw a₃ on a linear scale. Bow pink, mint and sky threads from its foot to three fixed tips.",
+    "lineWork": "Keep the loops open and the coefficient scale still. Send a fold along each ribbon and back, leaving a luminous wake that follows the attack. On paper, print the folds in fine magenta, jade and blue lines.",
+    "crystalTargets": "Mark the height of a₃ and the three voice tips with white points on dark or black crosses on paper. Holding doubles the height of the coefficient mark, never the number of tips.",
+    "threeActs": [
+      "Trace three silent coefficient slots for one second each",
+      "Sound all three bows together at step 12, then pass the emphasis between them",
+      "Open the three ribbons into a sustained fan with their tips fixed"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek in quarter seconds. Hold the drawing or H to change a from 1 to 2 and raise the gain. The order at zero stays 3. Release to compare."
+    },
+    "diagramBrief": "Align the coefficient slots 0 through 3 for x³ and 2x³. Leave the first three entries zero in both rows. Double the height of the last mark from 1 to 2 on a common scale and show order 3 for both models."
+  },
+  "net_constructions": {
+    "title": "A Leaf in Transit",
+    "subtitle": "The second leaf to change sides takes a nineteen-vertex tree across a proposed bound.",
+    "accent": "sky",
+    "family": "cage",
+    "silhouette3s": "Two fans of quills joined at a low joint. The right fan sheds a tip over the crown of the left.",
+    "silkForm": "Open each edge into a tapered, bowed vane. The more heavily weighted hub carries the fuller fan.",
+    "lineWork": "Run a clear spine through each vane. Pink picks out a disjoint pair of edges, including the short inner link when the right fan is bare.",
+    "crystalTargets": "Give each of the nineteen vertices one pin. The relative weights of the hubs control their size and the reach of the two fans.",
+    "threeActs": [
+      "Carry a leaf over the crown",
+      "Strip one fan down to its hub",
+      "Recover the balanced counterexample"
+    ],
+    "param": {
+      "label": "transfer",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 0,
+      "effect": "Each completed unit transfers one leaf from right to left. A tip in flight still belongs to the right hub."
+    },
+    "diagramBrief": "Label the balanced tree by a positive eigenvector and compare four exact constructions against a single fixed threshold."
+  },
+  "murmurations": {
+    "title": "Pinions",
+    "subtitle": "Read the middle of each pair of wings. At 29 one pair cancels exactly.",
+    "accent": "ice",
+    "family": "cloud",
+    "silhouette3s": "A flock opens along two winding flight lines. The nearest pair of birds spreads its wings as the space around it widens.",
+    "silkForm": "Draw two folded vanes out from each mean. Their tips carry the two observed values. Spread them laterally without changing their heights.",
+    "lineWork": "Run an ice thread through the rank-zero centres and a rose one through rank one. Tie the chosen pair together with a short pale stroke.",
+    "crystalTargets": "Strike the mean and the two tips of every bird. The middle pins of the open pair catch white.",
+    "threeActs": [
+      "Open a pair at a shared prime",
+      "Compare all twelve pairs of means",
+      "Listen for the cancellation at 29"
+    ],
+    "param": {
+      "label": "column",
+      "min": 1,
+      "max": 12,
+      "step": 0,
+      "default": 7,
+      "effect": "Slide a widening lens over the selected columns in increasing prime order. Read the nearest whole column."
+    },
+    "diagramBrief": "Lay out both rank groups separately with capped intervals, mean dots and the two calculations at 29."
+  },
+  "ribbons": {
+    "title": "Two False Kisses",
+    "subtitle": "An edge passes behind its partner twice. The band never touches itself.",
+    "accent": "floss",
+    "family": "braid",
+    "silhouette3s": "Two round ends hang from a twisting strip. The narrow waist opens into a second pair of eyes as the middle turns.",
+    "silkForm": "Keep the disk faces still. Roll the cross-sections of the strip up to the centre and back, leaving the two short seams flat.",
+    "lineWork": "Rose and ice follow the free hems. Continue them around the circular ends in white; mint marks the two glued intervals.",
+    "crystalTargets": "Mark all four seam ends, the two middle tips and the two spatial points behind each front crossing. A thin transverse thread gives their separation.",
+    "threeActs": [
+      "Flatten the strip between the disks",
+      "Pass both tangencies",
+      "Keep the first pair of crossings"
+    ],
+    "param": {
+      "label": "turns",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.5,
+      "effect": "Rotate the middle cross-section by this many turns. The end sections remain fixed and the twist reverses on the second half."
+    },
+    "diagramBrief": "At half a turn, break the rear hem twice in the front projection. In a transverse section show why the first apparent contact has positive separation."
+  },
+  "patternboost": {
+    "title": "Six Stitches",
+    "subtitle": "A sparse six-cube opens one distance layer at a time, from 000000 to 111111.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "A spindle of mint silk swells at the chosen layer. One pink thread runs the length of the spindle through seven pins.",
+    "silkForm": "Set each distance layer around a tilted oval. Turn and widen the ovals in succession, drawing one tapered strip per edge.",
+    "lineWork": "Carry only the 81 given edges between layers. The part within reach turns mint. Keep a single shortest route bright from end to end.",
+    "crystalTargets": "Each pin is one of the 64 six-bit words. Strike the selected layer in white and its route pin in pink.",
+    "threeActs": [
+      "Gather the layers back to the source",
+      "Count the vertices within reach",
+      "Open the largest layer"
+    ],
+    "param": {
+      "label": "hops",
+      "min": 0,
+      "max": 6,
+      "step": 0,
+      "default": 3,
+      "effect": "Expand the weave near a distance from 000000. The nearest integer selects a layer and the ball ending there."
+    },
+    "diagramBrief": "Open the spindle flat into seven columns. Trace one labelled shortest path along the upper edge and count every layer below."
+  },
+  "noisy_bit": {
+    "title": "Eight Eyelets",
+    "subtitle": "Majority wins on two of the eight received triples. One coordinate wins on average.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "An eight-point rosette pulls into two long rose tips. The six shorter loops tuck inside the mint tips before all sixteen pins meet one ring.",
+    "silkForm": "Split each eyelet into a mint and a rose half. Bow their fibres in opposite directions through the plane, returning both tips to the same measuring plane.",
+    "lineWork": "Set zero on a thin ice ring with eight ticks. Join each pair of tips with a pale stitch. The distance beyond the ring, not the area of fabric, measures bits.",
+    "crystalTargets": "Strike two tips per observation and the eight small inner knots. Opposite pairs are complements; the vertical pair holds the two unanimous triples.",
+    "threeActs": [
+      "Spread all tips to one bit",
+      "Pull them to the zero ring",
+      "Separate the two long eyes"
+    ],
+    "param": {
+      "label": "p",
+      "min": 0,
+      "max": 0.5,
+      "step": 0,
+      "default": 0.25,
+      "effect": "Change the independent flip probability of each sign. Compare the radial excess of the paired tips at each of the eight observations."
+    },
+    "diagramBrief": "Unroll the eight observations at p = 1/4. Compare majority contributions to a dashed coordinate reference and weight every row equally."
+  },
+  "forbidden_paths": {
+    "title": "The Last Wishbone",
+    "subtitle": "The five edges are still there. A sixth spoils the path.",
+    "accent": "ice",
+    "family": "tree",
+    "silhouette3s": "Two antlers curl into a pair of veined wings. A pink rib catches the last white tip.",
+    "silkForm": "Bow four nested branches out from each shoulder of a four-pin spine. Slide the tips downwards as the matching lower ribs close.",
+    "lineWork": "Thread one six-pin route in white. Keep every pink brace visible, including those outside the selected set. Ring a maximum independent set in mint.",
+    "crystalTargets": "Strike the four joints and two selected tips. Follow the last unbraced pair as the white thread moves outwards.",
+    "threeActs": [
+      "Close the last pair of wings",
+      "Release all sixteen paths",
+      "Keep four induced paths open"
+    ],
+    "param": {
+      "label": "braces",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 4,
+      "effect": "The nearest integer adds that many tip-to-inner-joint edges, alternating left and right from the inside out."
+    },
+    "diagramBrief": "Compare six and seven braces. Show the same five-edge route, its new chord and the eight independent tips."
+  },
+  "convex_games": {
+    "title": "After the Signal",
+    "subtitle": "A fixed move saves nothing. Listening to the recommendation saves a sixteenth.",
+    "accent": "mint",
+    "family": "tree",
+    "silhouette3s": "Two silk buds split into mint and pink branches. Where the tips rejoin, two square sails grow out of the gaps.",
+    "silkForm": "Give the two recommendations a tree each. Split the stem into agreement and disagreement, broadening the more likely branch. Bring them back together at the conditional mean. Raise a flat square from the interval between that mean and the recommendation.",
+    "lineWork": "Keep both action rails on the same scale. Rule each from −1 to 1 by quarters. Trace a diagonal in each gain square and weave fine parallel threads across it.",
+    "crystalTargets": "Strike the roots, both possible outcomes with positive mass, the conditional means and the top inner corners of the two squares. Keep the recommendation fixed at the outer end of each rail.",
+    "threeActs": [
+      "Carry the replies past zero to the opposite sign",
+      "Close both gaps as the signals agree",
+      "Stop where a constant move only ties"
+    ],
+    "param": {
+      "label": "mismatch",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.25,
+      "effect": "Set the probability q of opposite recommendations, keeping both individual signs fair. Compare the best fixed move with the best response to each sign."
+    },
+    "diagramBrief": "At q = 1/4 show the joint table in eighths and the positive recommendation tree. Mark the conditional mean at 1/2, the gain square and the costs of following, choosing zero or using both means."
+  },
+  "memory_axes": {
+    "title": "A Hinge at Zero",
+    "subtitle": "Part I covers the two axes only. Heat shortens a spin arrow. A field at zero temperature turns it.",
+    "accent": "ice",
+    "family": "shell",
+    "silhouette3s": "An ice spindle rights itself. At the upright position a rose hoop slips down from its tip and the cage opens.",
+    "silkForm": "Wind six tapered panels around the spin direction. Expand the waist in proportion to the excited population. Leave clear seams between the panels.",
+    "lineWork": "Keep the north reference still. Draw a white segment from the mint centre to the state and a fine hoop at the height of its tip on the thermal arm.",
+    "crystalTargets": "Strike the white state pin, the centre, the six waist ribs and the opposite pole. On heating, pick out both ends of the moving hoop diameter.",
+    "threeActs": [
+      "Bring the field to zero before heating",
+      "Cool to zero before tilting",
+      "Find the three-four-five direction"
+    ],
+    "param": {
+      "label": "axis",
+      "min": -1,
+      "max": 1,
+      "step": 0,
+      "default": 0.75,
+      "effect": "Below the centre the distance from zero is temperature T with h fixed at zero. Above it the distance is field strength h with T fixed at zero."
+    },
+    "diagramBrief": "Leave the interior of the parameter quadrant empty of data. Show separate spin vectors for heat alone and field alone on equal scales."
+  },
+  "compression": {
+    "title": "Two Strings Across",
+    "subtitle": "Twenty-five labels on either side of a gap. Only two examples cross it.",
+    "accent": "pink",
+    "family": "comb",
+    "silhouette3s": "Two pink combs bow away from each other. Their threads gather into two white knots, sweep apart and open into a second matching fan.",
+    "silkForm": "Space integer samples vertically on two curved rails. Pull each half of the positive run toward its outside endpoint, with a narrow air gap between the two combs. Leave the negative teeth short.",
+    "lineWork": "Stripe each tine along its center and outer edge. Give the two retained tines a pale spine. Run a single wire across the gap at each of their heights.",
+    "crystalTargets": "Strike the two examples in transit and the positive predictions on the right. Keep the source and reconstruction in vertical register so every label can be compared.",
+    "threeActs": [
+      "Spread the retained ends toward the tips",
+      "Draw the wires close as the sample turns blue",
+      "Open the gap to the twelve positive examples"
+    ],
+    "param": {
+      "label": "radius",
+      "min": 2,
+      "max": 11,
+      "step": 0,
+      "default": 6,
+      "effect": "Move and widen the labeling interval. Its center is (11 − radius)/2. Only a change in the sampled extremes can move a bridge wire."
+    },
+    "diagramBrief": "Show all 25 examples on matching rails at radius six. Ring the extremes −3 and 8, and carry only those two labeled points across the central gap."
+  },
+  "fictitious_play": {
+    "title": "Odd Turns",
+    "subtitle": "Rock holds for one round, paper for three, scissors for five. The next twist takes twenty-seven.",
+    "accent": "sky",
+    "family": "braid",
+    "silhouette3s": "Three silk tapes plait themselves into an open bangle. A triangular clasp races to the thick end, then pulls the strands apart on its way back.",
+    "silkForm": "Bend twelve runs into twelve equal sectors. Give each action its own tape at a radius set by its cumulative score. Separate crossings in depth by the difference of the other two scores.",
+    "lineWork": "Keep the unplayed braid faint. Edge both sides of each tape and draw a moving triangular section through all three. The longest radius leads the next choice.",
+    "crystalTargets": "Seat the bootstrap at the narrow end. Add a bead to the played tape per completed round, white at each handoff. Strike the three corners of the travelling clasp.",
+    "threeActs": [
+      "Unwind to the single opening move",
+      "Wind four growing cycles",
+      "Catch the two-point lead"
+    ],
+    "param": {
+      "label": "round T",
+      "min": 1,
+      "max": 145,
+      "step": 0,
+      "default": 82,
+      "effect": "Move the clasp between rounds. Counts, the next best response and the exact empirical gap use only completed rounds."
+    },
+    "diagramBrief": "Print the integer matrix 51A. Align the first nine runs in three columns, one mark per round. Give each cumulative gap at the right and the two leading scores at T = 82 below."
+  },
+  "posted_prices": {
+    "title": "The Price Comb",
+    "subtitle": "One price sweeps two possible futures. The first buyer must choose before the second arrives.",
+    "accent": "pink",
+    "family": "comb",
+    "silhouette3s": "Two pale bars sweep out from a pink clasp. Six curled teeth slip from pink to mint, then fold away into fine ice wire.",
+    "silkForm": "Grow three bowed reeds from each side of a common bridge. Keep horizontal distance linear in price, leaving the middle of each reed free to billow. Widen the three-item bundle and curl every unsold end down.",
+    "lineWork": "Put ten transverse price cuts on each reed and split its free end into one, two or three prongs. Link the three moving price pins on each side. The bright central crosspieces mark goods sold before the late values are known.",
+    "crystalTargets": "Size the central clasp by the first bundle's value. Strike the moving combs, the inner ends of early sales and the value pins of late sales. Keep the other value pins visible for comparison.",
+    "threeActs": [
+      "Lift the common price past both buyers' values",
+      "Draw the combs back until the entire bundle sells first",
+      "Release two goods for the second buyer"
+    ],
+    "param": {
+      "label": "item price",
+      "min": 0,
+      "max": 10,
+      "step": 0,
+      "default": 2.5,
+      "effect": "Post the same price on A, B and C before either buyer arrives. Recompute both choices and compare the equally weighted welfare with the best allocation in each future."
+    },
+    "diagramBrief": "At price 2.5 compare the first buyer's utility at all four bundle sizes. Split into the two late valuations and contrast the posted allocations with the offline ones."
+  },
+  "log_rank": {
+    "title": "The Sky Fold",
+    "subtitle": "Lift nine scattered zeros off a blue accordion. Together they make a perfect square.",
+    "accent": "sky",
+    "family": "fold",
+    "silhouette3s": "Two pleated wings close around a suspended window. Threads pull scattered blue rings into a solid rectangle, then trade them for rose strokes.",
+    "silkForm": "Hinge eight translucent strips along the column boundaries of a Boolean matrix. Gather a largest single-color product of rows and columns onto a flat swatch above the valley.",
+    "lineWork": "Bend every zero ring into its panel and stand a short stroke at every one. Carry each selected entry forward on a bowed wire to the same mark in the swatch.",
+    "crystalTargets": "Strike a bead at the foot of each chosen digit on the folds. A smaller bead marks its landing on the flat sheet.",
+    "threeActs": [
+      "Close the folds until the ones take over",
+      "Reopen the wings and collect the zeros",
+      "Lift three rows across three columns"
+    ],
+    "param": {
+      "label": "ones per row",
+      "min": 1,
+      "max": 7,
+      "step": 0,
+      "default": 3,
+      "effect": "The continuous position changes the hinges. The nearest integer k sets the length of each run of ones before the axes are permuted."
+    },
+    "diagramBrief": "Outline the nine nonadjacent zeros selected at k = 3. Pull them into a square and compare the best area at each possible row count for both colors."
+  },
+  "edge_deck": {
+    "title": "One Edge Short",
+    "subtitle": "Three identical cards can come from two different graphs.",
+    "accent": "floss",
+    "family": "cage",
+    "silhouette3s": "A suspended hand of silk cards widens from three to six. Above it, two wire originals give way to one.",
+    "silkForm": "Bend a narrow crossbar over four-pin impressions. Keep each face flat under the wires, curling only the top and bottom hems. Cut the originals from wider twisted bands.",
+    "lineWork": "Give every copy of an unlabelled graph the same arrangement. Hang repeats side by side with matching hems. Keep all isolated pins.",
+    "crystalTargets": "Strike every pin in the possible originals and the first card of each type. Keep the other copies visible in the same dye.",
+    "threeActs": [
+      "Complete the rim and deal six diamonds",
+      "Peel the rim back to a shared deck",
+      "Recover one original from four cards"
+    ],
+    "param": {
+      "label": "edges",
+      "min": 3,
+      "max": 6,
+      "step": 0,
+      "default": 4,
+      "effect": "Round to the nearest edge count. Add rim edges to a three-spoke claw and find all four-vertex originals with the resulting deck."
+    },
+    "diagramBrief": "Contrast the common three-card deck of the claw and isolated triangle with the four-card deck of a triangle with a pendant edge."
+  },
+  "fifth_regret": {
+    "title": "The Fifth Fold",
+    "subtitle": "One move shortens an ice feather and lengthens its pink twin. Can both fit under the mint cord?",
+    "accent": "ice",
+    "family": "fan",
+    "silhouette3s": "A two-tone fan snaps through a half-circle. One raised pair sweeps from the high ice edge to the high pink edge.",
+    "silkForm": "Cut paired quills from the same collar. Set the two lengths by the players’ separate regrets. Tilt alternating ribs in depth and lift the pleat beneath the moving pin.",
+    "lineWork": "Thread the fan at exactly one fifth. Leave a gap for a zero-length quill. On a correction, draw two short white seams from old tips to new.",
+    "crystalTargets": "Set mint studs at the collar for profiles inside the kite. Pick out the two selected tips, the cord crossing and the corrected pair.",
+    "threeActs": [
+      "Lift the boundary pair",
+      "Sweep both colours across the cord",
+      "Pull one sixth toward Top"
+    ],
+    "param": {
+      "label": "Top shares of 30",
+      "min": 0,
+      "max": 30,
+      "step": 0,
+      "default": 12,
+      "effect": "Move the pin continuously. The nearest rib sets the number of thirtieths played on Top, with Left held at one half before any correction."
+    },
+    "diagramBrief": "Print the four payoff pairs in fifths. Draw the kite in regret coordinates and the one-fifth square. Show the boundary pair moving to the right edge of the square."
+  },
+  "mean_faces": {
+    "title": "Average Shell",
+    "subtitle": "A pin can disappear inside the hull even as the average vertex count rises.",
+    "accent": "sky",
+    "family": "shell",
+    "silhouette3s": "Six facets of a cut stone slide out on fine pink pins. A site that held up a face slips inside the next shell.",
+    "silkForm": "Keep the true hull in ice wire. Lift a translucent copy of each triangular facet along its outward unit normal, retaining the size and orientation of the triangle.",
+    "lineWork": "Draw each shared edge once. Stretch twenty-three threads parallel to the far edge of every lifted triangle. Join its centroid to the original by a single pink pin.",
+    "crystalTargets": "Strike the hull vertices and one crystal per exposed face. Keep the interior sample pink and out of the strike set.",
+    "threeActs": [
+      "Open the six-faced shell around the hidden sample",
+      "Pass through every five-site choice and strip back to four",
+      "Compare the four hulls with five vertices and the two with four"
+    ],
+    "param": {
+      "label": "sample dial",
+      "min": 0,
+      "max": 3,
+      "step": 0,
+      "default": 1.08,
+      "effect": "The three bands select four, five and six sites. Move within a band to change the displayed subset and lift its facets. The means use all subsets in that band."
+    },
+    "diagramBrief": "Project the six sites with an open circle for E. Beside the bipyramid, tabulate the exact mean counts at each sample size."
+  },
+  "directed_paths": {
+    "title": "One Way Out",
+    "subtitle": "A single exit joins two four-step paths without changing the minimum outdegree.",
+    "accent": "pink",
+    "family": "tree",
+    "silhouette3s": "Two pink pinwheels lean together. One mint feather bridges their facing tips and the second wheel lights in sequence.",
+    "silkForm": "Bend the perimeter arrows of two five-site tournaments into pointed vanes. Keep the skip arrows behind them. Give the one-way exit a wider waist than the rim.",
+    "lineWork": "Set each arrowhead before the landing pin, leaving the branch point clear. Carry the chosen path in pink and trace the travelled portion with a pale spine.",
+    "crystalTargets": "Strike reached vertices in path order, with a single moving white tip. The opposite tournament stays cold while the exit is missing.",
+    "threeActs": [
+      "Cross the exit and finish the second wheel",
+      "Withdraw the exit and retrace the first wheel",
+      "Reach the last vertex before the gap"
+    ],
+    "param": {
+      "label": "trace",
+      "min": 0,
+      "max": 9,
+      "step": 0,
+      "default": 4,
+      "effect": "Follow a longest simple directed path. The first stops at four arcs. At five the exit is present and the trace can reach the second tournament."
+    },
+    "diagramBrief": "Draw both complete orientations and distinguish the two local four-arc runs from the optional 4 to 5 bridge. Count arcs rather than sites."
+  },
+  "cayley_min": {
+    "title": "The Two Cuts",
+    "subtitle": "Cut one kind of thread for five triangles, the other for three pentagons.",
+    "accent": "ice",
+    "family": "cage",
+    "silhouette3s": "A hollow pentagonal crown flies apart into five triangular blades and gathers into three fine hoops.",
+    "silkForm": "Run three pentagonal rails around a torus of triangular section. Lay each edge as a cambered silk band. Tip the sections face up on the left and telescope the rails on the right.",
+    "lineWork": "Trace both edges of a band with an ice thread between them. The five cross sections use floss. Open diamonds mark a largest set of mutually nonadjacent vertices.",
+    "crystalTargets": "Strike just the diamond centres. Keep the other vertices as small sky rivets so that all fifteen positions remain legible.",
+    "threeActs": [
+      "Lift out the five triangular sections",
+      "Refit both jumps, then take the cross threads away",
+      "Slip the three rails back together"
+    ],
+    "param": {
+      "label": "cut",
+      "min": -1,
+      "max": 1,
+      "step": 0,
+      "default": 0,
+      "effect": "Below −0.2 remove both directions of jump 3. Above 0.2 remove both directions of jump 5. Between the cuts keep every edge."
+    },
+    "diagramBrief": "Place one filled vertex on each triangular section of the connected graph. Separate the two edge families into five triangles and three nested pentagons."
+  },
+  "finite_plane": {
+    "title": "The Seventh Thread",
+    "subtitle": "Three stitches bring parallel lines together. A single loop joins the stitches.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "A high mint triangle opens at three seams. A pink loop unwinds from the centre of each side.",
+    "silkForm": "Bend three sides out from the corners, then run blue bands from the corners through the central point. Lower a side and raise its opposite band until the two centre threads meet. Sew a three-lobed raised hem through the resulting points.",
+    "lineWork": "Follow each silk band with five strands. Place small transverse cuts at the two unjoined ends of a seam. Replace each pair of cuts by one pin on contact.",
+    "crystalTargets": "Strike the three corners and the common centre. Add a pink crystal only when two waiting lines acquire their common point.",
+    "threeActs": [
+      "Unpick the circular seam and lift the three contacts",
+      "Set three points at infinity and draw their line",
+      "Open the final loop while the three contacts hold"
+    ],
+    "param": {
+      "label": "stitch",
+      "min": 0,
+      "max": 4,
+      "step": 0,
+      "default": 3.5,
+      "effect": "Whole stops add points 3, 6 and 5, then their common line. A partly drawn loop contributes no incidences."
+    },
+    "diagramBrief": "Put the Fano drawing next to its incidence table. Order the original four columns before the three added ones. Isolate the last row with a broken rule."
+  },
+  "cycle_excess": {
+    "title": "A Double Catch",
+    "subtitle": "The tenth thread closes two loops at once.",
+    "accent": "floss",
+    "family": "braid",
+    "silhouette3s": "A loose pink braid takes a single cross stitch. Two silk windows fill at once, and the open ends close with a half twist.",
+    "silkForm": "Place eight three-toothed ferrules on the single boundary of a half-twisted band. Stretch silk only across four-edge circuits that have closed. Fit the final quarter across the twist.",
+    "lineWork": "Bind each edge with two fine parallel strands. Use a mint thread for a rung and a white leading tip for the unfinished edge. Thirteen strands span each completed window.",
+    "crystalTargets": "Strike the endpoints of the latest edge and the sites that still have room. Give each vertex one long tooth per occupied slot and leave the unused teeth short.",
+    "threeActs": [
+      "Unlace the three completed windows",
+      "Catch two loops on the same rung and seal the twist",
+      "Take away the last two edges to expose the double catch"
+    ],
+    "param": {
+      "label": "arrival",
+      "min": 0,
+      "max": 12,
+      "step": 0,
+      "default": 10,
+      "effect": "Keep the completed edges in a fixed legal history. Between successive integers the next strand advances, but it counts only when it reaches its second endpoint."
+    },
+    "diagramBrief": "Unroll the first nine edges into a ladder with one missing rung. Put the tenth edge back beside it. List the two old three-edge paths it closes."
+  },
+  "closed_walks": {
+    "title": "The Divided Eye",
+    "subtitle": "Every walk has a place to land. No single height works for both loops.",
+    "accent": "sky",
+    "family": "lens",
+    "silhouette3s": "Two silk eyes share a white hinge. One lid drops through the hinge as the other lifts away.",
+    "silkForm": "Curl two ruled lenses out of one point, returning to adjacent pins at heights proportional to 10 − x and x. Bow the rims in opposite depth directions.",
+    "lineWork": "Measure each arrival against one short horizontal sight line. Cut a full rib at the beginning of every new word length.",
+    "crystalTargets": "Seat 31 words on each rim by final letter. Strike the hinge, the two returns and each passing word in mint.",
+    "threeActs": [
+      "Lower the doubling return",
+      "Pass the reset threshold",
+      "Share one trial value again"
+    ],
+    "param": {
+      "label": "trial x",
+      "min": -5,
+      "max": 20,
+      "step": 0,
+      "default": 12,
+      "effect": "Test the same real value against both loops and all 62 words of lengths one through five."
+    },
+    "diagramBrief": "At x = 12, show returns 10 and 24 and group all short words by fixed point."
+  },
+  "cubic_growth": {
+    "title": "The Fourth Cube",
+    "subtitle": "Three hoops catch opposite pairs. At height six, twenty-four points escape them.",
+    "accent": "mint",
+    "family": "cloud",
+    "silhouette3s": "An armillary sphere fills from within. Pink spears pierce three mint belts at once.",
+    "silkForm": "Stretch an annular sail in each plane of pair cancellation. Set all three outer radii to the continuous height bound, scaled by 1/16.",
+    "lineWork": "Divide each rim into 24 arcs. Join the opposite projections of newly admitted unpaired points along diameters.",
+    "crystalTargets": "Each primitive projective class has two opposite pins. Strike both ends of the newest integer height, mint turning white on the planes and pink away from them.",
+    "threeActs": [
+      "Admit the first unpaired family",
+      "Reduce the bound to three",
+      "Reopen the six-height shell"
+    ],
+    "param": {
+      "label": "height bound",
+      "min": 3,
+      "max": 16,
+      "step": 0,
+      "default": 6,
+      "effect": "Count primitive signed quadruples up to simultaneous negation with maximum absolute coordinate at most the bound."
+    },
+    "diagramBrief": "At height six, separate the three rational lines from the orders of (3,4,5,−6). Tabulate additions by exact height."
+  },
+  "scaling": {
+    "title": "A Fan with Memory",
+    "subtitle": "Measure what changes in twenty-two folds without fastening the ends together.",
+    "accent": "ice",
+    "family": "fold",
+    "silhouette3s": "An ice fan opens past a semicircle. Four pleated hems buckle independently between two bright staves.",
+    "silkForm": "Fold a strip per row around the same hinge. Move the outer hem in depth by the signed row error, divided by that row’s largest absolute error over 45 updates.",
+    "lineWork": "Keep the two lips separate. Strike vertical cuts there between the row target and the bent hem. Thin ribs distinguish all 23 observations.",
+    "crystalTargets": "Pin every hem to its 23 ribs. Strike the eight tips on the two lips of the fan.",
+    "threeActs": [
+      "Open the first comparison",
+      "Retrace the earlier folds",
+      "Measure the unfastened seam"
+    ],
+    "param": {
+      "label": "start k",
+      "min": 1,
+      "max": 23,
+      "step": 0,
+      "default": 8,
+      "effect": "Slide a 22-update window across 45 BDRS iterates. The geometry interpolates; the readout uses the integer at or below the ruler."
+    },
+    "diagramBrief": "Flatten the four pleated strips and compare the row residuals at updates 1 and 23 numerically."
+  },
+  "macdonald": {
+    "title": "A Hinge for Ten",
+    "subtitle": "Two rows become three. An inversion count comes back as a major index.",
+    "accent": "sky",
+    "family": "fold",
+    "silhouette3s": "Two pleated blue wings breathe around a bundle of ten crossing threads.",
+    "silkForm": "Fold five tiles on each side of the spine. Make the bottom row longest on both wings and alternate the angle at every column.",
+    "lineWork": "Carry each filling to its assigned partner on the opposite rail. Give the selected strand a mint face. Underline descents and drop a short needle towards the lower cell.",
+    "crystalTargets": "Strike one or two white pips per tile, each mint descent tip and both ends of the chosen thread.",
+    "threeActs": [
+      "Open the two diagrams",
+      "Trace ten matched fillings",
+      "Trade two inversions for a descent"
+    ],
+    "param": {
+      "label": "filling",
+      "min": 1,
+      "max": 10,
+      "step": 0,
+      "default": 4,
+      "effect": "Move the pointer down the lexicographic rail. The nearest socket selects a discrete filling; the pleat angle changes continuously."
+    },
+    "diagramBrief": "Connect the fourth word on shape (3,2) to the third on (2,2,1). Print both statistics beneath the filled diagrams."
+  },
+  "jacobson": {
+    "title": "The Unbroken Spoke",
+    "subtitle": "Cut terms from a formal series. A single white tip stays fixed through every cut.",
+    "accent": "pink",
+    "family": "shell",
+    "silhouette3s": "A pink shell grows a new scallop with each turn of the ruler. Its white seam always ends at the same tip.",
+    "silkForm": "Sweep the annulus 0.72 ≤ |w| ≤ 1 through the pole-cleared Borel tail. Bend radius by its real part and lift the silk by its imaginary part.",
+    "lineWork": "Trace the two hems, a midline and 44 ribs. Keep the positive real radius white. Leave an air gap around a separate eight-spoke finite comparison.",
+    "crystalTargets": "Strike the high real crests among 44 outer samples and surviving basis powers in the central wheel.",
+    "threeActs": [
+      "Strip ten terms from the front",
+      "Restore the first scallop",
+      "Hold the pole against the finite wheel"
+    ],
+    "param": {
+      "label": "terms cut",
+      "min": 0,
+      "max": 10,
+      "step": 0,
+      "default": 4,
+      "effect": "Remove whole initial terms of G and the indicated fraction of the next. Track the first remaining degree and the pole-cleared Borel tail."
+    },
+    "diagramBrief": "At cut four, draw the five-lobed boundary and the unchanged tip at w = 1. Separately mark the two basis powers in J⁶ modulo t⁸."
+  },
+  "approx_groups": {
+    "title": "Five Broken Combs",
+    "subtitle": "Two teeth are missing from every row. No sum is missing from the fan.",
+    "accent": "sky",
+    "family": "comb",
+    "silhouette3s": "Five offset crescents open into a blue fan. A single spoke lights the teeth that reach it.",
+    "silkForm": "Sweep 75 tapered fins around five narrow flexible backs. Spread the angular spacing at mid-scan and lift opposite edges of the fan in turn.",
+    "lineWork": "Nick each back twice in pink at the missing units. Draw the sum rail inside the fan with a short floating pointer. Connect matching teeth along one spoke.",
+    "crystalTargets": "One socket per sum. Strike only the selected sum and the tips of its covering translates.",
+    "threeActs": [
+      "Open a broken row",
+      "Find two ways to reach one",
+      "Close over the last sum"
+    ],
+    "param": {
+      "label": "sum",
+      "min": -16,
+      "max": 16,
+      "step": 0,
+      "default": 1,
+      "effect": "Sweep the pointer around the sum rail. Snap to the nearest integer to count both covering shifts and ordered pairs."
+    },
+    "diagramBrief": "Straighten the fan to show five aligned combs over the 33 sums. Draw a vertical through 1 and mark the two teeth it meets."
+  },
+  "heat_law": {
+    "title": "Four Silent Gates",
+    "subtitle": "Heat reaches four empty sites. The noise skips them. Sixteen possible outcomes meet along four seams.",
+    "accent": "sky",
+    "family": "weave",
+    "silhouette3s": "A circular weave opens into four pairs of wings. At the white seams every thread passes through the same height.",
+    "silkForm": "Give each of the sixteen sign choices one narrow ribbon around the eight-site ring. Set height by the resulting value, with a smooth join between neighbouring stations. Keep the radial spacing even.",
+    "lineWork": "Draw a white seam wherever the initial value vanishes. Span the two possible heights at each other station with a fine pink thread. The smaller starting values lose their spread faster as the exponent rises.",
+    "crystalTargets": "Strike the outer ends of the four seams and the upper and lower outcomes at the four noisy sites. Mark each noisy midpoint in pink. The intermediate ribbons carry smaller grains at their actual choices.",
+    "threeActs": [
+      "Narrow the two smaller openings",
+      "Set every positive site to unit noise",
+      "Compare all sixteen profiles"
+    ],
+    "param": {
+      "label": "γ",
+      "min": 0,
+      "max": 0.5,
+      "step": 0,
+      "default": 0.25,
+      "effect": "Set the noise exponent at positive sites. At zero exponent the diffusion jumps from zero at an empty site to one at every positive site."
+    },
+    "diagramBrief": "Unroll the eight sites at γ = 1/2. Scale all heights by 128 and repeat site zero at the end. Show the single value 10 at even sites and the two choices at odd sites."
+  },
+  "skolem": {
+    "title": "Three Zero Spines",
+    "subtitle": "Thirty-seven integer terms at most, split into three strands.",
+    "accent": "pink",
+    "family": "comb",
+    "silhouette3s": "Three pinwheel arms uncurl, pass through straight and curl the other way as the cut advances.",
+    "silkForm": "Put consecutive terms on successive arms. Raise one tapered vane for a nonzero integer. A zero leaves a round eyelet on the spine.",
+    "lineWork": "Edge the vanes in pink for positive terms and blue for negative ones. Paired ticks travel along the three spines. Unread slots are short crossbars.",
+    "crystalTargets": "Sound each ringed zero at its own position. Keep coloured vane tips small and silent.",
+    "threeActs": [
+      "Read the six seeds",
+      "Ring the zero at thirteen",
+      "Pass the zero at twenty-nine"
+    ],
+    "param": {
+      "label": "last index",
+      "min": 6,
+      "max": 36,
+      "step": 0,
+      "default": 29,
+      "effect": "Slide a common inclusive cutoff along the three residue classes. Only whole indices at or below the cutoff enter the count."
+    },
+    "diagramBrief": "Unroll the arms through index 29 into three rows. Put the term values in columns indexed by j, circle zeros and tally each row."
+  },
+  "convex_k": {
+    "title": "Crossing Leaves",
+    "subtitle": "Move one pin through a drawing of six points. A glass leaf lifts from every crossing pair.",
+    "accent": "floss",
+    "family": "cage",
+    "silhouette3s": "A sheaf of translucent kites opens over a parabola. Whole leaves slip out as a pink pin passes through the chords.",
+    "silkForm": "Keep a straight-line drawing below a stack of fifteen possible leaves. Lift one flat quadrilateral per convex set into its own slot. Shear the stack sideways as it opens, translating every corner of a leaf by the same amount.",
+    "lineWork": "Stretch nine threads across each pane. Pick out its diagonals and run a hairline from their crossing down to the same crossing in the drawing. Leave empty slots for failed tests.",
+    "crystalTargets": "Tether the pink slider. Strike one crystal per proper crossing pair at its actual position on the lifted copy. Keep the five fixed sites as small unstruck pins.",
+    "threeActs": [
+      "Lift the sixth point above the outer chord",
+      "Pass through the chords and spread the lower fan",
+      "Return to eleven suspended leaves"
+    ],
+    "param": {
+      "label": "height",
+      "min": 0,
+      "max": 5,
+      "step": 0,
+      "default": 2,
+      "effect": "Move the sixth site vertically at horizontal coordinate one half. A leaf appears only for a strictly convex four-point set. The readout flags collinear triples."
+    },
+    "diagramBrief": "Draw the complete graph at height 2 and isolate the leaf with diagonals AC and BP. Mark the exact intersection and separate fixed from moving contributions."
+  },
+  "denjoy": {
+    "title": "Two Ends, One Edge",
+    "subtitle": "A thread can approach two places without settling at either. Both lie on the same edge.",
+    "accent": "mint",
+    "family": "lens",
+    "silhouette3s": "Two slivers of blue and mint thread exchange sides inside a triangle. Their folds crowd towards a single bright hem.",
+    "silkForm": "Suspend a narrow sail between each pair of successive chords. Lift the two sides in opposite directions so the strands can pass one another without obscuring the landing points.",
+    "lineWork": "Set every integer station in the triangle itself. Keep the height of each station proportional to the third coordinate. Carry a short white cut across each moving bundle.",
+    "crystalTargets": "Strike the paired moving pins and the integer sites down both central strands. Mark their two limiting positions in pink, separate from the finite visits.",
+    "threeActs": [
+      "Unpick the alternating visits",
+      "Follow both threads towards the edge",
+      "Separate the two limits"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 4.5,
+      "effect": "Sweep between visits. The arithmetic follows the last whole step; the lifted joins show the passage between them."
+    },
+    "diagramBrief": "Flatten the first seven pins of one strand onto the probability triangle. Align the two subsequences with their limiting points and give their exact heights."
+  },
+  "energy_surface": {
+    "title": "The Return Sleeve",
+    "subtitle": "Carry a circle of small displacements around one orbit. Which directions return along their own lines?",
+    "accent": "floss",
+    "family": "shell",
+    "silhouette3s": "A rose sleeve curves almost all the way round. At the cut a circular cuff faces an ellipse with two crossed threads.",
+    "silkForm": "Carry a transverse unit circle through two oscillator stages. Keep a gap in the reference circuit to show both ends. Use identical radial and vertical scales in the two sections.",
+    "lineWork": "Wind blue and pink longitude threads through the two stages. Set a pale hoop at their join and a broken unit circle behind the final ellipse. Draw real eigenlines only when they exist.",
+    "crystalTargets": "Strike the images of the four axial points in the two cuffs. Mark each real eigendirection with a unit tick on one side and the returned point on the other.",
+    "threeActs": [
+      "Loosen the returning cuff",
+      "Watch the two directions merge",
+      "Open the contracting and expanding lines"
+    ],
+    "param": {
+      "label": "s",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 1,
+      "effect": "Set the sine of the second oscillator phase. At 0.8 the trace reaches −2. Above it one direction expands and another contracts."
+    },
+    "diagramBrief": "Compare a transverse unit circle and its image under diag(−1/2,−2). Follow two marked vectors through the reversal. Keep the two scales identical."
+  },
+  "steiner": {
+    "title": "Paid Once",
+    "subtitle": "The nearest leaf can cost more when the next branch is already paid for.",
+    "accent": "mint",
+    "family": "tree",
+    "silhouette3s": "A forked mint stem rocks from side to side. Three leaves unfurl, changing sides one group at a time.",
+    "silkForm": "Grow three pointed silk leaves from each fork. Bend the plant toward the cheaper stem. Widen the chosen leaves and carry their veins down through the branches they share.",
+    "lineWork": "Give the two stems eight price cuts each. Put one transverse cut per unit on each twig. Mark the leaves with one, two or three pale bars to pair the groups across the two forks.",
+    "crystalTargets": "Pin the root, the two moving price sleeves and the six twig ends. Strike only the chosen terminals, their forks, their sleeves and the root.",
+    "threeActs": [
+      "Let the right stem carry all three leaves",
+      "Exchange the load as the left stem becomes cheaper",
+      "Open both forks and pay for the shared path once"
+    ],
+    "param": {
+      "label": "left cost",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 3,
+      "effect": "Set the left stem cost to x and the right to 8 − x. Compare all eight choices of one leaf per pair. At a tie show the first minimizing mask."
+    },
+    "diagramBrief": "At left cost 3, draw the two forks and all six priced twigs. Mark LRR and compare the cost of all eight choices with the union from separate picks."
+  },
+  "hyperfiniteness": {
+    "title": "Frostwheel",
+    "subtitle": "Five pins hold six threads. The sixth pin catches two more and breaks the bound.",
+    "accent": "ice",
+    "family": "weave",
+    "silhouette3s": "A ten-point ice rosette closes its open center. As the sixth pin lights, six green stitches become eight rose ones.",
+    "silkForm": "Pleat the two sheets of a double lift of K₅ above and below the rim. Bow the short edges outward and curl the long edges over one another into an iris.",
+    "lineWork": "Thread a bright spine and a fine raised hem through each strip. Let only edges with two selected ends turn to ice.",
+    "crystalTargets": "White pins select the vertices. Strike one inset bead per internal edge, mint while the bound holds and rose once it fails.",
+    "threeActs": [
+      "Leave a single stitch between two pins",
+      "Draw the iris shut and cross the edge bound",
+      "Release the sixth pin to recover equality"
+    ],
+    "param": {
+      "label": "pin budget",
+      "min": 2,
+      "max": 8,
+      "step": 0,
+      "default": 5,
+      "effect": "Each whole unit admits one more clockwise pin. The fractional part bends the weave and brightens the incoming threads."
+    },
+    "diagramBrief": "Show the same double cover at five and six pins. Mark each internal edge separately and compare its total with six fifths of the set size."
+  },
+  "bayes_modes": {
+    "title": "The Doubting Fern",
+    "subtitle": "Each 1 opens a blue split in the leaf. The next 0 almost seals it.",
+    "accent": "floss",
+    "family": "tree",
+    "silhouette3s": "A rose fern bends along a traveling white joint. Its upper leaves split nearly in half while the lower ones lose their last slivers of blue.",
+    "silkForm": "Set twelve tapered leaves on one alternating path. Roll each cross section in depth and divide its width between the clean continuations and the escapes.",
+    "lineWork": "Lead a white seam through the conditional share on each leaf. Carry a measuring thread across the widest part of the fold.",
+    "crystalTargets": "Sound the twelve seam crossings and the current joint. Bring the nearest pair forward as the cursor reads 1 and then 0.",
+    "threeActs": [
+      "Follow the seams back toward the root",
+      "Pass the last blue fork",
+      "Reopen the split at the ninth bit"
+    ],
+    "param": {
+      "label": "bits seen",
+      "min": 1,
+      "max": 12,
+      "step": 0,
+      "default": 9,
+      "effect": "Condition on the completed bits of 101010101010. Between bits the focus curls along the stem without changing the probability."
+    },
+    "diagramBrief": "At the ninth bit split 129 units into 64 immediate escapes and 65 continuations. Resolve those 65 into one later escape and 64 clean units."
+  },
+  "longest_paths": {
+    "title": "The Split Pinwheel",
+    "subtitle": "One more mint pin takes the longest path from six vertices to seven.",
+    "accent": "mint",
+    "family": "cage",
+    "silhouette3s": "Five cupped blades uncurl into sharp tips as a white thread crosses the pivot.",
+    "silkForm": "Pleat each blade between the hub and a chain of five pins. Let the dyed hem climb one rank at a time, skipping a blade on each transfer.",
+    "lineWork": "Keep every spoke and rim edge. Break the stitches between colours and lay a double-width band under a longest path in each part.",
+    "crystalTargets": "One crystal per vertex. Strike exactly the vertices of the two selected paths and ring their ends.",
+    "threeActs": [
+      "Pull all five blades into mint",
+      "Strip the hub back to one pin",
+      "Seat the eleventh transfer at the bound"
+    ],
+    "param": {
+      "label": "feed",
+      "min": 0,
+      "max": 25,
+      "step": 0,
+      "default": 11,
+      "effect": "The nearest integer counts outer pins moved to the hub's part. Between transfers the blades unfold."
+    },
+    "diagramBrief": "Trace eleven vertices on the full wheel. Open the two induced parts at feed 11 and trace their maxima of six and three."
+  },
+  "modal_paths": {
+    "title": "Two Steps Home",
+    "subtitle": "One new arrow closes two arches, one from each end.",
+    "accent": "pink",
+    "family": "weave",
+    "silhouette3s": "A tall arcade of pink ribs spreads into a low scalloped roof. Mint arches close two at a time under the vaults.",
+    "silkForm": "Raise eight four-step walks as paired lancets. Pin both feet to copies of one world. Lift a second, shorter arch inside each as its missing leg arrives.",
+    "lineWork": "Use four pinched folds on the outer walk. Leave the inner +3 strand open at a fork until its +5 partner exists.",
+    "crystalTargets": "The feet identify a return. Strike the high crown while a shortcut is missing, the low crown when it closes.",
+    "threeActs": [
+      "Unpick the first two pairs",
+      "Close every inner vault",
+      "Leave four returns open"
+    ],
+    "param": {
+      "label": "stitches",
+      "min": 0,
+      "max": 4,
+      "step": 0,
+      "default": 2,
+      "effect": "Round to the nearest whole stitch to add that many +5 arrows from worlds 0, 2, 4 and 6, in order. The vaults bend between changes."
+    },
+    "diagramBrief": "Unroll the four-step return from 4 before and after adding 4 → 1. Mark the new inner route and count the two repaired endpoint pairs."
+  },
+  "gilbert_howie": {
+    "title": "Ninefold Lock",
+    "subtitle": "An eight-letter return through four wheels of nine.",
+    "accent": "mint",
+    "family": "cage",
+    "silhouette3s": "Four scalloped hoops counterturn and telescope around a single spindle.",
+    "silkForm": "Cut nine cusps in each mint flange, one for each residue in its b-cycle. Let each flange rise and fall between its sockets.",
+    "lineWork": "Score each rim towards the next b-image. Join the a-cycles as fine triangles and put a small collar round the one fixed vertex. A white line writes the word in order of action.",
+    "crystalTargets": "Pick out the a-orbit of the last residue in floss. Run one bright bead around a separate loop when b acts at zero.",
+    "threeActs": [
+      "Unnest four b-cycles",
+      "Thread the triangles",
+      "Return through the spindle"
+    ],
+    "param": {
+      "label": "letters read",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 5,
+      "effect": "Follow the second relator from right to left. The bead moves between residues while the readout counts only completed letters."
+    },
+    "diagramBrief": "Lay out the successive residues from 1 in eight directed steps. Show both zero visits separately and bracket the return."
+  },
+  "thin_flows": {
+    "title": "The Clearing Gate",
+    "subtitle": "One price holds still while a second channel fills.",
+    "accent": "ice",
+    "family": "channel",
+    "silhouette3s": "Two vaulted sluices pull apart. A blue seam eats through a pink bank before the roof rises again.",
+    "silkForm": "Pin both ends of two fluted fabric ducts to the source and sink. At the centre their depths measure budgets in the ratio 2:3. Sling the mint return wire below both.",
+    "lineWork": "Rule unit intervals along the forward budgets. Point the moving sheets towards the sink and reverse the chevrons on the return wire.",
+    "crystalTargets": "Strike both ports, one central crystal per unit or fraction of each band and a returning train worth the full inflow.",
+    "threeActs": [
+      "Lower the price below one and close the ordinary route",
+      "Spend the remaining pink band and raise both budgets",
+      "Restore the tie and keep one unit at the sink"
+    ],
+    "param": {
+      "label": "inflow",
+      "min": 1,
+      "max": 8,
+      "step": 0,
+      "default": 4,
+      "effect": "Vary the flow value in one fixed configuration. The ordinary arc starts taking flow above 2 and uses its whole budget from 5 onward."
+    },
+    "diagramBrief": "At inflow four, break the two forward budgets into unit slices and balance spending against supply at each port."
+  },
+  "four_spheres": {
+    "title": "Four Equators",
+    "subtitle": "Four round sheets open like petals. Each pair shares a circle, and all six circles pass through the same two pins.",
+    "accent": "ice",
+    "family": "shell",
+    "silhouette3s": "An open four-leaf silhouette turns around two white pins. As the outer tips pull apart the inner edges slip between them.",
+    "silkForm": "Cut four great spheres from the unit round three-sphere, then project them. Give each a thin outer collar and draw longitudes between the common poles. Leave the interior transparent.",
+    "lineWork": "Use ice, mint, blue and pink for the four longitude fans. Subtract each pair of sphere equations to locate its shared circle. Draw opposite pairs in mint and neighbouring pairs in ice.",
+    "crystalTargets": "Anchor the sound at the common poles, the four farthest tips and the two equatorial cuts of each shared circle. Place finer grains at equal arc intervals on the four outer seams.",
+    "threeActs": [
+      "Open four longitude fans",
+      "Trace the six pairwise circles",
+      "Bring the four tips back in"
+    ],
+    "param": {
+      "label": "d",
+      "min": 0.25,
+      "max": 2,
+      "step": 0,
+      "default": 0.75,
+      "effect": "Change the offset of the four projected centres. The projected radii change together; each original great sphere still has round area 4π."
+    },
+    "diagramBrief": "Slice the four projected spheres at Z = 0. Mark the four centres, the twelve pairwise cuts and the offset and radius for d = 3/4. The two common poles lie outside this slice."
+  },
+  "brocard": {
+    "title": "One Tile Left",
+    "subtitle": "Four vanes close around one white tile. At six, each corner comes up two short.",
+    "accent": "pink",
+    "family": "frame",
+    "silhouette3s": "A pink square peels into a four-bladed pinwheel. Blue notches appear where the corners should meet.",
+    "silkForm": "Turn four copies of a rectangular cutting pattern through successive right angles about one unit tile. Keep a shallow crown in each panel. Lift the free edges between settings and leave the incomplete frames ajar.",
+    "lineWork": "Run a thread along every cell boundary. Strengthen every fifth cut, stop the outer row at its last occupied cell and leave a line of short blue teeth in the gap.",
+    "crystalTargets": "Hold the tether at the centre. Strike the two exposed tips of each vane and one sky pin for every absent tile.",
+    "threeActs": [
+      "Open the eleven-wide square and pass the larger frames",
+      "Count the missing corner tiles on the way back to five across",
+      "Seat four thirty-tile vanes around the last tile"
+    ],
+    "param": {
+      "label": "frame",
+      "min": 4,
+      "max": 8,
+      "step": 0,
+      "default": 5,
+      "effect": "Move between five integer patterns. The nearer integer sets n, with ties going up. The fractional part turns the shutters, not the factorial."
+    },
+    "diagramBrief": "Draw the pinwheels for 5 and 6 at the same outside width. Cross the two vacancies on each vane of the second and tabulate the per-vane counts from 4 through 8."
+  },
+  "birkhoff": {
+    "title": "The Fifth Landing",
+    "subtitle": "One thread pierces a blue disk five times before it comes home.",
+    "accent": "sky",
+    "family": "shell",
+    "silhouette3s": "Five long loops wrap a thin blue disk. A white pin dives inside the rim and comes back around the outside.",
+    "silkForm": "Follow a single orbit on the three-sphere in stereographic projection. Gather the mint and sky selvages at each passage through the disk. Open them into a fan on the far arc.",
+    "lineWork": "Keep the ice seam on the orbit. The inner ring joins the five possible landings; the outer ring is a periodic orbit. Run a short pink stroke towards the rim at each return.",
+    "crystalTargets": "Strike the travelling point and the five section sites. Turn the visited sites pink. The last landing uses the first site again.",
+    "threeActs": [
+      "Follow the bright seam back to its departure point",
+      "Count only the crossings inside the circular rim",
+      "Find the same point after two turns around the centre"
+    ],
+    "param": {
+      "label": "t / 2π",
+      "min": 0,
+      "max": 5,
+      "step": 0,
+      "default": 3,
+      "effect": "Move the white pin along one closed orbit. Each integer after zero marks a return to the disk, two fifths of a turn farther round."
+    },
+    "diagramBrief": "Look straight down onto the projected disk. Place the five hits at half radius, label them by visit number and show the first 144-degree advance. Put 0 and 5 at the same site."
+  },
+  "anarchy": {
+    "title": "A Fare for Two",
+    "subtitle": "The buyer saves one hop. The pair saves two.",
+    "accent": "mint",
+    "family": "channel",
+    "silhouette3s": "A mint fan drops under a vault of fine arches. Two pearls ride opposite shoulders of the highest arch.",
+    "silkForm": "Gather eight fluted channels at the paying hub. Let its depth measure one link price against two saved hops at the crown. Spread the mouth as the price falls.",
+    "lineWork": "Draw eight paid links with solid seams and all 28 absent links as broken arches. Follow the two outside seams to compare a journey through the hub with a direct crossing.",
+    "crystalTargets": "Strike the hub and eight leaves, then the two saved hops on the outer arch.",
+    "threeActs": [
+      "Make a shortcut worth buying alone",
+      "Raise the price through both thresholds",
+      "Leave a saving stranded between two players"
+    ],
+    "param": {
+      "label": "α",
+      "min": 0.5,
+      "max": 2.5,
+      "step": 0,
+      "default": 1.5,
+      "effect": "Price per purchased link. The star becomes strict above one; its social cost reaches the optimum at two."
+    },
+    "diagramBrief": "At price 1.5 trace the outer two-hop trip, mark the proposed shortcut and compare the private change of +0.5 with the social change of −0.5."
+  },
+  "four_ranks": {
+    "title": "The Fourth Fold",
+    "subtitle": "Give each ballot one more name. The two fans balance at different odds.",
+    "accent": "mint",
+    "family": "fan",
+    "silhouette3s": "A pair of silk fans opens from a common hinge. Four tips touch the upper arc together, then the lower four catch up.",
+    "silkForm": "Set five blades above the hinge for three reported ranks and five below for four. Give each blade a radial length proportional to a rival's worst advantage. Bow the cloth out of plane without moving its measured tip in projection onto the drawing plane.",
+    "lineWork": "Inlay one to five short bars for rivals A through E. Join each tip to the plane and inscribe the arc of maximum loss. Keep the same scale on both fans.",
+    "crystalTargets": "Strike every rival touching the outer arc. Let the two hinges and all shorter tips remain visible but unstruck.",
+    "threeActs": [
+      "Transfer probability to D and watch the mint fan balance",
+      "Take D back down to zero through both balance points",
+      "Seat four tips on the upper arc"
+    ],
+    "param": {
+      "label": "D share in 35ths",
+      "min": 0,
+      "max": 14,
+      "step": 0,
+      "default": 5,
+      "effect": "Assign probability x/35 to D, divide the rest equally among A, B and C, and keep E at zero. Compare the same lottery under both information sets."
+    },
+    "diagramBrief": "Box the fourth column of the three ballots. Draw two radial loss gauges with identical scales at their separate balance points, x = 5 and x = 7."
+  },
+  "cheng_yau": {
+    "title": "A Quartic Kiss",
+    "subtitle": "Rock the cut until one direction goes flat. The boundary still pulls away at fourth order.",
+    "accent": "floss",
+    "family": "lens",
+    "silhouette3s": "A rose lens tips from one end to the other on a white pin. A narrow blue oval opens wide as the pin passes through the middle.",
+    "silkForm": "Cut the real graph of z⁴ + v² with a sheet one unit above its supporting plane at z = a, v = 0. Stretch pale blue silk across the rim.",
+    "lineWork": "Sew eight parallel cuts around the bowl. Carry the two meridians through the contact and draw the chords of the cuts at 1 and 1/16.",
+    "crystalTargets": "Strike the contact and the four meridian crossings on each of the two measured cuts. Keep the intervening crossings small.",
+    "threeActs": [
+      "Tilt the rim away from the weak point",
+      "Roll the pin through the flat direction",
+      "Settle at fourth order"
+    ],
+    "param": {
+      "label": "a",
+      "min": -0.75,
+      "max": 0.75,
+      "step": 0,
+      "default": 0,
+      "effect": "Move the contact along the real z axis and keep the cutting plane parallel to the tangent there."
+    },
+    "diagramBrief": "At the weak point compare the two radii at heights 1 and 1/16 in plan and on the two axial profiles."
+  },
+  "bernstein": {
+    "title": "The Split Midpoint",
+    "subtitle": "Stretch two threads between opposite corners. Only on the tilted plane do both pass through the centre.",
+    "accent": "pink",
+    "family": "fold",
+    "silhouette3s": "A pink and blue saddle pulls two straight threads apart. A white line measures the opening. It disappears as the cloth settles into a tilted plane.",
+    "silkForm": "Cut the graph of ¼ + x/2 + axy in both diagonal directions. Let the pink cuts bow below their chords and the blue cuts above. Preserve the tilt when the bend disappears.",
+    "lineWork": "Stretch a straight chord across each principal diagonal. Stitch it to the curved cut at regular intervals in x. Draw seven equal-length mint normals along y = 0 so their changing directions are easy to compare.",
+    "crystalTargets": "Strike the centre, corners, chord midpoints and normal tips. Mark the equation test at (1,0) in white. At zero bend replace the two midpoint marks and the central mark with one.",
+    "threeActs": [
+      "Close the split without removing the tilt",
+      "Lift one midpoint as far as the other falls",
+      "Compare the seven normal directions"
+    ],
+    "param": {
+      "label": "a",
+      "min": 0,
+      "max": 1,
+      "step": 0,
+      "default": 0.75,
+      "effect": "Vary the mixed term axy. At zero the graph has constant slope, both chords lie on it and the minimal surface equation holds everywhere."
+    },
+    "diagramBrief": "Superimpose the two diagonal profiles against x at a = 0 and a = 3/4. Compare the straight chords with the curved cuts. Mark their midpoint separation, zero and 3/2 respectively."
+  },
+  "automaton": {
+    "title": "The Forked Fan",
+    "subtitle": "Two paths reach the same eye. One more bit leaves it empty.",
+    "accent": "sky",
+    "family": "tree",
+    "silhouette3s": "A blue fan opens tooth by tooth. A white rib splits, passes over and under itself, then threads two beads through a green eye.",
+    "silkForm": "Sweep one sector per input bit. Let a narrow inner ribbon wait at S. Grow a blade out of each new guess, folding the two branches in opposite directions before they meet at D.",
+    "lineWork": "Carry the center thread of each transition to the next spoke. Pick out every accepting route in ice and set a double ring at F on the last complete spoke.",
+    "crystalTargets": "Strike one bead for each run on the last complete spoke, separating a pair at a shared state. Earlier joints mark reachable states.",
+    "threeActs": [
+      "Close the fan on the first pair of arrivals",
+      "Open all twelve sectors and empty the eye",
+      "Return to the two paths through the eighth bit"
+    ],
+    "param": {
+      "label": "bits read",
+      "min": 4,
+      "max": 12,
+      "step": 0,
+      "default": 8,
+      "effect": "Read the complete bits of 110111010110 up to the cursor. Between integers, unfurl the next transitions without counting them."
+    },
+    "diagramBrief": "Unroll the first eight spokes into columns. Trace both accepting runs through B and C, show their shared D and F, then count F again after the ninth bit."
+  },
+  "additive_basis": {
+    "title": "Nine Landings",
+    "subtitle": "A second wing of silk fills the two holes left by the first.",
+    "accent": "mint",
+    "family": "weave",
+    "silhouette3s": "Two high combs drop blue and mint ribbons into nine silver eyes. A white tip slips through the last empty eye before the final ribbon falls.",
+    "silkForm": "Suspend the eight subsets of the first three vectors from the left comb. Hang the same eight in the same inside-to-outside order on the right, each with the fourth vector added. Weave the ribbons in depth where they cross and taper them into the residue plane.",
+    "lineWork": "Cut four small bars across each neck. Read from the top down in weights 1, 2, 4, 8. Leave a hole hollow until the first ribbon lands. Add one short stroke under the rim for each arrival.",
+    "crystalTargets": "Strike the newest occupied eye first, then the other occupied eyes. Put a crystal on every selected bar and one white shuttle at the free end of the ribbon in flight.",
+    "threeActs": [
+      "Wind the mint wing back until the two holes show",
+      "Send each shifted subset across the weave and watch the seventh close the plane",
+      "Lift the last strand and keep all nine eyes filled"
+    ],
+    "param": {
+      "label": "shuttle",
+      "min": 0,
+      "max": 8,
+      "step": 0,
+      "default": 7,
+      "effect": "Keep the blue wing fixed. Each whole step seats one more mint ribbon. Between stops the next ribbon travels without contributing to the count."
+    },
+    "diagramBrief": "List the four ordered bases and determinants modulo three. Compare the multiplicities of the first eight sums with all sixteen. Double-ring the two sites filled by translation."
+  },
+  "turan": {
+    "title": "A Margin of Ice",
+    "subtitle": "Six orders add a little more than the colour correction takes away.",
+    "accent": "ice",
+    "family": "cage",
+    "silhouette3s": "A rose collar climbs through an hourglass of six ice strands. The last bright lengths above it shrink to nothing and reverse colour.",
+    "silkForm": "Wind three strands clockwise and three anticlockwise through the levels of a triangular lantern. Every path visits each class once. Flare the upper and lower halves in opposition as the loss rises.",
+    "lineWork": "Mark the three class rails with one, two and three cuts. Set the top at gain G and the travelling collar at L/G of the climb. Accentuate the gap from each collar pin to the top.",
+    "crystalTargets": "Strike one chevron on each of the six ordered paths and the three pins reading the loss. Leave the nine class positions as fixed references.",
+    "threeActs": [
+      "Chase the gain up the six paths",
+      "Lower the collar until the gain wins",
+      "Measure the positive margin at twenty"
+    ],
+    "param": {
+      "label": "ε × 10⁹",
+      "min": 8,
+      "max": 36,
+      "step": 0,
+      "default": 20,
+      "effect": "Vary ε in the k = 5 probability calculation. Compare the cubic gain with the loss after correcting the red probability on QS."
+    },
+    "diagramBrief": "At ε = 20 × 10⁻⁹, put the loss collar below the gain rim. Print the two corrections and their difference separately from the asymptotic bound."
+  },
+  "permanent": {
+    "title": "Counterplume",
+    "subtitle": "Two products can cancel on one tooth while its neighbour keeps a note.",
+    "accent": "pink",
+    "family": "comb",
+    "silhouette3s": "A pink comb fans open above a shorter mint comb. White tips cross the spine as the two exchange weight.",
+    "silkForm": "Grow opposing quills from ten sockets along a curved bridge. Give each unit of product the same vertical span. Let the quills twist in depth without changing that measure.",
+    "lineWork": "Cut each vane across at the end of every nonzero product. Draw the signed remainder in ice, measured from the lip on the winning side.",
+    "crystalTargets": "Five marks on each socket name the columns; three light up. Strike the end of every nonzero remainder. Cancelled sums stay on the bridge.",
+    "threeActs": [
+      "Follow the changing entry through the five affected teeth",
+      "Trade upper and lower lengths as the sign reverses",
+      "Find the fixed unit beside the pair that cancels"
+    ],
+    "param": {
+      "label": "entry x",
+      "min": -3,
+      "max": 3,
+      "step": 0,
+      "default": -1,
+      "effect": "Set row 2, column 3 to x and sum the six assignment products on each three-column choice."
+    },
+    "diagramBrief": "Read all ten signed sums against the matrix at x = −1. Compare the cancellation on 135 with the surviving unit on 145."
   }
 }

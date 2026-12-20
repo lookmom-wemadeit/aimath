@@ -1,5 +1,4 @@
-// v2 nov batch: aaronson_ambainis, navier_stokes, grh_anthropic, vp_neq_vnp, quantum_ip, strassen_euclidean,
-// omega_nine_fourths, polygon_vc6, strongly_poly_lp, poly_hirsch_disproof, hadwiger_cover_3d, google_factoring.
+// v2 nov studies. Registration order is independent of the timeline in catalog.json.
 // Joined inside the shell IIFE after makeStudy; every plate keeps its tables and scratch in init(g).
 
 // 43 Influential Coordinate: f = (4x1+2x2+x3+...+x7)/11 on all 128 sign vectors; veils split by the chosen sign.
@@ -1154,3 +1153,875 @@
     };
   };
 }, { axis: [15, 17, 20] })); }
+
+// One spin, two separate cuts. The sign selects the experiment, not a
+// negative temperature. The north pin is the actual Bloch vector tip.
+{ P.registerPlate(makeStudy('memory_axes', function init(g) {
+  const small = P.isNarrow(), N = small ? 96 : 160, K = small ? 80 : 144;
+  const lanes = small ? 11 : 19, panels = 6;
+  const neck = new Float64Array(N+1), height = new Float64Array(N+1);
+  const ca = new Float64Array(K+1), sa = new Float64Array(K+1);
+  for (let i=0; i<=N; i++) {
+    const a = PI*i/N;
+    height[i] = -Math.cos(a);
+    neck[i] = i===N ? 0 : Math.sin(a);
+  }
+  for (let j=0; j<=K; j++) {
+    ca[j] = Math.cos(TAU*j/K); sa[j] = Math.sin(TAU*j/K);
+  }
+  const metrics = {}, result = { formula: '', detail: '', value: '', metrics };
+  let sn, cs, waist, turn, centre, tint;
+  function shell(t,v,q) {
+    const i = Math.round(t*N), y = height[i], cut = 2*v-1;
+    const a = centre + turn*y + cut*(.29+.13*neck[i]);
+    const r = waist*neck[i]*(1-.19*cut*cut);
+    const dx = r*Math.cos(a);
+    q.x = sn*y + cs*dx; q.y = cs*y - sn*dx; q.z = r*Math.sin(a);
+    q.alpha = neck[i]*(.56+.44*Math.abs(cut));
+  }
+  function hoop(y,r,dye,gain) {
+    let x = sn*y+cs*r, b = cs*y-sn*r, z = 0;
+    for (let j=1; j<=K; j++) {
+      const dx = r*ca[j], ex = sn*y+cs*dx, ey = cs*y-sn*dx, ez = r*sa[j];
+      g.line(x,b,z,ex,ey,ez,dye,gain);
+      x=ex; b=ey; z=ez;
+    }
+  }
+  const p = {};
+  return function update(x,u,act) {
+    const T = x<0 ? -x : 0, h = x>0 ? x : 0;
+    const gap = Math.hypot(1,h), m = T ? Math.tanh(.5/T) : 1;
+    const excited = (1-m)/2;
+    cs = 1/gap; sn = h/gap;
+    waist = .43+1.84*excited;
+    turn = .67+.78*m;
+    tint = T ? 'floss' : 'ice';
+    const bx = m*sn, by = m*cs;
+    g.point(bx,by,0,'white',1,6.3,true);
+    g.point(0,0,0,'mint',.83,3.8,true);
+    g.line(0,0,0,bx,by,0,'white',1.22);
+    g.line(0,0,0,-sn,-cs,0,tint,.38);
+    if (T) g.line(bx,by,0,0,1,0,'ice',.38);
+    // The fixed north reference and the arc of ground-state directions.
+    if (h) g.line(0,0,0,0,1,0,'ice',.43);
+    for (let j=1; j<=K/8; j++)
+      g.line(sa[j-1],ca[j-1],0,sa[j],ca[j],0,'ice',h && gap*sa[j]<=h ? .85 : .28);
+    for (let j=0; j<=K/8; j+=K/8)
+      g.line(.967*sa[j],.967*ca[j],0,1.036*sa[j],1.036*ca[j],0,'ice',.74);
+    for (let k=0; k<panels; k++) {
+      centre = TAU*k/panels;
+      const dye = k%2 ? tint : 'sky';
+      g.mesh(N,8,'sail',dye,.31,shell,false,false);
+      for (let j=0; j<lanes; j++) {
+        const v = j/(lanes-1), edge = !j || j===lanes-1, spine = v===.5;
+        const gain = edge ? .54 : spine ? .49 : .13;
+        let ax=-sn, ay=-cs, az=0;
+        for (let i=1; i<=N; i++) {
+          shell(i/N,v,p);
+          const crest = P.REDUCED_MOTION ? 0 : bank(height[i],m,.21);
+          g.line(ax,ay,az,p.x,p.y,p.z,spine ? 'ice' : dye,
+            gain*neck[i]*(.82+.46*v+.91*crest));
+          ax=p.x; ay=p.y; az=p.z;
+        }
+      }
+      shell(.5,.5,p);
+      g.point(p.x,p.y,p.z,dye,.58,2.8,true);
+    }
+    hoop(0,waist,'mint',.44);
+    for (let sign=-1; sign<=1; sign+=2) {
+      hoop(.6*sign,.8*waist,tint,.35);
+      hoop(.8*sign,.6*waist,tint,.22);
+    }
+    g.point(-sn,-cs,0,tint,.74,3.4,true);
+    if (excited>0) {
+      const r = waist*Math.sqrt((1-m)*(1+m));
+      hoop(m,r,'floss',.93);
+      for (let side=-1; side<=1; side+=2) {
+        g.line(0,m,0,side*r,m,0,'floss',.48);
+        g.point(side*r,m,0,'floss',.87,3.4,true);
+      }
+    }
+    metrics.temperature=T; metrics.field=h; metrics.gap=gap;
+    metrics.blochX=bx; metrics.blochZ=by; metrics.length=m;
+    metrics.excited=excited; metrics.tiltDegrees=Math.atan(h)*180/PI;
+    result.formula = T ? 'h = 0 · m = tanh(1/(2T))' : h ? 'T = 0 · Δ = √(1+h²)' : 'T = h = 0 · m = Δ = 1';
+    result.detail = 'spin ('+bx.toFixed(3)+', 0, '+by.toFixed(3)+') · Δ '+gap.toFixed(3);
+    result.value = T ? 'T '+T.toFixed(3) : h ? 'h '+h.toFixed(3) : 'origin';
+    return result;
+  };
+}, { yaw: [-16,19], pitch: [18,29], axis: [-1,0,1],
+     axisLabel: v => v<0 ? 'T 1' : v>0 ? 'h 1' : '0' })); }
+
+// Two Strings Across
+{ P.registerPlate(makeStudy('compression', function init(g) {
+  // A closed interval labels 25 consecutive integers. Throughout this
+  // sweep its length is at least four, so it has two distinct sampled ends.
+  const limit = 12, count = 2 * limit + 1, pitch = .093, throat = .23;
+  const N = 48, profile = new Float64Array((N + 1) * 6);
+  const bow = new Float64Array(N + 1), ease = new Float64Array(N + 1);
+  for (let j = 0; j <= N; j++) {
+    const t = j / N;
+    bow[j] = j === N ? 0 : Math.sin(Math.PI * t);
+    ease[j] = t * t * (3 - 2 * t);
+  }
+  const teeth = new Float64Array(count * 4), labels = new Uint8Array(count);
+  let side, lean;
+  function tine(s, t, p) {
+    const j = Math.round(s * N) * 6, w = 2 * t - 1;
+    p.x = side * (profile[j] + w * profile[j + 3]);
+    p.y = profile[j + 1] + w * profile[j + 4];
+    p.z = side * (profile[j + 2] + w * profile[j + 5]);
+  }
+  function rail(s, t, p) {
+    const v = 2 * s - 1, w = t - .5;
+    p.x = side * (1.58 - .46 * v * v + .076 * w);
+    p.y = limit * pitch * v;
+    p.z = side * (lean * v + .12 * v * v + .105 * w);
+  }
+  function strand(w, dye, ink) {
+    let a = side * (profile[0] + w * profile[3]), b = profile[1] + w * profile[4];
+    let c = side * (profile[2] + w * profile[5]);
+    for (let j = 1; j <= N; j++) {
+      const h = j * 6, x = side * (profile[h] + w * profile[h + 3]);
+      const y = profile[h + 1] + w * profile[h + 4], z = side * (profile[h + 2] + w * profile[h + 5]);
+      g.line(a, b, c, x, y, z, dye, ink);
+      a = x; b = y; c = z;
+    }
+  }
+  const edge = {};
+  return function update(x, u, act) {
+    const center = (11 - x) / 2;
+    let lo = limit, hi = -limit, positives = 0;
+    lean = .34 - .68 * u;
+    for (let i = -limit; i <= limit; i++) {
+      const index = i + limit, o = 4 * index, v = i / limit;
+      const distance = Math.abs(i - center);
+      labels[index] = +(distance <= x);
+      if (labels[index]) {
+        lo = Math.min(lo, i); hi = Math.max(hi, i); positives++;
+      }
+      teeth[o] = 1.58 - .46 * v * v;
+      teeth[o + 1] = i * pitch;
+      teeth[o + 2] = lean * v + .12 * v * v;
+      teeth[o + 3] = .36 + .43 / (1 + .19 * (distance - x) ** 2);
+    }
+    // Only the two extreme labeled examples cross the air gap. The
+    // output needs their coordinates, not the original radius or center.
+    for (let e = 0; e < 2; e++) {
+      const v = e ? hi : lo, y = pitch * v, z = (e ? 1 : -1) * .105;
+      g.line(-throat, y, -z, throat, y, z, 'floss', 1.23);
+      g.point(0, y, 0, 'white', 1, 7, true);
+      for (let a = -1; a <= 1; a += 2) {
+        g.line(a * throat, y - .048, a * z, a * throat, y + .048, a * z, 'white', .96);
+      }
+    }
+    let errors = 0, rebuilt = 0;
+    for (side = -1; side <= 1; side += 2) {
+      g.mesh(96, 4, 'glass', 'pink', .53, rail, false, false);
+      for (let e = 0; e <= 1; e++) {
+        rail(0, e, edge);
+        let a = edge.x, b = edge.y, c = edge.z;
+        for (let j = 1; j <= 96; j++) {
+          rail(j / 96, e, edge);
+          g.line(a, b, c, edge.x, edge.y, edge.z, 'floss', e ? .89 : .52);
+          a = edge.x; b = edge.y; c = edge.z;
+        }
+      }
+      for (let i = -limit; i <= limit; i++) {
+        const index = i + limit, o = index * 4;
+        const yes = side < 0 ? labels[index] : +(lo <= i && i <= hi);
+        if (side > 0) { rebuilt += yes; errors += +(yes !== labels[index]); }
+        const keep = i === lo || i === hi, upper = 2 * i > lo + hi;
+        const a = teeth[o], b = teeth[o + 1], c = teeth[o + 2];
+        const endX = yes ? throat : Math.max(.49, a - teeth[o + 3]);
+        const endY = yes ? (upper ? hi : lo) * pitch : b + .095 * i / limit;
+        const endZ = yes ? (upper ? .105 : -.105) : c - .22;
+        const sign = upper ? 1 : -1, curve = yes ? .16 + .24 * u : .066;
+        const dye = yes ? 'pink' : 'ice';
+        const width = yes ? .052 : .034;
+        for (let j = 0; j <= N; j++) {
+          const h = 6 * j, t = j / N, f = ease[j], w = bow[j];
+          profile[h] = a + (endX - a) * t;
+          profile[h + 1] = b + (endY - b) * f + sign * curve * w;
+          profile[h + 2] = c + (endZ - c) * f + w * (yes ? .22 + .17 * sign * (1 - 2 * t) : -.11);
+          profile[h + 3] = width * sign * w * (2 * t - 1);
+          profile[h + 4] = width * w * (1 - .61 * t);
+          profile[h + 5] = width * w * (1.7 * t - .42);
+        }
+        g.mesh(N, 4, 'glass', dye, keep ? .68 : yes ? .42 : .23, tine, false, false);
+        strand(0, keep ? 'floss' : dye, keep ? 1.18 : yes ? .64 : .4);
+        strand(sign, dye, yes ? .4 : .22);
+        g.point(side * a, b, side * c, keep ? 'white' : dye, keep ? 1 : yes ? .82 : .49,
+          keep ? 5.4 : yes ? 3.6 : 2.4, side > 0 && !!yes);
+        if (!yes) g.line(side * endX, endY - .02, side * endZ, side * endX, endY + .02, side * endZ, 'ice', .72);
+      }
+    }
+    return {
+      formula: 'Keep {' + lo + ', ' + hi + '} → ' + lo + ' ≤ i ≤ ' + hi,
+      detail: positives + ' positives · ' + (count - errors) + '/25 labels recovered',
+      value: '2 kept · 0 extra',
+      metrics: { radius: x, center, lo, hi, positives, rebuilt, errors,
+        sampleSize: count, retained: 2, sideBits: 0, vcDimension: 2 }
+    };
+  };
+}, { yaw: [-10, 10], pitch: [8, -5] })); }
+
+// Odd Turns
+{ P.registerPlate(makeStudy('fictitious_play', function init(g) {
+  // Definition 3 around the half-strength RPS core, D = 2, U0 = 0.
+  // B is 51 times the normalized payoff matrix. Both players see the
+  // same maximization because B is skew and their histories coincide.
+  const B = [[0,-51,-50,-49],[51,0,-12,12],[50,12,0,-12],[49,-12,12,0]];
+  const names = ['Start','R','P','S'], dyes = ['white','sky','mint','floss'];
+  const last = 145, scores = new Int16Array(4*(last+1));
+  const counts = [0,0,0,0], runs = [], frames = [];
+  let play = 0, run, ties = 0;
+  for (let t = 1; t <= last; t++) {
+    if (t > 1) {
+      if (!run || run.play !== play) {
+        run = { start:t-1, play, index:runs.length };
+        runs.push(run);
+      }
+      run.stop = t;
+    }
+    counts[play]++;
+    const k = 4*t;
+    let next = 0;
+    for (let i = 0; i < 4; i++) {
+      scores[k+i] = scores[k-4+i] + B[i][play];
+      if (scores[k+i] > scores[k+next]) next = i;
+    }
+    const best = scores[k+next];
+    let second = -Infinity;
+    for (let i = 0; i < 4; i++) if (i !== next) second = Math.max(second,scores[k+i]);
+    if (best === second) ties++;
+    let a = 2*best, b = 51*t;
+    while (b) { const r = a%b; a = b; b = r; }
+    const num = 2*best/a, den = 51*t/a;
+    frames[t] = {
+      formula: `Gap = 2 × ${best} / (51 × ${t}) = ${num}/${den}`,
+      detail: `R ${counts[1]} · P ${counts[2]} · S ${counts[3]} · next ${names[next]}`,
+      value: `T = ${t} · ${names[play]}`,
+      metrics: { t, played:play+1, next:next+1, setup:counts[0], rock:counts[1], paper:counts[2],
+        scissors:counts[3], scoreR:scores[k+1], scoreP:scores[k+2], scoreS:scores[k+3],
+        best, margin:best-second, ties, runs:runs.length, num, den, gap:num/den }
+    };
+    play = next;
+  }
+
+  // The three score paths are straight within a run. The tapes turn
+  // together around the bangle, with matching widths at each join.
+  const p = {}, q = {}, knot = [{},{},{}], samples = 32;
+  let arc, startAngle, sector, lane, r0, dr, z0, dz;
+  function select(i) {
+    lane = i;
+    const a = 4*sector.start, b = 4*sector.stop;
+    const j = i%3+1, k = j%3+1, unit = .00365;
+    r0 = 1.09 + unit*(scores[a+i]-50);
+    dr = unit*(scores[b+i]-scores[a+i]);
+    z0 = unit*(scores[a+j]-scores[a+k])/Math.sqrt(3);
+    dz = unit*(scores[b+j]-scores[b+k])/Math.sqrt(3)-z0;
+  }
+  function silk(s,t,out) {
+    const phase = sector.index+s;
+    const angle = startAngle + phase*arc;
+    const twist = phase*Math.PI/3 + lane*TAU/3;
+    const w = (t-.5)*(.066+.011*phase)*(.8+.2*Math.sin(Math.PI*s));
+    const r = r0 + dr*s + w*Math.cos(twist);
+    out.x = r*Math.sin(angle);
+    out.y = r*Math.cos(angle);
+    out.z = z0 + dz*s + w*Math.sin(twist) + .22*Math.sin(2*angle);
+  }
+  function crosscut(s,dye,alpha) {
+    silk(s,0,p); silk(s,1,q);
+    g.line(p.x,p.y,p.z,q.x,q.y,q.z,dye,alpha);
+  }
+  return function update(x,u,act) {
+    const t = Math.floor(x), frame = frames[t];
+    arc = (4.17+1.61*u)/runs.length;
+    startAngle = (TAU-arc*runs.length)/2 + .53*(u-.5);
+    for (let h = 0; h < runs.length; h++) {
+      sector = runs[h];
+      const n = sector.stop-sector.start, f = (x-sector.start)/n;
+      const active = f >= 0 && (f < 1 || h === runs.length-1);
+      const progress = Math.min(1,Math.max(0,f));
+      for (let i = 1; i <= 3; i++) {
+        select(i);
+        const dye = dyes[i], held = sector.play === i;
+        // Keep the empty length legible. Let the occupied tape take
+        // the broad light; the other two are read chiefly by their edges.
+        const energy = held ? .24+.47*progress : .145+.15*progress;
+        g.mesh(samples,8,'sail',dye,energy,silk);
+        for (let edge = 0; edge <= 1; edge++) {
+          const future = edge ? (held ? .69 : .48) : (held ? .39 : .26);
+          const past = edge ? (held ? 1.24 : .78) : (held ? .82 : .42);
+          silk(0,edge,p);
+          for (let j = 1; j <= samples; j++) {
+            silk(j/samples,edge,q);
+            const ink = future + (past-future)*Math.min(1,Math.max(0,progress*samples-j+1));
+            g.line(p.x,p.y,p.z,q.x,q.y,q.z,dye,ink);
+            p.x=q.x; p.y=q.y; p.z=q.z;
+          }
+        }
+        if (!h && x !== 1) crosscut(0,dye,.69);
+        if (h === runs.length-1 && x !== last) crosscut(1,dye,.91);
+        if (active) {
+          silk(f,.5,knot[i-1]);
+          crosscut(f,i+1 === frame.metrics.next ? 'white' : dye,1.18);
+        }
+        if (!held) continue;
+        if (!h) {
+          silk(0,.5,p);
+          g.point(p.x,p.y,p.z,'white',.98,6,true);
+        }
+        for (let j = 1; j <= n && sector.start+j <= t; j++) {
+          silk(j/n,.5,p);
+          const change = j === n;
+          g.point(p.x,p.y,p.z,change ? 'white' : dye,change ? .99 : .7,change ? 5.6 : 2.9,change);
+        }
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = knot[i], b = knot[(i+1)%3], best = i+2 === frame.metrics.next;
+      g.line(a.x,a.y,a.z,b.x,b.y,b.z,'ice',1.08);
+      g.point(a.x,a.y,a.z,best ? 'white' : dyes[i+1],1,best ? 8 : 4.4,true);
+    }
+    return frame;
+  };
+}, { yaw: [-14,21], pitch: [17,-18], axis: [1,37,82,145] })); }
+
+// Three goods, one early bundle value and two equally likely late buyers.
+{ P.registerPlate(makeStudy('posted_prices', function init(g) {
+  const names = ['–', 'A', 'B', 'AB', 'C', 'AC', 'BC', 'ABC'];
+  const size = [0, 1, 1, 2, 1, 2, 2, 3];
+  const early = [0, 4, 4, 4, 4, 4, 4, 8];
+  function market(a, b, c) {
+    const late = [0, a, b, a + b, c, a + c, b + c, a + b + c];
+    let optimum = 0, offline = 0;
+    // Monotonicity allows handing every remaining good to the late buyer.
+    for (let m = 0; m < 8; m++) {
+      const w = early[m] + late[7 ^ m];
+      if (w > optimum) { optimum = w; offline = m; }
+    }
+    return { late, optimum, offline };
+  }
+  const left = market(2, 5, 9), right = market(10, 7, 3);
+  const optimum = (left.optimum + right.optimum) / 2;
+  function buy(values, remaining, price) {
+    let best = 0, surplus = 0;
+    for (let m = 1; m < 8; m++) {
+      if ((m & remaining) !== m) continue;
+      const utility = values[m] - price * size[m];
+      if (utility > surplus || (utility === surplus && size[m] < size[best])) {
+        best = m; surplus = utility;
+      }
+    }
+    return best;
+  }
+
+  // Use the same stations for the rail, the silk and the ten graduations.
+  // Only the traveling price wire needs a position between stations.
+  const N = 80, wave = new Float64Array(N + 1);
+  for (let i = 1; i < N; i++) wave[i] = Math.sin(Math.PI * i / N);
+  const pen = {}, tip = {};
+  let sign, lane, bend, lift, opening, point, width;
+  function reed(t, v, p, f = wave[Math.round(t * N)]) {
+    const w = 2 * v - 1;
+    const y = lane * (.29 + .39 * t) + bend * f + lift * t * t;
+    const wide = width * (.26 + .74 * f);
+    p.x = sign * (.105 + 1.19 * t);
+    p.y = y + wide * w;
+    p.z = sign * (.14 * lane + f * (opening + .062 * (1 - w * w))) + point * t;
+  }
+  function strand(v, dye, gain) {
+    reed(0, v, pen);
+    for (let j = 1; j <= N; j++) {
+      reed(j / N, v, tip, wave[j]);
+      g.line(pen.x, pen.y, pen.z, tip.x, tip.y, tip.z, dye, gain);
+      pen.x = tip.x; pen.y = tip.y; pen.z = tip.z;
+    }
+  }
+  function bankOfThree(side, market, first, second, price, phase) {
+    sign = side;
+    const flex = P.REDUCED_MOTION ? 0 : phase;
+    let lastX = 0, lastY = 0, lastZ = 0;
+    for (let j = 0; j < 3; j++) {
+      lane = 1 - j;
+      const bit = 1 << j, value = market.late[bit];
+      const held = !!(first & bit), late = !!(second & bit), sold = held || late;
+      const dye = held ? 'pink' : late ? 'mint' : 'ice';
+      bend = .148 * lane + .11 * flex;
+      lift = held ? .215 : late ? .058 : -.18;
+      point = held ? .26 : late ? -.13 : 0;
+      width = held ? .134 : late ? .105 : .073;
+      opening = .14 + lane * .115 + flex * .23;
+      g.mesh(N, 8, 'sail', dye, sold ? .32 : .19, reed, false, false);
+      // An unsold good keeps both rails and a legible price scale. Fewer
+      // interior wires keep its narrower profile open at phone resolution.
+      strand(0, dye, sold ? .88 : .57);
+      strand(1, dye, sold ? .88 : .57);
+      strand(.5, dye, sold ? .55 : .39);
+      const divisions = sold ? 10 : 6;
+      for (let l = 1; l < divisions; l++) {
+        if (2 * l !== divisions) strand(l / divisions, dye, sold ? .16 : .11);
+      }
+      // The late value gets a full-width stop, even if the early buyer
+      // took the item. Shorter graduations are exactly one price unit apart.
+      for (let i = 1; i <= 10; i++) {
+        const t = i / 10, stop = i === value, inset = stop ? 0 : .19;
+        const overhang = stop ? .025 : .009;
+        reed(t, inset, pen); reed(t, 1 - inset, tip);
+        g.line(pen.x, pen.y - overhang, pen.z, tip.x, tip.y + overhang, tip.z,
+          stop ? 'ice' : dye, stop ? 1.06 : .45);
+      }
+      reed(value / 10, .5, pen);
+      g.point(pen.x, pen.y, pen.z, 'ice', late ? 1 : .72, late ? 5.6 : 3.6, late);
+      if (held) {
+        reed(0, .5, tip);
+        g.point(tip.x, tip.y, tip.z, 'pink', .95, 5.6, true);
+      }
+      // One to three prongs label the item, independently of ownership.
+      reed(1, .5, tip);
+      for (let i = 0; i <= j; i++) {
+        const dy = .05 * (i - j / 2);
+        g.line(tip.x, tip.y, tip.z, tip.x + sign * .086, tip.y + dy, tip.z, dye, sold ? .98 : .74);
+      }
+      reed(price / 10, .5, pen, phase);
+      if (j) g.line(lastX, lastY, lastZ, pen.x, pen.y, pen.z, 'floss', 1.08);
+      g.point(pen.x, pen.y, pen.z, 'floss', .96, 4.5, true);
+      lastX = pen.x; lastY = pen.y; lastZ = pen.z;
+    }
+  }
+
+  return function update(x, u, act) {
+    const first = buy(early, 7, x), remaining = 7 ^ first;
+    const l = buy(left.late, remaining, x), r = buy(right.late, remaining, x);
+    const a = early[first] + left.late[l], b = early[first] + right.late[r];
+    const welfare = (a + b) / 2;
+    // One shared early choice; the three teeth to each side are alternate futures.
+    for (let j = 0; j < 3; j++) {
+      const y = .29 * (1 - j), z = .14 * (1 - j), on = !!(first & (1 << j));
+      g.line(-.105, y, -z, .105, y, z, on ? 'pink' : 'ice', on ? 1.12 : .56);
+      if (j < 2) g.line(0, y, 0, 0, y - .29, 0, 'pink', .77);
+    }
+    g.point(0, 0, 0, 'pink', .88, 3.5 + .38 * early[first], true);
+    const phase = Math.sin(Math.PI * x / 10);
+    bankOfThree(-1, left, first, l, x, phase);
+    bankOfThree(1, right, first, r, x, phase);
+    return {
+      formula: 'Mean welfare ' + welfare + ' · offline ' + optimum,
+      detail: 'First ' + names[first] + ' · late L ' + names[l] + ' / R ' + names[r],
+      value: 'gap ' + (optimum - welfare),
+      metrics: { price:x, first, earlyValue:early[first], leftBundle:l, rightBundle:r,
+        leftWelfare:a, rightWelfare:b, welfare, leftOpt:left.optimum, rightOpt:right.optimum,
+        leftOfflineFirst:left.offline, rightOfflineFirst:right.offline, optimum, gap:optimum - welfare }
+    };
+  };
+}, { yaw: [-11, 13], pitch: [12, -14], axis: [0, 2, 4, 10] })); }
+
+// The Sky Fold
+{ P.registerPlate(makeStudy('log_rank', function init(g) {
+  const size = 8, pop = new Uint8Array(256), cases = [];
+  for (let m = 1; m < 256; m++) pop[m] = pop[m >> 1] + (m & 1);
+  function indices(mask) {
+    const list = [];
+    for (let i = 0; i < size; i++) if (mask & (1 << ((3 * i) & 7))) list.push(i);
+    return list;
+  }
+  for (let k = 1; k < size; k++) {
+    // Search in cyclic coordinates. For each row set, taking every common
+    // column of the chosen color is optimal. Prefer a square in an area tie.
+    const row = new Uint8Array(size);
+    for (let i = 0; i < size; i++) {
+      for (let j = 0; j < k; j++) row[i] |= 1 << ((i + j) & 7);
+    }
+    let area = 0, skew = 8, A = 0, B = 0, bit = 0;
+    for (let m = 1; m < 256; m++) {
+      let ones = 255, zeros = 255;
+      for (let i = 0; i < size; i++) if (m & (1 << i)) {
+        ones &= row[i]; zeros &= ~row[i];
+      }
+      const cols = pop[ones] >= pop[zeros] ? ones : zeros;
+      const count = pop[m] * pop[cols], gap = Math.abs(pop[m] - pop[cols]);
+      if (count > area || (count === area && gap < skew)) {
+        area = count; skew = gap; A = m; B = cols; bit = +(cols === ones);
+      }
+    }
+    // The cyclic k-term sum vanishes precisely on gcd(8,k)-periodic
+    // vectors with zero sum over one period. Permuting both axes preserves rank.
+    let period = size, r = k;
+    while (r) { const next = period % r; period = r; r = next; }
+    const rank = size - period + 1, rows = indices(A), cols = indices(B);
+    cases[k] = {
+      rank, area, rows, cols, bit,
+      formula: 'Real rank ' + rank + ' · largest patch ' + rows.length + ' × ' + cols.length,
+      detail: 'Rows ' + rows.join(',') + ' · columns ' + cols.join(',') + ' · all ' + bit,
+      value: area + '/64 cells'
+    };
+  }
+
+  // Eight hinged panels. Sample positions, cell outlines and silk all
+  // share these hinges, so no mark slips across a crease as the book shuts.
+  const px = new Float64Array(9), py = new Float64Array(9), pz = new Float64Array(9);
+  const pitch = .158, cell = .222;
+  let panel, top, half, depth;
+  function page(s, t, p) {
+    const i = panel, j = i + 1;
+    p.x = px[i] + s * (px[j] - px[i]);
+    p.y = py[i] + s * (py[j] - py[i]) - t * 8 * pitch;
+    p.z = pz[i] + s * (pz[j] - pz[i]);
+  }
+  function swatch(s, t, p) {
+    p.x = (2 * s - 1) * half; p.y = top - t * depth; p.z = .39;
+  }
+  const sine = new Float64Array(33), cosine = new Float64Array(33);
+  for (let i = 0; i <= 32; i++) {
+    sine[i] = Math.sin(i * Math.PI / 16); cosine[i] = Math.cos(i * Math.PI / 16);
+  }
+  function digit(x, y, z, dx, dy, dz, bit, bright) {
+    const ink = bright ? 1.18 : .68, dye = bit ? 'floss' : 'sky';
+    if (bit) {
+      g.line(x, y - .042, z, x, y + .042, z, dye, ink);
+    } else {
+      let a = x + dx, b = y + dy, c = z + dz;
+      for (let i = 1; i <= 32; i++) {
+        const co = cosine[i], X = x + dx * co, Y = y + dy * co + .039 * sine[i], Z = z + dz * co;
+        g.line(a, b, c, X, Y, Z, dye, ink);
+        a = X; b = Y; c = Z;
+      }
+    }
+  }
+  const N = 72, blend = new Float64Array(N + 1), arch = new Float64Array(N + 1);
+  for (let i = 1; i <= N; i++) {
+    const t = i / N;
+    blend[i] = t * t * (3 - 2 * t); arch[i] = 4 * t * (1 - t);
+  }
+  return function update(x, u, act) {
+    const k = Math.round(x), result = cases[k], rows = result.rows, cols = result.cols;
+    const nr = rows.length, nc = cols.length, dye = result.bit ? 'floss' : 'sky';
+    const opening = .48 - .195 * u, sweep = .94 - .67 * u, pleat = .09 + .23 * u;
+    for (let i = 0; i <= 8; i++) {
+      const d = (i - 4) / 4;
+      px[i] = opening * (i - 4);
+      py[i] = -.035 + sweep * d * d;
+      pz[i] = (i & 1 ? pleat : -pleat) - .21 * d * d;
+    }
+    half = nc * cell * .5; depth = nr * cell; top = .46 + depth + .09 * u;
+    g.mesh(12, 12, 'sail', dye, .32, swatch, false, false);
+    for (let i = 0; i <= nr; i++) {
+      const y = top - i * cell;
+      g.line(-half, y, .39, half, y, .39, dye, i === 0 || i === nr ? 1.18 : .52);
+    }
+    for (let j = 0; j <= nc; j++) {
+      const a = j * cell - half;
+      g.line(a, top, .39, a, top - depth, .39, dye, j === 0 || j === nc ? 1.18 : .52);
+    }
+    for (panel = 0; panel < size; panel++) {
+      const j = panel, l = j + 1, dx = px[l] - px[j], dy = py[l] - py[j], dz = pz[l] - pz[j];
+      const a = px[j] + dx * .5, b = py[j] + dy * .5, c = pz[j] + dz * .5;
+      const col = cols.indexOf(j);
+      g.mesh(4, 16, 'glass', 'sky', j & 1 ? .23 : .35, page, false, false);
+      g.line(px[j], py[j], pz[j], px[j], py[j] - 8 * pitch, pz[j], 'ice', j === 0 ? .93 : .43);
+      for (let i = 0; i <= size; i++) {
+        const offset = i * pitch;
+        g.line(px[j], py[j] - offset, pz[j], px[l], py[l] - offset, pz[l], 'sky',
+          i === 0 || i === 8 ? .98 : .24);
+        if (i === size) break;
+        const y = b - offset - pitch * .5, bit = +(((3 * (j - i)) & 7) < k);
+        const row = rows.indexOf(i), picked = row >= 0 && col >= 0;
+        digit(a, y, c, .107 * dx, .107 * dy, .107 * dz, bit, picked);
+        if (!picked) continue;
+        const tx = (col + .5) * cell - half, ty = top - (row + .5) * cell;
+        digit(tx, ty, .39, .035, 0, 0, bit, true);
+        // Each filament starts and finishes on the lower lip of its mark.
+        const lip = bit ? .042 : .039;
+        g.point(a, y - lip, c, 'white', 1, 3.7, true);
+        g.point(tx, ty - lip, .39, 'ice', .91, 2.9, false);
+        let X = a, Y = y - lip, Z = c;
+        for (let m = 1; m <= N; m++) {
+          const t = m / N, f = blend[m], w = arch[m];
+          const A = a + (tx - a) * f + .16 * a * w;
+          const B = y - lip + (ty - y) * t;
+          const C = c + (.39 - c) * f + (.39 + .085 * row) * w;
+          g.line(X, Y, Z, A, B, C, dye, .31 + .24 * w);
+          X = A; Y = B; Z = C;
+        }
+      }
+    }
+    g.line(px[8], py[8], pz[8], px[8], py[8] - 8 * pitch, pz[8], 'ice', .93);
+    return {
+      formula: result.formula, detail: result.detail, value: result.value,
+      metrics: { k, rank: result.rank, rows: nr, columns: nc, bit: result.bit,
+        area: result.area, density: result.area / 64, ones: 8 * k }
+    };
+  };
+}, { yaw: [-7, 8], pitch: [7, -5] })); }
+
+// One Edge Short
+{ P.registerPlate(makeStudy('edge_deck', function init(g) {
+  // The low three bits are the spokes of the claw, then the rim.
+  const A = [0, 0, 0, 1, 1, 2], B = [1, 2, 3, 2, 3, 3];
+  const id = new Uint8Array(16), perm = new Uint8Array(4);
+  const canon = new Uint8Array(64).fill(63);
+  for (let e = 0; e < 6; e++) id[4 * A[e] + B[e]] = id[4 * B[e] + A[e]] = 1 << e;
+  function relabel(i, used) {
+    if (i < 4) {
+      for (let j = 0; j < 4; j++) if (!(used & (1 << j))) {
+        perm[i] = j;
+        relabel(i + 1, used | (1 << j));
+      }
+      return;
+    }
+    for (let m = 0; m < 64; m++) {
+      let image = 0;
+      for (let e = 0; e < 6; e++) if (m & (1 << e)) image |= id[4 * perm[A[e]] + perm[B[e]]];
+      if (image < canon[m]) canon[m] = image;
+    }
+  }
+  relabel(0, 0);
+  // Compare sorted multisets, not sets or the order of deletion.
+  const decks = new Array(64), deals = [];
+  for (let m = 0; m < 64; m++) if (m === canon[m]) {
+    const cards = [];
+    for (let bits = m; bits; bits &= bits - 1) cards.push(canon[m ^ (bits & -bits)]);
+    decks[m] = cards.sort((a, b) => a - b);
+  }
+  for (let m = 3; m <= 6; m++) {
+    const cards = decks[canon[(1 << m) - 1]], parents = [], counts = [];
+    for (let v = 0; v < 64; v++) {
+      const d = decks[v];
+      if (!d || d.length !== m) continue;
+      let j = 0;
+      while (j < m && d[j] === cards[j]) j++;
+      if (j === m) parents.push(v);
+    }
+    for (let j = 0; j < m; j++) {
+      if (j === 0 || cards[j] !== cards[j - 1]) counts.push(1);
+      else counts[counts.length - 1]++;
+    }
+    deals[m] = { cards, parents, readout: {
+      formula: m + ' cards · copies by type: ' + counts.join(' + '),
+      detail: parents.length === 1 ? 'One possible original on four vertices' : 'Two originals: claw or triangle + isolate',
+      value: m + ' edges',
+      metrics: { vertices: 4, edges: m, cardEdges: m - 1, cards: m, types: counts.length,
+        originals: parents.length, first: parents[0], last: parents[parents.length - 1],
+        copies1: counts[0], copies2: counts[1] || 0, copies3: counts[2] || 0 }
+    } };
+  }
+
+  // Identical cards share the same four-seat die. Curl the selvage,
+  // keeping the central impression planar even at the ends of the rail.
+  const vx = [0, 0, -.84, .84], vy = [0, .94, -.54, -.54];
+  const X = new Float64Array(4), Y = new Float64Array(4);
+  let cx, cy, cz, w, h, ca, sa, curl, edge, fx, fy, broad;
+  function pose(x, y, z, p) {
+    p.x = cx + ca * x - sa * y; p.y = cy + sa * x + ca * y; p.z = cz + z;
+  }
+  function leaf(t, v, p) {
+    const x = 2 * t - 1, y = 2 * v - 1;
+    const hem = Math.max(0, Math.abs(y) - .68) / .32;
+    const bow = (1 - x * x) * hem * hem;
+    pose(w * x * (1 - .08 * hem * hem), h * y + .047 * bow, curl * bow, p);
+    p.alpha = .31 + .69 * hem;
+  }
+  const a = {}, b = {};
+  function border(v, dye, ink) {
+    leaf(0, v, a);
+    for (let j = 1; j <= 48; j++) {
+      leaf(j / 48, v, b);
+      g.line(a.x, a.y, a.z, b.x, b.y, b.z, dye, ink);
+      a.x = b.x; a.y = b.y; a.z = b.z;
+    }
+  }
+  function ribbon(t, v, p) {
+    const i = A[edge], j = B[edge], y = Math.sin(PI * t);
+    const d = (2 * v - 1) * broad * y;
+    p.x = mix(X[i], X[j], t) + d * fx;
+    p.y = mix(Y[i], Y[j], t) + d * fy;
+    p.z = cz + d * (2 - 4 * t) + broad * y * (1 - 4 * (v - .5) * (v - .5));
+  }
+  function graph(mask, scale, dye, original, strike) {
+    for (let i = 0; i < 4; i++) {
+      pose(vx[i] * scale, (vy[i] - .2) * scale, 0, a);
+      X[i] = a.x; Y[i] = a.y;
+      g.point(a.x, a.y, a.z, original || strike ? 'white' : dye, original ? 1 : .88,
+        original ? 8 : strike ? 5.6 : 4.6, original || strike);
+    }
+    for (edge = 0; edge < 6; edge++) if (mask & (1 << edge)) {
+      const i = A[edge], j = B[edge], dx = X[j] - X[i], dy = Y[j] - Y[i];
+      const length = Math.hypot(dx, dy);
+      fx = -dy / length; fy = dx / length;
+      broad = original ? .104 : .025;
+      g.mesh(original ? 48 : 20, 6, original ? 'petal' : 'glass', dye, original ? .54 : .44, ribbon);
+      g.line(X[i], Y[i], cz, X[j], Y[j], cz, original ? 'white' : dye, 1.24);
+    }
+  }
+  const dyes = ['floss', 'ice', 'mint'];
+  let half, arch, twist;
+  function rail(t, v, p) {
+    const q = 2 * t - 1, r = v - .5;
+    p.x = half * q;
+    p.y = -.075 + arch * q * q + .052 * r;
+    p.z = twist * q + .16 * (1 - q * q) + .052 * r * q;
+  }
+  return function update(x, u, act) {
+    const m = Math.round(x), deal = deals[m], parents = deal.parents;
+    const sweep = P.REDUCED_MOTION ? 0 : 2 * u - 1;
+    for (let i = 0; i < parents.length; i++) {
+      cx = (i - (parents.length - 1) / 2) * 1.78;
+      cy = .77; cz = .08; ca = 1; sa = 0;
+      graph(parents[i], .78, 'floss', true, true);
+    }
+    half = 1.57 + .84 * u;
+    arch = .32 * sweep; twist = -.28 * sweep;
+    g.mesh(120, 5, 'glass', 'floss', .42, rail);
+    for (let j = 0; j <= 120; j++) {
+      rail(j / 120, .5, b);
+      if (j) g.line(a.x, a.y, a.z, b.x, b.y, b.z, 'floss', .78);
+      a.x = b.x; a.y = b.y; a.z = b.z;
+    }
+    let type = -1;
+    for (let j = 0; j < m; j++) {
+      const first = !j || deal.cards[j] !== deal.cards[j - 1];
+      if (first) type++;
+      const dye = dyes[type], t = (j + .5) / m, q = 2 * t - 1;
+      const tilt = .23 * sweep * q;
+      ca = Math.cos(tilt); sa = Math.sin(tilt);
+      rail(t, .5, a);
+      w = .82 * half / m; h = 1.28 * w;
+      const drop = h + .22 + .19 * (1 - q * q) * u;
+      cx = a.x + sa * drop; cy = a.y - ca * drop; cz = a.z;
+      curl = .08 + .073 * q * sweep;
+      leaf(.5, 1, b);
+      g.line(a.x, a.y, a.z, b.x, b.y, b.z, dye, .74);
+      g.mesh(36, 32, 'sail', dye, .28, leaf);
+      border(0, dye, .82); border(.055, dye, .38); border(1, dye, .91);
+      for (let s = 0; s <= 1; s++) {
+        leaf(s, 0, a);
+        for (let l = 1; l <= 32; l++) {
+          leaf(s, l / 32, b);
+          g.line(a.x, a.y, a.z, b.x, b.y, b.z, dye, .56);
+          a.x = b.x; a.y = b.y; a.z = b.z;
+        }
+      }
+      graph(deal.cards[j], .87 * w, dye, false, first);
+    }
+    return deal.readout;
+  };
+}, { yaw: [-7, 8], pitch: [6, -7], axis: [3, 4, 5, 6] })); }
+
+// The Fifth Fold
+{ P.registerPlate(makeStudy('fifth_regret', function init(g) {
+  // R = [[5,3],[0,4]]/5, C = [[4,0],[0,2]]/5.
+  // p = top weight a/b, q = left weight c/d. Keep both regrets
+  // over the common denominator 5bd, including after the correction.
+  function regrets(a,b,c,d) {
+    const top = 5*c + 3*(d-c), bottom = 4*(d-c);
+    const left = 4*a, right = 2*(b-a);
+    return {
+      r: b*Math.max(top,bottom) - a*top - (b-a)*bottom,
+      c: d*Math.max(left,right) - c*left - (d-c)*right,
+      den: 5*b*d
+    };
+  }
+  function frac(n,d) {
+    let a = n, b = d;
+    while (b) { const r = a%b; a = b; b = r; }
+    return a === d ? String(n/d) : `${n/a}/${d/a}`;
+  }
+  const N = 30, profiles = [];
+  for (let k = 0; k <= N; k++) {
+    const v = regrets(k,N,1,2), {r,c,den} = v;
+    const kite = 4*r+c <= den && r+4*c <= den;
+    const worst = Math.max(r,c), limit = den/5;
+    const mix = kite && worst > limit ? worst-limit : 0;
+    let w = v;
+    if (mix) {
+      // Against q = 1/2, Top earns 4/5 and Bottom earns 2/5.
+      if (r > c) w = regrets(k*limit + N*mix,N*worst,1,2);
+      else w = regrets(k,N,limit + (4*k >= 2*(N-k) ? 2*mix : 0),2*worst);
+    }
+    const status = !kite ? 'Outside kite' : !mix ? 'Already within 1/5'
+      : `Mix ${r > c ? 'row' : 'col'} ${frac(mix,worst)}`;
+    profiles.push({
+      formula: `Row ${frac(r,den)} · Col ${frac(c,den)}`,
+      detail: mix ? `${status} → ${frac(w.r,w.den)}, ${frac(w.c,w.den)}` : status,
+      value: `p = ${frac(k,N)}`,
+      metrics: { k, p:k/N, q:.5, row:r/den, column:c/den, kite:+kite, before:worst/den,
+        mix:mix/worst, rowAfter:w.r/w.den, columnAfter:w.c/w.den,
+        after:Math.max(w.r,w.c)/w.den, passes:+(5*Math.max(w.r,w.c) <= w.den) }
+    });
+  }
+
+  // Every rib has two leaves, each cut to its own regret. The fifth
+  // is a single cord through all 31 pairs, independent of the spread.
+  const hub = .32, scale = 2.85, fifth = hub+scale/5;
+  const p = {}, q = {}, tip = {}, foot = {};
+  let sweep, turn, pitch, angle, side, reach, crest;
+  function spoke(a,r,z,out) {
+    out.x = r*Math.sin(a);
+    out.y = r*Math.cos(a)-.45;
+    out.z = z + pitch*r*Math.cos(2*a);
+  }
+  function leaf(s,t,out) {
+    const curl = Math.sin(Math.PI*s), w = .41*(1-.92*s**5);
+    const a = angle + side*sweep*(.245+(t-.5)*w+.06*curl);
+    const z = crest*s + side*(.07*s*(t-.5)+.065*curl*Math.sin(Math.PI*t));
+    spoke(a,hub + s*reach,z,out);
+  }
+  function rail(r,dye,alpha) {
+    spoke(turn-15.5*sweep,r,0,p);
+    for (let j = 1; j <= 248; j++) {
+      spoke(turn+(j/8-15.5)*sweep,r,0,q);
+      g.line(p.x,p.y,p.z,q.x,q.y,q.z,dye,alpha);
+      p.x=q.x; p.y=q.y; p.z=q.z;
+    }
+  }
+  return function update(x,u,act) {
+    const chosen = Math.round(x);
+    sweep = .076+.046*Math.sin(Math.PI*u);
+    turn = .39*(.5-u);
+    pitch = .32*Math.cos(Math.PI*u);
+    rail(hub,'sky',.74);
+    rail(fifth,'mint',.96);
+    for (let i = 0; i <= N; i++) {
+      const m = profiles[i].metrics, hit = i === chosen;
+      angle = turn+(i-15)*sweep;
+      spoke(angle,hub,0,foot);
+      spoke(angle,fifth,0,p);
+      g.line(foot.x,foot.y,foot.z,p.x,p.y,p.z,'mint',hit ? .95 : .12);
+      g.point(p.x,p.y,p.z,'mint',hit ? 1 : .5,hit ? 5.5 : 2.3,hit);
+      if (m.kite) g.point(foot.x,foot.y,foot.z,'mint',.94,hit ? 5 : 3.4,true);
+      if (i%5 === 0) g.line(0,-.45,0,foot.x,foot.y,foot.z,'ice',.55);
+      for (side = -1; side <= 1; side += 2) {
+        const dye = side < 0 ? 'ice' : 'floss';
+        reach = scale*(side < 0 ? m.row : m.column);
+        crest = (i%2 ? .064 : -.064)*reach + .22*Math.max(0,1-Math.abs(i-x)/2);
+        if (reach) {
+          g.mesh(24,6,'petal',dye,hit ? .81 : .36,leaf);
+          for (let edge = 0; edge <= 1; edge++) {
+            leaf(0,edge,p);
+            for (let j = 1; j <= 24; j++) {
+              leaf(j/24,edge,q);
+              g.line(p.x,p.y,p.z,q.x,q.y,q.z,dye,hit ? 1.23 : .41);
+              p.x=q.x; p.y=q.y; p.z=q.z;
+            }
+          }
+        }
+        leaf(1,.5,tip);
+        g.point(tip.x,tip.y,tip.z,dye,hit ? 1 : .56,hit ? 6 : 2.8,hit);
+        if (hit && m.mix) {
+          const after = side < 0 ? m.rowAfter : m.columnAfter;
+          spoke(angle+side*.245*sweep,hub+scale*after,crest,q);
+          g.line(tip.x,tip.y,tip.z,q.x,q.y,q.z,'white',1.25);
+          g.point(q.x,q.y,q.z,'white',1,5.1,true);
+        }
+      }
+    }
+    const a = turn+(x-15)*sweep;
+    spoke(a,hub,.05,p);
+    g.line(0,-.45,0,p.x,p.y,p.z,'white',1.15);
+    g.point(p.x,p.y,p.z,'white',1,5.8,true);
+    return profiles[chosen];
+  };
+}, { yaw: [-9,13], pitch: [10,-13], axis: [0,12,21,30] })); }

@@ -13,12 +13,12 @@ html.in-sky{scrollbar-gutter:auto;scroll-behavior:auto}
   color:var(--body);
   font-variant-numeric:tabular-nums;
 }
-#universe button,#universe a,.sky-index,.back-sky{
+#universe button,#universe a,.sky-index{
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
   padding:0;background:none;color:var(--ink);border:0;border-radius:0;cursor:pointer;
   text-decoration:none;white-space:nowrap;text-transform:uppercase;touch-action:manipulation;
 }
-#universe button:hover,#universe a:hover,.back-sky:hover,.sky-index:hover{color:var(--active);text-decoration:underline}
+#universe button:hover,#universe a:hover,.sky-index:hover{color:var(--active);text-decoration:underline}
 #universe :focus-visible,.sky-index:has(select:focus-visible){outline-offset:-1px}
 .sky-header,.sky-footer{margin-inline:var(--sky-gutter)}
 .sky-header,.sky-caption{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -34,6 +34,7 @@ html.in-sky{scrollbar-gutter:auto;scroll-behavior:auto}
 #skyMap{inset:0;width:100%;height:100%}
 #skyMap:focus-visible{outline:0}
 #universe #skyCore{transform:translate(-50%,-50%);cursor:grab}
+#universe #skyCore.show-study{cursor:pointer}
 #universe #skyCore:active{cursor:grabbing}
 .sky-footer{width:min(var(--measure),100% - 2 * var(--sky-gutter));justify-self:center;padding-bottom:12px}
 .sky-instrument{justify-content:center;gap:20px;min-height:44px}
@@ -86,15 +87,4 @@ html.in-sky{scrollbar-gutter:auto;scroll-behavior:auto}
   .sky-footer{padding-bottom:0}
   .sky-caption{min-height:44px}
 }
-/* The plate's title keeps its own centre line in both layouts. */
-.back-sky{justify-content:flex-start}
-@media(max-width:719px){
-  .intro .utilbar{height:88px;grid-template-rows:44px 44px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-  .intro .ub-l{grid-column:1/-1;grid-row:1}
-  .intro .ub-r{display:contents}
-  .intro .ub-r .theme-btn{grid-column:3;grid-row:1;justify-self:end}
-  .intro .ub-r .mcp-btn,.intro .ub-r .gh-btn{grid-row:2;padding-inline:0}
-  .intro .ub-r .mcp-btn{grid-column:1;justify-self:start}
-  .intro .ub-r .gh-btn{grid-column:3;justify-self:end}
-  .intro .utilbar h1{grid-column:2;grid-row:2}
-}
+#universe .theme-btn{display:inline-grid}

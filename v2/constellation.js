@@ -38,6 +38,16 @@ function createConstellation(studies) {
     }
 
     switch (s.id) {
+      case 'bsd_rank': {
+        for (let j = 0; j < 3; j++) oval(.315 + .12*j, 0, .043, .095 + .032*j);
+        line(.646, 0, .646, -.21);
+        for (let j = -1; j <= 1; j++) {
+          p.moveTo(.646, 0);
+          p.bezierCurveTo(.746, .32*j, .895, .29*j, .99, .18*j);
+        }
+        return p;
+      }
+
       case 'alphatensor': {
         // Two ruled factors and their tensor product.
         for (const x of [.28, .78]) {
@@ -484,8 +494,9 @@ function createConstellation(studies) {
         const y = n.v + ySign * 23, top = y - 9, bottom = y + 9;
         if (top < 4 || bottom > g.height - 4) continue;
         for (const f of [.5, .08, .92]) {
-          const x = n.u - f * w, left = x - 5, right = x + w + 5;
-          if (left < 8 || right > g.width - 8) continue;
+          if (w + 26 > g.width) continue;
+          const x = Math.min(g.width - w - 13, Math.max(13, n.u - f * w));
+          const left = x - 5, right = x + w + 5;
           if (right > g.cx - hx && left < g.cx + hx && bottom > g.cy - hy && top < g.cy + hy) continue;
           if (nodes.some(b => b !== n && b.u > left - 10 && b.u < right + 10 && b.v > top - 10 && b.v < bottom + 10)) continue;
           let crossings = 0;
@@ -533,8 +544,12 @@ function createConstellation(studies) {
     ctx.textBaseline = 'middle';
     claimed.length = 0;
     label(ctx, current, .92, true);
-    for (const i of studies[current].links) label(ctx, i, .68, true);
-    for (const i of resting) label(ctx, i, frame.focus < 0 ? .58 : .35, false);
+    // A neighbour's formula alone would read as the legend for the centre.
+    // On small screens reserve all available lettering for the soloist.
+    if (frame.spotlight < 0 || (g.width >= 700 && claimed.length)) {
+      for (const i of studies[current].links) label(ctx, i, .68, true);
+      for (const i of resting) label(ctx, i, frame.focus < 0 ? .58 : .35, false);
+    }
     if (frame.keyboard) {
       const n = nodes[current];
       ctx.strokeStyle = ink;

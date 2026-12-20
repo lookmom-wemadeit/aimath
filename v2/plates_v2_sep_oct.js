@@ -1,5 +1,4 @@
-// v2 sep_oct batch: flt_lean4, kothe_disproof, phi_mixing_clt, n_conjecture4, eternal_domination, dittert,
-// subquad_3sum_apsp, openai_matmul_oct, local_smoothing, eth_disproof, yang_mills.
+// v2 sep_oct studies. Registration order is independent of the timeline in catalog.json.
 // Joined inside the shell IIFE after makeStudy; every plate keeps its tables and scratch in init(g).
 
 // 31 Fermat in Lean: finite sections x^n + y^n = 5^n for n = 2..7 stacked in depth; exact integer lattice test below 5.
@@ -1110,3 +1109,337 @@
     };
   };
 }, { yaw: [32, 43], pitch: [10, 14] })); }
+
+// Conditional information at eight equally probable received triples.
+// The two halves of an eye use the same radius scale, in bits.
+{ P.registerPlate(makeStudy('noisy_bit', function init(g) {
+  const small = P.isNarrow(), N = small ? 64 : 112, lanes = small ? 9 : 15;
+  const foot = .23, zero = .59, scale = 1.54, step = TAU/8;
+  const metrics = {}, result = { formula: 'I(g(X);Y) ≤ 1 − H₂(p)', detail: '', value: '', metrics };
+  const arc = new Float64Array(N+1), curl = new Float64Array(N+1);
+  const X = new Float64Array(N+1), Y = new Float64Array(N+1);
+  const DX = new Float64Array(N+1), DY = new Float64Array(N+1);
+  const Z = new Float64Array(N+1), DZ = new Float64Array(N+1);
+  for (let i=0; i<=N; i++) {
+    const t=i/N;
+    arc[i] = i===N ? 0 : Math.sin(PI*t);
+    curl[i] = arc[i]*(1-2*t);
+  }
+  function bits(q) {
+    if (!q) return 1;
+    return 1+q*Math.log2(q)+(1-q)*Math.log2(1-q);
+  }
+  function silk(t,v,p) {
+    const i=Math.round(N*t), w=2*v-1;
+    p.x=X[i]+w*DX[i]; p.y=Y[i]+w*DY[i]; p.z=Z[i]+w*DZ[i];
+    p.alpha=.48+.52*arc[i];
+  }
+  function vane(angle,side,info,dye,lift,focus) {
+    const end=zero+scale*info, reach=end-foot;
+    for (let i=0; i<=N; i++) {
+      const t=i/N, a=arc[i], r=foot+reach*t;
+      const dir=angle+side*(.047*t+.189*a)+.19*curl[i];
+      const c=Math.cos(dir), s=Math.sin(dir), width=.127*r*a;
+      X[i]=r*c; Y[i]=r*s; Z[i]=side*lift*curl[i];
+      DX[i]=-width*s; DY[i]=width*c; DZ[i]=.066*a;
+    }
+    g.mesh(N,6,'sail',dye,.24+.16*focus,silk,false,false);
+    for (let j=0; j<lanes; j++) {
+      const w=2*j/(lanes-1)-1, edge=!j || j===lanes-1;
+      const power=(edge ? .56 : !w ? .65 : .135)*(.85+.32*focus);
+      let ax=X[0], ay=Y[0], az=0;
+      for (let i=1; i<=N; i++) {
+        const bx=X[i]+w*DX[i], by=Y[i]+w*DY[i], bz=Z[i]+w*DZ[i];
+        g.line(ax,ay,az,bx,by,bz,!w && focus ? 'white' : dye,power*(.61+.39*arc[i]));
+        ax=bx; ay=by; az=bz;
+      }
+    }
+    g.point(X[N],Y[N],0,dye,.95,focus ? 4.8 : 3.8,true);
+  }
+  return function update(x,u,act) {
+    const p=x, q=1-p, same=p*p*(3-2*p), split=p*p+2*p*q*q;
+    const single=bits(p), all=bits(same), mixed=bits(split);
+    const majority=(all+3*mixed)/4;
+    const lift=.37+.38*single;
+    let ax=zero, ay=0;
+    for (let i=1; i<=N*2; i++) {
+      const a=PI*i/N, bx=zero*Math.cos(a), by=zero*Math.sin(a);
+      g.line(ax,ay,0,bx,by,0,'ice',.46);
+      ax=bx; ay=by;
+    }
+    // Opposite spokes correspond to complementary observations.
+    for (let k=0; k<8; k++) {
+      const unanimous=k%4===0, angle=PI/2-step*k;
+      const val=unanimous ? all : mixed, c=Math.cos(angle), s=Math.sin(angle);
+      const focus=unanimous && (act!==1 || P.REDUCED_MOTION) ? 1 : 0;
+      vane(angle,1,single,'mint',lift,0);
+      vane(angle,-1,val,'floss',lift,focus);
+      const a=zero+scale*single, b=zero+scale*val;
+      const dc=.047, cx=Math.cos(angle+dc), cy=Math.sin(angle+dc);
+      const dx=Math.cos(angle-dc), dy=Math.sin(angle-dc);
+      g.line(a*cx,a*cy,0,b*dx,b*dy,0,'ice',.72);
+      g.line((zero-.043)*c,(zero-.043)*s,0,(zero+.043)*c,(zero+.043)*s,0,'ice',.94);
+      g.point(foot*c,foot*s,0,'ice',.58,2.6,true);
+    }
+    metrics.p=p; metrics.unanimousError=same; metrics.splitError=split;
+    metrics.unanimousBits=all; metrics.splitBits=mixed;
+    metrics.coordinate=single; metrics.majority=majority; metrics.difference=single-majority;
+    metrics.unanimousCount=2; metrics.splitCount=6;
+    result.detail='one '+single.toFixed(4)+' · majority '+majority.toFixed(4)+' bits';
+    result.value='p = '+p.toFixed(4);
+    return result;
+  };
+}, { yaw: [-13,14], pitch: [20,-16], axis: [0,.125,.25,.5] })); }
+
+// The Last Wishbone
+{ P.registerPlate(makeStudy('forbidden_paths', function init(g) {
+  // Spine 0--1--2--3. Even tips hang from 0, odd tips from 3.
+  const adj = new Uint16Array(12), size = new Uint8Array(4096);
+  const complete = new Uint8Array(4096), stable = new Uint8Array(4096);
+  complete[0] = stable[0] = 1;
+  for (let m = 1; m < 4096; m++) size[m] = 1 + size[m & (m - 1)];
+  function join(i, j) {
+    adj[i] |= 1 << j; adj[j] |= 1 << i;
+  }
+  function induced(m) {
+    let ends = 0;
+    for (let bits = m; bits; bits &= bits - 1) {
+      const bit = bits & -bits, d = size[adj[31 - Math.clz32(bit)] & m];
+      if (d === 1) ends |= bit;
+      else if (d !== 2) return false;
+    }
+    if (size[ends] !== 2) return false;
+    // The degrees alone also admit a shorter path plus a cycle.
+    let at = ends & -ends;
+    while (at) {
+      m ^= at;
+      at = adj[31 - Math.clz32(at)] & m;
+    }
+    return !m;
+  }
+  let current = -1, focus, rings, result;
+  function examine(k) {
+    current = k;
+    adj.fill(0);
+    join(0, 1); join(1, 2); join(2, 3);
+    for (let i = 0; i < 8; i++) {
+      join(4 + i, i & 1 ? 3 : 0);
+      if (i < k) join(4 + i, i & 1 ? 2 : 1);
+    }
+    let copies = 0, tested = 0, clique = 0;
+    rings = focus = 0;
+    for (let m = 1; m < 4096; m++) {
+      const rest = m & (m - 1), neighbours = adj[31 - Math.clz32(m ^ rest)] & rest;
+      complete[m] = complete[rest] && neighbours === rest;
+      stable[m] = stable[rest] && !neighbours;
+      if (complete[m] && size[m] > clique) clique = size[m];
+      if (stable[m] && size[m] > size[rings]) rings = m;
+      if (size[m] === 6) {
+        tested++;
+        if (induced(m)) {
+          if (!copies) focus = m;
+          copies++;
+        }
+      }
+    }
+    // If none survive, keep the last five-edge walk and expose its chords.
+    if (!copies) focus = 15 | (3 << 10);
+    const chords = size[adj[1] & focus] + size[adj[2] & focus] - 4;
+    result = {
+      formula: copies ? 'Induced P₆: ' + copies + ' of ' + tested + ' sets' : 'P₆-free · 0 of ' + tested + ' sets',
+      detail: 'Clique ' + clique + ' · independent ' + size[rings] + ' · chords ' + chords,
+      value: k + ' braces',
+      metrics: { braces: k, edges: 11 + k, tested, copies, clique, independent: size[rings],
+        selected: focus, chords, free: +(copies === 0) }
+    };
+  }
+
+  // Four concentric bows on each side. The two banks of a bow
+  // meet at exactly one tip, even as the tip slides round the bend.
+  const N = 72, C = 40;
+  const X = new Float64Array(N + 1), Y = new Float64Array(N + 1), Z = new Float64Array(N + 1);
+  const NX = new Float64Array(N + 1), NY = new Float64Array(N + 1);
+  const rib = new Float64Array(N + 1), flute = new Float64Array(N + 1);
+  const cx = new Float64Array(C + 1), cy = new Float64Array(C + 1);
+  for (let j = 0; j <= N; j++) {
+    rib[j] = Math.sin(PI * j / N); flute[j] = Math.sin(TAU * j / N);
+  }
+  for (let j = 0; j <= C; j++) {
+    cx[j] = .093 * Math.cos(TAU * j / C); cy[j] = .093 * Math.sin(TAU * j / C);
+  }
+  function pin(i, x, y, z) {
+    const hit = !!(focus & (1 << i));
+    g.point(x, y, z, hit ? 'white' : 'ice', hit ? 1 : .72, hit ? 7.6 : 4.6, hit);
+    if (rings & (1 << i)) for (let j = 0; j < C; j++)
+      g.line(x + cx[j], y + cy[j], z, x + cx[j + 1], y + cy[j + 1], z, 'mint', 1.02);
+  }
+  let width, twist;
+  function pleat(i, v, p) {
+    const d = v - .5, w = d * width * (.07 + .93 * rib[i]);
+    p.x = X[i] + w * NX[i]; p.y = Y[i] + w * NY[i];
+    p.z = Z[i] + w * twist * flute[i] + .095 * (1 - 4 * d * d) * rib[i];
+  }
+  function blade(t, v, p) { pleat(Math.round(t * N), v, p); }
+  const a = {}, b = {};
+  function hem(v, ink, strength) {
+    pleat(0, v, a);
+    for (let j = 1; j <= N; j++) {
+      pleat(j, v, b);
+      g.line(a.x, a.y, a.z, b.x, b.y, b.z, ink, strength);
+      a.x = b.x; a.y = b.y; a.z = b.z;
+    }
+  }
+  function edge(brace, hit, side, scale) {
+    width = scale * (brace ? .12 : hit ? .23 : .167);
+    twist = side * (brace ? -1.6 : 1.4);
+    const ink = brace ? 'pink' : hit ? 'ice' : 'sky';
+    for (let j = 0; j <= N; j++) {
+      const l = j ? j - 1 : 0, r = j < N ? j + 1 : N;
+      const dx = X[r] - X[l], dy = Y[r] - Y[l], len = Math.hypot(dx, dy);
+      NX[j] = -dy / len; NY[j] = dx / len;
+      if (j) g.line(X[l], Y[l], Z[l], X[j], Y[j], Z[j], hit && !brace ? 'white' : ink, hit ? 1.22 : .53);
+    }
+    g.mesh(N, 10, hit ? 'petal' : 'glass', ink, hit ? .56 : .33, blade);
+    hem(0, ink, hit ? .84 : .35); hem(1, ink, hit ? .84 : .35);
+  }
+  return function update(x, u, act) {
+    const k = Math.round(x);
+    if (current !== k) examine(k);
+    const gap = .38 + .16 * u, h = .68 + .43 * u;
+    const sweep = P.REDUCED_MOTION ? 0 : .24 * (1 - 2 * u);
+    for (let j = 0; j <= N; j++) {
+      X[j] = gap * (2 * j / N - 1); Y[j] = -h - .25 * rib[j]; Z[j] = .22 * rib[j];
+    }
+    edge(false, true, 1, .63);
+    for (let s = 0; s < 2; s++) {
+      const side = 2 * s - 1;
+      pin(s ? 3 : 0, side * gap, h, 0);
+      pin(s ? 2 : 1, side * gap, -h, 0);
+      for (let j = 0; j <= N; j++) {
+        X[j] = side * (gap - .21 * rib[j]); Y[j] = h * (1 - 2 * j / N); Z[j] = .3 * rib[j];
+      }
+      edge(false, true, side, .69);
+      for (let r = 0; r < 4; r++) {
+        const index = 2 * r + s, i = 4 + index, hit = !!(focus & (1 << i));
+        const reach = (.57 + r * .495) * (1.13 - .26 * u);
+        const shut = P.REDUCED_MOTION ? +(index < k) : sm(x - index);
+        const theta = 1.32 + .62 * shut + .066 * r;
+        for (let bank = 0; bank <= +(index < k); bank++) {
+          const start = bank ? PI : 0;
+          for (let j = 0; j <= N; j++) {
+            const angle = j === N ? theta : start + (theta - start) * j / N;
+            const out = j ? reach * Math.sin(angle) : 0, c = Math.cos(angle);
+            X[j] = side * (gap + out);
+            Y[j] = c * (h + out * (.59 + sweep));
+            Z[j] = out * (.34 * c + side * sweep);
+          }
+          edge(!!bank, hit, side, .77 + .12 * r);
+        }
+        pin(i, X[N], Y[N], Z[N]);
+      }
+    }
+    return result;
+  };
+}, { yaw: [-9, 9], pitch: [7, -6], axis: [0, 4, 7, 8] })); }
+
+// Two equally likely signs. Both players can move anywhere in [-1,1].
+// The two trees condition on one's own sign, not on the player's identity.
+{ P.registerPlate(makeStudy('convex_games', function init(g) {
+  const unit = .46, hub = .595, rail = .28, base = -.99, fork = -.41;
+  const p = {}, q = {};
+  let sign, outcome, weight, centre, target, spread, rise;
+
+  // The lower branches split at the signal; each outer bend is a possible
+  // opponent action. Both upper branches end at the same weighted mean.
+  function branch(t, v, out) {
+    const w = 2 * v - 1, wave = Math.sin(Math.PI * t);
+    const f = t * t * (3 - 2 * t), toe = .18 * sign;
+    const stem = centre + unit * (toe + (outcome - toe) * f);
+    const width = (.013 + .095 * weight) * wave;
+    out.x = stem + w * width;
+    out.y = base + (fork - base) * t;
+    out.z = sign * wave * (.132 * outcome + spread + .048 * (1 - w * w));
+  }
+  function returnArc(t, v, out) {
+    const w = 2 * v - 1, wave = Math.sin(Math.PI * t), f = t * t * (3 - 2 * t);
+    const width = (.013 + .095 * weight) * wave;
+    out.x = centre + unit * (outcome + (target - outcome) * f) + width * w;
+    out.y = fork + (rail - fork) * t;
+    out.z = sign * wave * (.26 * outcome - spread + .048 * (1 - w * w));
+  }
+  function wing(fn, dye) {
+    const gain = .21 + .79 * weight;
+    g.mesh(48, 8, 'sail', dye, .32 * gain, fn, false, false);
+    for (let j = 0; j <= 8; j++) {
+      const v = j / 8, strength = gain * (!j || j === 8 ? .61 : j === 4 ? .43 : .18);
+      fn(0, v, p);
+      for (let i = 1; i <= 48; i++) {
+        fn(i / 48, v, q);
+        g.line(p.x, p.y, p.z, q.x, q.y, q.z, dye, strength);
+        p.x = q.x; p.y = q.y; p.z = q.z;
+      }
+    }
+  }
+  function square(t, v, out) {
+    out.x = centre + sign * (unit - t * rise);
+    out.y = rail + rise * v;
+    out.z = 0;
+  }
+  function panel(s, mismatch) {
+    sign = s;
+    centre = sign * hub;
+    target = sign * (1 - 2 * mismatch);
+    const follow = centre + sign * unit, best = centre + unit * target;
+    rise = 2 * unit * mismatch;
+    const root = centre + .18 * sign * unit;
+    g.point(root, base, 0, 'ice', .85, 4.7, true);
+    for (let j = 0; j < 2; j++) {
+      outcome = j ? -sign : sign;
+      weight = j ? mismatch : 1 - mismatch;
+      const dye = j ? 'floss' : 'mint';
+      if (weight > 0) {
+        wing(branch, dye); wing(returnArc, dye);
+        g.point(centre + unit * outcome, fork, 0, dye, .24 + .65 * weight, 2.3 + 4.2 * weight, true);
+      }
+      // Fixed short crosscuts mark the two endpoints even at probability zero.
+      const end = centre + unit * outcome;
+      g.line(end - .041, fork, 0, end + .041, fork, 0, dye, .53);
+    }
+    g.line(centre - unit, rail, 0, centre + unit, rail, 0, 'ice', .36);
+    for (let j = -4; j <= 4; j++) {
+      const x = centre + unit * j / 4;
+      g.line(x, rail, 0, x, rail - (j ? .031 : .067), 0, 'ice', j ? .37 : .69);
+    }
+    if (rise > 0) {
+      // In a unit square the side is |signal - best reply| / 2.
+      g.mesh(12, 12, 'sail', 'mint', .23, square, false, false);
+      const threads = Math.max(1, Math.ceil(31 * mismatch));
+      for (let j = 0; j <= threads; j++) {
+        const t = j / threads, x = follow - sign * rise * t, y = rail + rise * t;
+        const edge = j === 0 || j === threads;
+        g.line(x, rail, 0, x, rail + rise, 0, 'mint', edge ? .76 : .21);
+        g.line(follow, y, 0, best, y, 0, 'foam', edge ? .71 : .14);
+      }
+      g.line(follow, rail, 0, best, rail + rise, 0, 'ice', .48);
+      g.point(follow, rail, 0, 'floss', .72, 3.9, false);
+      g.point(best, rail + rise, 0, 'mint', .55 + .33 * mismatch, 3.5 + 2 * mismatch, true);
+    }
+    g.point(best, rail, 0, 'white', .93, 5.7, true);
+  }
+  const num = n => String(+n.toFixed(4));
+  return function update(x, u, act) {
+    const mean = 1 - 2 * x;
+    const followCost = x, fixedCost = .25, bestCost = x * (1 - x);
+    const swapGain = x * x, fixedGain = Math.max(0, followCost - fixedCost);
+    spread = P.REDUCED_MOTION ? 0 : .14 * Math.sin(Math.PI * u);
+    panel(-1, x); panel(1, x);
+    return {
+      formula: 'Swap gain ' + num(swapGain) + ' · fixed ' + num(fixedGain),
+      detail: 'Follow ' + num(followCost) + ' · conditional ' + num(bestCost),
+      value: 'reply +: ' + num(mean),
+      metrics: { mismatch:x, equalPair:(1 - x) / 2, oppositePair:x / 2,
+        replyPlus:mean, replyMinus:-mean, followCost, fixedCost, bestCost, swapGain,
+        fixedGain, coarse:x <= .25, correlated:x === 0 }
+    };
+  };
+}, { yaw: [-8, 10], pitch: [8, -12], axis: [0, .25, .5, 1] })); }

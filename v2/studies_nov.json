@@ -142,5 +142,117 @@
     "acts": ["Try a fractional cut", "Snap to 2x2 notch", "Hinge to 13 by 17"],
     "witness": "The page fixes N = 221 and tries trial sides a = 15 to 20 in the difference of squares a^2 - b^2 = (a - b)(a + b). For each a it computes a^2 - 221 and tests with integer arithmetic whether it is a perfect square. Only a = 15 passes, with 15^2 - 221 = 4 = 2^2, so 221 = (15 - 2)(15 + 2) = 13 x 17, confirmed by gcd(13, 221) = 13. For a = 16 to 20 the values are 35, 68, 103, 140 and 179, none square. A square of side a is framed, a corner square of area a^2 - 221 is cut, and the remaining L is hinged into a rectangle of area 221. Sample points sit at the centres of the unit cells. This is the classical Fermat trick on one small number. It is not a claimed factoring method and does not summarize the cited paper.",
     "illustration": "An a by a sheet is drawn as two bars with the cut square at the corner; when the cut side is not a whole number the cut is shown ghosted. At a = 15 in the third act, a dashed arc traces the short bar’s quarter turn into a 13 by 17 rectangle. One crystal marks the centre of every unit cell of the trial square and the sites in the cut are lifted out. Scale and colours are artistic; the squares, cut size, gcd and survivor count are computed."
+  },
+  "memory_axes": {
+    "label": "axis",
+    "min": -1,
+    "max": 1,
+    "step": 0,
+    "start": 0.75,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Untilting, then heat",
+      "Cool, then tilt",
+      "Find the 3:4 tilt"
+    ],
+    "witness": "Part I addresses only the two boundary axes. Without a static perturbation, it reports long thermal lifetimes below a critical temperature under the specified bath assumptions. At zero temperature it reports a persistent bulk gap, small ground-space splitting and long unitary lifetimes for sufficiently weak, rapidly decaying perturbations. Part I does not establish stability with both parameters positive.",
+    "illustration": "The white tip represents one spin. On the heat arm the energy gap stays at one while its equilibrium polarisation falls. On the field arm the ground state turns without losing length. The shell width encodes excited population, not an uncertainty region. The ruler passes through zero to change experiments. No lifetime or critical temperature is inferred from this toy."
+  },
+  "compression": {
+    "label": "radius",
+    "min": 2,
+    "max": 11,
+    "step": 0,
+    "start": 6,
+    "duration": 12.8,
+    "tempo": 1.6,
+    "acts": [
+      "Spread the strings",
+      "Close the combs",
+      "Recover twelve"
+    ],
+    "witness": "The left comb labels every integer from −12 to 12 by membership in a closed interval of radius r centered at (11 − r)/2. The compressor keeps the least and greatest positive examples. The right comb predicts positive between those endpoints, including both, and compares its predictions with all 25 labels. The two labeled examples need no additional side bits. This works for intervals, a class of VC dimension two. It does not implement the paper’s general construction or evaluate prediction error on new data.",
+    "illustration": "The combs read upward in increasing order. Long pink teeth mark positives; short ice teeth mark negatives. Follow the two white-ended teeth across the gap. Only their heights and positive labels are retained. The gathered strands on the left show which points were discarded. On the right the fan fills back in between the two transmitted heights. The sound follows the two knots and the reconstructed positives."
+  },
+  "fictitious_play": {
+    "label": "round T",
+    "min": 1,
+    "max": 145,
+    "step": 0,
+    "start": 82,
+    "duration": 13.2,
+    "tempo": 2.2,
+    "acts": [
+      "Unwind to one",
+      "Wind four cycles",
+      "Catch the lead"
+    ],
+    "witness": "Apply the paper’s bootstrap to half-strength rock-paper-scissors with initial utilities zero and denominator 2. Order the actions Start, Rock, Paper, Scissors. In units of 1/51 the opening column is (0, 51, 50, 49), the opening row its negative and a core win pays 12. Both players choose simultaneously against the previous counts, using the first action in a tie. Skew symmetry keeps their counts equal. Twice the largest cumulative integer score divided by 51T is the empirical duality gap. This plays 145 rounds of the four-action game only.",
+    "illustration": "Start is the white pin at the narrow end. Blue, mint and pink follow Rock, Paper and Scissors. Each sector holds one uninterrupted run, not one unit of time. Count one bead per completed play on its tape; white ends a run. The outermost tape at an integer cut gives the next move. At round 82 Rock has 123 points to Scissors’ 121. The bright corner moves continuously but the counts wait for the next whole round."
+  },
+  "posted_prices": {
+    "label": "item price",
+    "min": 0,
+    "max": 10,
+    "step": 0,
+    "start": 2.5,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Price out the room",
+      "Take all three",
+      "Release two goods"
+    ],
+    "witness": "The first buyer values zero, one, two or three goods at 0, 4, 4 or 8. The late buyer adds the values of individual goods A, B and C, either (2,5,9) or (10,7,3) with equal probability. Both see the same price per item. Each chooses an available bundle maximizing value minus payment. Ties go to fewer items and then the smaller mask, with A, B and C worth 1, 2 and 4 in that mask. The page averages total value, not revenue, over the two cases.",
+    "illustration": "Left and right show alternate futures. Read A, B and C from top to bottom, or count one, two and three prongs. The two linked combs carry the same price past the late value pins. Pink reeds sold first, mint reeds sold late and thin ice reeds stayed unsold. A dash in the readout means an empty bundle. Changing the ruler starts a new sale; prices never change during one."
+  },
+  "log_rank": {
+    "label": "ones per row",
+    "min": 1,
+    "max": 7,
+    "step": 0,
+    "start": 3,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Gather the ones",
+      "Unfold the zeros",
+      "Lift nine rings"
+    ],
+    "witness": "Number the rows and columns from 0 to 7. Entry (i,j) is one if the remainder of 3(j − i) modulo 8 is less than k, the nearest whole ruler value. The page computes the real rank and searches all 255 nonempty row sets. For each it takes every column on which those rows agree on zero, then every column on which they agree on one. The largest product of row count and column count wins. This search solves only seven small matrices. It does not compute the minimum communication cost or establish the paper’s general bound.",
+    "illustration": "The accordion holds the full matrix. Blue rings are zeros and rose strokes are ones. Follow the white pins to the flat rectangle: each selected row crosses every selected column there. At k = 3, rows 0, 3, 6 and columns 2, 5, 7 give nine zeros. The empty spaces between them on the folds do not count toward its area."
+  },
+  "edge_deck": {
+    "label": "edges",
+    "min": 3,
+    "max": 6,
+    "step": 0,
+    "start": 4,
+    "duration": 12.4,
+    "tempo": 1.93,
+    "acts": [
+      "Close the rim",
+      "Deal three alike",
+      "Find one original"
+    ],
+    "witness": "Start with a claw and join pairs of its three leaves as the rounded edge count rises. Delete one edge at a time, retaining all four vertices. For each card, try all 24 vertex permutations and keep the least six-bit edge pattern. Sort those patterns with repetitions. Compare the deck against all 11 unlabelled simple graphs on four vertices.",
+    "illustration": "Every hanging card is one deletion. Equal cards have the same layout and dye, even when different edges were removed. An isolated point still counts. The wider wires above the rail show every possible original, up to renaming vertices. At three edges a claw and a triangle with a lone point produce the same three cards. At four edges there is just one original."
+  },
+  "fifth_regret": {
+    "label": "Top shares of 30",
+    "min": 0,
+    "max": 30,
+    "step": 0,
+    "start": 12,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Lift the pair",
+      "Cross the cord",
+      "Mix toward Top"
+    ],
+    "witness": "Payoffs in fifths, row player first: Top gives (5,4) or (3,0), Bottom gives (0,0) or (4,2), in Left, Right order. Put k/30 on Top and half on Left. Each regret is the extra payoff available by switching alone to the best pure action. The kite requires 4r + c ≤ 1 and r + 4c ≤ 1. Inside it, if the larger regret f exceeds 1/5, mix that player toward a best response with weight 1 − 1/(5f). Recompute both regrets. This illustrates the conversion in Lemma 2.3(a), not the algorithm for finding a kite profile.",
+    "illustration": "Each rib carries row regret in ice and column regret in pink, measured from the inner collar. The mint cord marks 1/5. Mint studs on the collar mark the kite, including its boundary. Select rib 12. Two white stitches show the changed lengths: the ice tip comes down to the cord while the pink tip rises only halfway to it. The initial pair appears above the corrected pair."
   }
 }

@@ -1,4 +1,4 @@
-function createUniverseTurn(button, frame, g, centers, strike) {
+function createUniverseTurn(button, frame, g, centers, strike, openPlate) {
   // Manual rotation for the three spheres. Pointer drags and key nudges turn the pose;
   // a fast release keeps spinning like a flywheel and the final pose is kept as the new
   // resting offset. frame.rotation is owned by this module: null until the first real
@@ -29,7 +29,7 @@ function createUniverseTurn(button, frame, g, centers, strike) {
 
   // phase: 0 idle, 1 held (pointer down), 2 spinning
   let phase = 0, t = 0;
-  let id = null, dragging = false;
+  let id = null, dragging = false, opening = false;
   let cx = 0, cy = 0;                // button center in CSS px, cached at pointerdown
   let downX = 0, downY = 0, lastX = 0, lastY = 0, lastStrike = 0, travel = 0;
   let spinX = 0, spinY = 0, spinRate = 0, spinT = 1; // unit direction, radii/s, duration s
@@ -143,7 +143,9 @@ function createUniverseTurn(button, frame, g, centers, strike) {
     if (e.pointerId === id) end(false, 0);
   }
 
+  let openOnClick = false;
   button.addEventListener("pointerdown", (e) => {
+    openOnClick = false;
     if (id !== null || !e.isPrimary || e.button !== 0) return;
     try {
       button.setPointerCapture(e.pointerId);
@@ -163,7 +165,8 @@ function createUniverseTurn(button, frame, g, centers, strike) {
     sample(e.timeStamp, e.clientX, e.clientY);
     phase = 1;                                  // catches any spin at the current pose
     weigh(x, y);
-    strike(x, y);
+    opening = frame.spotlight >= 0;
+    if (!opening) strike(x, y);
   });
 
   button.addEventListener("pointermove", (e) => {
@@ -171,6 +174,7 @@ function createUniverseTurn(button, frame, g, centers, strike) {
     if (!dragging) {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) < TAP_SLOP) return;
       dragging = true;
+      if (opening) strike((downX - cx) / g.r, (downY - cy) / g.r);
     }
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     if (dx === 0 && dy === 0) return;           // stationary: not fresh motion
@@ -189,7 +193,9 @@ function createUniverseTurn(button, frame, g, centers, strike) {
   });
 
   button.addEventListener("pointerup", (e) => {
-    if (e.pointerId === id) end(true, e.timeStamp);
+    if (e.pointerId !== id) return;
+    openOnClick = opening && !dragging;
+    end(true, e.timeStamp);
   });
   button.addEventListener("pointercancel", lose);
   button.addEventListener("lostpointercapture", lose);
@@ -198,7 +204,13 @@ function createUniverseTurn(button, frame, g, centers, strike) {
 
   // A press already plucked; only keyboard and assistive clicks (no pointer) pluck here.
   button.addEventListener("click", (e) => {
-    if (!e.detail && !e.pointerType) strike(0, 0);
+    if (e.detail || e.pointerType) {
+      if (openOnClick) openPlate();
+      openOnClick = false;
+      return;
+    }
+    if (frame.spotlight >= 0) openPlate();
+    else strike(0, 0);
   });
 
   button.addEventListener("keydown", (e) => {

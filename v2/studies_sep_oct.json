@@ -130,5 +130,53 @@
     "acts": ["Set reference vane", "Walk four links", "Compare return"],
     "witness": "The page treats one square plaquette of a lattice with four oriented links. One link carries the 2 by 2 unitary U = diag(e^(it), e^(-it)) and the other three carry the identity. It multiplies the four complex matrices around the loop and reads off one half of the trace, which is cos t, with t in degrees on the ruler. A phase vane is carried round: it turns by t along the special link and stays put elsewhere, so on return it differs from its start by angle t. Plaquette defect 1 - cos t is also reported. This is one Abelian-looking lattice example and says nothing about confinement, the mass gap or the existence proof in the source.",
     "illustration": "The vanes turn on the first strap. Inside the square the two conjugate phases meet the unit circle. The midpoint of their chord is cos t; its distance from 1 is the displayed defect. Both diagonal entries contribute, so Re tr(I-U) = 2(1-cos t). At coupling g = 1 the inner rail beside the first link shows the relative Wilson weight exp(-2(1-cos t)), full length at identity. This is a single factor, not a probability or a continuum limit."
+  },
+  "noisy_bit": {
+    "label": "p",
+    "min": 0,
+    "max": 0.5,
+    "step": 0,
+    "start": 0.25,
+    "duration": 12.6,
+    "tempo": 2.1,
+    "acts": [
+      "Remove the noise",
+      "Reach the zero ring",
+      "Open two long eyes"
+    ],
+    "witness": "Take three independent fair signs and flip each with probability p. Compare two balanced Boolean functions of the original signs: one coordinate and majority. For each observed triple Y, a tip shows one bit minus the conditional entropy of that function given this observation. The mean of the eight readings is mutual information with the entire observed triple.",
+    "illustration": "Mint reads the first coordinate. Rose reads majority. The vertical eyes are the two unanimous observations. The other six split two against one. Read each tip radially from the ice ring, which is zero. At p = 1/4 majority reaches farther in the two unanimous eyes but less far on average. The bend of the silk is decorative."
+  },
+  "forbidden_paths": {
+    "label": "braces",
+    "min": 0,
+    "max": 8,
+    "step": 0,
+    "start": 4,
+    "duration": 12.7,
+    "tempo": 2.21,
+    "acts": [
+      "Catch the last tip",
+      "Open both wings",
+      "Leave four routes"
+    ],
+    "witness": "Each end of a four-vertex spine carries four tips. A brace joins a tip to the next spine vertex inwards. The study checks all 924 six-vertex subsets. A set induces P₆ exactly when it is connected and its internal degrees are 1, 1, 2, 2, 2, 2. It also searches all subsets for the largest clique and independent set. Four braces leave four induced paths; seven leave none.",
+    "illustration": "Follow the six white beads. Pink ribs are real edges. Only a rib with both ends on the white route counts as a chord. The selection moves to an unspoiled route whenever possible, then stays on the outer tips so the extra edge is visible. The mint rings mark one largest set of mutually nonadjacent vertices. Brace count rounds to the nearest integer while the wings bend continuously."
+  },
+  "convex_games": {
+    "label": "mismatch",
+    "min": 0,
+    "max": 1,
+    "step": 0,
+    "start": 0.25,
+    "duration": 12.4,
+    "tempo": 1.55,
+    "acts": [
+      "Reverse the signs",
+      "Fold to agreement",
+      "Tie the fixed move"
+    ],
+    "witness": "Two players choose numbers in [−1,1]. Each pays one quarter of the squared difference between their actions. Both receive fair signs and the signs disagree with probability q. If the other player follows, following costs q on average. The best constant action is zero, costing 1/4. A player who uses the signal can instead choose its sign times (1 − 2q), costing q(1 − q). The resulting improvement is q². These are exact best responses over the full interval for this two-sign distribution.",
+    "illustration": "The two trees show a negative and a positive recommendation to the same player. Mint branches agree with the signal, pink branches disagree. Read the other action from left to right, −1 to 1. The branches rejoin at its conditional mean. The outer endpoint is the recommendation. The square on the gap measures the gain relative to a square on the full rail. The two trees are mirror cases, so their areas are averaged, not added."
   }
 }

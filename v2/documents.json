@@ -1686,5 +1686,634 @@
       "license": "CC BY 4.0",
       "aspect": 0.707071
     }
+  ],
+  "bsd_rank": [
+    {
+      "title": "On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ",
+      "credit": "OpenAI",
+      "kind": "Preprint · 19 December 2026",
+      "url": "https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf",
+      "pageCount": 896,
+      "format": "pdf",
+      "sha256": "3f159abc3488649cae83cd96397c596d8ed66684a8a33dc85411d2880c05e465",
+      "aspect": 0.7727273
+    }
+  ],
+  "net_constructions": [
+    {
+      "title": "Constructions in combinatorics via neural networks",
+      "credit": "Adam Zsolt Wagner",
+      "kind": "Author preprint · arXiv 2104.14516v1",
+      "url": "https://arxiv.org/pdf/2104.14516v1",
+      "pageCount": 23,
+      "format": "pdf",
+      "sha256": "9c154312c8ee220445787de8c188787c5d986fa0c0051c80596b91ddc68b430e",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "murmurations": [
+    {
+      "title": "Murmurations of elliptic curves",
+      "credit": "Yang-Hui He · Kyu-Hwan Lee · Thomas Oliver · Alexey Pozdnyakov",
+      "kind": "Original 2022 preprint · arXiv 2204.10140v1",
+      "url": "https://arxiv.org/pdf/2204.10140v1",
+      "pageCount": 26,
+      "format": "pdf",
+      "sha256": "50e9bb20b815fa350b9a612f960fe170de64b4c89101254ee110c0c50ba4af09",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "ribbons": [
+    {
+      "title": "Searching for ribbons with machine learning",
+      "credit": "Sergei Gukov · James Halverson · Ciprian Manolescu · Fabian Ruehle",
+      "kind": "Author preprint · arXiv 2304.09304v1",
+      "url": "https://arxiv.org/pdf/2304.09304v1",
+      "pageCount": 23,
+      "format": "pdf",
+      "sha256": "39a64c9cbf7989f3f30013581794adac614b4183c8d59d5f72482bf81a33d92f",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "patternboost": [
+    {
+      "title": "PatternBoost: Constructions in Mathematics with a Little Help from AI",
+      "credit": "François Charton · Jordan S. Ellenberg · Adam Zsolt Wagner · Geordie Williamson",
+      "kind": "Author preprint · arXiv 2411.00566v1",
+      "url": "https://arxiv.org/pdf/2411.00566v1",
+      "pageCount": 32,
+      "format": "pdf",
+      "sha256": "bc952e6dbf22459c75ab0634ccb39ca619b76c3742fa842a5ec533c3f5e39327",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "noisy_bit": [
+    {
+      "title": "A Proof of the Most Informative Boolean Function Conjecture",
+      "credit": "Zijie Chen · Amin Gohari · Adel Javanmard · Honghao Lin · Vahab Mirrokni · Chandra Nair · David P. Woodruff",
+      "kind": "Author preprint · arXiv 2609.24931v1",
+      "url": "https://arxiv.org/pdf/2609.24931v1",
+      "pageCount": 251,
+      "format": "pdf",
+      "sha256": "2bc70eaee2fd3b4f757020779a5d3c61e9236308fc37186019471d4a7babfae1",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "forbidden_paths": [
+    {
+      "title": "The Erdős–Hajnal Property for All Induced Paths and Infinite Families of Sparse Graphs",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google DeepMind",
+      "url": "https://raw.githubusercontent.com/google-deepmind/superhuman/40c1a885f5c9a8fee7fd857fce1d661ceb8210d9/FutureMath/Erdos-Hajnal/Erdos_Hajnal.pdf",
+      "pageCount": 33,
+      "format": "pdf",
+      "sha256": "521e16e8eaf9c9bb743c2d096e6b2e3101f33743d0ab70cbf173f5188395f453",
+      "aspect": 0.7727273
+    }
+  ],
+  "convex_games": [
+    {
+      "title": "Intractability of Approximate Correlated Equilibria in Two-Player Convex Games",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/ce_convex_games/CE_in_Convex_Games.pdf",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "9f937cc115aeddbabedc540ab0732f91318d0dbb0979cafef1d52918b37d1f5f",
+      "aspect": 0.7727273
+    }
+  ],
+  "memory_axes": [
+    {
+      "title": "Robust Passive Quantum Memory in Three Dimensions, Part I: Thermal and Zero-Temperature Perturbative Stability",
+      "credit": "Patrick Hayden",
+      "kind": "Author preprint · arXiv 2611.21749v1",
+      "url": "https://arxiv.org/pdf/2611.21749v1",
+      "pageCount": 84,
+      "format": "pdf",
+      "sha256": "23ea4d25ca7cc0130f7d5a405e50a6986f7e8eb9f24b521333bd226d66045572",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "compression": [
+    {
+      "title": "Near-Quadratic Sample Compression for All VC Classes",
+      "credit": "Yang Cai · Vineet Gupta · Yanchen Jiang · Christopher Liaw · Aranyak Mehta · Shay Moran · Grigoris Velegkas · Di Wang · Manfred K. Warmuth",
+      "kind": "Author preprint · arXiv 2611.25011v1",
+      "url": "https://arxiv.org/pdf/2611.25011v1",
+      "pageCount": 30,
+      "format": "pdf",
+      "sha256": "07136190096dbaad8c5e8b8338fb5ad31acc31e10845a5e651dd7b2f111be9f2",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "fictitious_play": [
+    {
+      "title": "Polynomial Dimension Dependence for Fictitious Play Convergence",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/fictitious_play_convergence/Fictitious_Play_Convergence.pdf",
+      "pageCount": 32,
+      "format": "pdf",
+      "sha256": "341d3948c3ff9048579f75e33dabb597d5923b2e73df42939cab449fade8049f",
+      "aspect": 0.7727273
+    }
+  ],
+  "posted_prices": [
+    {
+      "title": "Nearly Tight O(log log log m) Prophet Inequalities for Subadditive Combinatorial Auctions",
+      "credit": "Yang Cai · Vineet Gupta · Yanchen Jiang · Christopher Liaw · Aranyak Mehta · Grigoris Velegkas · Di Wang · Mingfei Zhao",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/subadditive_prophet_inequalities/Subadditive_Prophet_Inequalities.pdf",
+      "pageCount": 36,
+      "format": "pdf",
+      "sha256": "f49ea5630c1aaead322a0b7f87ac145181af4e86c574df5965cf9e30ba7b31aa",
+      "aspect": 0.7727273
+    }
+  ],
+  "log_rank": [
+    {
+      "title": "Breaking the Square-Root Barrier for the Log-Rank Conjecture",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/logrank_conjecture/paper.pdf",
+      "pageCount": 37,
+      "format": "pdf",
+      "sha256": "9c941a918c5e5cea1624adee676c010efb85b60b3cd77455640cd578f54f6bc9",
+      "aspect": 0.7727273
+    }
+  ],
+  "edge_deck": [
+    {
+      "title": "Unconditional Edge Reconstruction of Simple Graphs of Linear Density",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/edge_reconstruction/paper.pdf",
+      "pageCount": 47,
+      "format": "pdf",
+      "sha256": "170b2fc1f241cc8325e0b5573d444e061b1b7bb8fb3083a3ac88cabd0ce4f196",
+      "aspect": 0.7727273
+    }
+  ],
+  "fifth_regret": [
+    {
+      "title": "An Exact Polynomial-Time Algorithm for 1/5-Approximate Nash Equilibria in Bimatrix Games",
+      "credit": "Cogentic",
+      "kind": "Research manuscript · Google Research",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/d1d2e9096da38ad36aab507a1e6ed249c61773c7/cogentic_research_papers/bimatrix_nash_equilibrium/paper.pdf",
+      "pageCount": 41,
+      "format": "pdf",
+      "sha256": "32196e6a64d13fbd216c7e7353a3b44a46e8389eb3d15bad48ffb3dd926cc337",
+      "aspect": 0.7727273
+    }
+  ],
+  "mean_faces": [
+    {
+      "title": "Monotonicity of Expected Face Numbers of Random Polytopes in R3",
+      "credit": "Dror Aiger",
+      "kind": "Author preprint · arXiv 2612.05819v1",
+      "url": "https://arxiv.org/pdf/2612.05819v1",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "71b1848bd2729c6c409caefd942cfb82c32bc8bdad0ef74e755e02d34bea41b6",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "directed_paths": [
+    {
+      "title": "A proof of Thomassé's conjecture on long directed paths",
+      "credit": "Yangyang Cheng · Frederic Folz",
+      "kind": "Author preprint · arXiv 2612.21328v1",
+      "url": "https://arxiv.org/pdf/2612.21328v1",
+      "pageCount": 9,
+      "format": "pdf",
+      "sha256": "b04af2afacc95a2e3d66760142df5bc98e145ad66845838b717ff921260b6f6d",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "cayley_min": [
+    {
+      "title": "Minimal Cayley graphs with vanishing independence ratio and large girth",
+      "credit": "Igor Balla · Jędrzej Hodor · Bartłomiej Kielak · Krzysztof Kosiorowski · Daniel Král'",
+      "kind": "Author preprint · arXiv 2612.08869v1",
+      "url": "https://arxiv.org/pdf/2612.08869v1",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "2c824811b5127c7c266f0ecc3e97d5dcdfd757d37aad4ba62b859153f1c5808d",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "finite_plane": [
+    {
+      "title": "A solution to the Erdős-Evans-Welsh problem",
+      "credit": "G. Conant · J. Freitag · D. Mubayi · C. Terry",
+      "kind": "Author preprint · arXiv 2612.09330v1",
+      "url": "https://arxiv.org/pdf/2612.09330v1",
+      "pageCount": 12,
+      "format": "pdf",
+      "sha256": "b8f6f46c07a408a86a7f340e6f3eb1e1aa3030c07896e0897d87840feea1a906",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "cycle_excess": [
+    {
+      "title": "An excess of cycles in the random d-process",
+      "credit": "Viktor Harangi · Kristóf Márton",
+      "kind": "Author preprint · arXiv 2612.10804v1",
+      "url": "https://arxiv.org/pdf/2612.10804v1",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "f8aea1f5b198c029ec1c688c20b33a840c0276b835c482987aef70bc573d65b1",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "closed_walks": [
+    {
+      "title": "Closed-walk criteria for equations and inequalities on graphs",
+      "credit": "Elazar Gershuni",
+      "kind": "Author preprint · arXiv 2612.11522v1",
+      "url": "https://arxiv.org/pdf/2612.11522v1",
+      "pageCount": 22,
+      "format": "pdf",
+      "sha256": "da9646dd8038105f89d041f100689691e9704ce27527564f9441497363002534",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "cubic_growth": [
+    {
+      "title": "The dimension growth conjecture in degree three",
+      "credit": "Junbin Huang · Chunhui Liu",
+      "kind": "Author preprint · arXiv 2612.12301v1",
+      "url": "https://arxiv.org/pdf/2612.12301v1",
+      "pageCount": 169,
+      "format": "pdf",
+      "sha256": "96107fdb3e1ce7a55105917ada522acce055466342ad108259049540bf23b235",
+      "license": "CC0 1.0",
+      "aspect": 0.707071
+    }
+  ],
+  "scaling": [
+    {
+      "title": "When does BDRS converge? Counterexamples and convergence theorems for matrix scaling and optimal transport",
+      "credit": "Harrison Lemley",
+      "kind": "Author preprint · arXiv 2612.15340v1",
+      "url": "https://arxiv.org/pdf/2612.15340v1",
+      "pageCount": 36,
+      "format": "pdf",
+      "sha256": "af8094ae8b5292dc9236d84eb2a19e394bff2a230da0e4abb752d0a443336d18",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "macdonald": [
+    {
+      "title": "An Outrageous Bijective Proof of the q,t-Symmetry Property of Macdonald Polynomials",
+      "credit": "Nicholas A. Loehr",
+      "kind": "Author preprint · arXiv 2612.15693v1",
+      "url": "https://arxiv.org/pdf/2612.15693v1",
+      "pageCount": 35,
+      "format": "pdf",
+      "sha256": "1a1ff78d710a4a3c7f9b69155cbd12677ab3f4dbfc5a75715ab33bf451a909b9",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "jacobson": [
+    {
+      "title": "A counterexample to Jacobson's conjecture",
+      "credit": "Jason Fang · Jason Bell",
+      "kind": "Author preprint · arXiv 2612.17947v1",
+      "url": "https://arxiv.org/pdf/2612.17947v1",
+      "pageCount": 15,
+      "format": "pdf",
+      "sha256": "d250302760b2d32f4dc7d9b979c272160b6cf0b83f653bec6fb5d9b22822dcf0",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "approx_groups": [
+    {
+      "title": "An effective local structure theorem for approximate groups",
+      "credit": "Anish Gupta",
+      "kind": "Author preprint · arXiv 2612.19666v1",
+      "url": "https://arxiv.org/pdf/2612.19666v1",
+      "pageCount": 31,
+      "format": "pdf",
+      "sha256": "9906a4ebc2b58747233b12af43ecb7af59566cf7e62d019ccc68f533347d81a3",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "heat_law": [
+    {
+      "title": "Weak Well-Posedness for Stochastic Heat Equations with Degenerate Concave Diffusion Coefficients",
+      "credit": "Leonid Mytnik · Ed Perkins",
+      "kind": "Author preprint · arXiv 2612.20333v1",
+      "url": "https://arxiv.org/pdf/2612.20333v1",
+      "pageCount": 70,
+      "format": "pdf",
+      "sha256": "0f989905e931e734b7014bb3e58d6290acf8982ac8296500bc217534d4a0df1f",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "skolem": [
+    {
+      "title": "Decidability of the Skolem Problem for Integer Linear Recurrence Sequences",
+      "credit": "Wenjie Jian · Kun He",
+      "kind": "Research draft · arXiv 2612.20482v1",
+      "url": "https://arxiv.org/pdf/2612.20482v1",
+      "pageCount": 62,
+      "format": "pdf",
+      "sha256": "83f3f60ce3d1ec94e63091da710332f422291e3fcea50e53b759b527d682f3a7",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "convex_k": [
+    {
+      "title": "New Computational Bounds for Convex k-gons: AI-Assisted Search and Flag Algebras",
+      "credit": "Ilkyoo Choi · Bernard Lidický · Jeong Han Kim · Weonyoung Joo",
+      "kind": "Author preprint · arXiv 2612.20719v1",
+      "url": "https://arxiv.org/pdf/2612.20719v1",
+      "pageCount": 28,
+      "format": "pdf",
+      "sha256": "f0d62522fa85142a5c103af06dce05deab99184854ad77d691713540e50085f2",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "denjoy": [
+    {
+      "title": "The Denjoy-Wolff Theorem for Hilbert Geometries",
+      "credit": "Bas Lemmens · Cormac Walsh",
+      "kind": "Author preprint · arXiv 2612.21224v1",
+      "url": "https://arxiv.org/pdf/2612.21224v1",
+      "pageCount": 13,
+      "format": "pdf",
+      "sha256": "ec87efed53210d47650d6a6b538f59ffd882a408e0db548c4be5166cd4b71cbd",
+      "license": "CC BY-NC-ND 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "energy_surface": [
+    {
+      "title": "A strictly convex C² energy hypersurface in ℝ⁴ without elliptic Reeb orbits",
+      "credit": "Taisuke Shibata",
+      "kind": "Author preprint · arXiv 2612.21436v1",
+      "url": "https://arxiv.org/pdf/2612.21436v1",
+      "pageCount": 17,
+      "format": "pdf",
+      "sha256": "48195e006798a21e1083bb433c98b49318a164c7d9160a7cf530e6d3ff69c0b4",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "steiner": [
+    {
+      "title": "Almost Tight Approximation Algorithm for Group Steiner Tree",
+      "credit": "Qingyun Chen · Weihao Zhu",
+      "kind": "Author preprint · arXiv 2612.22755v1",
+      "url": "https://arxiv.org/pdf/2612.22755v1",
+      "pageCount": 31,
+      "format": "pdf",
+      "sha256": "fc25af1fbe6264c35075c7bf0029aa661a2612c70d4b9a8229359ad9452ff481",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "hyperfiniteness": [
+    {
+      "title": "Measure hyperfiniteness and lossless expansion",
+      "credit": "Jan Grebík · Patrick Lutz",
+      "kind": "Author preprint · arXiv 2612.23305v1",
+      "url": "https://arxiv.org/pdf/2612.23305v1",
+      "pageCount": 37,
+      "format": "pdf",
+      "sha256": "c19dbb2df019a8d45b28ede56d4d2e9d5fe34f056bf8e92a1f1a0cb70803ad93",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "bayes_modes": [
+    {
+      "title": "A finitely additive probability separating two modes of Bayesian convergence to the truth",
+      "credit": "Yuanshan Li",
+      "kind": "Author preprint · arXiv 2612.23889v1",
+      "url": "https://arxiv.org/pdf/2612.23889v1",
+      "pageCount": 12,
+      "format": "pdf",
+      "sha256": "b6cb0374f8271c658e4e18a48d42257059f013a497165e0bc24b2e7b9cc05379",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "longest_paths": [
+    {
+      "title": "Longest paths in graphs can be split in half",
+      "credit": "Jędrzej Hodor · Martin Milanič",
+      "kind": "Author preprint · arXiv 2612.24047v1",
+      "url": "https://arxiv.org/pdf/2612.24047v1",
+      "pageCount": 8,
+      "format": "pdf",
+      "sha256": "8a19e105f8606d861da7da54f633be94ef1c888369a42baedbd997e495aec8ef",
+      "license": "CC BY-NC-SA 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "modal_paths": [
+    {
+      "title": "Finite model property for path-shortening modal reduction principles",
+      "credit": "Per Magnus Jiewertz",
+      "kind": "Author preprint · arXiv 2612.24713v1",
+      "url": "https://arxiv.org/pdf/2612.24713v1",
+      "pageCount": 10,
+      "format": "pdf",
+      "sha256": "a84a530c10388094210a332e81996419c6e5a96235993f7023e52931aaf47608",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "gilbert_howie": [
+    {
+      "title": "The Gilbert-Howie groups H(9,4) and H(9,7) are finite",
+      "credit": "Tomas Rokicki",
+      "kind": "Author preprint · arXiv 2612.24883v1",
+      "url": "https://arxiv.org/pdf/2612.24883v1",
+      "pageCount": 18,
+      "format": "pdf",
+      "sha256": "a0124e7ca5e24648bbecbb5d855cd93a6e8049f5d293cbf42fd4d8de405a9947",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "thin_flows": [
+    {
+      "title": "Computing thin flows in dynamic equilibria via linear exchange markets",
+      "credit": "Roberto Cominetti · José Correa · Andrés Cristi · Neil Olver · Tim Oosterwijk · Laura Vargas Koch",
+      "kind": "Author preprint · arXiv 2612.24912v1",
+      "url": "https://arxiv.org/pdf/2612.24912v1",
+      "pageCount": 6,
+      "format": "pdf",
+      "sha256": "452d19abfac738a2a183cf4a8d54a3beed1e09dc1b8b1ca1530c6e45bc9f5840",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "four_spheres": [
+    {
+      "title": "Existence of four embedded minimal spheres in S³ with an arbitrary metric",
+      "credit": "Zhichao Wang · Xin Zhou",
+      "kind": "Author preprint · arXiv 2612.25007v1",
+      "url": "https://arxiv.org/pdf/2612.25007v1",
+      "pageCount": 9,
+      "format": "pdf",
+      "sha256": "a037569fc5cabf19aa01b7e997023790c56ea03e85c2cebf6d7f01cf379fbb08",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "brocard": [
+    {
+      "title": "A Lean Proof of the Brocard-Ramanujan Conjecture",
+      "credit": "Florent Tariolle",
+      "kind": "Author preprint · arXiv 2612.26449v1",
+      "url": "https://arxiv.org/pdf/2612.26449v1",
+      "pageCount": 9,
+      "format": "pdf",
+      "sha256": "c1251e5690afb9c59374d7144687356f1885e058d80f10a57ea9993e2e207c2f",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "birkhoff": [
+    {
+      "title": "Every Reeb flow on a closed three-manifold has a Birkhoff section",
+      "credit": "Dan Cristofaro-Gardiner · Oliver Edtmair",
+      "kind": "Author preprint · arXiv 2612.27157v1",
+      "url": "https://arxiv.org/pdf/2612.27157v1",
+      "pageCount": 20,
+      "format": "pdf",
+      "sha256": "7a940b74a7afdc4dd36637bd84f40698a672f1af84342a740ddd02044fd5bae9",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "anarchy": [
+    {
+      "title": "The Price of Anarchy of the Sum Network Creation Game Is Not Constant",
+      "credit": "Morteza Alimi · Davide Bilò · Hans Gawendowicz · Pascal Lenzner",
+      "kind": "Author preprint · arXiv 2612.27395v1",
+      "url": "https://arxiv.org/pdf/2612.27395v1",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "0b4263f9dfbea74251d8ffddb982bba8b7aa7d972cbaab56c86ecd6a09531d69",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "four_ranks": [
+    {
+      "title": "Four ranks suffice for optimal additive distortion",
+      "credit": "Joshua Nunley",
+      "kind": "Author preprint · arXiv 2612.27412v1",
+      "url": "https://arxiv.org/pdf/2612.27412v1",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "cd352327686c0370fd229c8120e552634abcc17bba6a04b926250cc4a75f4ec9",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "cheng_yau": [
+    {
+      "title": "H-Extendible Points and the Cheng--Yau Conjecture",
+      "credit": "Chin-Yu Hsiao · Xiaojun Huang · Xiaoshan Li · Guokuan Shao",
+      "kind": "Author preprint · arXiv 2612.27641v1",
+      "url": "https://arxiv.org/pdf/2612.27641v1",
+      "pageCount": 31,
+      "format": "pdf",
+      "sha256": "62280abf6ac36fd0a5f3a910e82fdbf080a462e5e6e0ca5c0abbd5312f40c880",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
+  ],
+  "bernstein": [
+    {
+      "title": "The Polynomial Bernstein Problem and Lewis's Conjecture",
+      "credit": "Yangyang Li · Xiao Ma · Minhui Zhu",
+      "kind": "Author preprint · arXiv 2612.27914v1",
+      "url": "https://arxiv.org/pdf/2612.27914v1",
+      "pageCount": 14,
+      "format": "pdf",
+      "sha256": "e7e430e2d980666de1de9021002dba72021a783c30fa05276d424676ae409544",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "automaton": [
+    {
+      "title": "A Note on NFA Acceptance",
+      "credit": "Ce Jin",
+      "kind": "Author preprint · arXiv 2612.28350v1",
+      "url": "https://arxiv.org/pdf/2612.28350v1",
+      "pageCount": 7,
+      "format": "pdf",
+      "sha256": "23d09157628e02ac8d3e38798b9b0370efc7abc5b443c49e634b9198ff67967c",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.7727273
+    }
+  ],
+  "additive_basis": [
+    {
+      "title": "A proof of the Additive Basis Conjecture",
+      "credit": "Peter Keevash",
+      "kind": "Author preprint · arXiv 2612.28575v1",
+      "url": "https://arxiv.org/pdf/2612.28575v1",
+      "pageCount": 21,
+      "format": "pdf",
+      "sha256": "685278285c61f27ab90906bf180e56421982974d99a1edbd38da6430cf3ed560",
+      "license": "CC BY 4.0",
+      "aspect": 0.7727273
+    }
+  ],
+  "turan": [
+    {
+      "title": "Turán's conjecture for complete 3-uniform hypergraphs is false",
+      "credit": "Jie Ma · Ziyuan Zhao",
+      "kind": "Author preprint · arXiv 2612.29241v1",
+      "url": "https://arxiv.org/pdf/2612.29241v1",
+      "pageCount": 10,
+      "format": "pdf",
+      "sha256": "892ee85468dd7983728e6808e088b119e9e82a27d8d27d16ddd17c5b42df5123",
+      "license": "Non-exclusive licence to distribute granted to arXiv",
+      "aspect": 0.707071
+    }
+  ],
+  "permanent": [
+    {
+      "title": "Proof of the Weighted Permanent Conjecture",
+      "credit": "Hehui Wu · Ningyuan Yang",
+      "kind": "Author preprint · arXiv 2612.29378v1",
+      "url": "https://arxiv.org/pdf/2612.29378v1",
+      "pageCount": 13,
+      "format": "pdf",
+      "sha256": "426b582ad483c64b2a453697426387e514c3e0aa01b5ce945fd72fc64c057b37",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071
+    }
   ]
 }

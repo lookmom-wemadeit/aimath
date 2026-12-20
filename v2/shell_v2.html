@@ -130,96 +130,79 @@ a:hover{color:var(--active)}
   min-width:0;
 }
 
-/* Shared reading measure for the header and playback controls. */
-.utilbar,.cap-l,.rstrip,.rule-wrap,.extras{
+/* Text and transport share the width of the paper. The side arrows stay
+   outside the drawing on wide screens and in the title row on phones. */
+.masthead,.cap-l,.rstrip,.rule-wrap,.extras{
   width:min(var(--measure),100%);
   margin-inline:auto;
 }
-/* The title stays centred between navigation and utilities. Below 720px it takes a fixed 24px row. */
-.utilbar{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  grid-template-rows:44px;
-  align-items:center;
-  height:44px;
-}
-.ub-l,.ub-r{
+.masthead,.plate-nav,.idx-trigger{
   display:flex;
   align-items:center;
-  height:44px;
-  min-width:0;
-}
-.ub-l{grid-column:1;grid-row:1;justify-self:start;gap:0 8px}
-.ub-r{grid-column:3;grid-row:1;justify-self:end;gap:0 2px}
-.idx-trigger{
   min-height:44px;
-  padding:0 2px;
-  background:transparent;
-  border:0;
-  color:var(--ink);
-  text-transform:uppercase;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;
-  cursor:pointer;
-  touch-action:manipulation;
 }
-.idx-trigger:hover{color:var(--active)}
-.plate-nav{
-  order:2;
-  flex:none;
-  display:flex;
-  align-items:center;
-  gap:0;
-}
-.nav-btn{
-  min-width:36px;
-  height:44px;
-  padding:0 4px;
-  background:transparent;
-  border:0;
-  border-radius:0;
-  color:var(--muted);
-  cursor:pointer;
-  touch-action:manipulation;
-}
-.nav-btn:hover{color:var(--active)}
-.ub{
-  min-height:44px;
-  padding:0 10px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  background:transparent;
-  border:0;
-  border-radius:0;
-  color:var(--ink);
-  text-transform:uppercase;
-  letter-spacing:.04em;
-  white-space:nowrap;
-  cursor:pointer;
-  touch-action:manipulation;
-}
-.ub:hover{color:var(--active);text-decoration:underline;text-underline-offset:5px}
-.theme-btn{margin-left:auto;min-width:calc(12ch + 20px)}
-.ub-r .ub{padding:0 6px}
-.gh-btn{text-decoration:none}
-.mcp-btn .mcp-dot{width:5px;height:5px;border-radius:50%;background:var(--muted)}
-.mcp-btn:hover .mcp-dot{background:var(--active)}
-
-/* Plate title: the full name on one line, centred on the page, never truncated (longest title is 26 characters, about 190px) */
-.intro h1{
-  grid-column:2;
-  grid-row:1;
-  min-width:0;
-  margin:0;
-  height:44px;
-  line-height:44px;
-  text-align:center;
-  color:var(--ink);
+.masthead{justify-content:space-between}
+.back-sky,.idx-trigger{
+  text-decoration:none;
   text-transform:uppercase;
   letter-spacing:.06em;
-  white-space:nowrap;
+  color:var(--ink);
+}
+.back-sky{display:inline-flex;align-items:center;min-height:44px}
+.back-sky:hover,.idx-trigger:hover #plateTitle{text-decoration:underline;text-underline-offset:5px}
+.plate-nav{justify-content:center}
+.plate-nav h1{margin:0;font:inherit}
+.idx-trigger,.nav-btn,.theme-btn{
+  padding:0;
+  border:0;
+  color:var(--ink);
+  background:none;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.idx-trigger{gap:16px;white-space:nowrap}
+#indexNum{color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:0}
+.idx-trigger:hover #indexNum,.nav-btn:hover,.theme-btn:hover{color:var(--active)}
+.nav-btn,.theme-btn{
+  display:inline-grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  flex:none;
+}
+.theme-btn::before{
+  content:'';
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  border:1px solid currentColor;
+  box-sizing:border-box;
+  grid-area:1 / 1;
+}
+.theme-btn::after{
+  content:'';
+  width:16px;
+  height:16px;
+  background:currentColor;
+  clip-path:path('M8 0A8 8 0 0 1 8 16Q13 8 8 0Z');
+  grid-area:1 / 1;
+}
+.theme-btn[aria-checked="true"]::after{transform:scaleX(-1)}
+.masthead .theme-btn{margin-right:-14px}
+.nav-btn{position:fixed;z-index:12;top:calc(50% - 22px)}
+.nav-btn svg{width:18px;height:14px;fill:none;stroke:currentColor}
+#prevPlate{left:max(10px,env(safe-area-inset-left))}
+#nextPlate{right:max(10px,env(safe-area-inset-right))}
+#nextPlate svg{transform:scaleX(-1)}
+.modal-open .nav-btn,body:has(.reading-bar.visible) .nav-btn{visibility:hidden}
+@media (max-width:959px){
+  .intro{position:sticky;top:calc(env(safe-area-inset-top) - 44px);z-index:12;background:var(--bg)}
+  .plate-nav{position:relative;justify-content:space-between;margin-inline:-18px}
+  .nav-btn{position:static}
+  .idx-trigger{gap:10px;letter-spacing:0}
+}
+@media (max-width:359px){
+  .idx-trigger{flex-direction:column;justify-content:center;gap:0}
 }
 /* Equal side columns keep the study on axis with one or two source links. */
 .cap-l{
@@ -447,6 +430,11 @@ a:hover{color:var(--active)}
   touch-action:manipulation;
   user-select:none;
   -webkit-user-select:none;
+}
+.stage.start-right .start-btn{
+  left:73%;
+  top:42%;
+  width:min(206px,48%);
 }
 :root[data-theme="light"] .start-btn{background:#FAF7EF}
 .start-btn[hidden]{display:none}
@@ -679,9 +667,8 @@ a:hover{color:var(--active)}
   color:var(--muted);
   text-transform:uppercase;
 }
-.sheet-top-label,.sheet-top-sep{padding:0 6px;letter-spacing:.03em}
-.sheet-top-sep{padding:0}
-.sheet-top .ag-btn{padding:0 6px;color:var(--muted)}
+.sheet-top .ag-btn{min-width:44px;justify-content:center;padding:0 6px;color:var(--muted)}
+.sheet-top .source-code{margin-left:auto}
 .sheet-top .ag-btn:hover{color:var(--active)}
 .notes-below-head{margin:6px 0 0}
 .notes-below-title{
@@ -1112,8 +1099,7 @@ a:hover{color:var(--active)}
   flex:none;
 }
 .reading-bar #rbNotes,#rbTopBtn{flex:none;white-space:nowrap}
-.reading-bar .ag-btn,.reading-bar .ub{min-height:44px}
-.reading-bar .theme-btn{order:0;margin-left:0}
+.reading-bar .ag-btn{min-height:44px}
 
 /* MCP sheet and shared dialog furniture */
 .mcp-block{
@@ -1483,17 +1469,8 @@ a:hover{color:var(--active)}
   .ix-search{position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0}
 }
 
-@media (max-width:759px){
-  .ub-r .th-long{display:none}
-  .ub-r .theme-btn{min-width:calc(5ch + 16px)}
-}
-/* Narrow screens: 20px gutters, short theme label and 44px controls. */
+/* Keep the paper credit on its own row and preserve the playback height. */
 @media (max-width:719px){
-  .utilbar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 24px;height:68px}
-  .ub-l,.ub-r{gap:0 4px}
-  .ub-l{grid-column:1;grid-row:1}
-  .ub-r{grid-column:2;grid-row:1}
-  .intro h1{grid-column:1/-1;grid-row:2;height:24px;line-height:24px}
   /* Reserve two title lines and one credit line so changing studies never moves the viewer. */
   .cap-l{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 48px;height:auto}
   .plate-meta{flex-direction:row;gap:12px;white-space:nowrap}
@@ -1501,11 +1478,6 @@ a:hover{color:var(--active)}
   .plate-papers{grid-column:2;grid-row:1}
   .plate-study{grid-column:1/-1;grid-row:2}
   .plate-study .ps-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:32px}
-  .idx-trigger{padding:0 4px}
-  .theme-btn{margin-left:0;min-width:calc(5ch + 24px);padding:0 10px}
-  .reading-bar .th-long{display:none}
-  .ub-r .ub{padding:0 8px}
-  .nav-btn{min-width:44px}
   .extras{grid-template-columns:repeat(4,auto);grid-template-rows:24px 44px;column-gap:0;justify-content:space-between;height:68px;margin-top:0}
   .extras:has(#shareBtn[hidden]){grid-template-columns:repeat(3,auto)}
   #coordName{grid-row:1;grid-column:1/-1}
@@ -1537,33 +1509,15 @@ a:hover{color:var(--active)}
   .reading-bar.menu-open .rb-menu{display:flex}
 }
 @media (max-width:480px){
-  .reading-bar .theme-btn{padding-inline:8px;min-width:0}
   #rbShareBtn span{display:none}
   /* Give the caption 18px gutters without changing the stage or controls. */
   .cap-l{width:auto;margin-inline:calc(max(18px,env(safe-area-inset-left,0px)) - var(--inset-l)) calc(max(18px,env(safe-area-inset-right,0px)) - var(--inset-r))}
-}
-@media (max-width:459px){
-  .ix-word{display:none}
-  .idx-trigger{padding:0 2px}
-}
-@media (max-width:419px){
-  .ub-r .ub{padding:0 4px;min-width:44px}
 }
 @media (max-width:379px){
   .reading-bar{gap:0}
   .reading-bar #rbTopBtn,.reading-bar #rbNotes,.rb-source{padding-inline:3px}
   .rb-source::after{display:none}
   .rb-pager{gap:2px;padding-inline:0}
-  .theme-btn{min-width:44px;padding:0 6px}
-  .ub-l,.ub-r{gap:0}
-  .mcp-btn .mcp-dot{display:none}
-}
-@media (max-width:359px){
-  .utilbar{width:auto;margin-inline:-10px}
-  .ix-word{display:inline}
-  #indexNum{display:none}
-  .idx-trigger{padding:0}
-  .ub-r .ub{padding:0 2px}
 }
 @media (max-width:389px){
   #shareBtn{min-width:44px;justify-content:center}
@@ -1591,7 +1545,7 @@ __UNIVERSE_CSS__
     <h1 id="skyHeading">What AI Math Looks Like</h1>
     <div class="sky-tools">
       <button type="button" id="skyMotion" aria-label="Motion" aria-pressed="true">Motion on</button>
-      <button class="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Light mode"><span class="th-state">Dark</span></button>
+      <button type="button" class="theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between dark and soft paper"></button>
     </div>
   </header>
   <div id="skyField">
@@ -1602,7 +1556,7 @@ __UNIVERSE_CSS__
     <div class="sky-instrument">
       <button type="button" id="skySound" aria-pressed="false" aria-label="Play orchestra"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1L12 7 2 13Z"/></svg><span>Play orchestra</span></button>
       <span id="skyHint"><span class="sky-mouse">Hover to play · Click to open</span><span class="sky-touch">Sweep to play · Tap to open</span></span>
-      <span id="skyHelp" class="sr-only">Left or right: move in time. Up or down: follow a strand within a subject. Enter opens the plate. N reads the paper. Space toggles the orchestra. Lines connect consecutive studies in the same subject, not citations.</span>
+      <span id="skyHelp" class="sr-only">Left or right: move in time and start the orchestra unless muted. Up or down: follow a strand within a subject. Enter opens and plays the plate. N reads the paper. Space toggles the orchestra. Lines connect consecutive studies in the same subject, not citations.</span>
     </div>
     <div class="sky-caption">
       <div class="sky-controls">
@@ -1611,7 +1565,7 @@ __UNIVERSE_CSS__
         <button id="skyNext" type="button" aria-label="Next study by date">→</button>
       </div>
       <div id="skyStudy">
-        <a id="skyOpen" title="Open the full plate"><span id="skyTitle"></span> ↗</a>
+        <a id="skyOpen" title="Open and play the full plate"><span id="skyTitle"></span> ↗</a>
         <span id="skyFormula"></span>
       </div>
       <div class="sky-actions">
@@ -1627,30 +1581,23 @@ __UNIVERSE_CSS__
 
   <div class="instrument">
     <header class="intro" id="intro">
-      <div class="utilbar">
-        <div class="ub-l">
-          <a class="back-sky" href="#universe" aria-label="Back to the mathematical sky" title="Back to the mathematical sky">Sky ↖</a>
-          <button id="indexBtn" type="button" class="idx-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexOverlay" title="Open the index (I)"><span class="ix-word">INDEX </span><span id="indexNum">01 / __PLATE_COUNT__</span> ↗</button>
-          <nav class="plate-nav mono" aria-label="Plates">
-            <button id="prevPlate" type="button" class="nav-btn" aria-label="Previous plate" title="Previous plate (←)">←</button>
-            <button id="nextPlate" type="button" class="nav-btn" aria-label="Next plate" title="Next plate (→)">→</button>
-          </nav>
-        </div>
-        <h1 id="plateTitle">Plate</h1>
-        <div class="ub-r">
-          <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
-          <button id="mcpBtn" type="button" class="ub mcp-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mcpOverlay" title="Connect AI agents (M)"><span class="mcp-dot" aria-hidden="true"></span>MCP ↗</button>
-          <a class="ub gh-btn" href="https://github.com/lookmom-wemadeit/aimath" target="_blank" rel="noopener noreferrer" title="Source on GitHub (opens in a new tab)" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
-        </div>
+      <div class="masthead">
+        <a class="back-sky" href="#universe" title="Return to the constellation (Esc)" aria-keyshortcuts="Escape">What AI Math Looks Like</a>
+        <button type="button" class="theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between dark and soft paper"></button>
       </div>
-      <div class="cap-l" id="capL">
-        <div id="plateMeta" class="plate-meta"><span id="metaDate"></span><span id="metaLab" class="meta-lab"></span></div>
-        <button id="plateStudy" type="button" class="plate-study read-trigger" aria-expanded="false" aria-controls="notesSection"><span id="studyTitle" class="ps-t"></span><span id="studyCredit" class="ps-c"></span></button>
-        <p id="platePapers" class="plate-papers">
-          <a id="plateLink" class="plate-link" href="#" target="_blank" rel="noopener"></a><a id="plateLink2" class="plate-link" href="#" target="_blank" rel="noopener" hidden></a>
-        </p>
-      </div>
+      <nav class="plate-nav" aria-label="Plates">
+        <button id="prevPlate" type="button" class="nav-btn" aria-label="Previous plate" title="Previous plate (←)"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M17 7H1M7 1L1 7l6 6"/></svg></button>
+        <h1><button id="indexBtn" type="button" class="idx-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexOverlay" title="Open the index (I)"><span id="indexNum">01 / __PLATE_COUNT__</span><span id="plateTitle">Plate</span></button></h1>
+        <button id="nextPlate" type="button" class="nav-btn" aria-label="Next plate" title="Next plate (→)"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M17 7H1M7 1L1 7l6 6"/></svg></button>
+      </nav>
     </header>
+    <div class="cap-l" id="capL">
+      <div id="plateMeta" class="plate-meta"><span id="metaDate"></span><span id="metaLab" class="meta-lab"></span></div>
+      <button id="plateStudy" type="button" class="plate-study read-trigger" aria-expanded="false" aria-controls="notesSection"><span id="studyTitle" class="ps-t"></span><span id="studyCredit" class="ps-c"></span></button>
+      <p id="platePapers" class="plate-papers">
+        <a id="plateLink" class="plate-link" href="#" target="_blank" rel="noopener"></a><a id="plateLink2" class="plate-link" href="#" target="_blank" rel="noopener" hidden></a>
+      </p>
+    </div>
 
     <main class="page">
       <div class="viewer" id="viewer">
@@ -1725,7 +1672,7 @@ __UNIVERSE_CSS__
   </div>
   <div class="reading-bar-actions">
     <div id="rbMenu" class="rb-menu">
-      <button type="button" class="ub theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between the dark and the soft-paper light theme"><span class="th-long">THEME: </span><span class="th-state">DARK</span></button>
+      <button type="button" class="theme-btn" role="switch" aria-checked="false" aria-label="Light mode" title="Switch between dark and soft paper"></button>
       <button id="rbPlayBtn" type="button" class="ag-btn" aria-pressed="false">PLAY LOFI</button>
       <button id="rbSoundBtn" type="button" class="ag-btn" aria-pressed="false">SOUND OFF</button>
       <button id="rbShareBtn" type="button" class="ag-btn" aria-label="Share on X" aria-haspopup="dialog" aria-expanded="false" aria-controls="shareOverlay" hidden>SHARE<span>ON X</span></button>
@@ -1739,11 +1686,12 @@ __UNIVERSE_CSS__
 
 <section id="notesSection" class="notes-below" aria-label="Original sources, studio summary and browser study">
   <div class="notes-below-inner">
-    <nav class="sheet-top" aria-label="Studio dossier for agents: machine-readable copies of the studio summary, not the original sources">
-      <span class="sheet-top-label">AGENT DOSSIER</span><span class="sheet-top-sep" aria-hidden="true">·</span>
-      <a id="paperMdLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, Markdown (opens in a new tab)">MD ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
-      <a id="paperJsonLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, JSON (opens in a new tab)">JSON ↗</a><span class="sheet-top-sep" aria-hidden="true">·</span>
+    <nav class="sheet-top" aria-label="Agent access, studio dossiers and source code">
+      <button id="mcpBtn" type="button" class="ag-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mcpOverlay" title="Connect AI agents (M)">MCP ↗</button>
+      <a id="paperMdLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, Markdown (opens in a new tab)">MD ↗</a>
+      <a id="paperJsonLink" class="ag-btn" href="#" target="_blank" rel="noopener" aria-label="Studio dossier, JSON (opens in a new tab)">JSON ↗</a>
       <a class="ag-btn" href="llms.txt" target="_blank" rel="noopener" aria-label="Index of studio dossiers (opens in a new tab)">INDEX ↗</a>
+      <a class="ag-btn source-code" href="https://github.com/lookmom-wemadeit/aimath" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
     </nav>
 
     <section id="originalsSection" class="originals" aria-labelledby="notesHeading">
@@ -2074,28 +2022,35 @@ __UNIVERSE_SCRIPTS__
   const themeBtns = document.querySelectorAll('.theme-btn');
   const isLight = () => rootEl.getAttribute('data-theme') === 'light';
   const isSkyURL = () => !location.hash || location.hash === '#universe';
-  let player, sky, atHome, themeExplicit = false;
+  let player, universe, atHome, themeExplicit = false;
+  const AudioClock = window.AudioContext || window.webkitAudioContext;
+  let clock;
+  function liveClock() { return clock ??= new AudioClock(); }
   try { const t = localStorage.getItem(THEME_KEY); themeExplicit = t === 'light' || t === 'dark'; } catch (_) { /* storage blocked */ }
   function applyTheme(light, persist) {
     rootEl.setAttribute('data-theme', light ? 'light' : 'dark');
     document.querySelector('meta[name="theme-color"]').content = light ? '#F3EFE6' : '#101112';
-    for (const b of themeBtns) {
-      b.setAttribute('aria-checked', String(light));
-      b.querySelector('.th-state').textContent = light ? 'LIGHT' : 'DARK';
-    }
+    for (const b of themeBtns) b.setAttribute('aria-checked', String(light));
     if (persist) {
       themeExplicit = true;
       try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
     }
-    if (atHome) sky?.redraw();
-    else player?.renderTheme(light);
+    player?.renderTheme(light);
+    if (atHome) {
+      player?.clearSpotlight();
+      universe?.redraw();
+    }
   }
   for (const b of themeBtns) b.addEventListener('click', () => applyTheme(!isLight(), true));
   themeQuery.addEventListener('change', e => { if (!themeExplicit) applyTheme(e.matches, false); });
 
-  // Direct study links bypass the sky entirely. The home page spends no
-  // WebGL surfaces and parses no paper payload until a study is opened.
-  function visit() {
+  // Start inside the visitor's gesture, not the later hashchange task. A
+  // shared URL, history traversal or reading link never grants playback.
+  function playFromSky(id) {
+    history.pushState(null, '', '#' + id);
+    visit(true);
+  }
+  function visit(play = false) {
     const home = isSkyURL();
     if (atHome === home) {
       if (!home) player?.follow();
@@ -2107,16 +2062,17 @@ __UNIVERSE_SCRIPTS__
       const state = player?.park();
       rootEl.classList.add('in-sky');
       window.scrollTo({ top:0, behavior:'instant' });
-      sky ??= createUniverse();
-      sky.show(state?.idx, !!state?.userMuted);
+      universe ??= createUniverse();
+      universe.show(state?.idx, !!state?.userMuted, state?.sounding);
     } else {
-      const muted = !!sky?.hide();
+      const muted = !!universe?.hide(play);
       rootEl.classList.remove('in-sky');
       window.scrollTo({ top:0, behavior:'instant' });
       if (player) player.reenter(muted);
       else player = createPlayer(muted);
       if (!initial && player && !location.hash.endsWith('/read')) {
-        document.getElementById('startBtn').focus({ preventScroll:true });
+        if (play) player.start();
+        document.getElementById(play ? 'playBtn' : 'startBtn').focus({ preventScroll:true });
       }
     }
   }
@@ -2170,7 +2126,7 @@ __UNIVERSE_SCRIPTS__
              sky: P.PRINT_INKS.blue, pink: P.PRINT_INKS.magenta, mint: P.PRINT_INKS.jade, ice: P.PRINT_INKS.navy, floss: P.PRINT_INKS.indigo, foam: P.PRINT_INKS.teal }
   };
   P.REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  P.isNarrow = () => window.innerWidth <= 640;
+  P.isNarrow = () => atHome || window.innerWidth <= 640;
   P.F0 = F0;
   P.MASTER_CEIL = MASTER_CEIL;
   P.LIVE_MASTER = LIVE_MASTER;
@@ -3371,15 +3327,14 @@ __UNIVERSE_SCRIPTS__
     // Best count first, then the next lower supported one as a memory fallback; 0 = no multisampling.
     return ok.length ? ok.slice(0, 2) : [0];
   })();
-  G.resize = function () {
-    const r = glCanvas.getBoundingClientRect();
+  G.resize = function (r = glCanvas.getBoundingClientRect()) {
     if (r.width < 2 || r.height < 2) return false;
     // One pixel scale for both axes, so a wide or tall opening is never stretched or cropped and the 2D overlay
     // (same canvas size) stays crisp. Aim at 2x supersampling (up to 3x on dense screens); when memory runs
     // short, halve the multisample count before giving up resolution.
     const area = r.width * r.height;
     const dpr = window.devicePixelRatio || 1;
-    const want = Math.min(dpr < 2 ? 2 : Math.min(dpr, 3), MAX_TEX_DIM / Math.max(r.width, r.height));
+    const want = Math.min(atHome ? 1 : dpr < 2 ? 2 : Math.min(dpr, 3), MAX_TEX_DIM / Math.max(r.width, r.height));
     const ladder = MSAA_LADDER;
     let samples = ladder[ladder.length - 1], scale = 0;
     for (const n of ladder) {
@@ -3615,7 +3570,8 @@ __UNIVERSE_SCRIPTS__
     gl.uniform1i(progLineSeg.u.u_flatLines, G.flatLines);
     gl.uniform2f(progLineSeg.u.u_res, G.fbW, G.fbH);
     const cssW = (opts && opts.lineWidth) || 1.2;   // primary 1.2 CSS px; secondary strokes resolve to ~0.74
-    gl.uniform1f(progLineSeg.u.u_widthPx, cssW * G.dpr);
+    // Keep hairlines legible when the sky reduces the entire field to a thumb.
+    gl.uniform1f(progLineSeg.u.u_widthPx, cssW * G.dpr * (atHome ? 1.45 : 1));
     gl.bindVertexArray(isStrip ? segStripVao : segLinesVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segCount);
   };
@@ -3965,6 +3921,7 @@ __UNIVERSE_SCRIPTS__
   };
 
   G.drawTetherNDC = function (dstX, dstY, rgb, alpha) {
+    if (atHome) return; // The miniature has no oscilloscope to connect to.
     bindDryLayer();
     gl.useProgram(progTetherQuad.p);
     gl.uniform2f(progTetherQuad.u.u_src, lastScope.seedNdcX, lastScope.seedNdcY);
@@ -3987,7 +3944,7 @@ __UNIVERSE_SCRIPTS__
   let traceTime, traceTurn, traceHeld;
   function updateTrail(pl, dt) {
     const tau = trailTau(pl.film);
-    if (!rolling() || !tau || dt <= 0) {
+    if ((!atHome && !rolling()) || !tau || dt <= 0) {
       trailPrimed = false;
       return;
     }
@@ -4024,7 +3981,7 @@ __UNIVERSE_SCRIPTS__
     trailPrimed = true;
   }
 
-  G.endFrame = function (dissolve, dt) {
+  G.endFrame = function (pl, dissolve, dt) {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
 
@@ -4038,7 +3995,6 @@ __UNIVERSE_SCRIPTS__
     gl.bindVertexArray(vaoQuad);
 
     // 2. Expose silk and lines before compositing the dry drafting layer.
-    const pl = plate();
     updateTrail(pl, dt);
 
     // 3. Tight 2-level Dual-Kawase bloom EXCLUSIVELY when an active high-register note is emitting
@@ -5366,16 +5322,9 @@ __UNIVERSE_SCRIPTS__
       return;
     }
     syncComposerProfiles();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    try {
-      buildLiveAudio(ctx);
-    } catch (err) {
-      A.ctx = A.bank = A.lofi = A.outAnalyser = A.refAnalyser = A.outBuf = A.refBuf = null;
-      ctx.close().catch(() => {});
-      throw err;
-    }
+    if (!AudioClock) return;
+    const ctx = liveClock();
+    buildLiveAudio(ctx);
     if (ctx.state === 'suspended') ctx.resume();
   }
   // Builds the whole live graph on a local context; A.* is committed only after every node exists.
@@ -5475,7 +5424,7 @@ __UNIVERSE_SCRIPTS__
         bank.master.gain.setTargetAtTime(0, now, 0.010);
         bank.master.gain.setValueAtTime(0, now + 0.040);
         bgSuspendTimer = setTimeout(() => {
-          if (A.bgSuspended && A.ctx && A.ctx.state === 'running') {
+          if (A.bgSuspended && (!atHome || !universe?.playing) && A.ctx?.state === 'running') {
             A.ctx.suspend().catch(() => {});
           }
         }, 48);
@@ -6889,6 +6838,7 @@ __UNIVERSE_SCRIPTS__
   }));
   const timedDetents = timedTicks.map(t => t.pos);
   const timedParts = {
+    bsd_rank: ['bowed string', 'double the leading coefficient. The first nonzero slot and the three voices stay the same.'],
     renorm: ['reed', 'compare with the supremum norm. Release to measure the limiting value under the new norm.'],
     untwist: ['curve', 'follow the unknotted curve. Release to return to the knot. At step 36 the marked bends reach zero curvature.'],
     colours: ['path', 'extend the path to eleven edges. Release for ten. Compare the last colour.'],
@@ -6939,6 +6889,8 @@ __UNIVERSE_SCRIPTS__
     ui.cyclesLeft = hold && plate().instrument ? null : remaining;
   }
 
+  const flatField = pl => pl.id === 'beal' || pl.id === 'three_body' || !!pl.instrument?.part;
+
   function applyPlate(idx, updateHash, hold = 0, arriving = false) {
     if (modal.name === 'share') closeModal();
     upStage();
@@ -6988,9 +6940,10 @@ __UNIVERSE_SCRIPTS__
     notesLeadEl.textContent = inf.subtitle;
     stageEl.setAttribute('aria-label', 'Plate ' + pad2(idx + 1) + ': ' + inf.title);
     stageEl.classList.toggle('focus-field', !!pl.instrument);
+    stageEl.classList.toggle('start-right', !!pl.startRight);
     const beal = pl.id === 'beal', threeBody = pl.id === 'three_body';
     const part = pl.instrument?.part;
-    G.flatLines = beal || threeBody || !!part;
+    G.flatLines = flatField(pl);
     let sound = 'harmonic';
     let guidance = 'An interactive optical field computed in the browser: drag to turn it, use the ruler beneath to change its parameter.';
     if (part) {
@@ -7126,6 +7079,7 @@ __UNIVERSE_SCRIPTS__
     ui.soundOn = on;
     lastDrawn = null;
     if (on) ensureAudio();
+    if (!atHome) universe?.accompany(on, ui.userMuted);
     scoreBridge(plate().film);
     if (A.ctx) updateAudio(plate().getSpectrum(), on);
   }
@@ -7332,7 +7286,14 @@ __UNIVERSE_SCRIPTS__
   }
   window.addEventListener('keydown', (e) => {
     if (atHome) return;
-    if (e.key === 'Escape' && modal.name) { e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Escape') {
+      if (e.defaultPrevented || e.repeat || e.isComposing) return;
+      if (modal.name) { e.preventDefault(); closeModal(); return; }
+      if (isFullscreen()) return;
+      e.preventDefault();
+      location.hash = 'universe';
+      return;
+    }
     if (modal.name) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
@@ -7871,6 +7832,8 @@ __UNIVERSE_SCRIPTS__
   let sleeping = false;
   function frame(ts) {
     if (atHome) { sleeping = true; return; }
+    // Advance the same score without painting the hidden constellation.
+    if (ui.soundOn && !A.bgSuspended) universe?.tick();
     const nowSec = ts / 1000;
     const dt = Math.min(1, ui.lastFrame ? nowSec - ui.lastFrame : 0);
     // At the live clock's one-second clamp we can no longer trust continuity.
@@ -7886,6 +7849,51 @@ __UNIVERSE_SCRIPTS__
     draw(plate(),dt,ts);
     requestAnimationFrame(frame);
   }
+  function paintSilk(pl, dissolve, dt) {
+    G.beginFrame();
+    // Four silk-drift cycles per turn, including the return frame.
+    pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
+    G.endFrame(pl, dissolve, dt);
+  }
+
+  // The map borrows the player's two surfaces, not its transport. No second
+  // animation loop, paper requests, sound bank or full-screen framebuffer.
+  const miniature = { width:640, height:512 };
+  function spotlight(idx, elapsed, moving) {
+    const pl = P.PLATES[idx];
+    const changed = pl !== lastDrawn;
+    if (changed) {
+      G.resize(miniature);
+      G.light = isLight();
+      G.flatLines = flatField(pl);
+      G.clearTrails();
+      lastScope.live = false;
+      resetArp();
+      ensurePlateInit(pl);
+      const cue = pl.film.duration * .45;
+      pl.film.seek(cue);
+      setScoreSec(pl, cue);
+    }
+    const dt = moving && !changed ? Math.min(.12, elapsed) : 0;
+    if (dt) {
+      pl.step(dt, true);
+      advanceScoreSec(pl, dt);
+    }
+    if (dt || changed) {
+      G.perspective = pl.film.lens;
+      G.energy = pl.film.energy;
+      G.still = !moving;
+      if (pl.instrument?.render) {
+        const w = cvCanvas.width, h = cvCanvas.height;
+        lastScope.yFloor = h * P.WALL_Y;
+        ctx2d.clearRect(0,0,w,h);
+        pl.instrument.render(ctx2d, w, h, G.dpr, G.light, !moving);
+      } else paintSilk(pl, 1, dt);
+      lastDrawn = pl;
+    }
+    return pl.instrument?.render ? cvCanvas : glCanvas;
+  }
+
   function draw(pl,dt,frameTsMs = 0, capture = false) {
     scoreBridge(pl.film);
     G.perspective = mix(pl.orthographic ? 0 : .18, pl.film.lens, sm(lensBlend));
@@ -7908,10 +7916,7 @@ __UNIVERSE_SCRIPTS__
         trailPrimed = false;
       }
     } else {
-      G.beginFrame();
-      // Four complete silk-drift cycles per reel, including the return frame.
-      pl.renderGL(P, 16 * pl.film.progress, G.cssW, G.cssH);
-      G.endFrame(ui.dissolve, dt);
+      paintSilk(pl, ui.dissolve, dt);
     }
     drawFloor2D(pl, spec);
     lastDrawn = pl;
@@ -8045,8 +8050,6 @@ __UNIVERSE_SCRIPTS__
   P.ui = ui;
   P.switchPlate = switchPlate;
   P.boot = () => {
-    const order = new Map(MANIFEST.map((id, k) => [id, k]));
-    P.PLATES.sort((a, b) => (order.has(a.id) ? order.get(a.id) : 999) - (order.has(b.id) ? order.get(b.id) : 999));
     syncComposerProfiles();
     const count = P.PLATES.length;
     ui.totalDur = Math.round(P.PLATES.reduce((s, p) => s + p.film.duration, 0));
@@ -8069,13 +8072,21 @@ __UNIVERSE_SCRIPTS__
 
 __PLATE_DEFINITIONS__
 
-  P.boot();
+  const order = new Map(MANIFEST.map((id, k) => [id, k]));
+  P.PLATES.sort((a, b) => order.get(a.id) - order.get(b.id));
+  if (!atHome) {
+    P.boot();
+  }
   return {
-    follow, renderTheme,
+    follow, renderTheme, spotlight,
+    start() { togglePlay(true); },
+    clearSpotlight() { lastDrawn = null; },
     park() {
+      const sounding = ui.soundOn;
       dismissModal();
       ui.trans.active = false;
       ui.dissolve = 1;
+      ui.bridge = 0;
       upStage();
       endScrub();
       if (ui.readingMode) { rbSavePosition(); setReadingMode(false); }
@@ -8084,10 +8095,13 @@ __PLATE_DEFINITIONS__
       if (ui.soundOn) setSound(false);
       handleBackgroundAudio(true);
       if (isFullscreen()) toggleFullscreen();
-      return { idx:ui.idx, userMuted:ui.userMuted };
+      lastDrawn = null;
+      return { idx:ui.idx, userMuted:ui.userMuted, sounding };
     },
     reenter(userMuted) {
       ui.userMuted = userMuted;
+      lastDrawn = null;
+      if (!themeLive) return P.boot();
       ui.started = false;
       ui.lastFrame = ui.bridge = 0;
       const r = parseRoute();
@@ -8104,7 +8118,7 @@ __PLATE_DEFINITIONS__
   }
 
   applyTheme(isLight(), false);
-  window.addEventListener('hashchange', visit);
+  window.addEventListener('hashchange', () => visit());
   visit();
 })();
 </script>

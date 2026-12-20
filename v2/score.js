@@ -10,6 +10,7 @@ const chamberSchools = {
   renorm: ['Split reeds', 'G', 'major'],
   untwist: ['Bowed tape', 'F', 'major9'],
   colours: ['Porcelain keys', 'D', 'major'],
+  bsd_rank: ['Three bows', 'A', 'minor9'],
   flexible_atom: ['Double harp', 'B', 'aeolian'],
 };
 
@@ -702,7 +703,7 @@ const threeBodyScore = (() => {
 
 // Four impressions in 4/4 at 80 bpm. Live and offline both cut from the
 // same three-second masters. The alternate take stays under the playhead.
-const { renormScore, untwistScore, coloursScore, flexibleAtomScore } = (() => {
+const { renormScore, untwistScore, coloursScore, flexibleAtomScore, bsdRankScore } = (() => {
   const BAR = 3, TURN = 4 * BAR;
   const hz = note => 440 * 2 ** ((note - 69) / 12);
   const tau = 2 * Math.PI;
@@ -954,6 +955,53 @@ const { renormScore, untwistScore, coloursScore, flexibleAtomScore } = (() => {
     print(.132);
   }
 
+  // The Order of Silence. Cello, viola, and the two ends of a single
+  // violin stroke. Each line follows the three empty places in its turn.
+  const bowLines = [
+    [[45, 60, 71, 69], [41, 60, 69, 67], [45, 60, 67, 69]],
+    [[48, 59, 67, 69], [43, 59, 69, 67], [41, 57, 64, 64]],
+    [[50, 57, 65, 64], [52, 55, 62, 64], [45, 60, 64, 64]],
+    [[45, 55, 72, 71], [48, 64, 71, 69], [43, 62, 69, 67]],
+    [[41, 60, 67, 69], [50, 60, 69, 67], [52, 59, 67, 67]],
+    [[50, 57, 64, 65], [43, 59, 65, 64], [48, 55, 64, 62]],
+    [[41, 57, 62, 64], [40, 59, 65, 64], [45, 60, 67, 69]],
+  ];
+  const bowChanges = [1.875, 2.25, 1.5, 1.125, 2.25];
+  // A slow rise and a long tail turn the contact resonator into the low
+  // bow. More pressure doubles its upper partials without another attack.
+  const lightBow = [.128, .48, .08, 4.01, .042, .73];
+  const fullBow = [.128, .96, .16, 4.01, .084, .73];
+
+  function silence({ time, turn, part, held, key, duet, brush, kick, print }) {
+    if (part === 0) {
+      // Air between three touches of wood. Both takes share this bar.
+      for (let i = 0; i < 24; i++) {
+        const drift = Math.sin(time + i * 2.4);
+        brush((i + .4 + .23 * drift) / 8, .011, .48 * drift, true);
+      }
+      for (let i = 0; i < 3; i++) {
+        brush(i, .126 - .014 * i, .42 * (i - 1), true);
+        kick(i, .024 - .003 * i);
+      }
+      print(.34);
+      return;
+    }
+
+    const [cello, viola, start, finish] = bowLines[turn % bowLines.length][part - 1];
+    const change = bowChanges[(3 * turn + part - 1) % bowChanges.length];
+    const breath = Math.sin(.63 * time);
+    const pressure = held ? 1.24 : 1;
+    key(held ? fullBow : lightBow, 0, cello, pressure * (.126 - .012 * breath), -.12, 3.6);
+    duet(viola, pressure * (.076 + .008 * breath), .74, t => {
+      const age = t - time;
+      const u = Math.max(0, Math.min(1, (age - change) / .112 + .5));
+      const slide = (finish - start) * u * u * (3 - 2 * u);
+      const vibrato = Math.min(1, age / .56) * .044 * Math.sin(tau * 4.83 * t);
+      return start - viola + slide + vibrato + .019 * Math.sin(tau * .31 * t);
+    }, part === 1 ? .102 : .16 + .048 * breath);
+    print(.19);
+  }
+
   function instrument(id, play) {
     function render(ctx, bar, held) {
       const buffer = ctx.createBuffer(2, BAR * ctx.sampleRate, ctx.sampleRate);
@@ -1045,5 +1093,6 @@ const { renormScore, untwistScore, coloursScore, flexibleAtomScore } = (() => {
   return {
     renormScore: instrument('renorm', reeds), untwistScore: instrument('untwist', tape),
     coloursScore: instrument('colours', tiles), flexibleAtomScore: instrument('flexible_atom', harp),
+    bsdRankScore: instrument('bsd_rank', silence),
   };
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser-study illustrations for the sep_oct batch (11 plates), 640x240 monochrome SVG figures.
+"""Browser-study illustrations for the sep_oct batch, 640x240 monochrome SVG figures.
 
 Each d_<id>() returns one <figure class="paper-fig"> built with tools/paper_diagrams.py primitives. Numbers are
 computed here from the stated finite objects. ASCII only; no raw TeX.
@@ -551,3 +551,140 @@ def d_yang_mills():
                   NOTE + 'Four oriented links U1 to U4 around a square, one carrying a phase and three the identity, so half the trace of the product '
                   'is cos t; at 60 degrees it equals 0.5 and the relative weight at unit coupling is exp(-1). No mass gap is claimed.',
                   'Square loop with four numbered oriented links and a cosine curve of the half trace of their product')
+
+
+def d_noisy_bit():
+    s = Svg()
+    p = .25
+    q = 1 - p
+    same, split = p * p * (3 - 2 * p), p * p + 2 * p * q * q
+    def bits(t):
+        return 1 + t * math.log2(t) + (1 - t) * math.log2(1 - t)
+    one, a, b = bits(p), bits(same), bits(split)
+    s.text(19, 51, 'p = 1/4', INK, 11)
+    s.text(101, 51, 'Y', SEC, 10, 'middle')
+    s.text(176, 51, 'error', SEC, 10, 'middle')
+    s.text(251, 51, '0', SEC, 10, 'middle')
+    s.text(396, 51, '0.4 bit', SEC, 10, 'end')
+    s.line(422, 42, 422, 224, BORDER)
+    scale = 360
+    ref = 251 + scale * one
+    s.line(ref, 62, ref, 212, INK, 1.1, '3 3')
+    for j, word in enumerate(('000', '001', '010', '011', '100', '101', '110', '111')):
+        y = 74 + 19 * j
+        same_sign = j in (0, 7)
+        error, value = (same, a) if same_sign else (split, b)
+        for k, digit in enumerate(word):
+            s.circle(29 + 14 * k, y, 3.4, INK if digit == '1' else BG, INK, 1)
+        s.text(101, y + 4, word, INK, 11, 'middle')
+        s.text(176, y + 4, '%d/32' % round(32 * error), INK, 11, 'middle')
+        s.line(251, y, 395, y, GRID)
+        s.line(251, y, 251 + scale * value, y, INK, 1.6)
+        s.dot(251 + scale * value, y, 2.4)
+    s.text(439, 53, 'ONE COORDINATE', INK, 11)
+    s.text(439, 76, 'dashes: %.4f bit' % one, SEC, 11)
+    s.text(439, 109, 'MAJORITY', INK, 11)
+    s.text(439, 131, '2 rows at %.4f' % a, SEC, 11)
+    s.text(439, 150, '6 rows at %.4f' % b, SEC, 11)
+    s.line(439, 165, 614, 165, GRID)
+    s.text(439, 187, 'mean: %.4f bit' % ((a + 3 * b) / 4), INK, 11)
+    s.text(439, 210, 'each row weighs 1/8', SEC, 10)
+    return figure('PLATE 41 / EIGHT EYELETS', s,
+                  'Illustration for this browser study, not a source figure. Each row fixes the received triple. '
+                  'Error is the conditional chance that the original and received majorities disagree. '
+                  'The bars give one minus binary entropy of that error; the theorem compares averages.',
+                  'At one quarter noise, two unanimous rows extend beyond the single-coordinate reference. '
+                  'Six short rows bring the majority average below the reference.')
+
+
+def d_forbidden_paths():
+    s = Svg()
+
+    def wing(x, k):
+        top, foot = 85, 168
+        s.line(x - 22, foot, x + 22, foot, INK, 2.1)
+        for side in (-1, 1):
+            root = x + 22 * side
+            s.line(root, top, root, foot, INK, 2.1)
+            for j in range(4):
+                tip = root + side * (31 + j * 24)
+                s.path('M%d %d Q%d %d %d 126' % (root, top, tip, 46 - 6 * j, tip),
+                       INK if j == 3 else SEC, 2.1 if j == 3 else 1)
+                if 2 * j + (side == 1) < k:
+                    s.path('M%d 126 Q%d %d %d %d' % (tip, tip, 194 + 5 * j, root, foot),
+                           INK if j == 3 else SEC, 1.6 if j == 3 else 1, dash='4 3')
+                s.circle(tip, 126, 6.4, BG, SEC, 1)
+                if j == 3:
+                    s.dot(tip, 126, 3.3)
+                else:
+                    s.circle(tip, 126, 2, BG, SEC)
+            s.dot(root, top, 3.6)
+            s.dot(root, foot, 3.6)
+
+    s.line(320, 42, 320, 224, GRID)
+    for x, k, label in ((161, 6, '5 edges / induced'), (479, 7, '6 edges / one chord')):
+        s.text(x, 49, '%d braces' % k, SEC, 11, 'middle')
+        wing(x, k)
+        s.text(x, 217, label, INK, 12, 'middle')
+    return figure('PLATE 44 / THE LAST WISHBONE', s,
+                  'Illustration for this browser study, not a source figure. The six solid beads trace the same five edges in both views. Dashed braces are actual edges. The seventh joins two nonconsecutive beads and spoils the last induced six-vertex path. The eight ringed tips remain independent. This example does not establish a polynomial bound.',
+                  'Two copies of a twelve-vertex tree with added braces. The last induced path on six vertices is lost when a chord reaches the outer left tip.')
+
+
+def d_convex_games():
+    s = Svg()
+    den, disagree = 8, 2
+    same, other = (den - disagree) // 2, disagree // 2
+    s.text(22, 52, 'Joint law / 8', INK, 11)
+    s.text(98, 74, 'other sign', SEC, 10, 'middle')
+    for j, label in enumerate(('-1', '+1')):
+        s.text(75 + j * 47, 92, label, SEC, 10, 'middle')
+        s.text(33, 122 + j * 43, label, SEC, 10, 'middle')
+        for k in range(2):
+            cell = same if k == j else other
+            s.rect(52 + k * 47, 97 + j * 43, 47, 43, GRID if j == k else BG, GUIDE)
+            s.text(75 + k * 47, 123 + j * 43, str(cell), INK, 13, 'middle')
+    s.text(22, 204, 'Rows: own sign', SEC, 10)
+    s.text(22, 220, 'Mismatch = 2/8', SEC, 10)
+    s.line(171, 42, 171, 222, GRID)
+    s.text(188, 52, 'Given a +1 signal', INK, 11)
+    root = (266, 199)
+    mean = (same - other) / (same + other)
+    def at(v):
+        return 294 + 89 * v
+    meet = at(mean)
+    s.line(at(-1), 106, at(1), 106, SEC)
+    for val in (-1, 0, 1):
+        x = at(val)
+        s.line(x, 102, x, 110, SEC)
+        s.text(x + (13 if val == 1 else 0), 96, str(val) if val <= 0 else '+1', SEC, 10, 'middle')
+    side = at(1) - meet
+    s.rect(meet, 106 - side, side, side, GRID, INK, 1.1)
+    s.line(meet, 106 - side, at(1), 106, SEC)
+    s.text(meet + side / 2, 106 - side - 7, '1/16', INK, 10, 'middle')
+    for val, count in ((-1, other), (1, same)):
+        x = at(val)
+        s.poly([root, (x, 152), (meet, 106)], INK if count == same else SEC, 1.8 if count == same else 1)
+        s.dot(x, 152, 3)
+        s.text(x, 173, '%d/4' % count, INK, 10, 'middle')
+    s.dot(*root, 3)
+    s.text(root[0], 217, '+1', INK, 10, 'middle')
+    s.circle(meet, 106, 3.4, BG, INK, 1.3)
+    s.text(meet - 9, 82, '1/2', INK, 10, 'end')
+    s.line(411, 42, 411, 222, GRID)
+    s.text(429, 52, 'Expected cost', INK, 11)
+    for j, (label, value) in enumerate((('Follow signal', '1/4'), ('Always zero', '1/4'),
+                                         ('Use both means', '3/16'))):
+        s.text(429, 82 + 23 * j, label, SEC, 11)
+        s.text(612, 82 + 23 * j, value, INK, 11, 'end')
+    s.line(429, 145, 612, 145, GUIDE)
+    s.text(429, 166, 'Fixed gain', SEC, 11)
+    s.text(612, 166, '0', INK, 11, 'end')
+    s.text(429, 189, 'Swap gain', SEC, 11)
+    s.text(612, 189, '1/16', INK, 11, 'end')
+    s.text(429, 217, 'The -1 tree mirrors +1.', SEC, 10)
+    return figure('PLATE 49 / AFTER THE SIGNAL', s,
+                  NOTE + 'Divide each table entry by eight. Given a positive signal, the other action averages one half. '
+                  'The square occupies one sixteenth of a square with the full action span as its side. '
+                  'This toy game separates two incentive tests, not computational complexity classes.',
+                  'Two equal-sign outcomes have mass three eighths each. The two opposite-sign outcomes have one eighth each. Responding to the signal saves one sixteenth.')

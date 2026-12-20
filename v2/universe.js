@@ -1,12 +1,12 @@
-// The orchestra and the full player never run together. The first gesture
-// opens the instrument; an explicit mute survives subsequent gestures.
+// One transport. The ensemble falls behind the foreground study without
+// losing the downbeat or starting a second clock.
 function createSkySound(studies, button, redraw) {
-  const AC = window.AudioContext;
   const label = button.querySelector('span');
   const icon = button.querySelector('path');
   let audio, output, score, suspendTimer, playing = false, muted = false;
   let first = 0, focus = -1;
-  button.hidden = !AC;
+  let behind = false;
+  button.hidden = !AudioClock;
 
   function showState() {
     const on = playing && audio?.state === 'running';
@@ -16,11 +16,18 @@ function createSkySound(studies, button, redraw) {
     button.setAttribute('aria-pressed', String(!!on));
     redraw();
   }
+  function mix(underStudy) {
+    behind = underStudy;
+    if (!playing) return;
+    const now = audio.currentTime;
+    output.gain.cancelScheduledValues(now);
+    output.gain.setTargetAtTime(behind ? .105 : .94, now, behind ? .035 : .07);
+  }
   function play() {
-    if (!AC || muted || document.hidden) return;
+    if (!AudioClock || muted || document.hidden) return;
     clearTimeout(suspendTimer);
     if (!audio) {
-      audio = new AC();
+      audio = liveClock();
       output = audio.createGain();
       output.gain.value = 0;
       output.connect(audio.destination);
@@ -38,35 +45,24 @@ function createSkySound(studies, button, redraw) {
         if (err.name !== 'NotAllowedError') throw err;
       });
     }
-    const now = audio.currentTime;
-    output.gain.cancelScheduledValues(now);
-    output.gain.setTargetAtTime(.94, now, .012);
+    mix(behind);
     if (focus >= 0) score.focus(focus);
     showState();
   }
-  function pause(close) {
+  function pause() {
+    if (!playing) return;
     playing = false;
-    clearTimeout(suspendTimer);
-    if (!audio) return;
-    const owner = audio, ensemble = score, bus = output;
-    const now = owner.currentTime;
-    ensemble.focus(-1);
-    bus.gain.cancelScheduledValues(now);
-    bus.gain.setTargetAtTime(0, now, .008);
-    bus.gain.setValueAtTime(0, now + .044);
-    if (close) {
-      audio.onstatechange = null;
-      audio = output = score = null;
-      first = 0;
-      setTimeout(() => { ensemble.stop(); bus.disconnect(); owner.close(); }, 55);
-    } else {
-      suspendTimer = setTimeout(() => { if (!playing && owner === audio) owner.suspend(); }, 55);
-    }
+    const now = audio.currentTime;
+    score.focus(-1);
+    output.gain.cancelScheduledValues(now);
+    output.gain.setTargetAtTime(0, now, .008);
+    output.gain.setValueAtTime(0, now + .044);
+    suspendTimer = setTimeout(() => { if (!playing) audio.suspend(); }, 55);
     showState();
   }
   button.addEventListener('click', () => {
     muted = !!(playing && audio.state === 'running');
-    if (muted) pause(false);
+    if (muted) pause();
     else play();
   });
 
@@ -75,8 +71,8 @@ function createSkySound(studies, button, redraw) {
   function pulse(frame) {
     if (!playing || audio.state !== 'running') return false;
     const q = score.tick();
-    if (!frame.motion) { first = q.write; return true; }
     frame.active = q.active;
+    if (!frame.motion) { first = q.write; return true; }
     const now = audio.currentTime - (audio.outputLatency || 0);
     first = Math.max(first, q.write - q.capacity);
     for (let k = first; k < q.write; k++) {
@@ -90,9 +86,8 @@ function createSkySound(studies, button, redraw) {
     return true;
   }
   return {
-    play, pulse,
-    pause() { pause(false); },
-    close() { focus = -1; pause(true); },
+    play, pause, pulse, mix,
+    tick() { if (playing && audio.state === 'running') first = score.tick().write; },
     focus(i) { focus = i; if (playing) score.focus(i); },
     pluck(turn) { play(); if (playing) score.pluck(turn); },
     slur(a, b) { if (playing && audio.state === 'running') score.slur(a, b); },
@@ -137,15 +132,59 @@ function createUniverse() {
     index.add(new Option(`${number(s.index)} · ${s.title} · ${s.date}`, s.id));
   }
   const frame = { time:0, beat:0, motion:!reduced.matches, light:isLight(), focus:-1, active:0,
-    keyboard:false, energy:new Float32Array(size), rotation:null, pluck:null };
+    keyboard:false, spotlight:-1, energy:new Float32Array(size), rotation:null, pluck:null };
   const field = createConstellation(studies);
   const nucleus = createMathNucleus();
   const g = { width:0, height:0, dpr:0 };
   const music = createSkySound(studies, sound, redraw);
-  const turn = createUniverseTurn(core, frame, g, nucleus.centers, strike);
-  let selected = -1, audition = -1, chord = 0, gesture = null, lastEdge = -Infinity;
+  const turn = createUniverseTurn(core, frame, g, nucleus.centers, strike, () => open.click());
+  let selected = -1, audition = -1, chord = 0, gesture = null, tapped = -1, lastEdge = -Infinity;
   let visible = false, away = false, resumeMusic = false, dirty = true;
   let raf = 0, previous = 0, painted = 0;
+  const coreLabel = core.getAttribute('aria-label');
+  let holdUntil = 0, showCoreUntil = 0, overCore = false, wasSounding = false;
+  let lastImage = 0, transition = 0, fade = 0;
+  let outgoing;
+
+  // Keep just the centre of the last displayed frame during a handoff. The
+  // previous study stops immediately; there is never a second live renderer.
+  function setSpotlight(idx, ms, animate) {
+    if (frame.spotlight === idx) return;
+    const entering = frame.spotlight < 0;
+    fade = animate && idx >= 0 ? (entering ? 420 : 220) : 0;
+    if (fade) {
+      outgoing ??= document.createElement('canvas');
+      const w = Math.round(3.2*g.r*g.dpr), h = Math.round(2.36*g.r*g.dpr);
+      if (outgoing.width !== w || outgoing.height !== h) {
+        outgoing.width = w; outgoing.height = h;
+      }
+      outgoing.getContext('2d').drawImage(map,(map.width-w)/2,(map.height-h)/2,w,h,0,0,w,h);
+      transition = ms;
+    }
+    frame.spotlight = idx;
+    core.classList.toggle('show-study', idx >= 0);
+    core.setAttribute('aria-label', idx < 0 ? coreLabel : `Open ${studies[idx].title}. Drag to play the central strings.`);
+    lastImage = 0;
+    dirty = true;
+  }
+  function paintCentre(ms) {
+    const i = frame.spotlight;
+    if (i < 0) { nucleus.draw(context,frame); return; }
+    const picture = player.spotlight(i, lastImage ? (ms-lastImage)/1000 : 0, frame.motion);
+    lastImage = ms;
+    const w = 3.2*g.r, h = 2.36*g.r, x = g.cx-w/2, y = g.cy-h/2;
+    const crop = picture.height * .88;
+    const factor = .94 * Math.min(w/picture.width,h/crop);
+    const pw = picture.width*factor, ph = crop*factor;
+    context.drawImage(picture,0,0,picture.width,crop,g.cx-pw/2,g.cy-ph/2,pw,ph);
+    if (fade) {
+      const u = Math.min(1,(ms-transition)/fade);
+      context.globalAlpha = 1-u*u*(3-2*u);
+      context.drawImage(outgoing,x,y,w,h);
+      context.globalAlpha = 1;
+      if (u === 1) fade = 0;
+    }
+  }
 
   function select(i) {
     if (i === selected) return;
@@ -153,7 +192,7 @@ function createUniverse() {
     selected = index.selectedIndex = i;
     count.textContent = number(i) + ' / ' + size + ' ⌄';
     open.href = '#' + s.id;
-    open.setAttribute('aria-label', 'Open plate ' + number(i) + ': ' + s.title);
+    open.setAttribute('aria-label', 'Open and play plate ' + number(i) + ': ' + s.title);
     read.href = '#' + s.id + '/read';
     read.setAttribute('aria-label', 'Read the research for ' + s.title);
     title.textContent = s.title;
@@ -165,6 +204,7 @@ function createUniverse() {
   }
   function listen(i) {
     if (i === audition) return;
+    if (i < 0 && audition >= 0) holdUntil = performance.now()+1500;
     audition = i;
     music.focus(i);
     if (i >= 0) {
@@ -178,10 +218,21 @@ function createUniverse() {
   function choose(i) {
     listen((i + size) % size);
   }
-  prev.addEventListener('click', () => choose(selected - 1));
-  next.addEventListener('click', () => choose(selected + 1));
-  index.addEventListener('change', () => choose(index.selectedIndex));
+  function stepByDate(delta) {
+    // Set the soloist before unlocking audio, in the same trusted gesture.
+    choose(selected + delta);
+    music.play();
+  }
+  prev.addEventListener('click', () => stepByDate(-1));
+  next.addEventListener('click', () => stepByDate(1));
+  index.addEventListener('change', () => playFromSky(index.value));
+  open.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    playFromSky(studies[selected].id);
+  });
   function strike(x,y) {
+    showCoreUntil = performance.now()+1500;
     listen(-1);
     frame.pluck = { x, y, start:frame.time, turn:chord++, gap:.075 };
     music.pluck(frame.pluck.turn);
@@ -195,7 +246,9 @@ function createUniverse() {
     // on large monitors instead of multiplying an entire UHD surface by four.
     const dpr = Math.min(Math.max(2, devicePixelRatio), 3, Math.sqrt(12582912 / (w * h)));
     if (w === g.width && h === g.height && g.dpr === dpr) return;
-    cancel(); turn.clear();
+    // Resizing clears an opaque canvas to black. Never crossfade that
+    // empty buffer over the first live study when returning from a plate.
+    cancel(); turn.clear(); fade = painted = 0;
     g.width = w; g.height = h; g.dpr = dpr;
     map.width = Math.round(w * dpr); map.height = Math.round(h * dpr);
     context.setTransform(map.width / w, 0, 0, map.height / h, 0, 0);
@@ -223,15 +276,36 @@ function createUniverse() {
       for (let i = 0; i < size; i++) frame.energy[i] *= decay;
     }
     const sounding = music.pulse(frame);
-    if (!sounding && frame.motion) frame.active = Math.floor(frame.time / 4) % size;
-    if (dirty || (frame.motion && (ms - painted >= 31 || turn.active))) {
+    if (sounding !== wasSounding) {
+      if (sounding && (frame.focus >= 0 || selected > 0)) holdUntil = ms+1500;
+      wasSounding = sounding;
+    }
+    if (turn.active) showCoreUntil = ms+1500;
+    let target = -1;
+    if (sounding) {
+      // User input has first refusal. Keep the last choice while crossing
+      // the gap to the centre; automatic focus must not trigger a solo.
+      if (audition < 0 && !overCore && ms >= holdUntil && selected !== frame.active) {
+        select(frame.active);
+        dirty = true;
+      }
+      frame.focus = selected;
+      if (ms >= showCoreUntil) {
+        if (!player && !window.__plates?.error) player = createPlayer(music.muted);
+        if (player) target = selected;
+      }
+    } else if (frame.motion) frame.active = Math.floor(frame.time / 4) % size;
+    const changedGround = frame.light !== isLight();
+    if (changedGround || !frame.motion) fade = 0;
+    setSpotlight(target, ms, painted > 0 && frame.motion && !changedGround && (audition < 0 || frame.spotlight < 0));
+    if (dirty || (frame.motion && (ms - painted >= (target < 0 ? 31 : 40) || turn.active))) {
       painted = ms; dirty = false;
       let beat = 0;
       for (let i = 0; i < size; i++) beat = Math.max(beat, frame.energy[i]);
       frame.beat = beat;
       frame.light = isLight();
       field.draw(context, frame);
-      nucleus.draw(context, frame);
+      paintCentre(ms);
     }
     if (frame.motion || sounding) schedule();
   }
@@ -240,6 +314,7 @@ function createUniverse() {
     motion.setAttribute('aria-pressed', String(on));
     turn.clear();
     frame.motion = on;
+    player?.clearSpotlight();
     frame.pluck = null;
     frame.energy.fill(0);
     frame.active = selected < 0 ? 0 : selected;
@@ -256,6 +331,7 @@ function createUniverse() {
     frame.energy.fill(0);
     frame.pluck = null;
     turn.clear(); cancel();
+    tapped = -1;
     listen(-1);
   }
   function background() {
@@ -307,6 +383,7 @@ function createUniverse() {
     listen(i);
   }
   map.addEventListener('pointerdown', e => {
+    tapped = -1;
     if (!e.isPrimary) { cancel(); return; }
     if (gesture || e.button !== 0) return;
     const box = map.getBoundingClientRect();
@@ -343,15 +420,25 @@ function createUniverse() {
     move(x,y);
     const enter = !p.drag && p.down >= 0 && field.pick(x,y) === p.down;
     cancel();
-    if (enter) location.hash = studies[p.down].id;
+    if (enter) tapped = p.down;
     else music.play();
+  });
+  // Finish the native click on the map before revealing the player below
+  // it. Otherwise touch compatibility events can hit the new controls.
+  map.addEventListener('click', () => {
+    if (tapped < 0) return;
+    playFromSky(studies[tapped].id);
   });
   for (const event of ['lostpointercapture','pointercancel']) {
     map.addEventListener(event, e => { if (e.pointerId === gesture?.id) cancel(); });
   }
   map.addEventListener('pointerleave', () => { if (!gesture) listen(-1); });
   map.addEventListener('contextmenu', e => e.preventDefault());
-  core.addEventListener('pointerup', () => music.play());
+  core.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') overCore = true; });
+  core.addEventListener('pointerleave', () => { overCore = false; });
+  core.addEventListener('focus', () => { if (core.matches(':focus-visible')) overCore = true; });
+  core.addEventListener('blur', () => { overCore = false; });
+  core.addEventListener('pointerup', () => { if (visible) music.play(); });
   map.addEventListener('focus', () => {
     frame.keyboard = map.matches(':focus-visible');
     if (frame.keyboard) listen(selected);
@@ -367,7 +454,7 @@ function createUniverse() {
     else if (e.key.startsWith('Arrow') || (inMap && (e.key === 'Home' || e.key === 'End'))) {
       map.focus({ preventScroll:true });
       frame.keyboard = true;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') choose(selected + (e.key === 'ArrowRight' ? 1 : -1));
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') stepByDate(e.key === 'ArrowRight' ? 1 : -1);
       else if (e.key === 'Home' || e.key === 'End') choose(e.key === 'Home' ? 0 : size-1);
       else {
         const down = e.key === 'ArrowDown';
@@ -379,9 +466,18 @@ function createUniverse() {
   });
 
   return {
-    show(plateIndex, muted) {
+    get playing() { return music.playing; },
+    tick: music.tick,
+    accompany(on, muted) {
+      music.muted = muted;
+      if (on) music.play();
+      else music.pause();
+    },
+    show(plateIndex, muted, sounding) {
       visible = true;
       music.muted = muted;
+      music.mix(false);
+      if (sounding && !music.playing) music.play();
       document.title = 'What AI Math Looks Like';
       select(plateIndex ?? 0);
       frame.focus = plateIndex ?? -1;
@@ -389,10 +485,15 @@ function createUniverse() {
       if (plateIndex !== undefined) map.focus({preventScroll:true});
       redraw();
     },
-    hide() {
+    hide(play) {
       visible = resumeMusic = false;
       stopDrawing();
-      music.close();
+      if (!play) music.pause();
+      music.mix(true);
+      holdUntil = showCoreUntil = 0;
+      wasSounding = overCore = false;
+      setSpotlight(-1,0,false);
+      outgoing = null;
       // Do not keep a high-density surface alive behind a full WebGL plate.
       map.width = map.height = g.width = 0;
       return music.muted;
