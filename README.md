@@ -6,6 +6,8 @@
 
 <p><samp><samp>72 interactive drawings of mathematics discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
 
+<p><samp><samp>On the <a href="https://aimath.lookmom.art/">sky</a>, each star is a study. Threads join successive studies in the same subject, not citations. Start the orchestra, then hover or sweep across stars to hear their themes. Click or tap a star to open its drawing. Use ← → for dates, ↑ ↓ to follow a thread, Enter to open and N to read.</samp></samp></p>
+
 <p><samp><samp>Choose Share on X for an editable summary with links to the drawing and the code. Where a film is available, it opens in 4K UHD (3840 × 2160) in the current theme with the drawing’s own music. Choose the 1080p copy for X if needed. Send the video and text through your device’s share sheet, or save the MP4, open the draft on X and attach the file. You decide whether to post.</samp></samp></p>
 
 <details open>

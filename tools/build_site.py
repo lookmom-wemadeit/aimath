@@ -58,7 +58,6 @@ SRC_PARTS = [
     os.path.join('src', 'plates_anthropic_dual.js'),
     os.path.join('src', 'plates_existing.js'),
 ]
-FOOTER = "\n  P.boot();\n})();\n</script>\n</body>\n</html>\n"
 
 SECTIONS = {
     'metadata': 'Metadata & Primary Sources',

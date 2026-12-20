@@ -64,7 +64,7 @@ MEASURE = """async ([id, theme, end, reduced]) => {
 
 
 def check(page):
-    page.goto(ORIGIN)
+    page.goto(ORIGIN + '#untwist')
     page.wait_for_function('() => !!window.__plates?.getManifest')
     ids = page.evaluate('''() => __plates.getManifest()
         .filter(p => p.synth === p.id && p.barSec === 3 && p.duration === 4*p.barSec)

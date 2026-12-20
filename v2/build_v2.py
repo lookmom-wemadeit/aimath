@@ -666,15 +666,22 @@ def build_records(cat, art, studies, site):
 
 
 # ------------------------------------------------------------------ generated documents
-def v2_catalog(cat, art, studies):
+def v2_catalog(cat, art, studies, recs):
+    formulas = load_json(os.path.join(V2_DIR, 'formulas.json'), 'sketch formulas')
+    if not isinstance(formulas, dict) or set(formulas) != {e['id'] for e in cat}:
+        die('formulas.json must contain one label for every catalog id')
     out = []
-    for e in cat:
-        r = {'id': e['id'], 'era': e['era']}
+    for e, rec in zip(cat, recs):
+        pid = e['id']
+        label = formulas[pid]
+        if not isinstance(label, str) or not label or label != label.strip() or len(label) > 36 or not label.isprintable():
+            die(f'{pid}: expected a short, single-line sketch label')
+        r = {'id': pid, 'era': e['era'], 'title': rec['title'], 'date': e['date'],
+             'domain': e['domain'], 'formula': label}
         if e['source'] in NEW_SOURCES:
-            a = art[e['id']]
-            r.update(title=a['title'], subtitle=a['subtitle'], accent=a['accent'], family=a['family'],
-                     domain=e['domain'], ints=e['ints'])
-            r.update(studies[e['id']])
+            a = art[pid]
+            r.update(subtitle=a['subtitle'], accent=a['accent'], family=a['family'], ints=e['ints'])
+            r.update(studies[pid])
         out.append(r)
     return out
 
@@ -1001,9 +1008,11 @@ def patch_existing(text):
 
 
 def assemble_html(plate_scripts, sharing):
-    pieces = [read_text(os.path.join(V2_DIR, 'shell_v2.html')),
-              read_text(os.path.join(ROOT, 'src', 'composer.js')),
-              read_text(os.path.join(V2_DIR, 'score.js'))]
+    page = read_text(os.path.join(V2_DIR, 'shell_v2.html'))
+    sky = [read_text(os.path.join(ROOT, 'src', 'composer.js'))]
+    for stem in ('constellation', 'nucleus', 'turn', 'orchestra', 'universe'):
+        sky.append(read_text(os.path.join(V2_DIR, stem + '.js')))
+    pieces = [read_text(os.path.join(V2_DIR, 'score.js'))]
     for rel in bs.SRC_PARTS[2:]:
         text = read_text(os.path.join(ROOT, rel))
         if rel.endswith('plates_deepmind.js'):
@@ -1018,7 +1027,15 @@ def assemble_html(plate_scripts, sharing):
     pieces += plate_scripts
     if sharing:
         pieces.append(read_text(os.path.join(V2_DIR, 'share.js')))
-    return '\n'.join(pieces) + bs.FOOTER
+    for key, value in (
+        ('__UNIVERSE_CSS__', read_text(os.path.join(V2_DIR, 'universe.css'))),
+        ('__UNIVERSE_SCRIPTS__', '\n'.join(sky)),
+        ('__PLATE_DEFINITIONS__', '\n'.join(pieces)),
+    ):
+        if page.count(key) != 1:
+            die(f'expected exactly one {key} in shell_v2.html')
+        page = page.replace(key, value)
+    return page
 
 
 # ------------------------------------------------------------------ output
@@ -1185,7 +1202,7 @@ def build(site, out_arg, production, write_root_index=False, render_source=False
         'AGENT_CATALOG_HTML': build_agent_catalog(site, recs),
         'PLATE_COUNT': str(len(recs)),
         'PAPERS_INLINE_JSON': safe_json(inline_payload(recs, texts, htmls, figures, documents, shares)),
-        'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies)),
+        'V2_CATALOG_JSON': safe_json(v2_catalog(cat, art, studies, recs)),
     }
     index = TOKEN_RE.sub(lambda m: repl[m.group(1)], page)
     llms = build_llms(site, recs)

@@ -16,6 +16,7 @@
   }
   var d = document.documentElement;
   d.setAttribute('data-theme', t);
+  d.classList.toggle('in-sky', !location.hash || location.hash === '#universe');
   var m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute('content', t === 'light' ? '#F3EFE6' : '#101112');
 })();
@@ -1576,15 +1577,59 @@ a:hover{color:var(--active)}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+__UNIVERSE_CSS__
 </style>
 </head>
 <body>
+<main id="universe" aria-labelledby="skyHeading">
+  <header class="sky-header">
+    <div class="sky-links">
+      <a href="https://lookmom.art/" aria-label="lookmom.art home">lookmom<span>.art</span> ↗</a>
+      <a href="llms.txt" title="Research index for agents">Agents<span> ↗</span></a>
+      <a href="https://github.com/lookmom-wemadeit/aimath" title="Source on GitHub">GitHub<span> ↗</span></a>
+    </div>
+    <h1 id="skyHeading">What AI Math Looks Like</h1>
+    <div class="sky-tools">
+      <button type="button" id="skyMotion" aria-label="Motion" aria-pressed="true">Motion on</button>
+      <button class="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Light mode"><span class="th-state">Dark</span></button>
+    </div>
+  </header>
+  <div id="skyField">
+    <canvas id="skyMap" tabindex="0" role="slider" aria-label="Study" aria-valuemin="1" aria-valuemax="__PLATE_COUNT__" aria-valuenow="1" aria-describedby="skyHelp"></canvas>
+    <button type="button" id="skyCore" aria-label="Play the central strings. Drag or use the arrow keys to turn them."></button>
+  </div>
+  <div class="sky-footer">
+    <div class="sky-instrument">
+      <button type="button" id="skySound" aria-pressed="false" aria-label="Play orchestra"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1L12 7 2 13Z"/></svg><span>Play orchestra</span></button>
+      <span id="skyHint"><span class="sky-mouse">Hover to play · Click to open</span><span class="sky-touch">Sweep to play · Tap to open</span></span>
+      <span id="skyHelp" class="sr-only">Left or right: move in time. Up or down: follow a strand within a subject. Enter opens the plate. N reads the paper. Space toggles the orchestra. Lines connect consecutive studies in the same subject, not citations.</span>
+    </div>
+    <div class="sky-caption">
+      <div class="sky-controls">
+        <button id="skyPrev" type="button" aria-label="Previous study by date">←</button>
+        <label class="sky-index"><span id="skyCount" aria-hidden="true"></span><select id="skyIndex" aria-label="Select a study by date"></select></label>
+        <button id="skyNext" type="button" aria-label="Next study by date">→</button>
+      </div>
+      <div id="skyStudy">
+        <a id="skyOpen" title="Open the full plate"><span id="skyTitle"></span> ↗</a>
+        <span id="skyFormula"></span>
+      </div>
+      <div class="sky-actions">
+        <span id="skyDate"></span>
+        <a id="skyRead">Read ↗</a>
+      </div>
+    </div>
+    <div class="sky-key"><span id="skyDomain"></span> · Linked by field and date<span class="sky-keys"> · ← → time · ↑ ↓ field</span></div>
+  </div>
+</main>
+
 <div class="wrap" id="appWrap">
 
   <div class="instrument">
     <header class="intro" id="intro">
       <div class="utilbar">
         <div class="ub-l">
+          <a class="back-sky" href="#universe" aria-label="Back to the mathematical sky" title="Back to the mathematical sky">Sky ↖</a>
           <button id="indexBtn" type="button" class="idx-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexOverlay" title="Open the index (I)"><span class="ix-word">INDEX </span><span id="indexNum">01 / __PLATE_COUNT__</span> ↗</button>
           <nav class="plate-nav mono" aria-label="Plates">
             <button id="prevPlate" type="button" class="nav-btn" aria-label="Previous plate" title="Previous plate (←)">←</button>
@@ -2020,6 +2065,63 @@ __AGENT_CATALOG_HTML__
   const V2 = __V2_CATALOG_JSON__;
   const MANIFEST = V2.map(r => r.id);
   const V2_BY_ID = new Map(V2.map(r => [r.id, r]));
+
+__UNIVERSE_SCRIPTS__
+
+  const rootEl = document.documentElement;
+  const THEME_KEY = 'aimath-v2-theme';
+  const themeQuery = window.matchMedia('(prefers-color-scheme: light)');
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  const isLight = () => rootEl.getAttribute('data-theme') === 'light';
+  const isSkyURL = () => !location.hash || location.hash === '#universe';
+  let player, sky, atHome, themeExplicit = false;
+  try { const t = localStorage.getItem(THEME_KEY); themeExplicit = t === 'light' || t === 'dark'; } catch (_) { /* storage blocked */ }
+  function applyTheme(light, persist) {
+    rootEl.setAttribute('data-theme', light ? 'light' : 'dark');
+    document.querySelector('meta[name="theme-color"]').content = light ? '#F3EFE6' : '#101112';
+    for (const b of themeBtns) {
+      b.setAttribute('aria-checked', String(light));
+      b.querySelector('.th-state').textContent = light ? 'LIGHT' : 'DARK';
+    }
+    if (persist) {
+      themeExplicit = true;
+      try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
+    }
+    if (atHome) sky?.redraw();
+    else player?.renderTheme(light);
+  }
+  for (const b of themeBtns) b.addEventListener('click', () => applyTheme(!isLight(), true));
+  themeQuery.addEventListener('change', e => { if (!themeExplicit) applyTheme(e.matches, false); });
+
+  // Direct study links bypass the sky entirely. The home page spends no
+  // WebGL surfaces and parses no paper payload until a study is opened.
+  function visit() {
+    const home = isSkyURL();
+    if (atHome === home) {
+      if (!home) player?.follow();
+      return;
+    }
+    const initial = atHome === undefined;
+    atHome = home;
+    if (home) {
+      const state = player?.park();
+      rootEl.classList.add('in-sky');
+      window.scrollTo({ top:0, behavior:'instant' });
+      sky ??= createUniverse();
+      sky.show(state?.idx, !!state?.userMuted);
+    } else {
+      const muted = !!sky?.hide();
+      rootEl.classList.remove('in-sky');
+      window.scrollTo({ top:0, behavior:'instant' });
+      if (player) player.reenter(muted);
+      else player = createPlayer(muted);
+      if (!initial && player && !location.hash.endsWith('/read')) {
+        document.getElementById('startBtn').focus({ preventScroll:true });
+      }
+    }
+  }
+
+  function createPlayer(startMuted) {
 
   /* Growable line-segment builder (LINES mode; x y z r g b a). */
   function LineBuf(cap) { this.a = new Float32Array(Math.max(16, cap) * 7); this.n = 0; }
@@ -5719,13 +5821,12 @@ __AGENT_CATALOG_HTML__
   const HOLD_CYCLES = 3, BRIDGE_SECONDS = .65;
   const MELODY = [2,3,5,3,2];
   const ui = {
-    idx: 0, playing: false, started: false, soundOn: false, userMuted: false,
+    idx: 0, playing: false, started: false, soundOn: false, userMuted: startMuted,
     cyclesLeft: 1, hold: 0, carry: 0, arriving: false, bridge: 0, melody: 0,
     dissolve: 1, trans: { active: false, phase: 'out', target: 0, hash: true },
     orbiting: false, captured: false, lastX: 0, lastY: 0, scrub: false, lastFrame: 0,
     indexOpen: false, notesOpen: false, mcpOpen: false, figOpen: false, paperRaw: false, readingMode: false, totalDur: 0
   };
-  const rootEl = document.documentElement;
   const readingBarEl = $('readingBar'), readingBarTitleEl = $('readingBarTitle');
   const rbPlayBtn = $('rbPlayBtn'), rbSoundBtn = $('rbSoundBtn'), rbTopBtn = $('rbTopBtn');
   const appWrap = $('appWrap'), viewerEl = $('viewer'), introEl = $('intro'), capLEl = $('capL');
@@ -5767,7 +5868,6 @@ __AGENT_CATALOG_HTML__
   const playBtn = $('playBtn'), soundBtn = $('soundBtn'), fsBtn = $('fsBtn'), coordNameEl = $('coordName');
   const startBtn = $('startBtn'), startLabel = $('startLabel');
   const stageEl = $('stage'), notesEl = $('plateNotes');
-  const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
   const extrasEl = document.querySelector('.extras'), ruleWrapEl = document.querySelector('.rule-wrap');
   let tickEls = [], tickPos = [], lastOnTick = -1, ruleFrac = 0;
   const cache = { head: '', prod: '', pre: '', cur: '', post: '', mark: -1, coord: '', aria: '', now: '' };
@@ -5881,11 +5981,6 @@ __AGENT_CATALOG_HTML__
   }
 
   /* ---- Theme ------------------------------------------------------------------------------------ */
-  const THEME_KEY = 'aimath-v2-theme';
-  const themeQuery = window.matchMedia('(prefers-color-scheme: light)');
-  let themeExplicit = false;
-  try { const t = localStorage.getItem(THEME_KEY); themeExplicit = t === 'light' || t === 'dark'; } catch (_) { /* storage blocked */ }
-  const isLight = () => rootEl.getAttribute('data-theme') === 'light';
   let themeLive = false; // set once boot has started the frame loop
   for (const s of document.querySelectorAll('.sw[data-k]')) s.style.color = P.CSS_THEME.dark[s.dataset.k];
   const paletteNoteEl = $('paletteNote');
@@ -5904,29 +5999,15 @@ __AGENT_CATALOG_HTML__
       chip('CANDY PINK', D.pink), chip('FLOSS', D.floss), chip('CANDY MINT', D.mint), chip('FOAM', D.foam), chip('SKY', D.sky), chip('ICE', D.ice),
       ...['#F3F3F3', '#C8C8C8', '#A0A0A0', '#7A7A7A', '#555555', '#1F1F1F'].map((h, n) => chip(['SURFACE', 'GUIDE', 'FAINT', 'REFERENCE', 'SECONDARY', 'ESSENTIAL'][n], h)));
   }
-  function applyTheme(light, persist) {
-    light = !!light;
+  function renderTheme(light) {
     const changed = G.light !== light;
-    rootEl.setAttribute('data-theme', light ? 'light' : 'dark');
     G.light = light;
     if (inkLegendEl) inkLegendEl.hidden = !light;
     if (paletteNoteEl) paletteNoteEl.textContent = light
       ? 'Light: deep inks for lines and shadows, candy colours for edges, pastel washes for faces.'
       : 'Dark theme: the same six dyes as emissive silk on the dark plate, with overlaps brightening like light.';
     if (themeLive && changed) { G.clearTrails(); lastDrawn = null; } // repaint even when paused; play state and geometry untouched
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', light ? '#F3EFE6' : '#101112');
-    for (const b of themeBtns) {
-      b.setAttribute('aria-checked', String(light));
-      b.querySelector('.th-state').textContent = light ? 'LIGHT' : 'DARK';
-    }
-    if (persist) {
-      themeExplicit = true;
-      try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch (_) { /* storage blocked */ }
-    }
   }
-  for (const b of themeBtns) b.addEventListener('click', () => applyTheme(!isLight(), true));
-  themeQuery.addEventListener('change', (e) => { if (!themeExplicit) applyTheme(e.matches, false); });
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   motionQuery.addEventListener('change', (e) => { P.REDUCED_MOTION = e.matches; lastDrawn = null; });
 
@@ -6343,6 +6424,7 @@ __AGENT_CATALOG_HTML__
      (reading mode, /read, N, or a scroll that brings it near while paused). Autoplay and skipping never load a document. */
   let originalsKey = '', originalsDue = '', originalsTimer = 0, originalsAbort = null, originalsGen = 0, originalsModule = null, originalsRaf = 0;
   function wantOriginals() {
+    if (atHome) return false;
     if (ui.readingMode) return true;
     if (ui.playing || window.scrollY <= 8) return false;
     return originalsSectionEl.getBoundingClientRect().top < (window.innerHeight || 800) * 1.25;
@@ -6478,6 +6560,7 @@ __AGENT_CATALOG_HTML__
     return { idx: P.PLATES.findIndex((p) => p.id === h), read };
   }
   function writeRoute() {
+    if (atHome || isSkyURL()) return;
     const want = '#' + plate().id + (ui.readingMode ? '/read' : '');
     if (location.hash === want) return;
     try { history.replaceState(null, '', want); } catch (e) { /* file:// or sandboxed */ }
@@ -7136,6 +7219,7 @@ __AGENT_CATALOG_HTML__
     syncButtons();
   }
   function updateReadingMode() {
+    if (atHome || isSkyURL()) return;
     const vh = Math.max(320, window.innerHeight || 800);
     const enterY = vh * 0.42;
     const exitY = vh * 0.28;
@@ -7247,6 +7331,7 @@ __AGENT_CATALOG_HTML__
     draw(plate(),0);
   }
   window.addEventListener('keydown', (e) => {
+    if (atHome) return;
     if (e.key === 'Escape' && modal.name) { e.preventDefault(); closeModal(); return; }
     if (modal.name) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -7288,7 +7373,7 @@ __AGENT_CATALOG_HTML__
       openNotes(!ui.readingMode, true, true);
     }
   });
-  window.addEventListener('hashchange', () => {
+  function follow() {
     if (modal.name === 'share') closeModal();
     const r = parseRoute();
     if (r.idx < 0) return;
@@ -7303,7 +7388,7 @@ __AGENT_CATALOG_HTML__
     if (r.read) { instant(); enterPaper(true); }
     else if (ui.readingMode) { instant(); leavePaper(true); }
     else switchPlate(r.idx, false, true);
-  });
+  }
 
   /* Stage pointer routing */
   // Focusing a field, unlike orbiting, never stops the score.
@@ -7770,9 +7855,9 @@ __AGENT_CATALOG_HTML__
   }
 
   let resizeDirty = true, preview = false, lensBlend = 0, lastDrawn = null;
-  document.addEventListener('visibilitychange', () => { handleBackgroundAudio(document.hidden); });
+  document.addEventListener('visibilitychange', () => { if (!atHome) handleBackgroundAudio(document.hidden); });
   window.addEventListener('pagehide', () => { handleBackgroundAudio(true); });
-  window.addEventListener('pageshow', () => { if (!document.hidden) handleBackgroundAudio(false); });
+  window.addEventListener('pageshow', () => { if (!atHome && !document.hidden) handleBackgroundAudio(false); });
   window.addEventListener('resize', () => { resizeDirty = true; scheduleLayout(); });
   // Moving the window to a screen of another density, or zooming, changes devicePixelRatio without a resize.
   (function watchDpr() {
@@ -7783,7 +7868,9 @@ __AGENT_CATALOG_HTML__
   })();
   if (window.ResizeObserver) new ResizeObserver(() => { resizeDirty = true; }).observe(stageEl);
 
+  let sleeping = false;
   function frame(ts) {
+    if (atHome) { sleeping = true; return; }
     const nowSec = ts / 1000;
     const dt = Math.min(1, ui.lastFrame ? nowSec - ui.lastFrame : 0);
     // At the live clock's one-second clamp we can no longer trust continuity.
@@ -7965,7 +8052,7 @@ __AGENT_CATALOG_HTML__
     ui.totalDur = Math.round(P.PLATES.reduce((s, p) => s + p.film.duration, 0));
     suiteNotesLine.textContent = count + ' plates play in a ~' + Math.max(1, Math.round(ui.totalDur / 60)) +
       '-minute loop. Choose a plate from the index, rail, arrows or its URL fragment to play it for three cycles. If the plate has a hold gesture, it keeps playing until you move on. After a drag or ruler adjustment, at least one whole cycle remains.';
-    applyTheme(isLight(), false);
+    renderTheme(isLight());
     buildIndex();
     buildRail();
     populateMcpPapersList();
@@ -7979,3 +8066,47 @@ __AGENT_CATALOG_HTML__
     themeLive = true;
     requestAnimationFrame(frame);
   };
+
+__PLATE_DEFINITIONS__
+
+  P.boot();
+  return {
+    follow, renderTheme,
+    park() {
+      dismissModal();
+      ui.trans.active = false;
+      ui.dissolve = 1;
+      upStage();
+      endScrub();
+      if (ui.readingMode) { rbSavePosition(); setReadingMode(false); }
+      if (originalsKey || originalsDue) unmountOriginals(false);
+      if (ui.playing) togglePlay(false);
+      if (ui.soundOn) setSound(false);
+      handleBackgroundAudio(true);
+      if (isFullscreen()) toggleFullscreen();
+      return { idx:ui.idx, userMuted:ui.userMuted };
+    },
+    reenter(userMuted) {
+      ui.userMuted = userMuted;
+      ui.started = false;
+      ui.lastFrame = ui.bridge = 0;
+      const r = parseRoute();
+      renderTheme(isLight());
+      handleBackgroundAudio(document.hidden);
+      syncButtons();
+      layoutStage();
+      G.resize();
+      applyPlate(r.idx < 0 ? 0 : r.idx, r.idx < 0, HOLD_CYCLES);
+      if (r.idx >= 0 && r.read) enterPaper(true);
+      if (sleeping) { sleeping = false; requestAnimationFrame(frame); }
+    }
+  };
+  }
+
+  applyTheme(isLight(), false);
+  window.addEventListener('hashchange', visit);
+  visit();
+})();
+</script>
+</body>
+</html>

@@ -264,7 +264,7 @@ def record(page, capture, slug, missing, check_power):
         return True
 
     page.expose_function('writeVideo', write_video)
-    page.goto(ORIGIN)
+    page.goto(ORIGIN + '#' + slug)
     study = page.evaluate('''async id => {
         await document.fonts.ready;
         const api = window.__plates;
