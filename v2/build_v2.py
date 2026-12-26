@@ -50,10 +50,14 @@ INSTRUMENTS = {
     'three_body': ('makeThreeBodyStudy', 60, 2),
     'flexible_atom': ('makeFlexibleAtomStudy', 80, 4),
     'dynamic_dictionaries': ('makeCausticStudy', 100, 4),
+    'langton_ant': ('makeLangtonAntStudy', 80, 4),
     'renorm': ('makeRenormStudy', 80, 4),
     'untwist': ('makeUntwistStudy', 80, 4),
     'colours': ('makeColoursStudy', 80, 4),
     'bsd_rank': ('makeBsdRankStudy', 80, 4),
+    'sha_av': ('makeShaAvStudy', 80, 4),
+    'elliptic_rh': ('makeEllipticRhStudy', 80, 4),
+    'tate_divisors': ('makeTateDivisorsStudy', 80, 4),
 }
 REGISTRATION_RE = re.compile(r'''\bP\.registerPlate\(\s*(\w+)\(\s*(['"])([a-z0-9_]+)\2''')
 NOTICE_TITLE = 'What AI Math Looks Like (aimath.lookmom.art)\n'
@@ -864,15 +868,22 @@ def build_agent_catalog(site, recs):
             '<ol>' + ''.join(items) + '</ol></section></noscript>')
 
 
+def third_party_text(md, heading):
+    """The ```text block of one level-two section of THIRD_PARTY.md."""
+    m = re.search(rf'^## {re.escape(heading)}\n(?:(?!## |```).*\n)*```text\n([\s\S]*?)\n```[ \t]*$', md, re.M)
+    if not m or not m.group(1).strip():
+        die(f'THIRD_PARTY.md lacks the "## {heading}" section with its ```text block')
+    return m.group(1)
+
+
 def licence_blocks():
-    """The project's MIT text (LICENSE) and the Apache-2.0 text (THIRD_PARTY.md), as Markdown literal blocks."""
+    """The project's MIT text (LICENSE) and the upstream licence texts (THIRD_PARTY.md), as Markdown literal blocks."""
     mit = read_text(os.path.join(ROOT, 'LICENSE')).replace('\r\n', '\n').strip('\n')
     md = read_text(os.path.join(ROOT, 'THIRD_PARTY.md')).replace('\r\n', '\n')
-    m = re.search(r'^## Apache License 2\.0\n\n```text\n([\s\S]*?)\n```[ \t]*$', md, re.M)
-    if not m or not m.group(1).strip():
-        die('THIRD_PARTY.md lacks the "## Apache License 2.0" section with its ```text block')
-    return ('\n## MIT License\n\n```text\n' + mit + '\n```\n\n'
-            '## Apache License 2.0\n\n```text\n' + m.group(1) + '\n```\n')
+    blocks = [('MIT License', mit)]
+    blocks += [(heading, third_party_text(md, heading))
+               for heading in ('Langton’s ant source grids', 'Apache License 2.0')]
+    return ''.join(f'\n## {heading}\n\n```text\n{text}\n```\n' for heading, text in blocks)
 
 
 def build_notices(recs):
@@ -898,6 +909,10 @@ def build_notices(recs):
         '- AlphaEvolve 593 kissing spheres in R^11 and rank-48 complex <4,4,4>\n'
         f'  decomposition ({plate("alphaevolve")}): derived from google-deepmind/alphaevolve_results\n'
         '  (Apache License 2.0).\n'
+        f'- Langton’s ant source grids ({plate("langton_ant")}): 741 black squares from Benjamin Gundersen,\n'
+        '  404RubberDuck/langton-ant; 385 and 487 black squares from Ryo Morihara,\n'
+        '  chw5gvkd82-cpu/langtons-ant-spiral-seeds. Rows re-encoded as hexadecimal masks\n'
+        '  (MIT License, reproduced below under Langton’s ant source grids).\n'
         f'- {plate("three_body")} illustrates two Boolean formulas from Figure 1 of Ilan Doron-Arad\n'
         '  and Elchanan Mossel, The Three-Body Problem is Computationally Hard. The reader\n'
         '  loads arXiv:2612.22767v1 directly from arXiv. The site does not redistribute the PDF.\n'
@@ -910,6 +925,11 @@ def build_notices(recs):
         f'- {plate("dynamic_dictionaries")} is based on a Google Research announcement and the preprint of Yingchareonthawornchai (ETH Zurich)\n'
         '  and Zuzic (Google Research), licensed CC BY 4.0; the plate and its dossier are original and reproduce no\n'
         '  text or figures of the paper.\n'
+        f'- {plate("langton_ant")} follows Benjamin Gundersen, Langton’s ant need not build a highway\n'
+        '  (Hexagon 2612.04270v1), and Ryo Morihara, Two smaller seeds for the expanding\n'
+        '  spiral of Langton’s ant (Hexagon 2612.04807v1). Both manuscripts are licensed\n'
+        '  https://creativecommons.org/licenses/by/4.0/. The site links to the original PDFs\n'
+        '  and does not redistribute them. A finite walk is not a proof of the theorem.\n'
         f'- {plate("renorm")} studies a special case of Lemma 2.1 of Cleon S. Barroso,\n'
         '  A renorming of c₀ with the fixed point property (arXiv:2612.25339v1).\n'
         f'- {plate("untwist")} numerically evolves initial curves reconstructed from Figure 1 of\n'
@@ -922,6 +942,14 @@ def build_notices(recs):
         f'- {plate("bsd_rank")} illustrates the distinction between order and leading coefficient in\n'
         '  OpenAI’s rank preprint (19 December 2026). Both polynomials are studio examples.\n'
         '  The reader loads the unaltered PDF directly from the pinned openai/math revision.\n'
+        f'- {plate("sha_av")} illustrates OpenAI’s preprint Finiteness of Tate–Shafarevich groups of\n'
+        '  abelian varieties over number fields (19 December 2026).\n'
+        f'- {plate("elliptic_rh")} illustrates OpenAI’s preprint The Riemann hypothesis for elliptic curves\n'
+        '  over ℚ and their symmetric powers (19 December 2026).\n'
+        f'- {plate("tate_divisors")} illustrates OpenAI’s preprint The Tate conjecture for divisors in\n'
+        '  positive characteristic (19 December 2026).\n'
+        '  These three original PDFs are linked at the pinned openai/math revision, not\n'
+        '  redistributed. The finite illustrations are the studio’s, not proofs.\n'
         '- Hosted agent-friendly Markdown paper dossiers in /papers/*.md are original\n'
         '  technical summaries and bibliographic records linking to each primary\n'
         '  publication, repository, and formalization.\n'
@@ -1027,7 +1055,11 @@ def assemble_html(plate_scripts, sharing):
     pieces.append(read_text(os.path.join(V2_DIR, 'study.js')))
     for pid in INSTRUMENTS:
         stem = 'caustic' if pid == 'dynamic_dictionaries' else pid
-        pieces.append(read_text(os.path.join(V2_DIR, stem + '.js')))
+        text = read_text(os.path.join(V2_DIR, stem + '.js'))
+        if pid == 'langton_ant':
+            seeds = load_json(os.path.join(V2_DIR, 'langton_seeds.json'), 'Langton’s ant source grids')
+            text = patch_once(text, '__LANGTON_SEEDS_JSON__', safe_json(seeds), 'Langton’s ant source grids')
+        pieces.append(text)
     pieces += plate_scripts
     if sharing:
         pieces.append(read_text(os.path.join(V2_DIR, 'share.js')))

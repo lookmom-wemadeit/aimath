@@ -214,6 +214,9 @@ class PdfView {
     p.job = job;
     this.active++;
     (async () => {
+      // PDF.js shares one page limit across all open documents, and each load overwrites it.
+      // getPage checks it synchronously, so set this document's own count immediately before.
+      this.pdfjs.PagesMapper.instance.pagesNumber = this.pdf.numPages;
       const page = await this.pdf.getPage(p.n);
       if (job.cancelled) { page.cleanup(); return; }
       p.page = page;

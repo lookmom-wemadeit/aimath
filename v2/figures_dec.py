@@ -2165,3 +2165,187 @@ def d_permanent():
                   'all seven nonempty row sets of this matrix only. The source theorem is an existence result '
                   'over fields of characteristic zero.',
                   'Ten paired quills and a three by five matrix. Seven permanents are nonzero at x = -1.')
+
+
+# ------------------------------------------------------------------ Three Ants, One Hem
+ANT_STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
+
+
+def ant_walk(seed, skip, count):
+    """Run one seed. Return (x, y, heading on entry, left turn) for count steps after the first skip."""
+    west, north = seed['upperLeft']
+    black = {(west + col, north - row) for row, mask in enumerate(seed['rows'])
+             for col in range(seed['width']) if int(mask, 16) >> col & 1}
+    x, y, heading = seed['start']
+    h, size, out = 'NESW'.index(heading), len(black), []
+    for t in range(skip + count):
+        left = (x, y) in black
+        if t >= skip:
+            out.append((x, y, h, left))
+        black ^= {(x, y)}
+        h = (h + (-1 if left else 1)) % 4
+        x, y = x + ANT_STEPS[h][0], y + ANT_STEPS[h][1]
+    return size, out
+
+
+def d_langton_ant():
+    import json
+    from pathlib import Path
+    s = Svg()
+    lap = 2488
+    seeds = json.loads(Path(__file__).with_name('langton_seeds.json').read_text(encoding='utf-8'))
+    rows, held, late = [], [], []
+    for seed in seeds.values():
+        size, walk = ant_walk(seed, 0, lap)
+        held.append([w[3] for w in walk])
+        if seed['delay']:
+            walk = ant_walk(seed, seed['delay'], lap)[1]
+        else:
+            path = walk
+        late.append([w[3] for w in walk])
+        rows.append((size, seed['delay']))
+    together = sum(len(set(t)) == 1 for t in zip(*held))
+    after = sum(len(set(t)) == 1 for t in zip(*late))
+
+    # Two pixels per cell puts the midpoint of every cell edge on a whole pixel.
+    ox, oy, seen, d, pen = 150, 132, set(), [], None
+    for x, y, h, left in path:
+        g = (h + (-1 if left else 1)) % 4
+        (a, b), (u, v) = ANT_STEPS[h], ANT_STEPS[g]
+        p, q = (ox + 2 * x - a, oy - 2 * y + b), (ox + 2 * x + u, oy - 2 * y - v)
+        arc = (x, y, frozenset((p, q)))
+        if arc in seen:
+            continue
+        seen.add(arc)
+        if p != pen:
+            d.append('M%d %d' % p)
+        d.append('a1 1 0 0 %d %d %d' % (not left, q[0] - p[0], q[1] - p[1]))
+        pen = q
+    s.path(''.join(d), INK, 1.1)
+
+    s.line(272, 42, 272, 222, GRID)
+    s.text(420, 50, 'black squares', SEC, 11, 'end')
+    s.text(612, 50, 'own steps before lap 0', SEC, 11, 'end')
+    s.line(292, 62, 612, 62, GRID)
+    for y, (size, delay) in zip((92, 132, 172), rows):
+        s.text(420, y, str(size), INK, 22, 'end')
+        s.text(612, y, format(delay, ','), INK, 22, 'end')
+    s.line(292, 188, 612, 188, GRID)
+    s.text(292, 207, 'Next %s turns agree' % format(after, ','), INK, 13)
+    s.text(292, 224, 'Clocks started together: %d agree' % together, SEC, 11)
+    return figure('PLATE 108 / THREE ANTS, ONE HEM', s,
+                  NOTE + 'The 741-square board makes the next 2,488 turns shown here. The 385- and 487-square boards make '
+                  'the same turns after 17,542 and 18,487 steps of their own. If all three clocks start together, only 649 '
+                  'of those turns agree across the three boards. The browser compares eight laps, not the infinite walk.',
+                  'One square lap drawn from 2,488 quarter-circles. Beside it a table gives the delays: 741 black squares, '
+                  '0 steps; 385, 17,542 steps; 487, 18,487 steps.')
+
+
+# ------------------------------------------------------------------ Back by Twelve
+def d_sha_av():
+    s = Svg()
+    steps, columns = (12, 24, 36, 48), (200, 310, 420, 530)
+    s.text(24, 56, 'Step', SEC, 13)
+    for k, x in zip(steps, columns):
+        s.text(x, 56, str(k), SEC, 13, 'middle')
+    s.line(16, 66, 624, 66, GRID)
+    for y, label, orders in ((96, 'C12 x C4', (12, 4)), (160, 'C48', (48,))):
+        s.text(24, y + 6, label, INK, 17)
+        s.line(columns[0], y, columns[-1], y, GUIDE)
+        size = math.prod(orders)
+        for k, x in zip(steps, columns):
+            # k kills gcd(k, m) classes in a cyclic group of order m.
+            back = math.prod(math.gcd(k, m) for m in orders)
+            full = back == size
+            s.circle(x, y, 20, INK if full else BG, INK if full else SEC, 1.4)
+            s.text(x, y + 6, str(back), BG if full else INK, 17, 'middle')
+    s.line(16, 194, 624, 194, GRID)
+    s.text(24, 217, '48 classes in both groups', INK, 13)
+    s.text(616, 217, 'Filled: all 48 at zero', SEC, 11, 'end')
+    return figure('PLATE 123 / BACK BY TWELVE', s,
+                  NOTE + 'Each circle gives the number of classes back at zero after that many steps. Both groups have 48 '
+                  'classes. In C12 x C4 the first common return is step 12. In C48 it is step 48. These are model groups, '
+                  'not Tate-Shafarevich groups computed from a variety.',
+                  'At steps 12, 24, 36 and 48, C12 x C4 has 48, 48, 48 and 48 classes at zero. C48 has 12, 24, 12 and 48.')
+
+
+# ------------------------------------------------------------------ Its Own Reflection
+def d_elliptic_rh():
+    s = Svg()
+    X = lambda re: 150 + 130 * float(re)
+    gap = Fraction(3, 8)
+    s.text(620, 43, 'sum', SEC, 10, 'end')
+    for m, y in zip(range(1, 5), (56, 94, 132, 170)):
+        c = Fraction(m + 1, 2)
+        a, b = c - gap, c + gap
+        s.text(24, y + 6, 'm = %d' % m, INK, 17)
+        s.line(X(a) + 7, y, X(b) - 7, y, GUIDE)
+        s.line(X(c), y - 12, X(c), y + 12, INK, 2)
+        for re, dx, anchor in ((a, -13, 'end'), (b, 13, 'start')):
+            s.circle(X(re), y, 7, BG, INK, 1.5)
+            s.text(X(re) + dx, y + 4, fs(re), SEC, 12, anchor)
+        s.text(620, y + 6, fs(a + b), INK, 17, 'end')
+    s.line(X(0), 196, X(3.5), 196, SEC)
+    for j in range(8):
+        x = X(j / 2)
+        s.line(x, 192, x, 200, SEC)
+        s.text(x, 212, fs(Fraction(j, 2)), INK if 2 <= j <= 5 else SEC, 11, 'middle')
+    s.text(24, 212, 'Re(s)', SEC, 11)
+    s.text(24, 230, 'Open circles are test points, not zeros.', SEC, 11)
+    return figure('PLATE 124 / ITS OWN REFLECTION', s,
+                  NOTE + 'For the m-th symmetric power the line is Re(s) = (m + 1)/2. Each row places a test pair 3/8 to '
+                  'either side. The two real parts add to m + 1. The open circles are test points, not zeros of an L-function.',
+                  'Four rows for m = 1 to 4 on one ruler. The centres are 1, 3/2, 2 and 5/2, and the sums of the mirrored '
+                  'pairs are 2, 3, 4 and 5.')
+
+
+# ------------------------------------------------------------------ The Fixed Pair
+def quadric_points(n, form):
+    """Projective points of form = zw over the field with 2^n elements, 1 <= n <= 4."""
+    q, modulus = 1 << n, (0, 0b11, 0b111, 0b1011, 0b10011)[n]
+
+    def mul(a, b):
+        r = 0
+        while b:
+            if b & 1:
+                r ^= a
+            a, b = a << 1, b >> 1
+            if a & q:
+                a ^= modulus
+        return r
+
+    # zw = c has 2q - 1 solutions for c = 0 and q - 1 for every other c.
+    affine = sum(q - 1 if form(mul, x, y) else 2 * q - 1 for x in range(q) for y in range(q))
+    return (affine - 1) // (q - 1)
+
+
+def d_tate_divisors():
+    s = Svg()
+    columns = (250, 350, 450, 560)
+    s.text(24, 56, 'Field', SEC, 13)
+    for n, x in enumerate(columns, 1):
+        s.text(x, 56, 'F%d' % 2 ** n, SEC, 13, 'middle')
+    s.line(16, 66, 624, 66, GRID)
+    for y, label, action, form in (
+            (92, 'x^2 + xy + y^2 = zw', 'families swap over F2, F8', lambda mul, x, y: mul(x, x) ^ mul(x, y) ^ mul(y, y)),
+            (160, 'xy = zw', 'families fixed', lambda mul, x, y: mul(x, y))):
+        s.text(24, y - 2, label, INK, 13)
+        s.text(24, y + 14, action, SEC, 11)
+        s.text(24, y + 30, 'fixed rank', SEC, 11)
+        for n, x in enumerate(columns, 1):
+            q = 2 ** n
+            count = quadric_points(n, form)
+            # N = q^2 + tq + 1; an involution of trace t on two classes fixes a space of dimension (2 + t)/2.
+            trace = (count - q * q - 1) // q
+            s.text(x, y, str(count), INK, 22, 'middle')
+            s.text(x, y + 26, str((2 + trace) // 2), SEC, 16, 'middle')
+    s.line(16, 134, 624, 134, GRID)
+    s.line(16, 200, 624, 200, GRID)
+    s.text(24, 220, 'Large: points. Small: rank of the fixed classes.', SEC, 11)
+    return figure('PLATE 125 / THE FIXED PAIR', s,
+                  NOTE + 'The first row counts points on x^2 + xy + y^2 = zw. Frobenius swaps its two families of lines over '
+                  'F2 and F8 and fixes each family over F4 and F16. The second row counts points on xy = zw, where each '
+                  'family is fixed over all four fields. The small numbers give the rank of the fixed classes, not the '
+                  'number of classes. These quadrics are classical examples, not a test of the general theorem.',
+                  'Over F2, F4, F8 and F16 the first quadric has 5, 25, 65 and 289 points, and its fixed classes have rank '
+                  '1, 2, 1 and 2. The second has 9, 25, 81 and 289 points, and its fixed classes have rank 2 each time.')

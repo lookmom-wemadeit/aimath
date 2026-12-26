@@ -12,6 +12,10 @@ const chamberSchools = {
   colours: ['Porcelain keys', 'D', 'major'],
   bsd_rank: ['Three bows', 'A', 'minor9'],
   flexible_atom: ['Double harp', 'B', 'aeolian'],
+  langton_ant: ['Marimba trio', 'Ds', 'lydian'],
+  sha_av: ['Rhythmicon gongs', 'Fs', 'dorian'],
+  elliptic_rh: ['Water glasses', 'E', 'major'],
+  tate_divisors: ['Crossed dulcimer', 'C', 'dorian'],
 };
 
 function compileSuite(plates) {
@@ -701,9 +705,12 @@ const threeBodyScore = (() => {
   return { scan, tick, quiet, offline, verify };
 })();
 
-// Four impressions in 4/4 at 80 bpm. Live and offline both cut from the
-// same three-second masters. The alternate take stays under the playhead.
-const { renormScore, untwistScore, coloursScore, flexibleAtomScore, bsdRankScore } = (() => {
+// Impressions in 4/4 at 80 bpm. Live and offline both cut from the same
+// three-second masters. The alternate take stays under the playhead.
+const {
+  renormScore, untwistScore, coloursScore, flexibleAtomScore, bsdRankScore,
+  langtonAntScore, shaAvScore, ellipticRhScore, tateDivisorsScore
+} = (() => {
   const BAR = 3, TURN = 4 * BAR;
   const hz = note => 440 * 2 ** ((note - 69) / 12);
   const tau = 2 * Math.PI;
@@ -1002,6 +1009,106 @@ const { renormScore, untwistScore, coloursScore, flexibleAtomScore, bsdRankScore
     print(.19);
   }
 
+  // Three Ants, One Hem. Eighth notes read 32 consecutive turns of each walk
+  // and the heading after a turn picks the bar. With both delays the three
+  // marimbas agree. With equal clocks each plays its own turns.
+  const marimba = [.0035, .16, .035, 3.93, .33, .034];
+  const hems = [
+    [39, 58, 62, 65, 67], [41, 57, 60, 65, 67], [43, 58, 62, 65, 69], [36, 58, 62, 63, 67],
+    [39, 55, 58, 62, 65], [34, 57, 60, 62, 65], [43, 58, 62, 65, 70], [41, 57, 60, 65, 69],
+    [36, 55, 58, 62, 63], [38, 57, 60, 62, 65], [39, 58, 62, 65, 67], [41, 57, 60, 62, 67],
+  ];
+  function hem({ time, turn, part, held, key, brush, print }) {
+    const row = hems[(4 * turn + part) % hems.length], { walks, delays } = langtonWalks();
+    const { lap, lapStart, lapLength } = langtonAntAt(time, held);
+    key(felt, 0, row[0], .12, 0, .78);
+    key(felt, 1.5, row[0], .07, 0, .46);
+    for (let j = 0; j < 8; j++) for (let ant = 0; ant < 3; ant++) {
+      const { left, heading } = walks[ant], register = [0, 1, -1][ant];
+      const i = lapStart + LANGTON_WORD + 8 * part + j + (held ? 0 : delays[ant]);
+      const amp = held ? .075 : ant ? [.035, .05][ant - 1] : left[i] ? .085 : .11;
+      key(marimba, .375 * j + (held ? .022 * ant : 0), row[1 + heading[i]] + 12 * register,
+        amp, (held ? -.55 : -.5) * register, .38 - .08 * register);
+    }
+    brush(2.3, .06, -.2, true);
+    // One tick as each 32-step block of the lap is finished, at its real time.
+    const blocks = [[288, 11], [943 + 32 * lap, 9], [1534 + 64 * lap, 9], [2185 + 96 * lap, 9]];
+    for (const [from, count] of blocks) for (let k = 1; k <= count + lap; k++) {
+      const t = TURN * (from + 32 * k) / lapLength - BAR * part;
+      if (t >= 0 && t < BAR) brush(t, .010, .4, false);
+    }
+    print(.16);
+  }
+
+  // Back by Twelve. A gong of order d sounds at every multiple of d. The
+  // lowest needs all 48 classes at zero: each bar, or once in 48 steps.
+  const gong = [.007, .24, .10, 2.41, .42, .40];
+  const roots = [42, 40, 35, 37, 42, 33, 40, 35, 37, 42, 35, 40];
+  // Harmonic, strength, decay, pan.
+  const gongs = [
+    [1, .16, 1.7, 0], [2, .085, 1.2, -.22], [3, .07, .9, .3], [4, .055, .7, -.42], [6, .04, .45, .5],
+    [8, .032, .36, -.58], [12, .026, .22, .64], [16, .02, .18, -.7], [24, .013, .14, .74], [48, .007, .09, -.78],
+  ];
+  function returns({ time, turn, part, held, key, duet, brush, print }) {
+    const root = roots[(4 * turn + (held ? 0 : part)) % roots.length], { exponent } = shaAvAt(time, held);
+    duet(root + 24, .020, .7, () => root === 42 || root === 37 ? 3 : 4, .9);
+    for (const [harmonic, amp, decay, pan] of gongs) {
+      if (exponent % harmonic) continue;
+      const order = exponent / harmonic, note = root + 12 * Math.log2(harmonic);
+      for (let j = 0; j < 12; j++) {
+        if ((12 * part + j) % order === 0) key(harmonic < 8 ? gong : crystal, j / 4, note, amp, pan, decay);
+      }
+    }
+    brush(.75, .03, .3, false);
+    brush(2.25, .03, -.3, false);
+    print(.2);
+  }
+
+  // Its Own Reflection. Frequency is proportional to the real part, so the
+  // four centres sound 2:3:4:5. On hold the pair bends by equal amounts in hertz.
+  const glass = [.003, .06, .015, 2.32, .20, .21];
+  const waters = [52, 50, 45, 47];
+  function reflection({ time, turn, part, held, key, duet, print }) {
+    const base = waters[turn % waters.length], { c } = ellipticRhAt(time, held);
+    const centre = base + 12 * Math.log2(c);
+    const bend = (t, side) => 12 * Math.log2(1 + side * ellipticRhAt(t, held).d / c);
+    key(felt, 0, base - 12, .10, 0, 1.1);
+    for (let k = 0; k < part; k++) key(glass, 0, base + 12 * Math.log2(1 + k / 2), .03, .4 * (k - 1), 1.2);
+    for (const side of [-1, 1]) {
+      duet(centre, .05, .75 * side, t => bend(t, side), .35);
+      // One drop per ring. The right answers 13 ms late, so a unison keeps its width.
+      for (let j = 0; j < 6; j++) {
+        key(glass, j / 2 + (side > 0 ? .013 : 0), centre + 24 + bend(time + j / 2, side), .042, .45 * side, .55);
+      }
+    }
+    print(.24);
+  }
+
+  // The Fixed Pair. Each trade reverses the two notes of a pair and leaves
+  // the pair itself alone. Held, the low string always speaks first.
+  const dark = [.0022, .34, .15, 2.003, .42, .028];
+  const wire = [.0015, .28, .22, 3.01, .58, .019];
+  const strings = [
+    [48, 55, 58, 63, 67, 74], [45, 53, 60, 65, 69, 72], [46, 53, 57, 62, 65, 70], [43, 50, 58, 62, 65, 70],
+    [51, 55, 58, 62, 67, 70], [50, 53, 57, 60, 65, 69], [41, 53, 58, 60, 63, 67],
+  ];
+  function dulcimer({ time, turn, part, held, key, duet, brush, print }) {
+    const row = strings[(4 * turn + part) % strings.length], { n } = tateDivisorsAt(time, held);
+    duet(row[0], .028, .6, () => row[3] - row[0], .5);
+    for (let i = 0; i < 6; i++) {
+      const t = i / 2, swapped = tateDivisorsAt(time + t, held).trades & 1;
+      const low = row[i % 3], high = row[3 + i % 3];
+      // Two strings to a course, the second a little late and 4 cents sharp.
+      for (let k = 0; k < 2; k++) {
+        const late = .006 * k, sharp = .04 * k, gain = 1 / (1 + k);
+        key(dark, t + late, (swapped ? high : low) + sharp, .085 * gain, -.55, .62);
+        key(wire, t + .25 + late, (swapped ? low : high) + sharp, .075 * gain, .55, .5);
+      }
+    }
+    for (let k = 0; k < n; k++) brush(BAR * (k + .5) / n, held ? .008 : .05, 0, !held);
+    print(.18);
+  }
+
   function instrument(id, play) {
     function render(ctx, bar, held) {
       const buffer = ctx.createBuffer(2, BAR * ctx.sampleRate, ctx.sampleRate);
@@ -1094,5 +1201,7 @@ const { renormScore, untwistScore, coloursScore, flexibleAtomScore, bsdRankScore
     renormScore: instrument('renorm', reeds), untwistScore: instrument('untwist', tape),
     coloursScore: instrument('colours', tiles), flexibleAtomScore: instrument('flexible_atom', harp),
     bsdRankScore: instrument('bsd_rank', silence),
+    langtonAntScore: instrument('langton_ant', hem), shaAvScore: instrument('sha_av', returns),
+    ellipticRhScore: instrument('elliptic_rh', reflection), tateDivisorsScore: instrument('tate_divisors', dulcimer),
   };
 })();

@@ -83,6 +83,22 @@
     "witness": "For query i = 0…126, set t = i−63. Work modulo 127. The key has y = 2t+1 and x = c−ay, so its address under slope b is x+by = c+(b−a)y. Insert in increasing order at the head of each chain, then look up every key, oldest first. With the known slope b = a all keys land at c. The searches take 127, 126, …, 1 key comparisons, totalling 8128. Fix both orders and draw b uniformly once for the whole table. Each of the 126 other slopes gives distinct addresses and 127 comparisons in total. The remaining draw repeats the collision. Averaged over the draw and the full scan, the cost is 190/127 comparisons per lookup. These are not cell probes or a proof of the paper’s lower bound.",
     "illustration": "Hold the field to keep scanning the concentrated table. Release to draw a private rule for the same keys. Each scan takes 4.8 seconds. The ruler selects a query; its mark shows the address. The phase F(t) = (b−a)t² + ct advances by that address modulo 127. At the integer addresses on the centre line, diffraction intensity equals the number of keys there. The surrounding waves are a studio interpretation. Listen for a long rasp as the search works through a chain, or one tap when the first key matches."
   },
+  "langton_ant": {
+    "label": "step",
+    "min": 0,
+    "max": 48,
+    "step": 1,
+    "start": 0,
+    "duration": 12,
+    "tempo": 3,
+    "acts": [
+      "First quarter",
+      "Turn the work",
+      "Close the lap"
+    ],
+    "witness": "The starting boards have 741, 385 and 487 black squares. Run the 385 board for 17,542 steps and the 487 board for 18,487, then compare every turn with the 741 reference. All 2,488 turns of lap zero agree. Hold to drop both delays and start the clocks together: all three ants then agree on only 649. The drawing covers eight laps, or 23,488 reference turns. It does not check the infinite induction.",
+    "illustration": "Langton’s ant turns right on white and left on black, so every step is a quarter-circle and the path comes out as lace. One turn of the score is one lap and each bar covers a quarter of its steps. Every new lap has four extra 32-step blocks. Three ants walk the current lap on their own boards, in pink, sky and mint. After the delays their threads merge into one. Pale lace marks finished reference laps and arcs the two smaller walks share. The marimbas read 32 consecutive turns from the first straight stretch, one per eighth note. Each pitch is set by the direction the ant faces after its turn. Hold the drawing or H and the threads separate while each marimba follows its own ant."
+  },
   "renorm": {
     "label": "step",
     "min": 0,
@@ -162,6 +178,54 @@
     ],
     "witness": "Read from the constant term upward. The coefficient lists are (0, 0, 0, 1) and (0, 0, 0, 2). For both, the first nonzero term has index 3. Its value changes, its index does not. This checks only two polynomials, not the rank of any elliptic curve.",
     "illustration": "The three hollow loops stand for missing powers. A soft brush marks each second. At three seconds the first nonzero coefficient rises on a fixed scale. Cello, viola and violin enter together, each following a separate thread. The number of threads is an analogy for the number of independent generators. Hold the drawing or H for the taller mark and the fuller chord. The pitch changes from turn to turn, but the voices always enter at the same index."
+  },
+  "sha_av": {
+    "label": "step",
+    "min": 0,
+    "max": 48,
+    "step": 1,
+    "start": 0,
+    "duration": 12,
+    "tempo": 3,
+    "acts": [
+      "Out and back",
+      "Again, in time",
+      "All back"
+    ],
+    "witness": "Count the classes killed by k. In C₁₂ × C₄ there are gcd(k, 12) · gcd(k, 4). Hold to use C₄₈, where there are gcd(k, 48). Both groups have 48 classes. At steps 12, 24, 36 and 48 the first has all 48 back at zero. The second has 12, 24, 12 and 48. These are model groups, not Tate–Shafarevich groups computed from a variety. The paper has to bound the orders of all classes, and two finite examples do not do that.",
+    "illustration": "Step k shows k times every class at once. A class of order n is back every n steps, and its string pulls taut. When all 48 are back, the pale net between them disappears. Each order plays the harmonic that matches its rate of return, as on Henry Cowell’s Rhythmicon, so the lowest gong sounds only when every class is at zero. Released, it sounds on each bar line. Hold the drawing or H and it waits for step 48. One string never moves: zero is always a class. Finite does not mean zero."
+  },
+  "elliptic_rh": {
+    "label": "step",
+    "min": 0,
+    "max": 48,
+    "step": 1,
+    "start": 0,
+    "duration": 12,
+    "tempo": 3,
+    "acts": [
+      "Centre at 1",
+      "On to 3/2 and 2",
+      "Centre at 5/2"
+    ],
+    "witness": "Take real parts c − d and c + d with c = (m + 1)/2. They add to m + 1 for every d, giving 2, 3, 4 and 5 for the four powers shown. Hold opens d to 0.38 at mid-bar and closes it on the bar line. Released, d = 0 and the point equals its reflection. This checks the symmetry, not the hypothesis. The points are test points, not zeros, and the drawing does not compute an L-function.",
+    "illustration": "The symmetry of the completed L-function allows a zero off the line if its mirror image is a zero too. The preprint claims that this never happens: every zero lies on the line. Each bar takes the next symmetric power, with its line a half further right. All the rings follow the current test points. On hold, rings of the same age cross on the line once they overlap. Two glasses sound at frequencies proportional to the two real parts, so the mean of the two frequencies belongs to the line. Hold the drawing or H and they drift apart, then close at the bar line. The released formalization covers m = 1 only."
+  },
+  "tate_divisors": {
+    "label": "step",
+    "min": 0,
+    "max": 48,
+    "step": 1,
+    "start": 0,
+    "duration": 12,
+    "tempo": 3,
+    "acts": [
+      "Trade once",
+      "Twice, then three",
+      "Four and back"
+    ],
+    "witness": "Count the points of each quadric in projective space. On x² + xy + y² = zw the fields with 2, 4, 8 and 16 elements give 5, 25, 65 and 289. Hold for xy = zw, where they give 9, 25, 81 and 289. Over the field with 2ⁿ elements the first quadric has one independent fixed class when n is odd and two when n is even. The second always has two. In these classical examples plane sections and lines account for every fixed class. They do not test the general theorem, whose released formal check covers divisors only over finite fields in dimension at most two.",
+    "illustration": "Each of these quadrics carries two families of lines. Released, the equation is x² + xy + y² = zw and Frobenius over F₂ exchanges them, so neither family is fixed but their sum is. Bar n applies it n times, for the field with 2ⁿ elements. Counted from the start of a bar, an odd number of trades exchanges the families and an even number puts them back. The dulcimer plays low and high notes in pairs. Each trade reverses which comes first, and that order carries into the next bar. Hold the drawing or H for xy = zw: the low note always comes first because each family is fixed on its own. The marked cross stands for the plane cut w = 0. Released, its two lines are a conjugate pair over F₂, fixed only together. On hold each line is fixed, giving two independent fixed classes. The string model is schematic and does not plot points over a finite field."
   },
   "mean_faces": {
     "label": "sample dial",

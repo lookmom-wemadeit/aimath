@@ -1635,6 +1635,32 @@
       "note": "Figures 1 and 2 (pp. 2 and 5) include animations that require a compatible PDF viewer."
     }
   ],
+  "langton_ant": [
+    {
+      "title": "Langton’s ant need not build a highway",
+      "credit": "Benjamin Gundersen",
+      "kind": "Author preprint · release v1.0.1",
+      "url": "https://raw.githubusercontent.com/404RubberDuck/langton-ant/01ecfa1ae4ef170b127efa94d3532e246b116d4d/paper.pdf",
+      "pageCount": 13,
+      "format": "pdf",
+      "sha256": "78bab080e516cf5768224f637afdd0344777e1610ed1b9c9da4fdf889189afb6",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071,
+      "note": "The author’s repository edition. The later Hexagon edition, 2612.04270v1, is a separate file."
+    },
+    {
+      "title": "Two smaller seeds for the expanding spiral of Langton’s ant",
+      "credit": "Ryo Morihara",
+      "kind": "Author preprint · release v1.0.0",
+      "url": "https://raw.githubusercontent.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/47ff1c515c4c5efb339c5fdc35b2dc7b91e722b5/paper.pdf",
+      "pageCount": 3,
+      "format": "pdf",
+      "sha256": "256d8a7e6a951d03bccf93a1541ab5343cac53e0d5f2d3f7e803cc49530331f9",
+      "license": "CC BY 4.0",
+      "aspect": 0.707071,
+      "note": "A separate follow-up to Gundersen’s paper. The later Hexagon edition, 2612.04807v1, is a separate file."
+    }
+  ],
   "renorm": [
     {
       "title": "A renorming of c₀ with the fixed point property",
@@ -1696,6 +1722,42 @@
       "pageCount": 896,
       "format": "pdf",
       "sha256": "3f159abc3488649cae83cd96397c596d8ed66684a8a33dc85411d2880c05e465",
+      "aspect": 0.7727273
+    }
+  ],
+  "sha_av": [
+    {
+      "title": "Finiteness of Tate–Shafarevich groups of abelian varieties over number fields",
+      "credit": "OpenAI",
+      "kind": "Preprint · 19 December 2026",
+      "url": "https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf",
+      "pageCount": 606,
+      "format": "pdf",
+      "sha256": "37b8295c9791446bcef53fa201846a115a2c92cab465f51270330e49e1c9a8ee",
+      "aspect": 0.7727273
+    }
+  ],
+  "elliptic_rh": [
+    {
+      "title": "The Riemann hypothesis for elliptic curves over ℚ and their symmetric powers",
+      "credit": "OpenAI",
+      "kind": "Preprint · 19 December 2026",
+      "url": "https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf",
+      "pageCount": 988,
+      "format": "pdf",
+      "sha256": "295c550cb8050dfc14c0258b193fe875fe3b8213bd3c93cbdebc8d090cd56b6d",
+      "aspect": 0.7727273
+    }
+  ],
+  "tate_divisors": [
+    {
+      "title": "The Tate conjecture for divisors in positive characteristic",
+      "credit": "OpenAI",
+      "kind": "Preprint · 19 December 2026",
+      "url": "https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf",
+      "pageCount": 79,
+      "format": "pdf",
+      "sha256": "554975cf84b7c4b76d1f65b3b6efff0ea379d4cdd36c28679829feac8d5cc831",
       "aspect": 0.7727273
     }
   ],

@@ -1322,6 +1322,31 @@
     },
     "diagramBrief": "Show how the same 127 keys form one chain under the known slope or occupy distinct addresses under any other slope. Count comparisons over both scans and include the one private draw that repeats the collision."
   },
+  "langton_ant": {
+    "title": "Three Ants, One Hem",
+    "subtitle": "After two delays, three ants on different boards make the same turns. Hold to drop the delays.",
+    "accent": "floss",
+    "family": "braid",
+    "audioSchool": "Marimba trio",
+    "silhouette3s": "A square lace cloth hangs corner to corner. Three threads run down its near edge as one strand, loop after loop. Blue and mint scraps show where two of the middles differ.",
+    "silkForm": "Draw every step as a quarter-circle between the midpoints of two cell edges. Lay down the early walks from the boards with 385 and 487 black squares up to the moment they join the reference. Then sew one lap per turn around them with all three ants, each walking its own board at its own clock.",
+    "lineWork": "Keep the lattice exact and move only the cloth. Let it billow, lift under the working thread and swing a quarter-turn into every bar line. Use pale floss for finished reference laps and for arcs both smaller walks share. Use sky or mint where only one has the arc. Sew the current lap in pink, sky and mint, side by side, so the three merge where their paths agree: white on dark, deep plum on paper. Hold and they separate.",
+    "crystalTargets": "Set one white pin at the working end, or a black cross on paper. Hold and it becomes three, one for each ant at the same step count.",
+    "threeActs": [
+      "Sew the first quarter of the lap",
+      "Swing the cloth into each bar line and round the next corner",
+      "Finish the lap where the next, longer one begins"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek in quarter seconds through one lap. Hold the drawing or H to drop the delays and compare the three ants at the same step count."
+    },
+    "diagramBrief": "Draw lap zero from its 2,488 quarter-circles beside a three-row table of black squares and delays: 741 and 0, 385 and 17,542, 487 and 18,487. State that the next 2,488 turns agree, and that only 649 agree without the delays."
+  },
   "renorm": {
     "title": "A Second Ruler",
     "subtitle": "A spike slips out of sight. Two rulers disagree about what remains.",
@@ -1446,6 +1471,81 @@
       "effect": "Seek in quarter seconds. Hold the drawing or H to change a from 1 to 2 and raise the gain. The order at zero stays 3. Release to compare."
     },
     "diagramBrief": "Align the coefficient slots 0 through 3 for x³ and 2x³. Leave the first three entries zero in both rows. Double the height of the last mark from 1 to 2 on a common scale and show order 3 for both models."
+  },
+  "sha_av": {
+    "title": "Back by Twelve",
+    "subtitle": "Forty-seven of 48 classes leave zero. All 48 are together again at step 12. Hold and they need 48 steps.",
+    "accent": "pink",
+    "family": "comb",
+    "audioSchool": "Rhythmicon gongs",
+    "silhouette3s": "Forty-eight taut strings hang plumb from one rail. All but one whirl apart into a row of glassy bells, then pull taut together on the bar line.",
+    "silkForm": "Give each class of a finite group one string. At step k its lower end shows k times the class. The string hangs plumb only when that multiple is zero. Compare C₁₂ × C₄ with C₄₈. Both have 48 classes.",
+    "lineWork": "Tie the fibres at the rail and at the weight. Open them between only while a string is away from zero, and draw a string at zero as one sharp line. Run pale weft threads through neighbouring classes so the turning reads as a row of corkscrews, and let the net disappear at each full return. Let fast strings leave whole cones of light and slow ones a short arc.",
+    "crystalTargets": "Mark only the weights at zero, with white points on dark or black crosses on paper. All 48 line up at every bar line. Hold and the first complete row comes at step 48.",
+    "threeActs": [
+      "Let every nonzero class leave zero and return by the first bar line",
+      "Wind and straighten the curtain twice more",
+      "Bring all 48 classes back for the last bar line"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Choose the multiple k in quarter-second steps. Hold the drawing or H to replace C₁₂ × C₄ with C₄₈ while keeping 48 classes."
+    },
+    "diagramBrief": "Give C₁₂ × C₄ and C₄₈ one row each over steps 0 to 48. At steps 12, 24, 36 and 48 write the number of classes at zero: 48, 48, 48, 48 above and 12, 24, 12, 48 below. Fill a circle only when all 48 are back."
+  },
+  "elliptic_rh": {
+    "title": "Its Own Reflection",
+    "subtitle": "On the line, a point and its reflection are one. Each new power moves the line by a half. Hold to part the pair.",
+    "accent": "ice",
+    "family": "lens",
+    "audioSchool": "Water glasses",
+    "silhouette3s": "Rings spread from one point on a tilted pond. Hold and the point divides. A pink ripple and a blue one cross along a straight white line.",
+    "silkForm": "Place a test point at distance d from the line Re(s) = (m + 1)/2 and reflect it. Send equal rings from both. Once they overlap, rings of the same age cross on the current line. Release sets d to zero and prints the two ripples in register.",
+    "lineWork": "Draw each ring as a band of fine threads. Keep a lone ring level and raise the threads only where rings cross. Centre every ring on the current test points, so the pond, line and pins move together into the next power. Keep the ruler still and the line straight.",
+    "crystalTargets": "Mark the test points at the centres of their rings: one white point or black cross when they coincide, two when they part. Put no marks along the line. They would look like zeros.",
+    "threeActs": [
+      "Centre the first ripple at 1",
+      "Move the line to 3/2 and then to 2",
+      "Reach 5/2 for the fourth power"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek in quarter seconds. Each bar raises the power m by one. Hold the drawing or H to part the test pair. Its midpoint stays on the line."
+    },
+    "diagramBrief": "Stack m = 1 to 4 over one real ruler. Mark the centres 1, 3/2, 2 and 5/2 with short vertical lines and place an open test pair at distance 3/8 on either side. Give the sums 2, 3, 4 and 5. Label the circles as test points, not zeros."
+  },
+  "tate_divisors": {
+    "title": "The Fixed Pair",
+    "subtitle": "Two families of lines trade places. Their sum stays fixed. Hold to change the quadric and fix each one.",
+    "accent": "mint",
+    "family": "weave",
+    "audioSchool": "Crossed dulcimer",
+    "silhouette3s": "An hourglass of straight strings lies on its side, pink crossing mint. It swells into a drum and closes with the colours exchanged. One white cross comes back to itself.",
+    "silkForm": "String two equal end rings with two opposite twists, so each family of lines rules the same surface. Let Frobenius carry one twist into the other: once in the first bar, then two, three and four times.",
+    "lineWork": "Gather the strings into narrow sheaves and alternate pink and mint around the end rings, so a finished trade swaps every stripe. Keep every string straight. The drum at mid-trade is a passing position, not another quadric in the calculation.",
+    "crystalTargets": "Cross one line from each family at the front of the waist and pin the crossing. Let this schematic cross stand for the plane cut w = 0. On x² + xy + y² = zw over F₂ its two lines are a conjugate pair: a trade exchanges them and leaves the pair fixed. Hold for xy = zw, where each line is fixed and keeps its colour.",
+    "threeActs": [
+      "Trade the two families once",
+      "Apply the trade twice, then three times",
+      "Trade four times and return to the opening order"
+    ],
+    "param": {
+      "label": "step",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "effect": "Seek in quarter seconds. Bar n applies Frobenius n times. Hold the drawing or H to use the quadric whose two families are fixed separately."
+    },
+    "diagramBrief": "Tabulate the point counts over F₂, F₄, F₈ and F₁₆: 5, 25, 65, 289 when Frobenius swaps the rulings and 9, 25, 81, 289 when it fixes them. Under each count give the number of independent fixed classes: 1, 2, 1, 2 and 2, 2, 2, 2."
   },
   "net_constructions": {
     "title": "A Leaf in Transit",

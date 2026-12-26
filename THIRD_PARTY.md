@@ -9,6 +9,7 @@ Embedded mathematical witness data and upstream attributions:
 | AlphaTensor 4×4×4 F₂ rank-47 factorization | Apache-2.0 | https://github.com/google-deepmind/alphatensor | Plate 05 (original edition: 01), derived witness data |
 | FunSearch 512-point cap set generator in F₃⁸ | Apache-2.0 | https://github.com/google-deepmind/funsearch | Plate 07 (original edition: 02), ported generator |
 | AlphaEvolve 593 kissing spheres in R¹¹ and rank-48 complex ⟨4,4,4⟩ decomposition | Apache-2.0 | https://github.com/google-deepmind/alphaevolve_results | Plate 10 (original edition: 03), derived witness data |
+| Langton’s ant source grids with 741, 385 and 487 black squares | MIT | https://github.com/404RubberDuck/langton-ant and https://github.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds | Plate 108, re-encoded grid data; [copyright and terms](#langtons-ant-source-grids) |
 
 Plate numbers refer to the current chronological catalogue. The permanent links use study IDs and do not change when a historical paper is added. Each entry identifies the sources for its scientific claims separately from the studio drawing and score.
 
@@ -24,14 +25,45 @@ The reader displays source pages separately from studio text and drawings. Where
 - The reader requests the original arXiv articles directly from the repository, with version and licence links on their respective entries. No copies of the PDFs, TeX figures or Lean sources are distributed with this site.
 - Plate 99, “Seven Against Seven”, computes sums and differences for the set in equation (1) of Paul Winkler’s [A Proof of the Flexible Atom Conjecture](https://arxiv.org/abs/2612.27020v1) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Plate 100, “The Caustic”, is a primary-source addition, not part of that list. It is based on Google Research’s announcement of 15 December 2026 and the preprint “Constant-Time Dynamic Dictionaries Need Randomness” by Sorrachai Yingchareonthawornchai (ETH Zurich) and Goran Zuzic (Google Research), submitted on 9 December 2026 (arXiv:2612.15100) and licensed CC BY 4.0. The studio’s summary, drawing and sound are original; the paper’s text and figures are not reproduced, and the licence applies to the paper, not to this site.
-- Plate 108, “A Second Ruler”, evaluates a special case of Lemma 2.1 in Cleon S. Barroso’s [A renorming of c₀ with the fixed point property](https://arxiv.org/abs/2612.25339v1). The [non-exclusive distribution licence](https://arxiv.org/licenses/nonexclusive-distrib/1.0/) is granted to arXiv.
-- Plate 109, “The Vanishing Normal”, studies examples from Figure 1 of Gabriel Khan’s [Curve shortening flow untwists twisted curves](https://arxiv.org/abs/2612.26293v1) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The starting parametrisations were inferred from the projections. The numerical evolution, viewing angles, curvature marks and sound are the studio’s, not figures or data supplied by the author.
-- Plate 111, “The Double Fan”, uses a studio ladder graph to illustrate the path extension in Sergey Norin’s [3t−2 colours suffice](https://arxiv.org/abs/2612.26943v1). The paper is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- Plate 121, “The Order of Silence”, illustrates the rank claim in OpenAI’s preprint [On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf), dated 19 December 2026 and [released on 20 December UTC](https://github.com/openai/math/pull/10). The reader fetches the original PDF directly from the pinned release. The two polynomial examples, the diagram and the musical analogy are the studio’s, not figures from the paper.
+- Plate 108 follows Benjamin Gundersen’s [Langton’s ant need not build a highway](https://hexagonmath.org/2612.04270v1), first released on 17 December 2026, and Ryo Morihara’s separate [Two smaller seeds for the expanding spiral of Langton’s ant](https://hexagonmath.org/2612.04807v1), released on 20 December. Both manuscripts are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original PDFs are linked at pinned revisions of [Gundersen’s](https://raw.githubusercontent.com/404RubberDuck/langton-ant/01ecfa1ae4ef170b127efa94d3532e246b116d4d/paper.pdf) and [Morihara’s](https://raw.githubusercontent.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/47ff1c515c4c5efb339c5fdc35b2dc7b91e722b5/paper.pdf) repositories, not redistributed. The three starting grids are embedded under the MIT terms [below](#langtons-ant-source-grids). The drawing and score are the studio’s. A finite walk does not prove the theorem.
+- Plate 109, “A Second Ruler”, evaluates a special case of Lemma 2.1 in Cleon S. Barroso’s [A renorming of c₀ with the fixed point property](https://arxiv.org/abs/2612.25339v1). The [non-exclusive distribution licence](https://arxiv.org/licenses/nonexclusive-distrib/1.0/) is granted to arXiv.
+- Plate 110, “The Vanishing Normal”, studies examples from Figure 1 of Gabriel Khan’s [Curve shortening flow untwists twisted curves](https://arxiv.org/abs/2612.26293v1) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The starting parametrisations were inferred from the projections. The numerical evolution, viewing angles, curvature marks and sound are the studio’s, not figures or data supplied by the author.
+- Plate 112, “The Double Fan”, uses a studio ladder graph to illustrate the path extension in Sergey Norin’s [3t−2 colours suffice](https://arxiv.org/abs/2612.26943v1). The paper is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- Plate 122, “The Order of Silence”, illustrates the rank claim in OpenAI’s preprint [On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf), dated 19 December 2026 and [released on 20 December UTC](https://github.com/openai/math/pull/10). The reader fetches the original PDF directly from the pinned release. The two polynomial examples, the diagram and the musical analogy are the studio’s, not figures from the paper.
+- Plates 123, 124 and 125 illustrate three companion preprints in the same OpenAI release, also dated 19 December 2026: [Finiteness of Tate–Shafarevich groups of abelian varieties over number fields](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf) (123), [The Riemann hypothesis for elliptic curves over ℚ and their symmetric powers](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf) (124) and [The Tate conjecture for divisors in positive characteristic](https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf) (125). The original PDFs are linked at the pinned revision, not redistributed. The finite illustrations, drawings and scores are the studio’s. They are not figures from the papers or proofs of their claims.
 - Google’s Cogentic manuscripts are linked to their original [Google Research repository](https://github.com/google-research/google-research/tree/master/cogentic_research_papers) or the [Google DeepMind project](https://github.com/google-deepmind/superhuman/tree/main/FutureMath/Erdos-Hajnal). The reader fetches the source PDFs at pinned revisions. Neither the articles nor their proof projects are part of this distribution.
 - The studio’s MIT licence covers its own code, pictures and sound. It does not cover third-party research, the sources above, or the lab names, which are used only to identify the work.
 
 An independent artistic and mathematical study, not affiliated with or endorsed by Google DeepMind, Google Research, Anthropic or OpenAI.
+
+## Langton’s ant source grids
+
+`v2/langton_seeds.json` encodes the original rows as hexadecimal masks, westernmost square first in the low bit. The 741-square grid is from [Benjamin Gundersen’s board](https://github.com/404RubberDuck/langton-ant/blob/01ecfa1ae4ef170b127efa94d3532e246b116d4d/board.txt) ([terms](https://github.com/404RubberDuck/langton-ant/blob/01ecfa1ae4ef170b127efa94d3532e246b116d4d/LICENSE)). The [385-square](https://github.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/blob/47ff1c515c4c5efb339c5fdc35b2dc7b91e722b5/ancestors/board385.txt) and [487-square](https://github.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/blob/47ff1c515c4c5efb339c5fdc35b2dc7b91e722b5/ancestors/board487.txt) grids are from Ryo Morihara ([terms](https://github.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/blob/47ff1c515c4c5efb339c5fdc35b2dc7b91e722b5/LICENSE)). Both papers and their figures have a separate [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence. The following MIT terms apply to the grid data:
+
+```text
+MIT License
+
+Copyright (c) 2026 Benjamin Gundersen
+Copyright (c) 2026 RYO MORIHARA
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Apache License 2.0
 

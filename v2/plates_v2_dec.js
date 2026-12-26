@@ -512,6 +512,9 @@ P.registerPlate(makeFlexibleAtomStudy('flexible_atom'));
 // 69 The Caustic
 P.registerPlate(makeCausticStudy('dynamic_dictionaries'));
 
+// Langton’s ant
+P.registerPlate(makeLangtonAntStudy('langton_ant'));
+
 // 70 A Second Ruler
 P.registerPlate(makeRenormStudy('renorm'));
 
@@ -523,6 +526,15 @@ P.registerPlate(makeColoursStudy('colours'));
 
 // 73 The Order of Silence
 P.registerPlate(makeBsdRankStudy('bsd_rank'));
+
+// Tate–Shafarevich groups over number fields
+P.registerPlate(makeShaAvStudy('sha_av'));
+
+// The Riemann hypothesis for elliptic curves
+P.registerPlate(makeEllipticRhStudy('elliptic_rh'));
+
+// The Tate conjecture for divisors
+P.registerPlate(makeTateDivisorsStudy('tate_divisors'));
 
 // Index all subsets of six sites. A supporting triple leaves every other
 // selected site strictly on the same side. Test in integer coordinates.

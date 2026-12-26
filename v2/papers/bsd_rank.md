@@ -1,6 +1,6 @@
 ---
 id: "bsd_rank"
-plate: 121
+plate: 122
 title: "The Order of Silence"
 paper_title: "On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ"
 paper_url: "https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf"
@@ -14,24 +14,25 @@ system: "Unnamed internal OpenAI model"
 ai_role: "OpenAI attributes the manuscripts and supporting proof artifacts in this release to an unnamed internal model. The manuscript credits OpenAI. No particular model version or per-paper compute budget is given."
 releases:
   - {"date":"2026-12-19","event":"Edition date on the OpenAI Math release and submission date listed by alphaXiv"}
-  - {"date":"2026-12-20","event":"OpenAI merged the four manuscripts of family 386, with Lean sources and six Comparator statements, at 01:19:36 UTC"}
+  - {"date":"2026-12-20","event":"OpenAI merged the four manuscripts of family 386, with Lean sources and six statements in five Comparator files, at 01:19:36 UTC"}
+  - {"date":"2026-12-20","event":"Jack McCarthy and Andrew Sutherland independently reported successful mechanical checks of the rank statement at the merged revision"}
 authors:
   - "OpenAI"
 venue: "OpenAI Math Release preprint, family 386, 896 pages"
 doi: null
 arxiv: null
 peer_reviewed: false
-formalization: "OpenAI published Lean sources and a Comparator challenge for the rank equality over the rationals. The release pull request describes a check of statement headers, not a local run of Lean or Comparator. The studio has not independently replayed the formalization."
-status: "Preprint. Publisher-supplied Lean formalization of rank equality over ℚ. No peer review or independent proof check is claimed here. The leading-coefficient formula over ℚ remains open in general."
+formalization: "Jack McCarthy and Andrew Sutherland report independent checks of OpenAI’s Lean proof against BSD.lean at revision 25d68c071b48. Sutherland also compared the statement with Formal Conjectures. The target is rank equality for elliptic curves over ℚ."
+status: "Preprint. Independent mechanical checks of the rank statement passed. They do not constitute peer review or cover the general leading-coefficient formula over ℚ."
 domain: "Number theory"
-plate_url: "https://aimath.lookmom.art/v2/#bsd_rank"
-dossier_url: "https://aimath.lookmom.art/v2/papers/bsd_rank.md"
+plate_url: "https://aimath.lookmom.art/#bsd_rank"
+dossier_url: "https://aimath.lookmom.art/papers/bsd_rank.md"
 mcp_resource: "aimath://paper/bsd_rank"
 source_url: "https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf#page=1"
 source_locator: "19 December edition: abstract and Theorems 1.1–1.3 in Chapter 1; the distinction between the rank and the leading coefficient immediately precedes Theorem 1.1. Part I, Chapters 2–7, and Part II, Chapters 8–15, treat the two directions. Chapter 16 gives applications. The accompanying Lean guide identifies the rank statement for ℚ."
 ---
 
-# On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ (Plate 121, "The Order of Silence")
+# On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ (Plate 122, "The Order of Silence")
 
 One-line result: OpenAI reports a proof that for every elliptic curve over the rational numbers, the rank of its rational points equals the order of vanishing of its L-function at 1. The preprint does not give the general leading-coefficient formula over the rationals.
 
@@ -39,13 +40,13 @@ One-line result: OpenAI reports a proof that for every elliptic curve over the r
 
 | Field | Value |
 | --- | --- |
-| Plate | 121 of 121 |
+| Plate | 122 of 125 |
 | Plate title | The Order of Silence |
 | Author | OpenAI |
 | Field | Number theory |
 | Edition | 19 December 2026 · OpenAI Math Release · family 386 · 896 pages |
 | Timeline date | 20 December 2026 · 01:19:36 UTC · public repository merge |
-| Status | Preprint · Lean sources released · no independent check by the studio |
+| Status | Preprint · independent checks of the Lean rank statement · no peer review claimed |
 | Full text · PDF, 896 pages | https://raw.githubusercontent.com/openai/math/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf |
 | Edition and citation | https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md |
 | Typeset source, including figures | https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/build/main.tex |
@@ -54,6 +55,8 @@ One-line result: OpenAI reports a proof that for every elliptic curve over the r
 | Companion manuscripts | https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/CONTENTS.md#family-386 |
 | Formalization guide | https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/docs/386.md |
 | Comparator challenge | https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/lean/ComparatorChallenges/BSD.lean |
+| Independent checks and statement comparison · Andrew Sutherland | https://math.mit.edu/~drew/openai-bsd/ |
+| Independent build and comparison · Jack McCarthy | https://jackmccarthy.org/bsd-check |
 | alphaXiv record | https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture |
 
 ## Abstract & Main Result
@@ -102,7 +105,9 @@ The original manuscript, including its diagrams and tables, appears in the reade
 
 The publisher lists a Lean formalization under the statement `WeierstrassCurve.Affine.Rat.weakBSD`. The accompanying Comparator challenge concerns the rank equality for elliptic curves over the rational numbers. It does not certify the leading coefficient in this setting.
 
-The release pull request describes a comparison of the six challenge headers with the corresponding solution headers. Its author states that they did not run Lean or Comparator locally for that check. This tells us what was checked for the release, not whether anyone elsewhere ran the proofs. A formalization, an independent replay and mathematical peer review are different kinds of evidence.
+The release pull request describes comparing theorem headers. Two later reports go further. Jack McCarthy reports building the solutions and checking all five published challenge files. Andrew Sutherland reports 48 successful checks across those five files and a sixth challenge he extracted from the rank proof for the elliptic Riemann hypothesis. The count is of checks, not of theorems.
+
+Both reports concern the merged revision `25d68c071b48`. For the rank claim, Sutherland also compared the statement with the one in Formal Conjectures. These are independent checks of formal statements and proofs, not peer review of the 896-page manuscript. The studio has not rerun Lean.
 
 ## In-Browser Witness & Illustration
 

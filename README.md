@@ -4,7 +4,7 @@
 
 <p><a href="https://aimath.lookmom.art/#schanuel"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/schanuel-dark.webp"><img src="docs/sketches/schanuel-light.webp" width="698" alt="Five Paths, One Period. Five lifts to e, -1, e^pi, pi and pi^e. One turn adds 2*pi*i."></picture></a></p>
 
-<p><samp><samp>121 interactive drawings of mathematics explored, discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
+<p><samp><samp>125 interactive drawings of mathematics explored, discovered or checked with AI, from February 2021 to December 2026. Play a drawing or scroll straight into its paper, proof or research record. Each studio summary follows the sources. The drawings illustrate results; they are not proofs.</samp></samp></p>
 
 <p><samp><samp>In the <a href="https://aimath.lookmom.art/">constellation</a>, each star is a study. Threads join successive studies in the same subject, not citations. Use ← → to move through the dates and start the orchestra unless muted. Hover or sweep to hear a theme. Choose a study by date or click its star, title or centre preview to play it immediately. Use ↑ ↓ to follow a thread, Enter to play and N to read.</samp></samp></p>
 
@@ -303,7 +303,7 @@
 
 
 <details>
-<summary><samp><samp>Dec 2026 · 70–121</samp></samp></summary>
+<summary><samp><samp>Dec 2026 · 70–125</samp></samp></summary>
 
 <p><a href="https://aimath.lookmom.art/#isp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/isp-dark.webp"><img src="docs/sketches/isp-light.webp" width="698" alt="No Invariant Plane. This finite operator has invariant subspaces even when the chosen plane leaks."></picture></a></p>
 
@@ -409,39 +409,47 @@
 
 <p><samp><samp><a href="https://aimath.lookmom.art/#four_spheres">107 · Four Equators</a><br><a href="https://aimath.lookmom.art/#four_spheres/read">Existence of four embedded minimal spheres in S³ with an arbitrary metric</a><br>Study credits: Zhichao Wang · Xin Zhou</samp></samp></p>
 
+<p><samp><samp><a href="https://aimath.lookmom.art/#langton_ant">108 · Three Ants, One Hem</a><br><a href="https://aimath.lookmom.art/#langton_ant/read">Langton’s ant need not build a highway</a><br>Study credits: Benjamin Gundersen<br><a href="https://hexagonmath.org/2612.04807v1">Two smaller seeds for the expanding spiral of Langton’s ant</a><br>Follow-up credits: Ryo Morihara</samp></samp></p>
+
 <p><a href="https://aimath.lookmom.art/#renorm"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/renorm-dark.webp"><img src="docs/sketches/renorm-light.webp" width="698" alt="A Second Ruler. Two fine fans converge where the ordinary and renormed measurements agree."></picture></a></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#renorm">108 · A Second Ruler</a><br><a href="https://aimath.lookmom.art/#renorm/read">A renorming of c₀ with the fixed point property</a><br>Study credits: Cleon S. Barroso</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#renorm">109 · A Second Ruler</a><br><a href="https://aimath.lookmom.art/#renorm/read">A renorming of c₀ with the fixed point property</a><br>Study credits: Cleon S. Barroso</samp></samp></p>
 
 <p><a href="https://aimath.lookmom.art/#untwist"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/untwist-dark.webp"><img src="docs/sketches/untwist-light.webp" width="698" alt="The Vanishing Normal. Five marked bends on a closed torus knot approach zero curvature."></picture></a></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#untwist">109 · The Vanishing Normal</a><br><a href="https://aimath.lookmom.art/#untwist/read">Curve shortening flow untwists twisted curves</a><br>Study credits: Gabriel Khan</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#untwist">110 · The Vanishing Normal</a><br><a href="https://aimath.lookmom.art/#untwist/read">Curve shortening flow untwists twisted curves</a><br>Study credits: Gabriel Khan</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#brocard">110 · One Tile Left</a><br><a href="https://aimath.lookmom.art/#brocard/read">A Lean Proof of the Brocard-Ramanujan Conjecture</a><br>Study credits: Florent Tariolle</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#brocard">111 · One Tile Left</a><br><a href="https://aimath.lookmom.art/#brocard/read">A Lean Proof of the Brocard-Ramanujan Conjecture</a><br>Study credits: Florent Tariolle</samp></samp></p>
 
 <p><a href="https://aimath.lookmom.art/#colours"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sketches/colours-dark.webp"><img src="docs/sketches/colours-light.webp" width="698" alt="The Double Fan. Two colour palettes meet on one path through a ladder graph."></picture></a></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#colours">111 · The Double Fan</a><br><a href="https://aimath.lookmom.art/#colours/read">3t−2 colours suffice</a><br>Study credits: Sergey Norin</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#colours">112 · The Double Fan</a><br><a href="https://aimath.lookmom.art/#colours/read">3t−2 colours suffice</a><br>Study credits: Sergey Norin</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#birkhoff">112 · The Fifth Landing</a><br><a href="https://aimath.lookmom.art/#birkhoff/read">Every Reeb flow on a closed three-manifold has a Birkhoff section</a><br>Study credits: Dan Cristofaro-Gardiner · Oliver Edtmair</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#birkhoff">113 · The Fifth Landing</a><br><a href="https://aimath.lookmom.art/#birkhoff/read">Every Reeb flow on a closed three-manifold has a Birkhoff section</a><br>Study credits: Dan Cristofaro-Gardiner · Oliver Edtmair</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#anarchy">113 · A Fare for Two</a><br><a href="https://aimath.lookmom.art/#anarchy/read">The Price of Anarchy of the Sum Network Creation Game Is Not Constant</a><br>Study credits: Morteza Alimi · Davide Bilò · Hans Gawendowicz · Pascal Lenzner</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#anarchy">114 · A Fare for Two</a><br><a href="https://aimath.lookmom.art/#anarchy/read">The Price of Anarchy of the Sum Network Creation Game Is Not Constant</a><br>Study credits: Morteza Alimi · Davide Bilò · Hans Gawendowicz · Pascal Lenzner</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#four_ranks">114 · The Fourth Fold</a><br><a href="https://aimath.lookmom.art/#four_ranks/read">Four ranks suffice for optimal additive distortion</a><br>Study credits: Joshua Nunley</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#four_ranks">115 · The Fourth Fold</a><br><a href="https://aimath.lookmom.art/#four_ranks/read">Four ranks suffice for optimal additive distortion</a><br>Study credits: Joshua Nunley</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#cheng_yau">115 · A Quartic Kiss</a><br><a href="https://aimath.lookmom.art/#cheng_yau/read">H-Extendible Points and the Cheng--Yau Conjecture</a><br>Study credits: Chin-Yu Hsiao · Xiaojun Huang · Xiaoshan Li · Guokuan Shao</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#cheng_yau">116 · A Quartic Kiss</a><br><a href="https://aimath.lookmom.art/#cheng_yau/read">H-Extendible Points and the Cheng--Yau Conjecture</a><br>Study credits: Chin-Yu Hsiao · Xiaojun Huang · Xiaoshan Li · Guokuan Shao</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#bernstein">116 · The Split Midpoint</a><br><a href="https://aimath.lookmom.art/#bernstein/read">The Polynomial Bernstein Problem and Lewis's Conjecture</a><br>Study credits: Yangyang Li · Xiao Ma · Minhui Zhu</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#bernstein">117 · The Split Midpoint</a><br><a href="https://aimath.lookmom.art/#bernstein/read">The Polynomial Bernstein Problem and Lewis's Conjecture</a><br>Study credits: Yangyang Li · Xiao Ma · Minhui Zhu</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#automaton">117 · The Forked Fan</a><br><a href="https://aimath.lookmom.art/#automaton/read">A Note on NFA Acceptance</a><br>Study credits: Ce Jin</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#automaton">118 · The Forked Fan</a><br><a href="https://aimath.lookmom.art/#automaton/read">A Note on NFA Acceptance</a><br>Study credits: Ce Jin</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#additive_basis">118 · Nine Landings</a><br><a href="https://aimath.lookmom.art/#additive_basis/read">A proof of the Additive Basis Conjecture</a><br>Study credits: Peter Keevash</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#additive_basis">119 · Nine Landings</a><br><a href="https://aimath.lookmom.art/#additive_basis/read">A proof of the Additive Basis Conjecture</a><br>Study credits: Peter Keevash</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#turan">119 · A Margin of Ice</a><br><a href="https://aimath.lookmom.art/#turan/read">Turán's conjecture for complete 3-uniform hypergraphs is false</a><br>Study credits: Jie Ma · Ziyuan Zhao</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#turan">120 · A Margin of Ice</a><br><a href="https://aimath.lookmom.art/#turan/read">Turán's conjecture for complete 3-uniform hypergraphs is false</a><br>Study credits: Jie Ma · Ziyuan Zhao</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#permanent">120 · Counterplume</a><br><a href="https://aimath.lookmom.art/#permanent/read">Proof of the Weighted Permanent Conjecture</a><br>Study credits: Hehui Wu · Ningyuan Yang</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#permanent">121 · Counterplume</a><br><a href="https://aimath.lookmom.art/#permanent/read">Proof of the Weighted Permanent Conjecture</a><br>Study credits: Hehui Wu · Ningyuan Yang</samp></samp></p>
 
-<p><samp><samp><a href="https://aimath.lookmom.art/#bsd_rank">121 · The Order of Silence</a><br><a href="https://aimath.lookmom.art/#bsd_rank/read">On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ</a><br>Study credits: OpenAI</samp></samp></p>
+<p><samp><samp><a href="https://aimath.lookmom.art/#bsd_rank">122 · The Order of Silence</a><br><a href="https://aimath.lookmom.art/#bsd_rank/read">On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over ℚ</a><br>Study credits: OpenAI</samp></samp></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#sha_av">123 · Back by Twelve</a><br><a href="https://aimath.lookmom.art/#sha_av/read">Finiteness of Tate–Shafarevich groups of abelian varieties over number fields</a><br>Study credits: OpenAI</samp></samp></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#elliptic_rh">124 · Its Own Reflection</a><br><a href="https://aimath.lookmom.art/#elliptic_rh/read">The Riemann hypothesis for elliptic curves over ℚ and their symmetric powers</a><br>Study credits: OpenAI</samp></samp></p>
+
+<p><samp><samp><a href="https://aimath.lookmom.art/#tate_divisors">125 · The Fixed Pair</a><br><a href="https://aimath.lookmom.art/#tate_divisors/read">The Tate conjecture for divisors in positive characteristic</a><br>Study credits: OpenAI</samp></samp></p>
 
 </details>
 
@@ -463,11 +471,19 @@
 
 <p><samp><samp>In <a href="https://aimath.lookmom.art/#bsd_rank">The Order of Silence</a>, three empty places precede the first nonzero coefficient. Three bowed voices enter together at step 12. Hold to change the example from x³ to 2x³. The mark doubles in height but the chord still enters in the same place.</samp></samp></p>
 
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#langton_ant">Three Ants, One Hem</a>, three ants on different boards make the same turns after two delays, and three marimbas play one line. Hold the drawing or H to put all three on the same step count. The line splits into three. On the first lap only 649 of 2,488 turns then agree. Each bar is a quarter of the lap’s steps, not one side of the spiral. Every new lap is 128 steps longer, and the drawing returns to the first after eight.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#sha_av">Back by Twelve</a>, the lowest gong marks each return of all 48 classes to zero, once every 12 steps. Hold for another group of 48 classes and that gong sounds once in 48. Pause at step 12 to compare: 48 strings at zero, or 12 while you hold.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#elliptic_rh">Its Own Reflection</a>, a point and its mirror image share one glass note. Hold to part them between bar lines. One note falls and the other rises until halfway through the bar, then both return by the next bar line. At step 18, halfway through the second bar, the two test coordinates are 1.12 and 1.88. Their sum is still 3.</samp></samp></p>
+
+<p><samp><samp>In <a href="https://aimath.lookmom.art/#tate_divisors">The Fixed Pair</a>, two families of lines trade places one, two, three, then four times. Each trade reverses the order of a low and a high string. Hold to switch to another surface, where Frobenius fixes each family and the order stays steady. At step 30 the first surface has 65 points and the second has 81.</samp></samp></p>
+
 <p><samp><samp>Type a page number and press Enter to jump. Switch sources to reach a companion paper, or use Notes to skip to the studio summary. Return to the drawing and resume where you left off in this tab. For long formal proofs, search by file name in <a href="https://aimath.lookmom.art/#sendov/read">Sendov</a> or <a href="https://aimath.lookmom.art/#resolution_singularities/read">Resolution</a>.</samp></samp></p>
 
 <p><samp><samp>The drawings use WebGL2 and follow your system theme until you switch it. Press Play to start the live Web Audio score. A small black cross marks each sounding point on paper. In the dark, the point itself lights up. You can mute the score at any time. It pauses when you leave the tab.</samp></samp></p>
 
-<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 121 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
+<p><samp><samp>Each plate opens at #id and its original sources at #id/read, for example <a href="https://aimath.lookmom.art/#schanuel">#schanuel</a> and <a href="https://aimath.lookmom.art/#schanuel/read">#schanuel/read</a>. The index lists all 125 plates by era and lab and searches by title, paper, author, topic or plate number.</samp></samp></p>
 
 </details>
 
@@ -487,7 +503,15 @@
 
 <p><samp><samp>The 17 December arXiv announcements include Winkler’s revised preprint and work on renorming, curve shortening, factorials, graph colouring and Reeb flows. Their original PDFs load from arXiv. In <a href="https://arxiv.org/abs/2612.26293v1">Khan’s paper</a>, Theorem 1.1 says that some point on a closed twisted curve reaches zero curvature before the flow becomes singular. The two starting curves here are reconstructions of Figure 1. The number and timing of their inflections come from the studio’s numerical examples, not the theorem.</samp></samp></p>
 
-<p><samp><samp>The Order of Silence follows <a href="https://github.com/openai/math/pull/10">OpenAI’s release on 20 December UTC</a>. The <a href="https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf">19 December preprint</a> claims the rank equality in the Birch and Swinnerton-Dyer conjecture for elliptic curves over ℚ. It does not settle the general leading-coefficient formula over ℚ. OpenAI supplies Lean sources. The studio has not independently checked the proof.</samp></samp></p>
+<p><samp><samp>Three Ants, One Hem follows two separate preprints. Benjamin Gundersen <a href="https://github.com/404RubberDuck/langton-ant/releases/tag/v1.0.0">released the counterexample</a> on 17 December UTC: a board of 741 black squares from which the ant’s turns never become periodic. Ryo Morihara <a href="https://github.com/chw5gvkd82-cpu/langtons-ant-spiral-seeds/releases/tag/v1.0.0">released two smaller boards</a>, with 385 and 487 black squares, on 20 December. Both authors supply Lean sources and describe their use of AI. Neither preprint has been peer reviewed, and the studio has not rebuilt the Lean proofs. python3 tools/check_langton.py rebuilds the three boards, checks the finite certificates and compares 882,400 turns after each delay. It does not check the infinite argument.</samp></samp></p>
+
+<p><samp><samp>The Order of Silence follows <a href="https://github.com/openai/math/pull/10">OpenAI’s release on 20 December UTC</a>. The <a href="https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf">19 December preprint</a> claims the rank equality in the Birch and Swinnerton-Dyer conjecture for elliptic curves over ℚ. <a href="https://math.mit.edu/~drew/openai-bsd/">Andrew Sutherland</a> and <a href="https://jackmccarthy.org/bsd-check">Jack McCarthy</a> report independent mechanical checks of the Lean rank proof. These checks do not constitute peer review or cover the general leading-coefficient formula over ℚ.</samp></samp></p>
+
+<p><samp><samp>Three companion preprints from the same OpenAI release make separate claims. The <a href="https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf">first</a> says that Tate–Shafarevich groups of abelian varieties over number fields are finite. The <a href="https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf">second</a> claims the Riemann hypothesis for elliptic curves over ℚ and their symmetric powers. The <a href="https://github.com/openai/math/blob/da599f2cecbc41da346df8a6f7af76ef37f27771/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf">third</a> claims the Tate conjecture for divisors in positive characteristic and the full Birch and Swinnerton-Dyer formula over global function fields, not over ℚ.</samp></samp></p>
+
+<p><samp><samp>Sutherland and McCarthy also report mechanical checks of the finiteness statement, the divisor statement for varieties of dimension at most two over finite fields, and the separate function-field target. Sutherland alone reports a check of the Riemann hypothesis statement, for the curves themselves and not their higher symmetric powers. None of this is peer review, and the studio has not rerun Lean.</samp></samp></p>
+
+<p><samp><samp>The drawings use small examples of the studio’s choosing. The two groups in Back by Twelve, C₁₂ × C₄ and C₄₈, are not computed Tate–Shafarevich groups. The points in Its Own Reflection are test coordinates, not zeros of an L-function. The Fixed Pair counts points on two quadric surfaces over fields of 2, 4, 8 and 16 elements. Its strings are a schematic of the two families of lines.</samp></samp></p>
 
 <p><samp><samp>Verification status (peer-reviewed, formalised, preprint) is copied from the cited sources as read at the time of writing. Preprints and posted formalisations are not peer review. A browser check of a finite witness does not establish a general theorem.</samp></samp></p>
 
@@ -499,7 +523,7 @@
 <details>
 <summary><samp><samp>For AI agents and researchers</samp></samp></summary>
 
-<p><samp><samp>Each of the 73 results has a Markdown dossier and a JSON record documenting the result, the AI’s role, dated releases, primary sources and verification status independently of the art.</samp></samp></p>
+<p><samp><samp>Each of the 125 results has a Markdown dossier and a JSON record documenting the result, the AI’s role, dated releases, primary sources and verification status independently of the art.</samp></samp></p>
 
 <p><samp><samp>Agent index: <a href="https://aimath.lookmom.art/llms.txt">llms.txt</a><br>All papers (JSON): <a href="https://aimath.lookmom.art/api/papers.json">/api/papers.json</a><br>All plates (JSON): <a href="https://aimath.lookmom.art/api/plates.json">/api/plates.json</a><br>One paper (JSON, with BibTeX and sections): /api/papers/{id}.json, e.g. <a href="https://aimath.lookmom.art/api/papers/schanuel.json">schanuel</a><br>One dossier (Markdown): /papers/{id}.md, e.g. <a href="https://aimath.lookmom.art/papers/schanuel.md">schanuel</a><br>Full corpus: <a href="https://aimath.lookmom.art/llms-full.txt">llms-full.txt</a><br>MCP discovery card: <a href="https://aimath.lookmom.art/.well-known/mcp.json">/.well-known/mcp.json</a><br>MCP endpoint (resources aimath://index, aimath://plates, aimath://papers, aimath://paper/{id}): <a href="https://aimath.lookmom.art/mcp">/mcp</a></samp></samp></p>
 

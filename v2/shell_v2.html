@@ -6842,7 +6842,11 @@ __UNIVERSE_SCRIPTS__
     renorm: ['reed', 'compare with the supremum norm. Release to measure the limiting value under the new norm.'],
     untwist: ['curve', 'follow the unknotted curve. Release to return to the knot. At step 36 the marked bends reach zero curvature.'],
     colours: ['path', 'extend the path to eleven edges. Release for ten. Compare the last colour.'],
-    flexible_atom: ['residue', 'add each pair modulo 29. Release to subtract. Listen for the eight missing residues.']
+    flexible_atom: ['residue', 'add each pair modulo 29. Release to subtract. Listen for the eight missing residues.'],
+    langton_ant: ['marimba', 'drop the two delays and compare all three ants at the same step count. Release to restore the delays and line up their turns.'],
+    sha_av: ['gong', 'swap cycles of 12 and 4 for one cycle of 48. There are still 48 classes, but they first return together at step 48. Release to bring them all back at step 12.'],
+    elliptic_rh: ['glass', 'part the test point from its reflection between bar lines. They are widest apart halfway through each bar and meet at the bar lines. Their midpoint stays on that bar’s line. Release to keep them together.'],
+    tate_divisors: ['string', 'switch to xy = zw, where Frobenius fixes each family of lines. Release for x² + xy + y² = zw, where each application trades them. Their sum stays fixed on both.']
   };
   function bindTimedStudy(id, at, score) {
     const { title, subtitle, era, family, domain, ints, accent, tempo, duration, min, max, start, label } = V2_BY_ID.get(id);

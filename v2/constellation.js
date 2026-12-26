@@ -48,6 +48,51 @@ function createConstellation(studies) {
         return p;
       }
 
+      case 'langton_ant': {
+        // A widening square hem with two loose stitches near its middle.
+        p.moveTo(.50, -.07);
+        for (const [x, y] of [
+          [.50, .07], [.66, .07], [.66, -.11], [.46, -.11], [.46, .12], [.72, .12],
+          [.72, -.16], [.41, -.16], [.41, .17], [.78, .17], [.78, -.21]
+        ]) p.lineTo(x, y);
+        oval(.55, 0, .016);
+        oval(.61, .02, .016);
+        oval(.78, -.21, .02);
+        return p;
+      }
+
+      case 'sha_av': {
+        // Strings on one rail, a quarter turn apart.
+        line(.33, -.21, .97, -.21);
+        for (let j = 0; j < 9; j++) {
+          const x = .35 + .075 * j, q = TAU * j / 4;
+          line(x, -.21, x + .055 * Math.sin(q), .15 - .05 * (1 - Math.cos(q)));
+        }
+        return p;
+      }
+
+      case 'elliptic_rh': {
+        // Equal rings from a mirrored pair meet on one straight line.
+        for (const r of [.07, .14, .21]) {
+          oval(.57, 0, r, .48 * r);
+          oval(.71, 0, r, .48 * r);
+        }
+        line(.64, -.2, .64, .2);
+        return p;
+      }
+
+      case 'tate_divisors': {
+        // Two opposite rulings between the same pair of end rings.
+        oval(.36, 0, .035, .19);
+        oval(.92, 0, .035, .19);
+        for (let j = 0; j < 6; j++) {
+          const a = TAU * j / 6 + .2, b = a + 2.1;
+          line(.36, .19 * Math.sin(a), .92, .19 * Math.sin(b));
+          line(.36, .19 * Math.sin(b), .92, .19 * Math.sin(a));
+        }
+        return p;
+      }
+
       case 'alphatensor': {
         // Two ruled factors and their tensor product.
         for (const x of [.28, .78]) {
